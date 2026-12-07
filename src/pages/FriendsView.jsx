@@ -876,7 +876,7 @@ function ChatsTab() {
             const preview = lastMessagePreview(conv.lastMessage)
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
-              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
+              <button key={conv.id} onClick={() => navigate(conv.community?.id ? `/community/${conv.community.id}?tab=chat` : `/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
                 {conv.unread && <div style={{ position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)', width: 10, height: 10, borderRadius: '50%', backgroundColor: '#2563EB' }} />}
                 <ChatsAvatar name={name} size={40} isChristian={false} avatarUrl={null} />
                 <div style={{ flex: 1, minWidth: 0 }}>
