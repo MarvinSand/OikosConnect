@@ -427,6 +427,7 @@ export default function App() {
               <Route path="/terms" element={<LegalPage kind="terms" />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="/support" element={<LegalPage kind="support" />} />
+              <Route path="/child-safety" element={<LegalPage kind="child-safety" />} />
               <Route path="/impressum" element={<LegalPage kind="imprint" />} />
               <Route path="/imprint" element={<LegalPage kind="imprint" />} />
               <Route path="/auth/callback" element={<AuthCallback />} />

@@ -36,7 +36,7 @@ const HOST = typeof window !== 'undefined' ? window.location.hostname.toLowerCas
 export const isAppHost = HOST === APP_HOST
 export const isLandingOnlyHost = /(^|\.)oikosconnect\.site$/.test(HOST) || /^(www\.)?oikosconnect\.net$/.test(HOST)
 // Pfade, die auf der reinen Landing-Domain selbst ausgeliefert werden
-export const LANDING_HOST_PATHS = ['/', '/impressum', '/imprint', '/privacy', '/terms', '/support']
+export const LANDING_HOST_PATHS = ['/', '/impressum', '/imprint', '/privacy', '/terms', '/support', '/child-safety']
 // Ziel für „Anmelden/Registrieren“: auf der Landing-Domain die App-Subdomain, sonst relativ
 export function appUrl(path) {
   return isLandingOnlyHost ? MAIN_APP_URL + path : path
