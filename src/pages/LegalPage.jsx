@@ -283,6 +283,53 @@ function Support() {
   )
 }
 
+function ChildSafety() {
+  return (
+    <>
+      <h1>Standards gegen sexuellen Missbrauch und sexuelle Ausbeutung von Kindern</h1>
+      <p className="legal-meta">Stand: {LEGAL.lastUpdated}</p>
+
+      <h2>Null-Toleranz</h2>
+      <p>
+        Oikos Connect duldet keinerlei Darstellung, Anbahnung oder Förderung von sexuellem Missbrauch
+        und sexueller Ausbeutung von Kindern und Jugendlichen (CSAE/CSAM) – weder in Beiträgen,
+        Gebeten, Kommentaren, Chats, Bildern noch in Profilen. Die App richtet sich an Personen ab
+        16 Jahren.
+      </p>
+
+      <h2>Melden und Blockieren</h2>
+      <p>
+        An Beiträgen, Kommentaren, Gebeten, Chat-Nachrichten und Profilen gibt es das Menü (⋯) mit
+        „Melden“ und „Blockieren“. Meldungen werden von uns geprüft, in der Regel innerhalb von
+        24 Stunden. Blockierte Personen können dich nicht mehr kontaktieren und sehen deine Inhalte nicht.
+      </p>
+
+      <h2>Unser Vorgehen</h2>
+      <ul>
+        <li>Inhalte mit Bezug zu Kindesmissbrauch werden sofort entfernt.</li>
+        <li>Die betreffenden Konten werden dauerhaft gesperrt.</li>
+        <li>
+          Wir melden entsprechende Fälle den zuständigen Stellen (Strafverfolgungsbehörden und
+          Meldestellen, z. B. jugendschutz.net bzw. NCMEC), soweit das gesetzlich vorgesehen ist,
+          und arbeiten mit Behörden zusammen.
+        </li>
+        <li>Wir verändern solche Inhalte nicht und geben sie nicht weiter, außer an Behörden.</li>
+      </ul>
+
+      <h2>Kontakt für Kinderschutz</h2>
+      <p>
+        Hinweise und Anfragen zum Kinderschutz bitte <ContactLine />.
+      </p>
+      <Operator />
+
+      <h2>Rechtliches</h2>
+      <p>
+        <a href="/privacy">Datenschutzerklärung</a> · <a href="/terms">Nutzungsbedingungen</a> · <a href="/support">Support</a>
+      </p>
+    </>
+  )
+}
+
 export default function LegalPage({ kind }) {
   const navigate = useNavigate()
   const { t } = useT()
@@ -300,11 +347,11 @@ export default function LegalPage({ kind }) {
           <ArrowLeft size={20} />
         </button>
         <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-text)' }}>
-          {kind === 'privacy' ? t('Datenschutz') : kind === 'support' ? t('Support') : kind === 'imprint' ? t('Impressum') : t('Nutzungsbedingungen')}
+          {kind === 'privacy' ? t('Datenschutz') : kind === 'support' ? t('Support') : kind === 'imprint' ? t('Impressum') : kind === 'child-safety' ? t('Kinderschutz') : t('Nutzungsbedingungen')}
         </span>
       </header>
       <article className="legal-content" style={{ padding: '8px 20px', maxWidth: 680, margin: '0 auto' }}>
-        {kind === 'privacy' ? <Privacy /> : kind === 'support' ? <Support /> : kind === 'imprint' ? <Imprint /> : <Terms />}
+        {kind === 'privacy' ? <Privacy /> : kind === 'support' ? <Support /> : kind === 'imprint' ? <Imprint /> : kind === 'child-safety' ? <ChildSafety /> : <Terms />}
       </article>
     </div>
   )
