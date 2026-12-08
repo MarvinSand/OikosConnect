@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { X, ArrowRight, Send, ChevronRight } from 'lucide-react'
+import { X, ArrowRight, Send, ChevronRight, Share2 } from 'lucide-react'
+import ShareEntitySheet from './ShareEntitySheet'
+import { gemeindeUrl } from '../../lib/shareLinks'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunityMembersPreview, fetchMemberCounts } from '../../hooks/useCommunityMembersPreview'
 import { useToast } from '../../context/ToastContext'
@@ -44,6 +46,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
   }
   const openCommunity = () => { onClose(); navigate(`/community/${gemeinde.id}`) }
   const openProfile = uid => { onClose(); navigate(`/user/${uid}`) }
+  const [sharing, setSharing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [question, setQuestion] = useState('')
   const [sending, setSending] = useState(false)
@@ -131,6 +134,18 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
         <button onClick={onClose} style={{ position: 'absolute', top: 16, right: 16, border: 'none', background: 'none', cursor: 'pointer', color: C.textTer, padding: 4, display: 'flex' }}>
           <X size={20} />
         </button>
+        <button onClick={() => setSharing(true)} aria-label={t('Teilen')} title={t('Teilen')} style={{ position: 'absolute', top: 16, right: 48, border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 4, display: 'flex' }}>
+          <Share2 size={19} />
+        </button>
+        {sharing && (
+          <ShareEntitySheet
+            heading={t('Gemeinde teilen')}
+            title={gemeinde.name}
+            text={`🏠 ${gemeinde.name}${gemeinde.address ? ` – ${gemeinde.address}` : ''}`}
+            url={gemeindeUrl(gemeinde.id)}
+            onClose={() => setSharing(false)}
+          />
+        )}
 
         {/* Header */}
         <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginBottom: 16 }}>

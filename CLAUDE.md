@@ -16,6 +16,10 @@
 - **Gruppen-Übersicht & Anwesenheit (Dez. 2026):** Im Hauptraum zeigt `CallRoom` nur nicht eingeteilte Personen, darüber eine Leiste „Gruppe n: Namen“ (für alle im Hauptraum). `BibleStudiesPanel` zeigt vor dem Beitritt „N im Raum“ + Avatare/Namen: Edge Function `livekit-token` Body `{rooms:[ids]}` (v7) fragt LiveKit `ListParticipants` (Twirp, Admin-JWT), prüft Zugriff wie beim Token; Polling alle 20 s.
 - **Status:** phase115–117 + `livekit-token` (v5) live (2.12.2026); Secrets müssen noch gesetzt sein.
 
+## Events & Gemeinden teilen (Dez. 2026, phase126)
+
+- Teilen-Button in `ActivitySheet` (nur öffentliche Events) und `GemeindePinSheet` → `ShareEntitySheet` (In der App: `ForwardSheet` mit `withCommunities` = Geschwister-DMs + Community-Chats; Außerhalb: System-Share/Link kopieren). Links `/event/:id`, `/gemeinde/:id` (`lib/shareLinks.js`). Eingeloggt → Redirect auf `/worldmap?activity|gemeinde=<id>`; ausgeloggt → öffentliche `SharePreview` (RPCs `get_public_event_preview`/`get_public_gemeinde_preview`, anon-lesbar, nur öffentliche Felder) mit Registrieren/Login (`lib/returnTo.js` merkt das Ziel, auch über E-Mail-Bestätigung) + Store-Buttons. OG-Tags für Messenger-Vorschauen: Vercel-Function `api/share.js` (Rewrite in `vercel.json`, nutzt `VITE_SUPABASE_URL/ANON_KEY` aus den Vercel-Env). AASA/AndroidManifest um `/event`, `/gemeinde` ergänzt → greift erst mit neuem Store-Build; `assetlinks.json` unverändert. phase126 live eingespielt.
+
 ## Vers-Sheet: Querverweise & öffentliche Notizen (Dez. 2026)
 
 - `components/bible/VerseSheet.jsx` (aus `BibleReader` ausgelagert, ersetzt `VerseActionBar`): oben Stelle + Farben + Chips „Querverweise“ / „Öffentliche Notizen“ / „Notiz“; Sheet-Höhe per Pointer-Drag (folgt dem Finger, rastet ein, Höhe animiert), Chip-Tipp klappt auf. Unten bündig auf der Nav (`--bottom-nav-h` enthält die Safe-Area schon → keine zusätzliche `env(safe-area-inset-bottom)`-Polsterung, sonst schwarze Lücke). „Öffentliche Notizen“ = fremde Notizen mit `visibility='public'` (RLS `Read notes`, phase86); Antippen einer Querverweis-Stelle ruft `goToChapter`.

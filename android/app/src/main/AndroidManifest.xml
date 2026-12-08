@@ -35,11 +35,15 @@
                 <data android:scheme="https" android:host="app.oikosconnect.net" android:pathPrefix="/join" />
                 <data android:scheme="https" android:host="app.oikosconnect.net" android:pathPrefix="/feed" />
                 <data android:scheme="https" android:host="app.oikosconnect.net" android:pathPrefix="/study" />
+                <data android:scheme="https" android:host="app.oikosconnect.net" android:pathPrefix="/event" />
+                <data android:scheme="https" android:host="app.oikosconnect.net" android:pathPrefix="/gemeinde" />
                 <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/user" />
                 <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/community" />
                 <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/join" />
                 <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/feed" />
                 <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/study" />
+                <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/event" />
+                <data android:scheme="https" android:host="oikosconnect.net" android:pathPrefix="/gemeinde" />
             </intent-filter>
 
         </activity>
