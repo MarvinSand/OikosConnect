@@ -23,7 +23,7 @@
 
 ## Geschwister im Community-Tab (Dez. 2026, phase119)
 
-- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab: 5 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt.
+- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab: 5 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt. **Gesamtzahl (phase123, live):** „Alle anzeigen (N)“ = RPC `get_total_user_count()` (SECURITY DEFINER, `count(*)` aus `profiles`, nur `authenticated`), gecacht per `swrCache`.
 
 ## Community-Chat = DM-Chat, Suche & Entdecken (Nov. 2026, phase114)
 

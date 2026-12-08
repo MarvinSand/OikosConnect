@@ -95,6 +95,16 @@ export default function SiblingsSection() {
   const [sendingId, setSendingId] = useState(null)
   const [mutualFor, setMutualFor] = useState(null)
   const reqRef = useRef(0)
+  const [totalUsers, setTotalUsers] = useState(() => readCache(user?.id, 'totalUserCount') ?? null)
+
+  useEffect(() => {
+    if (!user) return
+    supabase.rpc('get_total_user_count').then(({ data, error }) => {
+      if (error || typeof data !== 'number') return
+      setTotalUsers(data)
+      writeCache(user.id, 'totalUserCount', data)
+    })
+  }, [user?.id])
 
   useEffect(() => {
     if (!user) return
@@ -188,7 +198,7 @@ export default function SiblingsSection() {
             onClick={() => setExpanded(v => !v)}
             style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)', display: 'inline-flex', alignItems: 'center', gap: 3 }}
           >
-            {expanded ? <>{t('Weniger anzeigen')}<ChevronUp size={14} /></> : <>{t('Alle anzeigen')}<ChevronDown size={14} /></>}
+            {expanded ? <>{t('Weniger anzeigen')}<ChevronUp size={14} /></> : <>{t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} /></>}
           </button>
         )}
       </div>
