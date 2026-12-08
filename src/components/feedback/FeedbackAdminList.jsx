@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT, getLang } from '../../i18n'
+import FeedbackThread from './FeedbackThread'
 import { FEEDBACK_BUCKET, FEEDBACK_CATEGORIES } from './FeedbackSheet'
 
 // Moderatorenbereich: alle Feedback-Einträge mit Absender und Bildern.
@@ -89,7 +90,8 @@ export default function FeedbackAdminList() {
               </div>
             )}
             {item.app_info && <p style={{ fontSize: 10, color: 'var(--color-text-tertiary)', margin: '0 0 8px', wordBreak: 'break-all' }}>{item.app_info}</p>}
-            <div style={{ display: 'flex', gap: 8 }}>
+            <FeedbackThread feedbackId={item.id} open={item.status === 'open'} />
+            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               <button onClick={() => setStatus(item, item.status === 'open' ? 'done' : 'open')} style={{ display: 'flex', alignItems: 'center', gap: 5, border: 'none', cursor: 'pointer', padding: '6px 12px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}>
                 {item.status === 'open' ? <><CheckCircle2 size={14} /> {t('Erledigt')}</> : <><RotateCcw size={14} /> {t('Wieder öffnen')}</>}
               </button>

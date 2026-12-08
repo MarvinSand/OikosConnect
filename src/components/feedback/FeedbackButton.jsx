@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MessageSquarePlus } from 'lucide-react'
 import { useT } from '../../i18n'
 import FeedbackSheet from './FeedbackSheet'
@@ -7,6 +8,14 @@ import FeedbackSheet from './FeedbackSheet'
 export default function FeedbackButton() {
   const { t } = useT()
   const [open, setOpen] = useState(false)
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (params.get('feedback') === 'open') {
+      setOpen(true)
+      const next = new URLSearchParams(params); next.delete('feedback')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
   return (
     <>
       <button onClick={() => setOpen(true)} style={{

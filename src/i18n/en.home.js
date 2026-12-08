@@ -992,4 +992,10 @@ export default {
   'Erledigt': 'Done',
   'Wieder öffnen': 'Reopen',
   'Feedback endgültig löschen?': 'Delete feedback permanently?',
+  'Offene Anfragen': 'Open requests',
+  'Noch keine Antworten.': 'No replies yet.',
+  'Antworten …': 'Reply …',
+  'Nachricht konnte nicht gesendet werden': 'Message could not be sent',
+  'Antworten auf dein Feedback': 'Replies to your feedback',
+  'Antwort auf dein Feedback 💬': 'Reply to your feedback 💬',
 }
