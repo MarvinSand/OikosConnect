@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Flag, MessageSquare, Search, Shield, EyeOff, Trash2,
-  CheckCircle2, XCircle, AlertTriangle, Ban, UserPlus, UserMinus, RefreshCw, Eye, User,
+  CheckCircle2, XCircle, MessageSquarePlus, AlertTriangle, Ban, UserPlus, UserMinus, RefreshCw, Eye, User,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang } from '../i18n'
+import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
 
 const ACTION_BTNS = [
   { key: 'dismiss', get label() { return tr('Verwerfen') }, icon: XCircle, status: 'dismissed', action: 'dismissed' },
@@ -325,6 +326,7 @@ export default function ModerationView() {
         {[
           { k: 'reports', label: t('Meldungen ({openCount})', { openCount }), icon: Flag },
           { k: 'hidden', label: t('Versteckt'), icon: EyeOff },
+          { k: 'feedback', label: t('Feedback'), icon: MessageSquarePlus },
           { k: 'admins', label: t('Admins'), icon: Shield },
           { k: 'chat', label: t('Admin-Chat'), icon: MessageSquare },
         ].map(t => (
@@ -375,6 +377,8 @@ export default function ModerationView() {
             </button>
           ))
         )}
+
+        {tab === 'feedback' && <FeedbackAdminList />}
 
         {tab === 'hidden' && (
           hiddenLoading ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>{t('Laden…')}</p>
