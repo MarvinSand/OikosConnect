@@ -16,6 +16,7 @@ import { countryToFlag, COUNTRIES } from '../lib/countries'
 import { useT, tr, getLang } from '../i18n'
 import { NOTIFICATION_PREF_FIELDS } from '../lib/notificationPrefFields'
 import { Avatar, MapsTab, PostsTab, RepostsTab, PrayersTab } from '../components/profile/ProfileTabs'
+import BodyPortal from '../components/common/BodyPortal'
 import ProfileListOverlay from '../components/feed/ProfileListOverlay'
 
 // Für alle eingeloggten Nutzer lesbare Profilspalten (private Felder wie
@@ -90,6 +91,7 @@ export default function UserProfile() {
     const prev = location.state?.profilePreview
     return prev && prev.id === targetId ? prev : null
   }
+  const [photoOpen, setPhotoOpen] = useState(false)
   const [profile, setProfile] = useState(initialPreview)
   const [loading, setLoading] = useState(() => !initialPreview())
   const [actionLoading, setActionLoading] = useState(false)
@@ -380,10 +382,35 @@ export default function UserProfile() {
         </div>
       )}
 
+      {photoOpen && profile.avatar_url && (
+        <BodyPortal>
+          <div
+            onClick={() => setPhotoOpen(false)}
+            style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          >
+            <button
+              type="button"
+              onClick={() => setPhotoOpen(false)}
+              aria-label="Schließen"
+              style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top) + 12px)', right: 12, width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <X size={22} />
+            </button>
+            <img src={profile.avatar_url} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 12 }} />
+          </div>
+        </BodyPortal>
+      )}
+
       {/* Profile section */}
       <div className="px-4 pt-4 pb-4">
         <div className="flex items-start gap-4">
-          <Avatar profile={profile} />
+          {profile.avatar_url ? (
+            <button type="button" onClick={() => setPhotoOpen(true)} aria-label="Profilfoto vergrößern" style={{ borderRadius: '50%', flexShrink: 0 }}>
+              <Avatar profile={profile} />
+            </button>
+          ) : (
+            <Avatar profile={profile} />
+          )}
 
           {/* Counts (siblings + communities) */}
           <div className="flex-1 flex items-center justify-center gap-10">
