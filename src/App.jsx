@@ -15,6 +15,7 @@ import AuthCallback from './pages/AuthCallback'
 import YouVersionCallback from './pages/YouVersionCallback'
 import YouVersionHandoff from './pages/YouVersionHandoff'
 import LegalPage from './pages/LegalPage'
+import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
 import BottomNav from './components/layout/BottomNav'
 import GlobalHosts from './components/common/GlobalHosts'
 import { useKeyboardInset } from './hooks/useKeyboardInset'
@@ -23,6 +24,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 // All authenticated pages load lazily: each route becomes its own chunk and
 // shared heavy deps (Google Maps SDK bindings) end up in async chunks instead
 // of the entry bundle
+const SharePreview = lazy(() => import('./pages/SharePreview'))
 const Home = lazy(() => import('./pages/Home'))
 const WorldMap = lazy(() => import('./pages/WorldMap'))
 const ProfileView = lazy(() => import('./pages/ProfileView'))
@@ -365,19 +367,10 @@ function AppFrame({ children }) {
 
 // Öffnet jemand per QR-Code /join/… oder /user/… ohne Login, wird der Pfad
 // vorgemerkt und nach der Anmeldung geöffnet.
-const RETURN_KEY = 'oikos_return_to'
 function RedirectToAuth() {
   const loc = useLocation()
-  try { if (loc.pathname !== '/') sessionStorage.setItem(RETURN_KEY, loc.pathname + loc.search) } catch { /* ignore */ }
+  if (loc.pathname !== '/') rememberReturnTo(loc.pathname + loc.search)
   return <Navigate to="/auth" replace />
-}
-function takeReturnTo() {
-  try {
-    const v = sessionStorage.getItem(RETURN_KEY)
-    sessionStorage.removeItem(RETURN_KEY)
-    if (v && v.startsWith('/')) return v
-  } catch { /* ignore */ }
-  return '/'
 }
 
 // Domain öffnen → Landingpage. `/welcome` zeigt sie auch eingeloggten Nutzern.
@@ -430,6 +423,9 @@ export default function App() {
               <Route path="/child-safety" element={<LegalPage kind="child-safety" />} />
               <Route path="/impressum" element={<LegalPage kind="imprint" />} />
               <Route path="/imprint" element={<LegalPage kind="imprint" />} />
+              {/* Geteilte Events/Gemeinden: öffentliche Vorschau, eingeloggt direkt auf die Karte */}
+              <Route path="/event/:id" element={<Suspense fallback={<LoadingSpinner />}><SharePreview kind="event" /></Suspense>} />
+              <Route path="/gemeinde/:id" element={<Suspense fallback={<LoadingSpinner />}><SharePreview kind="gemeinde" /></Suspense>} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               {/* Beide möglichen YouVersion-Callback-Pfade (je nach Domain,
                   siehe resolveYouVersionRedirectUri) müssen öffentlich sein:

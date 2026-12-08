@@ -26,11 +26,12 @@ function Avatar({ profile, size = 36 }) {
 // previewTitle: kurze Vorschauzeile.
 // buildMessage(): liefert die Nachrichten-Felder (ohne conversation_id/sender_id),
 //                 z.B. { type, text, bible_verse_text, prayer_request_id }.
-export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
+export default function ForwardSheet({ previewTitle, buildMessage, onClose, withCommunities = false, layer = 60 }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
   const [friends, setFriends] = useState([])
+  const [communities, setCommunities] = useState([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState([])
@@ -53,11 +54,24 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
           .order('full_name')
         setFriends(profiles || [])
       }
+      if (withCommunities) {
+        const { data: mem } = await supabase
+          .from('community_members').select('community_id, communities(id, name, avatar_url)').eq('user_id', user.id)
+        const cs = (mem || []).map(m => m.communities).filter(Boolean)
+        if (cs.length > 0) {
+          const { data: convs } = await supabase
+            .from('conversations').select('id, community_id').eq('type', 'community').in('community_id', cs.map(c => c.id))
+          const byCommunity = Object.fromEntries((convs || []).map(c => [c.community_id, c.id]))
+          setCommunities(cs.filter(c => byCommunity[c.id]).map(c => ({ ...c, convId: byCommunity[c.id] })))
+        }
+      }
       setLoading(false)
     })()
   }, [user?.id])
 
-  const filtered = friends.filter(f => (f.full_name || f.username || '').toLowerCase().includes(query.toLowerCase()))
+  const q = query.toLowerCase()
+  const filtered = friends.filter(f => (f.full_name || f.username || '').toLowerCase().includes(q))
+  const filteredCommunities = communities.filter(c => (c.name || '').toLowerCase().includes(q))
 
   function toggle(id) {
     setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
@@ -69,9 +83,11 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
     try {
       let ok = 0
       const messageFields = buildMessage()
-      for (const friendId of selected) {
-        // Direkt-Chat holen/erstellen
-        const { data: convId, error: convErr } = await supabase.rpc('start_direct_chat', { other_user_id: friendId })
+      for (const key of selected) {
+        // Community-Chat direkt, Geschwister: Direkt-Chat holen/erstellen
+        let convId, convErr
+        if (key.startsWith('c:')) convId = key.slice(2)
+        else ({ data: convId, error: convErr } = await supabase.rpc('start_direct_chat', { other_user_id: key }))
         if (convErr || !convId) continue
         const { error: msgErr } = await supabase.from('messages').insert({
           conversation_id: convId,
@@ -81,7 +97,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
         if (!msgErr) ok++
       }
       if (ok > 0) {
-        showToast(ok === 1 ? t('Weitergeleitet ✓') : t('An {ok} Geschwister weitergeleitet ✓', { ok }))
+        showToast(ok === 1 ? t('Weitergeleitet ✓') : t('An {ok} Chats weitergeleitet ✓', { ok }))
         onClose()
       } else {
         showToast(t('Fehler beim Weiterleiten'), 'error')
@@ -93,11 +109,11 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: layer }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
-        borderRadius: '20px 20px 0 0', zIndex: 70,
+        borderRadius: '20px 20px 0 0', zIndex: layer + 10,
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '85vh', overflowY: 'auto',
       }}>
@@ -120,33 +136,36 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose }) {
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={t('Geschwister suchen…')}
+            placeholder={withCommunities ? t('Geschwister & Communities suchen…') : t('Geschwister suchen…')}
             style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, backgroundColor: 'transparent', color: 'var(--color-text)' }}
           />
         </div>
 
         {loading && <div style={{ height: 56, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
 
-        {!loading && friends.length === 0 && (
+        {!loading && friends.length === 0 && communities.length === 0 && (
           <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '16px 0', margin: 0 }}>{t('Du hast noch keine verbundenen Geschwister.')}</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '42vh', overflowY: 'auto' }}>
-          {filtered.map(f => {
-            const checked = selected.includes(f.id)
+          {[
+            ...filteredCommunities.map(c => ({ key: `c:${c.convId}`, label: c.name, profile: { full_name: c.name, avatar_url: c.avatar_url }, community: true })),
+            ...filtered.map(f => ({ key: f.id, label: f.full_name || f.username, profile: f })),
+          ].map(row => {
+            const checked = selected.includes(row.key)
             return (
               <button
-                key={f.id}
-                onClick={() => toggle(f.id)}
+                key={row.key}
+                onClick={() => toggle(row.key)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, textAlign: 'left',
                   border: `1.5px solid ${checked ? 'var(--color-accent)' : 'var(--color-border)'}`,
                   background: checked ? 'var(--color-accent-light)' : 'var(--color-bg)', cursor: 'pointer',
                 }}
               >
-                <Avatar profile={f} size={36} />
+                <Avatar profile={row.profile} size={36} />
                 <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
-                  {f.full_name || f.username}
+                  {row.community ? '👥 ' : ''}{row.label}
                 </span>
                 <div style={{
                   width: 22, height: 22, borderRadius: '50%', flexShrink: 0,

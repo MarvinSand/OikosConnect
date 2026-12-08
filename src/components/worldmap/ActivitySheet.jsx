@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Shield, X, Calendar, Clock, MapPin, Users, Trash2, Pencil, MessageCircle, ChevronRight, Check, Repeat, Megaphone } from 'lucide-react'
+import { Shield, X, Calendar, Clock, MapPin, Users, Trash2, Pencil, MessageCircle, ChevronRight, Check, Repeat, Megaphone, Share2 } from 'lucide-react'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import { openHighlightComposer } from '../../lib/highlightComposer'
+import ShareEntitySheet from './ShareEntitySheet'
+import { eventUrl } from '../../lib/shareLinks'
 import { useToast } from '../../context/ToastContext'
 import { useT, getLang } from '../../i18n'
 
@@ -151,6 +153,7 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
   const [showParticipants, setShowParticipants] = useState(false)
   const [convId, setConvId] = useState(activity.conversation_id || null)
   const [editing, setEditing] = useState(false)
+  const [sharing, setSharing] = useState(false)
 
   const participants = activity.participants || []
   const isJoined = participants.some(p => p.user_id === currentUserId)
@@ -262,6 +265,11 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
                   style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}
                 >
                   <Megaphone size={18} />
+                </button>
+              )}
+              {activity.is_public !== false && (activity.visibility_mode || 'public') === 'public' && (
+                <button onClick={() => setSharing(true)} aria-label={t('Teilen')} title={t('Teilen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}>
+                  <Share2 size={18} />
                 </button>
               )}
               {canEdit && onEdit && (
@@ -421,6 +429,16 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
           canManage={isOwner && !!onSetAdmin}
           onSetAdmin={(uid, on) => onSetAdmin(activity.id, uid, on)}
           onClose={() => setShowParticipants(false)}
+        />
+      )}
+
+      {sharing && (
+        <ShareEntitySheet
+          heading={t('Event teilen')}
+          title={activity.title}
+          text={`${activity.activity_emoji || '📅'} ${activity.title}${timeRange ? ` – ${timeRange}` : ''}`}
+          url={eventUrl(activity.id)}
+          onClose={() => setSharing(false)}
         />
       )}
 
