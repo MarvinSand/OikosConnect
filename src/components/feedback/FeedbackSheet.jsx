@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, ImagePlus, Send } from 'lucide-react'
+import { X, ImagePlus, Send, ChevronDown } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import { compressImage } from '../../lib/image'
+import FeedbackThread from './FeedbackThread'
 
 export const FEEDBACK_BUCKET = 'feedback-images'
 const MAX_IMAGES = 4
@@ -29,6 +30,14 @@ export default function FeedbackSheet({ onClose }) {
   const [message, setMessage] = useState('')
   const [images, setImages] = useState([]) // { blob, contentType, ext, preview }
   const [sending, setSending] = useState(false)
+  const [openItems, setOpenItems] = useState([])
+  const [expanded, setExpanded] = useState(null)
+
+  useEffect(() => {
+    supabase.from('app_feedback').select('id, category, message, created_at')
+      .eq('user_id', user.id).eq('status', 'open').order('created_at', { ascending: false }).limit(20)
+      .then(({ data }) => setOpenItems(data || []))
+  }, [user.id])
 
   async function pick(e) {
     const files = Array.from(e.target.files || []).slice(0, MAX_IMAGES - images.length)
@@ -90,6 +99,21 @@ export default function FeedbackSheet({ onClose }) {
         <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
           {t('Teile uns Feedback, Ideen oder Verbesserungsvorschläge mit – oder melde, wenn etwas nicht funktioniert.')}
         </p>
+
+        {openItems.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>{t('Offene Anfragen')}</p>
+            {openItems.map(it => (
+              <div key={it.id} style={{ border: '1px solid var(--color-border)', borderRadius: 12, padding: '8px 10px', marginBottom: 6 }}>
+                <button onClick={() => setExpanded(expanded === it.id ? null : it.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: 'none', background: 'none', cursor: 'pointer', padding: 0, textAlign: 'left', color: 'var(--color-text)' }}>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(FEEDBACK_CATEGORIES.find(c => c.key === it.category)?.label || 'Feedback')}: {it.message}</span>
+                  <ChevronDown size={16} style={{ transform: expanded === it.id ? 'rotate(180deg)' : 'none' }} />
+                </button>
+                {expanded === it.id && <FeedbackThread feedbackId={it.id} />}
+              </div>
+            ))}
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {FEEDBACK_CATEGORIES.map(c => (

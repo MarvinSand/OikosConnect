@@ -23,5 +23,6 @@ export const NOTIFICATION_TYPE_META = {
   community_question: { icon: '❓', get label() { return tr('Fragen an deine Gemeinde') } },
   community_answer: { icon: '💬', get label() { return tr('Antworten auf deine Fragen') } },
   study_reminder: { icon: '📖', get label() { return tr('Bibelstudium-Erinnerung') } },
+  feedback_reply: { icon: '💬', get label() { return tr('Antworten auf dein Feedback') } },
   message: { icon: '💬', get label() { return tr('Direktnachrichten') } },
 }
