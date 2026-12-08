@@ -7,6 +7,7 @@ import { rememberReturnTo } from '../lib/returnTo'
 import { APP_STORE_URL, PLAY_STORE_URL } from '../lib/stores'
 import { isNativeApp } from '../lib/platform'
 import { nextOccurrenceRange, formatRecurrenceLabel, isRecurring } from '../lib/recurrence'
+import EventImageGallery from '../components/worldmap/EventImageGallery'
 import LinkifiedText from '../components/common/LinkifiedText'
 import { useT, getLang } from '../i18n'
 
@@ -85,7 +86,9 @@ export default function SharePreview({ kind }) {
               </p>
             )}
             {isEvent && Array.isArray(data.image_urls) && data.image_urls.length > 0 && (
-              <img src={data.image_urls[0]} alt="" style={{ width: '100%', borderRadius: 14, marginTop: 14, maxHeight: 260, objectFit: 'cover' }} />
+              <div style={{ marginTop: 14 }}>
+                <EventImageGallery urls={data.image_urls} C={{ bgSec: 'var(--color-bg-secondary)', accent: 'var(--color-accent)' }} />
+              </div>
             )}
             {isEvent && when && <div style={meta}><CalendarDays size={16} style={{ flexShrink: 0, marginTop: 2 }} /><span>{when}</span></div>}
             {isEvent && isRecurring(data) && formatRecurrenceLabel(data) && <div style={{ ...meta, color: 'var(--color-text-secondary)' }}><Repeat size={16} style={{ flexShrink: 0, marginTop: 2 }} /><span>{formatRecurrenceLabel(data)}</span></div>}
