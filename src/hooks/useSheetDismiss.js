@@ -25,7 +25,7 @@ export function useSheetDismiss(onClose, baseTransform = '') {
 
     function onStart(e) {
       if (e.touches.length !== 1) { s = null; return }
-      s = { y: e.touches[0].clientY, x: e.touches[0].clientX, time: Date.now(), active: false, dy: 0, top: scrollTopOf(e.target) }
+      s = { y: e.touches[0].clientY, x: e.touches[0].clientX, time: Date.now(), active: false, dy: 0, top: e.target.closest?.('[data-sheet-drag]') ? 0 : scrollTopOf(e.target) }
     }
     function onMove(e) {
       if (!s) return
