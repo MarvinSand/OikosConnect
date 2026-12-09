@@ -3,6 +3,8 @@ import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
+import BodyPortal from '../components/common/BodyPortal'
+import { useSheetDismiss } from '../hooks/useSheetDismiss'
 const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/ActivityChatInfoSheet'))
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -390,7 +392,56 @@ function useLongPress(callback, ms = 500) {
 }
 
 // ─── Message Bubble ───────────────────────────────────────────
-function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto }) {
+// ─── Absender-Profil (Tipp auf Name/Avatar im Community-Chat) ──
+function SenderProfileSheet({ profile, userId, onClose }) {
+  const { t } = useT()
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
+  const [busy, setBusy] = useState(false)
+  const name = profile?.full_name || profile?.username || tr('Geschwister')
+  const identityLabel = profile?.is_christian === false
+    ? t('Noch nicht Christ/in')
+    : profile?.gender === 'brother' ? t('Bruder in Christus')
+    : profile?.gender === 'sister' ? t('Schwester in Christus')
+    : t('Bruder/Schwester in Christus')
+
+  async function startChat() {
+    if (busy) return
+    setBusy(true)
+    const { data: convId, error } = await supabase.rpc('start_direct_chat', { other_user_id: userId })
+    setBusy(false)
+    if (error) { showToast(error.message?.includes('dm_restricted') ? t('Diese Person nimmt nur Nachrichten von Geschwistern an.') : t('Fehler beim Öffnen des Chats'), 'error'); return }
+    onClose(); navigate(`/chat/${convId}`)
+  }
+
+  return (
+    <BodyPortal>
+      <div onClick={onClose} className="fixed inset-0 bg-black/30 z-[70]" />
+      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 shadow-glass animate-[sheetSlideUp_0.25s_ease-out]" style={{ paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))' }}>
+        <div className="w-10 h-1.5 bg-warm-3 rounded-full mx-auto mb-5" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+          <Avatar name={name} size={60} isChristian={profile?.is_christian} avatarUrl={profile?.avatar_url} />
+          <div style={{ minWidth: 0 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name}</p>
+            {profile?.username && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '1px 0 0' }}>@{profile.username}</p>}
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '3px 0 0' }}>{identityLabel}</p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button onClick={startChat} disabled={busy} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: 'none', background: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+            {t('Nachricht senden')}
+          </button>
+          <button onClick={() => { onClose(); navigate(`/user/${userId}`) }} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+            {t('Profil anzeigen')}
+          </button>
+        </div>
+      </div>
+    </BodyPortal>
+  )
+}
+
+function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto, onOpenSender }) {
   const { t } = useT()
   const bubbleRef = useRef(null)
 
@@ -439,7 +490,11 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
     >
       {/* Sender name + avatar for community/activity chats (non-own) */}
       {isCommunity && !isOwn && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, margin: '0 0 2px 4px' }}>
+        <div
+          role="button"
+          onClick={(e) => { e.stopPropagation(); if (msg.sender_id) onOpenSender?.(msg) }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, margin: '0 0 2px 4px', cursor: 'pointer' }}
+        >
           <Avatar name={senderName} size={16} isChristian={msg.profiles?.is_christian} avatarUrl={msg.profiles?.avatar_url} />
           <p style={{
             fontFamily: 'Lora, serif',
@@ -1401,6 +1456,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
   // Long-press / right-click menu state
   const [menuMsg, setMenuMsg] = useState(null)
   const [reportMsg, setReportMsg] = useState(null)
+  const [senderMsg, setSenderMsg] = useState(null)
   const [menuRect, setMenuRect] = useState(null)
   const [replyTo, setReplyTo] = useState(null)
   const [forwardMsg, setForwardMsg] = useState(null)
@@ -1779,6 +1835,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
                 registerRef={registerRef}
                 photoUrl={photoUrl}
                 onViewPhoto={(m, url) => setViewerPhoto({ msg: m, url })}
+                onOpenSender={setSenderMsg}
               />
             </div>
           )
@@ -1920,6 +1977,10 @@ export default function ConversationView({ embedded = false, conversationId: pro
           onClose={() => setShowVerse(false)}
           onSend={att => setVerseDraft(att)}
         />
+      )}
+
+      {senderMsg && (
+        <SenderProfileSheet profile={senderMsg.profiles} userId={senderMsg.sender_id} onClose={() => setSenderMsg(null)} />
       )}
 
       {/* Long-press / context menu */}
