@@ -17,6 +17,7 @@ import { useT, tr } from '../i18n'
 // (inkl. AddressAutocomplete/Google-Maps-Loader) in Homes kritischen
 // Ladepfad – obwohl der Community-Tab erst nach einem Tap sichtbar wird.
 const HomeCommunityTab = lazy(() => import('../components/home/HomeCommunityTab'))
+const DiscoverTab = lazy(() => import('../components/discover/DiscoverTab'))
 
 // ─── Gruppengebet mit meistem Engagement (Top-Goal) ───────────
 function TopGroupGoal() {
@@ -65,12 +66,14 @@ function TopGroupGoal() {
 const HOME_TABS = [
   { key: 'aktuelles', get label() { return tr('Aktuelles') } },
   { key: 'community', get label() { return tr('Community') } },
+  { key: 'entdecke', get label() { return tr('Entdecke Jesus') } },
 ]
 
 export default function Home() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tab = searchParams.get('tab') === 'community' ? 'community' : 'aktuelles'
+  const tabParam = searchParams.get('tab')
+  const tab = HOME_TABS.some(t => t.key === tabParam) ? tabParam : 'aktuelles'
 
   function setTab(key) {
     const next = new URLSearchParams(searchParams)
@@ -80,7 +83,7 @@ export default function Home() {
   }
 
   const rootRef = useRef(null)
-  const tabIndex = tab === 'community' ? 1 : 0
+  const tabIndex = Math.max(0, HOME_TABS.findIndex(t => t.key === tab))
 
   return (
     <div ref={rootRef} className="h-full w-full flex flex-col bg-bg">
@@ -94,7 +97,7 @@ export default function Home() {
       {/* Wisch-Pager: Seiten folgen dem Finger, der Tab-Indikator wandert mit */}
       <div className="flex-1 min-h-0">
         <SwipePager
-          count={2}
+          count={HOME_TABS.length}
           index={tabIndex}
           onIndexChange={i => setTab(HOME_TABS[i].key)}
           syncRef={rootRef}
@@ -118,10 +121,16 @@ export default function Home() {
               {/* Gruppengebet mit meistem Engagement */}
               <TopGroupGoal />
             </div>
-          ) : (
+          ) : i === 1 ? (
             <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>
               <Suspense fallback={<div style={{ height: 200, borderRadius: 18, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}>
                 <HomeCommunityTab />
+              </Suspense>
+            </div>
+          ) : (
+            <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>
+              <Suspense fallback={<div style={{ height: 200, borderRadius: 18, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}>
+                <DiscoverTab />
               </Suspense>
             </div>
           )}

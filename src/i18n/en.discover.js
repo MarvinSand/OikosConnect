@@ -1,0 +1,90 @@
+// Englische Übersetzungen („Entdecke Jesus“, Home-Tab 3). Schlüssel = deutscher Originaltext.
+export default {
+  'Entdecke Jesus': 'Discover Jesus',
+  'Mehr als Sonntag': 'More than Sunday',
+  'Für alle, die Jesus kennenlernen und ehrliche Fragen stellen wollen.': 'For everyone who wants to get to know Jesus and ask honest questions.',
+  'Für alle, die im Glauben aufgewachsen sind und Jüngerschaft und Mission wirklich leben möchten.': 'For everyone who grew up in the faith and wants to truly live discipleship and mission.',
+  'Bald': 'Soon',
+  'Andere Wege': 'Other paths',
+  '{n} kurze Einheiten, jederzeit allein machbar. Ehrliche Antworten, ohne Druck.': '{n} short units, doable alone at any time. Honest answers, no pressure.',
+  'Dein Fortschritt': 'Your progress',
+  '{n} Min.': '{n} min',
+  'Wo stehst du gerade?': 'Where are you right now?',
+  'Such dir den Weg aus, der zu dir passt. Alles in deinem Tempo, ohne Termin und ohne Videocall.': 'Pick the path that fits you. All at your own pace, no appointments and no video call.',
+  'Deine Notizen und Antworten sind privat und nur für dich sichtbar.': 'Your notes and answers are private and only visible to you.',
+  'Einheit {n} von {m}': 'Unit {n} of {m}',
+  'Aus der Bibel': 'From the Bible',
+  'Tippe auf eine Stelle, um den Text zu lesen.': 'Tap a passage to read the text.',
+  'Eine ehrliche Antwort': 'An honest answer',
+  'Zum Nachdenken': 'Something to think about',
+  'Deine Gedanken (nur für dich sichtbar)': 'Your thoughts (only visible to you)',
+  'Ein Gebet (optional)': 'A prayer (optional)',
+  'Möchtest du Jesus folgen?': 'Do you want to follow Jesus?',
+  'Ja, ich möchte Jesus folgen': 'Yes, I want to follow Jesus',
+  'Ich möchte mit jemandem reden': 'I would like to talk to someone',
+  'Noch nicht, ich suche weiter': 'Not yet, I am still searching',
+  'Du musst nichts entscheiden. Bei „Ja“ oder „reden“ zeigen wir dir als Nächstes Communities und Geschwister in deiner Nähe.': 'You do not have to decide anything. If you choose “Yes” or “talk”, we will show you communities and siblings near you next.',
+  'Bitte wähle eine Antwort aus.': 'Please choose an answer.',
+  'Konnte nicht gespeichert werden. Bitte versuche es erneut.': 'Could not be saved. Please try again.',
+  'Einheit abgeschlossen 🎉': 'Unit completed 🎉',
+  'Gespeichert': 'Saved',
+  'Speichern': 'Save',
+  'Abschließen und weiter': 'Complete and continue',
+  'Abschließen': 'Complete',
+
+  // Einheit 1
+  'Gibt es Gott?': 'Is there a God?',
+  'Spuren, die auf einen Schöpfer hinweisen.': 'Traces that point to a Creator.',
+  'Viele fragen sich irgendwann: Ist da mehr als das, was ich sehe? Du musst das nicht sofort glauben. Schau dir einfach an, was die Bibel dazu sagt und ob es zu deiner Erfahrung passt.': 'Many people eventually ask: Is there more than what I see? You do not have to believe it right away. Just look at what the Bible says and whether it matches your experience.',
+  'Die Bibel beweist Gott nicht mit einer Formel, sie zeigt auf Spuren: Die Schönheit der Schöpfung, unser Gewissen und die Sehnsucht nach Sinn deuten über uns hinaus. Glaube bedeutet nicht, den Verstand abzugeben. Er ist eine Antwort auf diese Spuren und ein Vertrauen, das wachsen darf. Gott lädt dich ein, ehrlich zu suchen. Wer sucht, wird finden, sagt Jesus.': 'The Bible does not prove God with a formula, it points to traces: the beauty of creation, our conscience and the longing for meaning point beyond ourselves. Faith does not mean switching off your mind. It is a response to these traces and a trust that is allowed to grow. God invites you to search honestly. Whoever seeks will find, says Jesus.',
+  'Wann hast du zuletzt gedacht, dass es mehr geben muss als das, was du siehst? Was hat dich dahin gebracht?': 'When did you last think that there must be more than what you see? What led you there?',
+  'Gott, wenn es dich gibt, dann zeig dich mir. Ich möchte ehrlich suchen. Hilf mir, dich zu erkennen. Amen.': 'God, if you exist, show yourself to me. I want to search honestly. Help me to recognize you. Amen.',
+
+  // Einheit 2
+  'Wer ist Jesus?': 'Who is Jesus?',
+  'Mehr als ein Lehrer: Gott kommt zu uns.': 'More than a teacher: God comes to us.',
+  'Fast alle kennen den Namen Jesus. Aber wer war er wirklich? Ein guter Mensch, ein Prophet oder mehr? Das Johannesevangelium beginnt mit einer klaren Aussage.': 'Almost everyone knows the name Jesus. But who was he really? A good person, a prophet or more? The Gospel of John begins with a clear statement.',
+  'Johannes nennt Jesus „das Wort“. Er war von Anfang an bei Gott, er war Gott und wurde Mensch. Jesus hat nicht nur über Gott geredet, er hat ihn sichtbar gemacht. In ihm kommt Gott uns nahe, mit Liebe, Wahrheit und Vergebung. Deshalb ist er mehr als ein Vorbild: Er ist der, der uns zu Gott bringt.': 'John calls Jesus “the Word”. He was with God from the beginning, he was God and became human. Jesus did not just talk about God, he made him visible. In him God comes close to us, with love, truth and forgiveness. That is why he is more than a role model: he is the one who brings us to God.',
+  'Was hast du bisher über Jesus gehört oder gedacht? Was davon möchtest du genauer prüfen?': 'What have you heard or thought about Jesus so far? What would you like to examine more closely?',
+  'Jesus, ich möchte dich wirklich kennenlernen, nicht nur das, was andere über dich sagen. Zeig mir, wer du bist. Amen.': 'Jesus, I really want to get to know you, not just what others say about you. Show me who you are. Amen.',
+
+  // Einheit 3
+  'Warum lässt Gott Leid zu?': 'Why does God allow suffering?',
+  'Eine ehrliche Antwort auf die schwerste Frage.': 'An honest answer to the hardest question.',
+  'Krankheit, Krieg, Verlust: Diese Frage ist berechtigt, und niemand muss sie kleinreden. Die Bibel weicht ihr nicht aus.': 'Illness, war, loss: this question is legitimate, and nobody has to downplay it. The Bible does not dodge it.',
+  'Die Bibel sagt: Die Welt ist nicht, wie Gott sie gewollt hat. Leid gehört zu einer Welt, in der Menschen sich von Gott abgewendet haben. Eine vollständige Erklärung für jedes Leid gibt es nicht. Aber Gott bleibt nicht fern: In Jesus hat er selbst gelitten und ist mitten im Schmerz bei uns. Er verspricht, dass das Leid nicht das letzte Wort hat. Du darfst ihm deine Wut und deine Fragen ehrlich sagen.': 'The Bible says: the world is not as God intended it. Suffering belongs to a world in which people have turned away from God. There is no complete explanation for every suffering. But God does not stay distant: in Jesus he himself suffered and is with us in the midst of pain. He promises that suffering does not have the last word. You may honestly tell him your anger and your questions.',
+  'Welches Leid beschäftigt dich oder jemanden, der dir wichtig ist? Was würdest du Gott gern dazu sagen?': 'What suffering is on your mind, or on the mind of someone important to you? What would you like to say to God about it?',
+  'Gott, ich verstehe vieles nicht und bin manchmal wütend oder traurig. Ich bringe dir meinen Schmerz. Sei bei mir. Amen.': 'God, I do not understand a lot and sometimes I am angry or sad. I bring you my pain. Be with me. Amen.',
+
+  // Einheit 4
+  'Ist die Bibel verlässlich?': 'Is the Bible reliable?',
+  'Wie die Bibel entstanden ist und warum man ihr vertrauen kann.': 'How the Bible came about and why you can trust it.',
+  'Die Bibel ist alt. Kann man sich auf sie verlassen? Eine faire Frage, und du darfst sie prüfen.': 'The Bible is old. Can you rely on it? A fair question, and you are welcome to test it.',
+  'Die Bibel besteht aus 66 Schriften von vielen Autoren über rund 1500 Jahre. Von den Evangelien gibt es außergewöhnlich viele frühe Abschriften, mehr als von jedem anderen antiken Text. Sie wurde sorgfältig weitergegeben. Christen glauben, dass Gott durch Menschen gesprochen hat. Der beste Test ist: Lies selbst, zum Beispiel das Johannesevangelium, und beobachte, was mit dir passiert.': 'The Bible consists of 66 writings by many authors over about 1,500 years. There are an exceptionally large number of early copies of the Gospels, more than of any other ancient text. It was passed on carefully. Christians believe that God spoke through people. The best test is: read it yourself, for example the Gospel of John, and observe what happens to you.',
+  'Was hält dich bisher davon ab, in der Bibel zu lesen? Was wäre ein kleiner erster Schritt?': 'What has kept you from reading the Bible so far? What would be a small first step?',
+  'Gott, wenn die Bibel wirklich dein Wort ist, dann sprich durch sie zu mir. Öffne mir Herz und Verstand. Amen.': 'God, if the Bible is truly your word, then speak to me through it. Open my heart and mind. Amen.',
+
+  // Einheit 5
+  'Was bringt mir der Glaube im Alltag?': 'What does faith do for me in everyday life?',
+  'Leben in Fülle: was sich verändern kann.': 'Life to the full: what can change.',
+  'Glaube soll nicht nur Sonntagssache sein. Was verändert es konkret, mit Jesus zu leben?': 'Faith should not be just a Sunday thing. What concretely changes when you live with Jesus?',
+  'Jesus verspricht „Leben in Fülle“. Das heißt nicht, dass nichts Schweres mehr passiert. Es heißt: Du bist nicht allein, du bekommst Frieden, Hoffnung und eine Richtung. Du darfst mit Gott reden wie mit einem Vater, du gehörst zu einer Familie, und dein Leben hat einen Sinn über dich selbst hinaus.': 'Jesus promises “life to the full”. That does not mean nothing difficult happens anymore. It means: you are not alone, you receive peace, hope and direction. You may talk to God like a father, you belong to a family, and your life has a purpose beyond yourself.',
+  'Wo in deinem Alltag wünschst du dir mehr Frieden, Halt oder Richtung?': 'Where in your everyday life do you wish for more peace, support or direction?',
+  'Jesus, ich wünsche mir ein Leben, das trägt. Zeig mir, wie es aussieht, mit dir zu leben, ganz praktisch in meinem Alltag. Amen.': 'Jesus, I wish for a life that holds. Show me what it looks like to live with you, very practically in my everyday life. Amen.',
+
+  // Einheit 6
+  'Vergebung und Neuanfang': 'Forgiveness and a fresh start',
+  'Schuld loswerden und neu beginnen.': 'Letting go of guilt and starting anew.',
+  'Jeder hat Dinge getan, auf die er nicht stolz ist. Was passiert mit Schuld? Und kann man wirklich neu anfangen?': 'Everyone has done things they are not proud of. What happens to guilt? And can you really start over?',
+  'Die gute Nachricht: Jesus ist am Kreuz für unsere Schuld gestorben und auferstanden. Wer sie ehrlich vor Gott bringt, bekommt Vergebung, nicht weil er sie verdient, sondern aus Gnade. Das ist ein echter Neuanfang. Du musst nicht erst besser werden, du darfst so kommen, wie du bist.': 'The good news: Jesus died on the cross for our guilt and rose again. Whoever brings it honestly before God receives forgiveness, not because they deserve it, but by grace. That is a real fresh start. You do not have to become better first, you may come as you are.',
+  'Was möchtest du loswerden oder hinter dir lassen? Was würde sich ändern, wenn es vergeben wäre?': 'What would you like to get rid of or leave behind? What would change if it were forgiven?',
+  'Gott, ich bringe dir, was mich belastet. Bitte vergib mir und schenke mir einen Neuanfang. Danke, dass du das möglich gemacht hast. Amen.': 'God, I bring you what weighs on me. Please forgive me and give me a fresh start. Thank you for making this possible. Amen.',
+
+  // Einheit 7
+  'Wie fange ich an?': 'How do I get started?',
+  'Dein nächster Schritt mit Jesus.': 'Your next step with Jesus.',
+  'Du hast sechs Fragen angeschaut. Jetzt geht es um die Frage, die nur du beantworten kannst: Möchtest du Jesus folgen?': 'You have looked at six questions. Now it is about the question only you can answer: Do you want to follow Jesus?',
+  'Christ wird man nicht durch Leistung, sondern durch Vertrauen: Du glaubst, dass Jesus für dich gestorben und auferstanden ist, und du gibst ihm dein Leben. Dazu brauchst du keine perfekten Worte, ein ehrliches Gebet reicht. Danach beginnt der Weg: in der Bibel lesen, beten und Gemeinschaft mit anderen Christen haben. Du musst ihn nicht allein gehen.': 'You do not become a Christian through performance but through trust: you believe that Jesus died and rose again for you, and you give him your life. You do not need perfect words, an honest prayer is enough. After that the journey begins: reading the Bible, praying and having fellowship with other Christians. You do not have to walk it alone.',
+  'Wo stehst du gerade mit Jesus? Was ist dein nächster Schritt?': 'Where are you with Jesus right now? What is your next step?',
+  'Jesus, ich glaube, dass du für mich gestorben und auferstanden bist. Ich möchte dir folgen. Vergib mir, komm in mein Leben und führe mich. Amen.': 'Jesus, I believe that you died and rose again for me. I want to follow you. Forgive me, come into my life and lead me. Amen.',
+}
