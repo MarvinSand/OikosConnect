@@ -12,6 +12,8 @@ import { communityLink } from '../lib/qrLinks'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import MemberAvatarStack from '../components/community/MemberAvatarStack'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
+import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow } from '../components/bible/StudyScheduleEditor'
+import { nextOccurrenceRange, formatRecurrenceLabel } from '../lib/recurrence'
 import MembersSheet from '../components/community/MembersSheet'
 import { communityCover, getInitials as getCommunityInitials } from '../lib/communityTheme'
 import { useAuth } from '../hooks/useAuth'
@@ -349,12 +351,14 @@ function CreateAnnouncementSheet({ onClose, onSubmit, canPin = false }) {
 function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }) {
   const { t } = useT()
   const [showModeration, setShowModeration] = useState(false)
-  const date = new Date(event.starts_at)
+  const occ = event.recurrence_freq ? nextOccurrenceRange(event) : null
+  const date = occ?.start || new Date(event.starts_at)
+  const recurLabel = formatRecurrenceLabel(event)
   const dayNum = date.getDate()
   const monthStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { month: 'short' })
   const weekdayStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { weekday: 'long' })
   const timeStr = date.toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' })
-  const isPast = date < new Date()
+  const isPast = event.recurrence_freq ? !occ : date < new Date()
   const isOwn = event.created_by === currentUserId
 
   const rsvpOptions = [
@@ -378,6 +382,9 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
           <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.title}</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
             <Clock size={11} />{' '}{t('{weekdayStr}, {timeStr} Uhr', { weekdayStr, timeStr })}</p>
+          {recurLabel && (
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', margin: '0 0 3px', fontWeight: 600 }}>🔁 {recurLabel}</p>
+          )}
           {event.location && (
             <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
               <MapPin size={11} /> {event.location}
@@ -439,35 +446,35 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
 function CreateEventForm({ onClose, onSubmit }) {
   const { t } = useT()
   const [title, setTitle] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
+  const [sched, setSched] = useState(() => ({ ...emptySchedule(), recurrence_freq: null, recurrence_weekdays: [] }))
+  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
   const { showToast } = useToast()
 
   async function handleSubmit() {
-    if (!title.trim() || !date || !time) return
+    if (!title.trim() || scheduleInvalid(sched)) return
     setSaving(true)
-    const starts_at = new Date(`${date}T${time}`).toISOString()
-    const { error } = await onSubmit({ title: title.trim(), starts_at, location: location.trim() || null, description: description.trim() || null })
+    const { error } = await onSubmit({ title: title.trim(), ...scheduleToRow(sched), location: location.trim() || null, description: description.trim() || null })
     if (!error) { showToast(t('Termin erstellt ✓')); onClose() }
     else showToast(t('Fehler beim Erstellen'), 'error')
     setSaving(false)
   }
 
-  const canSubmit = title.trim() && date && time
+  const canSubmit = title.trim() && !scheduleInvalid(sched)
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
-      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.25s ease-out' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
-        <h3 style={sheetTitle}>{t('Termin erstellen')}</h3>
+      <div ref={sheetRef} style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px calc(48px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.25s ease-out' }}>
+        <div data-sheet-drag style={{ touchAction: 'none', margin: '-16px -20px 0', padding: '16px 20px 0' }}>
+          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
+          <h3 style={sheetTitle}>{t('Termin erstellen')}</h3>
+        </div>
         <label style={lbl}>{t('Titel *')}</label>
         <input autoFocus type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('z.B. Hauskreis')} style={inp} />
-        <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-          <div style={{ flex: 1 }}><label style={lbl}>{t('Datum *')}</label><input type="date" value={date} onChange={e => setDate(e.target.value)} style={inp} /></div>
-          <div style={{ flex: 1 }}><label style={lbl}>{t('Uhrzeit *')}</label><input type="time" value={time} onChange={e => setTime(e.target.value)} style={inp} /></div>
+        <div style={{ marginTop: 12 }}>
+          <StudyScheduleEditor value={sched} onChange={setSched} />
         </div>
         <label style={{ ...lbl, marginTop: 12 }}>{t('Ort')}</label>
         <input type="text" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('z.B. Gemeindehaus')} style={inp} />
@@ -1225,8 +1232,10 @@ export default function CommunityDetail() {
   const [showShareQr, setShowShareQr] = useState(false)
   const [requestSent, setRequestSent] = useState(false)
   
-  const upcomingEvents = events.filter(e => new Date(e.starts_at) >= new Date())
-  const pastEvents = events.filter(e => new Date(e.starts_at) < new Date())
+  const evNext = e => e.recurrence_freq ? (nextOccurrenceRange(e)?.start || null) : new Date(e.starts_at)
+  const upcomingEvents = events.filter(e => { const d = evNext(e); return !!d && (!!e.recurrence_freq || d >= new Date()) })
+    .sort((a, b) => evNext(a) - evNext(b))
+  const pastEvents = events.filter(e => !upcomingEvents.includes(e))
 
   async function handleRoleChange(userId, role) {
     try {
