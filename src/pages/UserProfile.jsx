@@ -17,6 +17,7 @@ import { useT, tr, getLang } from '../i18n'
 import { NOTIFICATION_PREF_FIELDS } from '../lib/notificationPrefFields'
 import { Avatar, MapsTab, PostsTab, RepostsTab, PrayersTab } from '../components/profile/ProfileTabs'
 import BodyPortal from '../components/common/BodyPortal'
+import MutualAvatars from '../components/common/MutualAvatars'
 import ProfileListOverlay from '../components/feed/ProfileListOverlay'
 
 // Für alle eingeloggten Nutzer lesbare Profilspalten (private Felder wie
@@ -210,6 +211,17 @@ export default function UserProfile() {
   // useFriendships – sonst blieb der Button z. B. nach „Anfrage gesendet" auf
   // „Anfragen" stehen und ein zweiter Tap schickte die Anfrage erneut.
   const [friendActed, setFriendActed] = useState(false)
+  // Gemeinsame Geschwister (RPC, da friendships-RLS nur eigene Zeilen zeigt)
+  const [mutual, setMutual] = useState([])
+  useEffect(() => {
+    setMutual([])
+    if (!targetId || targetId === user?.id) return
+    let cancelled = false
+    supabase.rpc('get_mutual_connections', { p_user: targetId }).then(({ data, error }) => {
+      if (!cancelled && !error && data) setMutual(data)
+    })
+    return () => { cancelled = true }
+  }, [targetId, user?.id])
   useEffect(() => { setFriendActed(false) }, [targetId])
 
   async function handleFriendAction() {
@@ -462,6 +474,15 @@ export default function UserProfile() {
           <p style={{ marginTop: 1, fontSize: 14, color: 'var(--color-text-secondary)' }}>
             @{profile.username}
           </p>
+        )}
+        {mutual.length > 0 && (
+          <button
+            type="button"
+            onClick={() => navigate(`/user/${targetId}/connections?mutual=1`)}
+            style={{ marginTop: 6, border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'block' }}
+          >
+            <MutualAvatars people={mutual} count={mutual.length} size={22} max={3} />
+          </button>
         )}
 
         {/* Location + Church */}

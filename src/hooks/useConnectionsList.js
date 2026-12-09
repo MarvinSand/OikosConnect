@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
  * Loads the list of accepted-friendship counterparts for a user, sorted
  * alphabetically by name. Supports a local search filter (no extra API call).
  */
-export function useConnectionsList(profileUserId) {
+export function useConnectionsList(profileUserId, { mutual = false } = {}) {
   const [connections, setConnections] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -13,7 +13,7 @@ export function useConnectionsList(profileUserId) {
   useEffect(() => {
     if (!profileUserId) return
     load()
-  }, [profileUserId])
+  }, [profileUserId, mutual])
 
   async function load() {
     setLoading(true)
@@ -21,8 +21,9 @@ export function useConnectionsList(profileUserId) {
     // Primary path: SECURITY-DEFINER RPC returns ALL accepted connections of
     // the target user (bypasses the friendships RLS that only exposes rows the
     // current user is part of – see supabase/phase34_user_connections.sql).
-    const { data: rpcProfiles, error: rpcError } = await supabase
-      .rpc('get_user_connections', { target_id: profileUserId })
+    const { data: rpcProfiles, error: rpcError } = mutual
+      ? await supabase.rpc('get_mutual_connections', { p_user: profileUserId })
+      : await supabase.rpc('get_user_connections', { target_id: profileUserId })
 
     let profiles = rpcProfiles
     if (rpcError) {
