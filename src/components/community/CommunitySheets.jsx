@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useCommunities } from '../../hooks/useCommunities'
 import { useToast } from '../../context/ToastContext'
 import BodyPortal from '../common/BodyPortal'
+import { useSheetDismiss } from '../../hooks/useSheetDismiss'
 import { useT } from '../../i18n'
 const AddressAutocomplete = lazy(() => import('../common/AddressAutocomplete'))
 
@@ -112,6 +113,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
   const [meetingInfo, setMeetingInfo] = useState('')
   const [saving, setSaving] = useState(false)
   const isGemeinde = communityType === 'gemeinde'
+  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
 
   async function handleCreate() {
     if (!name.trim()) return
@@ -144,7 +146,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
   return (
     <BodyPortal>
       <div onClick={onClose} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 transition-opacity" style={layer ? { zIndex: layer } : undefined} />
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))', ...(layer ? { zIndex: layer + 1 } : {}) }}>
+      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))', ...(layer ? { zIndex: layer + 1 } : {}) }}>
         <div style={sheetHandle} />
         <h3 style={sheetTitleStyle}>{isGemeinde ? t('Gemeinde erstellen') : t('Community erstellen')}</h3>
 
