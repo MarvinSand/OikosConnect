@@ -20,6 +20,16 @@ export function useCommunityLinks(communityId) {
     if (!error) await load()
     return { error }
   }
+  const invite = async (parentId, childId) => {
+    const { error } = await supabase.rpc('invite_community_link', { p_parent: parentId, p_child: childId })
+    if (!error) await load()
+    return { error }
+  }
+  const addSub = async (parentId, childId) => {
+    const { error } = await supabase.rpc('add_subcommunity', { p_parent: parentId, p_child: childId })
+    if (!error) await load()
+    return { error }
+  }
   const decide = async (linkId, approve, mergeMembers = false) => {
     const { error } = await supabase.rpc('decide_community_link', { p_id: linkId, p_approve: approve, p_merge_members: mergeMembers })
     if (!error) await load()
@@ -31,5 +41,5 @@ export function useCommunityLinks(communityId) {
     return { error }
   }
 
-  return { ...data, loading, reload: load, request, decide, remove }
+  return { ...data, loading, reload: load, request, invite, addSub, decide, remove }
 }

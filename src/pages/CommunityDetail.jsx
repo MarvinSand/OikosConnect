@@ -1351,7 +1351,7 @@ export default function CommunityDetail() {
     { key: 'events', label: t('Events'), icon: CalendarDays },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
-    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && links.pending.length > 0)) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network }] : []),
+    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network }] : []),
     ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle }] : []),
     ...(isAdmin ? [{ key: 'reports', label: t('Meldungen'), icon: Shield }] : []),
   ]

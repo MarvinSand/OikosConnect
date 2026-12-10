@@ -26,7 +26,10 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
   const { showToast } = useToast()
   const [merge, setMerge] = useState({})
   const [busy, setBusy] = useState(null)
-  const { parent, children, pending, decide } = links
+  const { parent, children, pending, decide, remove } = links
+  const incoming = parent && parent.status === 'pending' && parent.direction === 'invite' ? parent : null
+  const requests = pending.filter(p => p.direction !== 'invite')
+  const invites = pending.filter(p => p.direction === 'invite')
 
   async function handle(p, approve) {
     setBusy(p.link_id)
@@ -50,11 +53,49 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
         </section>
       )}
 
-      {canDecide && pending.length > 0 && (
+      {incoming && (
+        <section>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Einladung')}</p>
+          <div style={{ ...card, flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Avatar c={incoming} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{incoming.name}</div>
+                <div style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('lädt euch ein, als Untergruppe beizutreten')}</div>
+              </div>
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text)' }}>
+              <input type="checkbox" checked={!!merge[incoming.link_id]} onChange={e => setMerge(m => ({ ...m, [incoming.link_id]: e.target.checked }))} />
+              {t('Alle unsere Mitglieder in die obere Community übernehmen')}
+            </label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, true)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>{t('Annehmen')}</button>
+              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, false)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>{t('Ablehnen')}</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {canDecide && invites.length > 0 && (
+        <section>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Offene Einladungen')}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {invites.map(p => (
+              <div key={p.link_id} style={card}>
+                <Avatar c={p} />
+                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</span>
+                <button onClick={() => remove(p.link_id)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Zurückziehen')}</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {canDecide && requests.length > 0 && (
         <section>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Anfragen')}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {pending.map(p => (
+            {requests.map(p => (
               <div key={p.link_id} style={{ ...card, flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <Avatar c={p} />
