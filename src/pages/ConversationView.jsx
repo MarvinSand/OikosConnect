@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Video } from 'lucide-react'
+import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import BodyPortal from '../components/common/BodyPortal'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
@@ -10,8 +10,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useChat } from '../hooks/useChat'
 import MediaPlayer from '../components/common/MediaPlayer'
-import MediaRecorderSheet from '../components/common/MediaRecorderSheet'
-import { mediaUrl } from '../lib/media'
+import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
+import { mediaUrl, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang } from '../i18n'
@@ -1197,7 +1197,7 @@ function EmojiPicker({ onSelect }) {
 }
 
 // ─── Input Bar ────────────────────────────────────────────────
-function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpenMedia, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
+export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onSendVoice, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
   const { t } = useT()
   const [text, setText] = useState(initialText)
   const [showAttach, setShowAttach] = useState(false)
@@ -1245,6 +1245,56 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
 
   const hasContent = !!text.trim() || !!verseDraft
 
+  // ── Sprachnachricht: gedrückt halten, nach oben wischen = sperren, nach links = abbrechen ──
+  const voice = useVoiceRecorder()
+  const [locked, setLocked] = useState(false)
+  const [drag, setDrag] = useState({ dx: 0, dy: 0 })
+  const [hint, setHint] = useState(false)
+  const gestureRef = useRef({ active: false, started: false, x: 0, y: 0, timer: null, locked: false })
+
+  function sendVoice(r) {
+    if (r && r.duration >= 1) onSendVoice?.(r.blob, Math.max(1, Math.round(r.duration)))
+  }
+  function micDown(e) {
+    if (hasContent) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const g = gestureRef.current
+    g.active = true; g.started = false; g.locked = false; g.x = e.clientX; g.y = e.clientY
+    setDrag({ dx: 0, dy: 0 })
+    g.timer = setTimeout(async () => {
+      const ok = await voice.start()
+      if (!ok) { g.active = false; return }
+      g.started = true
+      if (!g.active) { sendVoice(await voice.finish()) } // schon losgelassen
+    }, 220)
+  }
+  function micMove(e) {
+    const g = gestureRef.current
+    if (!g.active || !g.started || g.locked) return
+    const dx = g.x - e.clientX, dy = g.y - e.clientY
+    setDrag({ dx: Math.max(0, dx), dy: Math.max(0, dy) })
+    if (dy > 70) { g.locked = true; setLocked(true); setDrag({ dx: 0, dy: 0 }) }
+    else if (dx > 110) { g.active = false; setDrag({ dx: 0, dy: 0 }); voice.cancel() }
+  }
+  async function micUp() {
+    const g = gestureRef.current
+    clearTimeout(g.timer)
+    if (!g.active) return
+    g.active = false
+    setDrag({ dx: 0, dy: 0 })
+    if (!g.started) { setHint(true); setTimeout(() => setHint(false), 1800); return } // kurzer Tipp
+    if (g.locked) return // Aufnahme läuft weiter
+    sendVoice(await voice.finish())
+  }
+  function cancelVoice() { voice.cancel(); setLocked(false) }
+  async function sendLocked() {
+    if (voice.state === 'review') { const r = voice.takeResult(); sendVoice(r && { blob: r.blob, duration: r.duration }) }
+    else sendVoice(await voice.finish())
+    setLocked(false)
+  }
+  const recording = voice.state !== 'idle'
+
   function handleTextareaClick(e) {
     cursorPosRef.current = e.target.selectionStart
   }
@@ -1266,12 +1316,11 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
 
       {/* Attachment menu */}
       {showAttach && (
-        <div style={{ padding: '12px 14px 4px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+        <div style={{ padding: '12px 14px 4px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
           {[
             [HandHeart, t('Gebet'), onOpenPrayer, '#8E6CEF'],
             [BookOpen, t('Bibelvers'), onOpenVerse, '#2E9E6B'],
-            [Camera, t('Foto'), onOpenPhotoPicker, '#E5484D'],
-            [Video, t('Audio/Video'), onOpenMedia, '#3E8EDE'],
+            [Paperclip, t('Datei'), onOpenPhotoPicker, '#3E8EDE'],
           ].map(([Icon, label, fn, color]) => (
             <button key={label} onClick={() => { setShowAttach(false); fn?.() }}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '4px 0', border: 'none', background: 'transparent', cursor: 'pointer' }}>
@@ -1287,7 +1336,7 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
       {/* Emoji picker */}
       {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, padding: '10px 12px calc(10px)' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 6, padding: '10px 12px' }}>
         {/* Plus button */}
         <button
           onClick={() => { setShowAttach(v => !v); setShowEmoji(false) }}
@@ -1346,19 +1395,67 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
           </button>
         )}
 
-        {/* Senden / Mikrofon */}
+        {/* Senden / Mikrofon (gedrückt halten) */}
         <button
-          onClick={hasContent ? handleSend : () => onOpenMedia?.()}
-          aria-label={hasContent ? t('Senden') : t('Sprachnachricht')}
+          onClick={hasContent ? handleSend : undefined}
+          onPointerDown={hasContent ? undefined : micDown}
+          onPointerMove={hasContent ? undefined : micMove}
+          onPointerUp={hasContent ? undefined : micUp}
+          onPointerCancel={hasContent ? undefined : micUp}
+          onContextMenu={e => e.preventDefault()}
+          aria-label={hasContent ? t('Senden') : t('Sprachnachricht (gedrückt halten)')}
           style={{
-            width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0,
-            backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer',
+            width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0, touchAction: 'none',
+            backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.25)', transition: 'transform .15s ease',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+            transform: recording && !locked ? `translate(${-drag.dx * 0.5}px, ${-Math.min(drag.dy, 70)}px) scale(1.5)` : 'none',
+            transition: recording && !locked ? 'none' : 'transform .15s ease',
+            zIndex: 2, position: 'relative',
+            ...((locked || voice.state === 'review') ? { opacity: 0, pointerEvents: 'none' } : {}),
           }}
         >
           {hasContent ? <SendHorizontal size={20} /> : <Mic size={21} />}
         </button>
+
+        {hint && (
+          <div style={{ position: 'absolute', right: 12, bottom: 'calc(100% + 6px)', padding: '6px 10px', borderRadius: 10, backgroundColor: 'var(--color-text)', color: 'var(--color-bg)', fontSize: 12 }}>
+            {t('Gedrückt halten zum Aufnehmen')}
+          </div>
+        )}
+
+        {/* Aufnahme-Leiste ersetzt Eingabefeld, solange aufgenommen wird */}
+        {recording && (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'var(--color-bg)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', zIndex: 1 }}>
+            {(locked || voice.state === 'review') && (
+              <button onClick={cancelVoice} aria-label={t('Verwerfen')} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><TrashIcon size={22} /></button>
+            )}
+            {voice.state === 'review' && voice.result ? (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <MediaPlayer src={voice.result.url} kind="audio" duration={Math.round(voice.result.duration)} maxWidth={400} />
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#E5484D', animation: 'pulse 1s ease-in-out infinite', flexShrink: 0 }} />
+                <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text)' }}>{fmtDuration(voice.secs)}</span>
+                {!locked && (
+                  <span style={{ flex: 1, textAlign: 'center', fontSize: 12.5, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: Math.max(0.3, 1 - drag.dx / 80) }}>
+                    <ChevronLeft size={14} />{t('Zum Abbrechen wischen')}
+                  </span>
+                )}
+              </div>
+            )}
+            {locked && voice.state === 'recording' && (
+              <button onClick={() => voice.finishToReview()} aria-label={t('Pause')} style={{ width: 40, height: 40, borderRadius: '50%', border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pause size={20} fill="#E5484D" /></button>
+            )}
+            {(locked || voice.state === 'review') && (
+              <button onClick={sendLocked} aria-label={t('Senden')} style={{ width: 42, height: 42, borderRadius: '50%', border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SendHorizontal size={20} /></button>
+            )}
+            {!locked && voice.state === 'recording' && (
+              <div style={{ width: 42, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'var(--color-text-muted)', opacity: drag.dy > 0 ? 1 : 0.7 }}><Lock size={14} /></div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -1423,21 +1520,28 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const [photoViewOnce, setPhotoViewOnce] = useState(true) // standardmäßig: einmal ansehen
   const [photoSending, setPhotoSending] = useState(false)
   const photoInputRef = useRef(null)
-  const [showMedia, setShowMedia] = useState(false)
-  const [mediaSending, setMediaSending] = useState(false)
 
-  async function handleMediaDone({ blob, kind, duration }) {
-    setMediaSending(true)
-    const res = await sendMedia(blob, kind, duration)
-    setMediaSending(false)
+  async function handleSendVoice(blob, duration) {
+    const res = await sendMedia(blob, 'audio', duration)
     if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
-    else setShowMedia(false)
+  }
+
+  // Video aus „Datei“: max. 1 Min., wird bei Bedarf auf 720p komprimiert
+  async function sendVideoFile(file) {
+    showToast(t('Video wird vorbereitet …'))
+    const d = await probeDuration(file, 'video')
+    if (d && d > MAX_VIDEO_SEC + 0.5) { showToast(t('Das Video ist länger als 1 Minute.'), 'error'); return }
+    const out = await compressVideoFile(file, d || MAX_VIDEO_SEC)
+    if (!out) { showToast(t('Das Video ist zu groß. Bitte ein kürzeres wählen.'), 'error'); return }
+    const res = await sendMedia(out, 'video', Math.max(1, Math.round(Math.min(d || 1, MAX_VIDEO_SEC))))
+    if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
   }
 
   function handlePhotoPick(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    if (file.type?.startsWith('video/')) { sendVideoFile(file); return }
     setPhotoViewOnce(true)
     setPhotoDraft({ file, url: URL.createObjectURL(file) })
   }
@@ -1852,7 +1956,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
         verseDraft={verseDraft}
         onRemoveVerse={() => setVerseDraft(null)}
         onOpenPhotoPicker={() => photoInputRef.current?.click()}
-        onOpenMedia={() => setShowMedia(true)}
+        onSendVoice={handleSendVoice}
         replyTo={replyTo}
         onCancelReply={() => setReplyTo(null)}
         initialText={quoteTextRef.current}
@@ -1864,12 +1968,11 @@ export default function ConversationView({ embedded = false, conversationId: pro
       <input
         ref={photoInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         onChange={handlePhotoPick}
         style={{ display: 'none' }}
       />
 
-      {showMedia && <MediaRecorderSheet onClose={() => setShowMedia(false)} onDone={handleMediaDone} busy={mediaSending} />}
 
       {photoDraft && (
         <div
