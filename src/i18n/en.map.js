@@ -453,6 +453,7 @@ export default {
   "Standort jetzt festlegen": "Set location now",
   "Diese Person ist auf der Weltkarte nicht sichtbar": "This person isn't visible on the world map",
   "Auf der Weltkarte anzeigen": "Show on world map",
+  "Sichtbarkeit auf der Weltkarte einstellen": "Set world map visibility",
   "Diese Gemeinde ist auf der Karte nicht sichtbar": "This church isn't visible on the map",
   "Die Karte konnte nicht geladen werden.": "The map couldn't be loaded.",
   "Standort-Einstellungen": "Location settings",

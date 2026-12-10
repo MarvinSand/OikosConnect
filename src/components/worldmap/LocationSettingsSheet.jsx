@@ -109,6 +109,8 @@ export default function LocationSettingsSheet({ myProfile, updateLocationSetting
       address_district: loc.district || null,
       city: loc.city || loc.shortName || null,
       country: loc.country || null,
+      // Ort gesetzt = auf der Weltkarte; wer das nicht will, schaltet es unten aus
+      show_on_world_map: true,
     })
     setSavingAddr(false)
     // Land/Bundesland der neuen Adresse → automatische Regions-Gruppen
