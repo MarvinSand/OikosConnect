@@ -11,6 +11,7 @@ export default {
   'Auf der Weltkarte sichtbar ✓': 'Visible on the world map ✓',
   'Nicht mehr auf der Weltkarte': 'No longer on the world map',
   'Standort aktualisiert ✓': 'Location updated ✓',
+  'Standort aktualisiert – auch auf der Weltkarte sichtbar ✓': 'Location updated – now visible on the world map ✓',
   'Profilbild aktualisiert ✓': 'Profile picture updated ✓',
   'Fehler beim Hochladen': 'Error while uploading',
   'Bestätigungs-E-Mail gesendet ✓': 'Confirmation email sent ✓',

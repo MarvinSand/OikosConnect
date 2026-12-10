@@ -686,6 +686,9 @@ export default function WorldMapView({ onNavigateToProfile }) {
     if (target) {
       focusOn(target.latitude, target.longitude)
       setSelectedUser(target)
+    } else if (focusId === myProfile?.id && myProfile?.latitude != null && myProfile?.longitude != null) {
+      // Eigener Ort aus dem eigenen Profil: auf den eigenen Standort zentrieren
+      focusOn(myProfile.latitude, myProfile.longitude)
     } else {
       showToast(t('Diese Person ist auf der Weltkarte nicht sichtbar'))
     }
