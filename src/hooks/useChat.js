@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { uploadMedia } from '../lib/media'
 import { compressImage } from '../lib/image'
 import { useAuth } from './useAuth'
 
 const PAGE_SIZE = 50
-const MSG_SELECT = 'id, conversation_id, sender_id, type, text, bible_verse_reference, bible_verse_text, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, personal_prayer_request_id, prayer_request_id, is_deleted, created_at, reply_to_id, forwarded_from_id, is_pinned, pinned_at, image_path, is_view_once, viewed_at, join_request_id'
+const MSG_SELECT = 'id, conversation_id, sender_id, type, text, bible_verse_reference, bible_verse_text, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, personal_prayer_request_id, prayer_request_id, is_deleted, created_at, reply_to_id, forwarded_from_id, is_pinned, pinned_at, image_path, is_view_once, viewed_at, join_request_id, media_path, media_duration'
 
 async function attachProfiles(messages) {
   if (!messages || messages.length === 0) return messages
@@ -388,6 +389,24 @@ export function useChat(conversationId) {
     return { error }
   }
 
+  // ── Audio-/Videonachricht senden (Audio ≤ 3 Min., Video ≤ 1 Min.) ──
+  async function sendMedia(blob, kind, duration) {
+    if (!blob || !user || !conversationId) return { error: new Error('missing') }
+    let up
+    try { up = await uploadMedia(blob, user.id, conversationId, kind) } catch (e) { return { error: e } }
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({ conversation_id: conversationId, sender_id: user.id, type: kind, media_path: up.path, media_duration: duration })
+      .select(MSG_SELECT)
+      .single()
+    if (!error && data) {
+      setMessages(prev => prev.find(m => m.id === data.id) ? prev : [...prev, { ...data, profiles: null, reactions: [] }])
+    } else if (error) {
+      try { await supabase.storage.from('media').remove([up.path]) } catch {}
+    }
+    return { error }
+  }
+
   // Öffentliche URL eines Chat-Fotos
   function photoUrl(path) {
     if (!path) return null
@@ -422,6 +441,8 @@ export function useChat(conversationId) {
       bible_chapter: sourceMsg.bible_chapter ?? null,
       bible_verse_start: sourceMsg.bible_verse_start ?? null,
       bible_verse_end: sourceMsg.bible_verse_end ?? null,
+      media_path: sourceMsg.media_path || null,
+      media_duration: sourceMsg.media_duration ?? null,
       forwarded_from_id: sourceMsg.id,
     }))
     await supabase.from('messages').insert(rows)
@@ -435,7 +456,7 @@ export function useChat(conversationId) {
     sendMessage,
     sendPrayerRequest,
     sendBibleVerse,
-    sendPhoto,
+    sendPhoto, sendMedia,
     photoUrl,
     markPhotoViewed,
     deleteMessage,
