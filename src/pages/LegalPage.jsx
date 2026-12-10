@@ -334,7 +334,7 @@ export default function LegalPage({ kind }) {
   const navigate = useNavigate()
   const { t } = useT()
   return (
-    <div className="bg-bg min-h-full" style={{ paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))' }}>
+    <div className="bg-bg h-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: "touch", overscrollBehavior: "contain", paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))' }}>
       <header
         className="flex items-center gap-2 px-4"
         style={{ height: 52, borderBottom: '1px solid var(--color-border)', position: 'sticky', top: 0, backgroundColor: 'var(--color-bg)', zIndex: 10 }}
