@@ -193,14 +193,6 @@ export default function SiblingsSection() {
         <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
           <Users size={12} />{' '}{t('Geschwister')}
         </p>
-        {!q && canExpand && (
-          <button
-            onClick={() => setExpanded(v => !v)}
-            style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)', display: 'inline-flex', alignItems: 'center', gap: 3 }}
-          >
-            {expanded ? <>{t('Weniger anzeigen')}<ChevronUp size={14} /></> : <>{t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} /></>}
-          </button>
-        )}
       </div>
 
       {/* Suche */}
@@ -268,7 +260,24 @@ export default function SiblingsSection() {
         </div>
       )}
 
-      {showAll && hasMore && list.length > 0 && (
+      {list.length > 0 && !q && (canExpand || expanded) && (
+        <button
+          onClick={() => {
+            if (!expanded) setExpanded(true)
+            else if (hasMore) loadMore()
+            else setExpanded(false)
+          }}
+          disabled={loadingMore}
+          style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: 10, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700, color: 'var(--color-accent-dark)' }}
+        >
+          {loadingMore ? <Loader2 size={15} className="animate-spin" /> : !expanded
+            ? <>{t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} /></>
+            : hasMore ? t('Mehr laden')
+            : <>{t('Weniger anzeigen')}<ChevronUp size={14} /></>}
+        </button>
+      )}
+
+      {q && hasMore && list.length > 0 && (
         <button
           onClick={loadMore}
           disabled={loadingMore}
