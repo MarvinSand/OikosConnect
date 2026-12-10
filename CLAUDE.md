@@ -18,7 +18,7 @@
 
 ## Chatverlauf bei angenommener Beitrittsanfrage (Dez. 2026, phase129)
 
-- Beim „Annehmen“ in `JoinRequestCard` (`CommunityDetail.jsx`) wählt der Admin: kein Verlauf / 7 Tage / 30 Tage / alles. RPC `decide_join_request(id, approve, note, history)` (4 Parameter, bewusst ohne Default; die 3-Parameter-Version delegiert mit `'all'`) setzt `community_members.history_visible_from` (NULL = alles). Durchgesetzt per RESTRICTIVE-SELECT-Policy „Community history cutoff“ auf `messages` über `message_visible_to_me(conv, created_at)` (SECURITY DEFINER, damit kein Rekursionsproblem); `get_my_conversations`/`has_unread_conversations` filtern ebenso. Beitritt per Code/offen = ganzer Verlauf. **phase129: Spalte + Helferfunktion sind live, der Rest (Policy, RPCs) noch nicht eingespielt** – vor dem Merge anwenden (Test in Transaktion mit Rollback war erfolgreich: 13 → 4 sichtbare Nachrichten).
+- Beim „Annehmen“ in `JoinRequestCard` (`CommunityDetail.jsx`) wählt der Admin: kein Verlauf / 7 Tage / 30 Tage / alles. RPC `decide_join_request(id, approve, note, history)` (4 Parameter, bewusst ohne Default; die 3-Parameter-Version delegiert mit `'all'`) setzt `community_members.history_visible_from` (NULL = alles). Durchgesetzt per RESTRICTIVE-SELECT-Policy „Community history cutoff“ auf `messages` über `message_visible_to_me(conv, created_at)` (SECURITY DEFINER, damit kein Rekursionsproblem); `get_my_conversations`/`has_unread_conversations` filtern ebenso. Beitritt per Code/offen = ganzer Verlauf. **phase129 ist live eingespielt** (10.12.2026; Test in Transaktion mit Rollback: Annehmen mit `7d` setzt `history_visible_from`, Neumitglied sieht 4 statt 13 Nachrichten).
 
 ## Events & Gemeinden teilen (Dez. 2026, phase126)
 
