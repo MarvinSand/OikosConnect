@@ -539,6 +539,8 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
   const [req, setReq] = useState(null)
   const [deciderName, setDeciderName] = useState('')
   const [declining, setDeclining] = useState(false)
+  const [approving, setApproving] = useState(false)
+  const [history, setHistory] = useState('all')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const name = msg.profiles?.full_name || msg.profiles?.username || tr('Jemand')
@@ -567,11 +569,12 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
 
   async function decide(approve) {
     setBusy(true)
-    const ok = await onDecide(msg.join_request_id, approve, approve ? null : note.trim() || null)
+    const ok = await onDecide(msg.join_request_id, approve, approve ? null : note.trim() || null, history)
     setBusy(false)
     if (ok) {
       setReq(r => ({ ...(r || {}), status: approve ? 'approved' : 'declined', decision_note: approve ? null : note.trim() || null, decided_by: user?.id, decided_at: new Date().toISOString() }))
       setDeclining(false)
+      setApproving(false)
     }
   }
 
@@ -585,10 +588,25 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
         <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{t('Gesendet am {time}', { time: formatDateTime(req?.created_at || msg.created_at) })}</p>
         {text && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', margin: '6px 0 0', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>}
 
-        {status === 'pending' && isAdmin && !declining && (
+        {status === 'pending' && isAdmin && !declining && !approving && (
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button disabled={busy} onClick={() => setDeclining(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Ablehnen')}</button>
-            <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
+            <button disabled={busy} onClick={() => setApproving(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Annehmen')}</button>
+          </div>
+        )}
+        {status === 'pending' && isAdmin && approving && (
+          <div style={{ marginTop: 10 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Welchen Chatverlauf soll {name} sehen?', { name })}</p>
+            {[['none', 'Kein Verlauf (ab jetzt)'], ['7d', 'Letzte 7 Tage'], ['30d', 'Letzte 30 Tage'], ['all', 'Gesamter Verlauf']].map(([val, label]) => (
+              <label key={val} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
+                <input type="radio" name={`hist-${msg.id}`} checked={history === val} onChange={() => setHistory(val)} style={{ accentColor: 'var(--color-accent)' }} />
+                {t(label)}
+              </label>
+            ))}
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button disabled={busy} onClick={() => setApproving(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
+              <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
+            </div>
           </div>
         )}
         {status === 'pending' && isAdmin && declining && (
@@ -1304,9 +1322,9 @@ export default function CommunityDetail() {
     await reload()
   }
 
-  async function handleRespondJoinRequest(requestId, approve, note = null) {
+  async function handleRespondJoinRequest(requestId, approve, note = null, history = 'all') {
     try {
-      await respondToJoinRequest(requestId, approve, note)
+      await respondToJoinRequest(requestId, approve, note, history)
       showToast(approve ? t('Anfrage angenommen ✓') : t('Anfrage abgelehnt'))
       return true
     } catch {
