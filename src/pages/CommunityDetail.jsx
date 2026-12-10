@@ -4,8 +4,11 @@ import {
   ArrowLeft, Settings, Copy, LogOut,
   MoreVertical, Shield, Plus, Trash2, MapPin, Clock, Pin, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network
 } from 'lucide-react'
+import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
+import CommunityParentRequest from '../components/community/CommunityParentRequest'
+import { useCommunityLinks } from '../hooks/useCommunityLinks'
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
@@ -795,7 +798,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
 }
 
 function SettingsSheet({
-  community, isAdmin, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete,
+  community, isAdmin, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete, links,
   joinRequests, onRespondJoinRequest,
 }) {
   const { t } = useT()
@@ -993,6 +996,8 @@ function SettingsSheet({
                 <CommunityLocationsEditor communityId={community.id} />
               </>
             )}
+
+            {links && <CommunityParentRequest communityId={community.id} links={links} />}
 
             {/* Profilbild */}
             <div>
@@ -1236,9 +1241,10 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['chat', 'board', 'events', 'prayers', 'rooms', 'questions', 'reports'].includes(t) ? t : 'chat'
+    return ['chat', 'board', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'chat'
   })
   const [showSettings, setShowSettings] = useState(false)
+  const links = useCommunityLinks(community?.id)
   const [showCreateEvent, setShowCreateEvent] = useState(false)
   const [showCreatePost, setShowCreatePost] = useState(false)
   const [showAddPrayer, setShowAddPrayer] = useState(false)
@@ -1363,6 +1369,7 @@ export default function CommunityDetail() {
     { key: 'events', label: t('Events'), icon: CalendarDays },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
+    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network }] : []),
     ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle }] : []),
     ...(isAdmin ? [{ key: 'reports', label: t('Meldungen'), icon: Shield }] : []),
   ]
@@ -1477,6 +1484,11 @@ export default function CommunityDetail() {
           <h2 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
             {community.name}
           </h2>
+          {links.parent?.status === 'approved' && (
+            <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{ border: 'none', background: 'none', padding: 0, margin: '0 0 6px', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-accent-dark)' }}>
+              {t('Gehört zu')} {links.parent.name} ›
+            </button>
+          )}
           {community.description && (
             <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>
               {community.description}
@@ -1662,6 +1674,8 @@ export default function CommunityDetail() {
             <Suspense fallback={null}><CallRoomsPanel communityId={community.id} isAdmin={isAdmin} /></Suspense>
           )}
 
+          {shownTab === 'groups' && <CommunityLinksPanel links={links} isAdmin={isAdmin} />}
+
           {shownTab === 'questions' && isGemeinde && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>
               {questions.length === 0 ? (
@@ -1693,6 +1707,7 @@ export default function CommunityDetail() {
       {showSettings && (
         <SettingsSheet
           community={community} isAdmin={isAdmin} isOwner={isOwner} currentUserId={user?.id}
+          links={links}
           onClose={() => setShowSettings(false)} onLeave={handleLeave} onUpdate={updateCommunity}
           onDelete={handleDeleteCommunity}
           joinRequests={joinRequests} onRespondJoinRequest={handleRespondJoinRequest}
