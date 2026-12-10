@@ -204,10 +204,10 @@ export function useCommunityDetail(communityId) {
   // Beitrittsanfrage annehmen/ablehnen – läuft über die Security-Definer-RPC
   // (decide_join_request, optional mit Text), da direktes Einfügen in community_members für
   // request-Communities per RLS gesperrt ist.
-  async function respondToJoinRequest(requestId, approve, note = null) {
+  async function respondToJoinRequest(requestId, approve, note = null, history = 'all') {
     setJoinRequests(prev => prev.filter(r => r.id !== requestId))
     const { error } = await supabase.rpc('decide_join_request', {
-      p_request_id: requestId, p_approve: approve, p_note: note || null,
+      p_request_id: requestId, p_approve: approve, p_note: note || null, p_history: history,
     })
     if (error) { await load(); throw error }
     if (approve) await load()
