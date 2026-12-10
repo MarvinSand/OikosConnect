@@ -261,20 +261,24 @@ export default function SiblingsSection() {
       )}
 
       {list.length > 0 && !q && (canExpand || expanded) && (
-        <button
-          onClick={() => {
-            if (!expanded) setExpanded(true)
-            else if (hasMore) loadMore()
-            else setExpanded(false)
-          }}
-          disabled={loadingMore}
-          style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: 10, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700, color: 'var(--color-accent-dark)' }}
-        >
-          {loadingMore ? <Loader2 size={15} className="animate-spin" /> : !expanded
-            ? <>{t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} /></>
-            : hasMore ? t('Mehr laden')
-            : <>{t('Weniger anzeigen')}<ChevronUp size={14} /></>}
-        </button>
+        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
+          {!expanded ? (
+            <button onClick={() => setExpanded(true)} style={linkBtn}>
+              {t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} />
+            </button>
+          ) : (
+            <>
+              {hasMore && (
+                <button onClick={loadMore} disabled={loadingMore} style={linkBtn}>
+                  {loadingMore ? <Loader2 size={15} className="animate-spin" /> : <>{t('Mehr laden')}<ChevronDown size={14} /></>}
+                </button>
+              )}
+              <button onClick={() => setExpanded(false)} style={linkBtn}>
+                {t('Weniger anzeigen')}<ChevronUp size={14} />
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {q && hasMore && list.length > 0 && (
@@ -308,4 +312,9 @@ const badge = {
   display: 'inline-flex', alignItems: 'center', gap: 4, padding: '7px 12px', borderRadius: 999, flexShrink: 0,
   border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', color: 'var(--color-text-muted)',
   fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600,
+}
+
+const linkBtn = {
+  display: 'inline-flex', alignItems: 'center', gap: 4, padding: '10px 4px', border: 'none', background: 'none', cursor: 'pointer',
+  fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700, color: 'var(--color-accent-dark)',
 }
