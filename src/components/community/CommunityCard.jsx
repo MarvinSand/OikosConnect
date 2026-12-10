@@ -1,4 +1,4 @@
-import { ChevronRight, Globe, Lock, Shield, Users } from 'lucide-react'
+import { ChevronRight, Globe, Lock, Shield, Users, Network } from 'lucide-react'
 import { communityCover, getInitials } from '../../lib/communityTheme'
 import MemberAvatarStack from './MemberAvatarStack'
 import { useT } from '../../i18n'
@@ -8,7 +8,7 @@ import { useT } from '../../i18n'
 // variant="discover" → Beitreten-Button rechts
 export default function CommunityCard({
   community, members = [], variant = 'member',
-  onOpen, onJoin, joining = false, requested = false,
+  onOpen, onJoin, joining = false, requested = false, parentName = null,
 }) {
   const { t } = useT()
   const cover = communityCover(community.id || community.name)
@@ -61,6 +61,11 @@ export default function CommunityCard({
             <p style={{ fontFamily: 'Lora, serif', fontSize: 15.5, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {community.name}
             </p>
+            {parentName && (
+              <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '0 0 3px' }}>
+                <Network size={11} /> {t('Teil von')} {parentName}
+              </p>
+            )}
             {community.description ? (
               <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.45, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {community.description}
