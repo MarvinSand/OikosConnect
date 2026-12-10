@@ -12,7 +12,7 @@ import { useCommunityLinks } from '../hooks/useCommunityLinks'
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
-import SegmentedTabs from '../components/layout/SegmentedTabs'
+import CommunityTabs from '../components/community/CommunityTabs'
 import MemberAvatarStack from '../components/community/MemberAvatarStack'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
 import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow } from '../components/bible/StudyScheduleEditor'
@@ -1369,8 +1369,8 @@ export default function CommunityDetail() {
     { key: 'events', label: t('Events'), icon: CalendarDays },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
-    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network }] : []),
-    ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle }] : []),
+    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network, badge: isAdmin ? links.pending.length + (links.parent?.direction === 'invite' && links.parent?.status === 'pending' ? 1 : 0) : 0 }] : []),
+    ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle, badge: isAdmin ? openQuestions : 0 }] : []),
     ...(isAdmin ? [{ key: 'reports', label: t('Meldungen'), icon: Shield }] : []),
   ]
 
@@ -1484,10 +1484,32 @@ export default function CommunityDetail() {
           <h2 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
             {community.name}
           </h2>
-          {links.parent?.status === 'approved' && (
-            <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{ border: 'none', background: 'none', padding: 0, margin: '0 0 6px', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-accent-dark)' }}>
-              {t('Gehört zu')} {links.parent.name} ›
-            </button>
+          {(links.parent?.status === 'approved' || links.children.length > 0) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 8px' }}>
+              {links.parent?.status === 'approved' && (
+                <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '4px 11px 4px 5px', borderRadius: 999, cursor: 'pointer',
+                  border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)',
+                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-text)',
+                }}>
+                  <span style={{
+                    width: 20, height: 20, borderRadius: 7, flexShrink: 0,
+                    background: links.parent.avatar_url ? `url(${links.parent.avatar_url}) center/cover` : communityCover(links.parent.id).gradient,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 9, fontWeight: 800,
+                  }}>{!links.parent.avatar_url && getCommunityInitials(links.parent.name)}</span>
+                  <span style={{ color: 'var(--color-text-muted)', fontWeight: 500 }}>{t('Teil von')}</span> {links.parent.name} <ChevronRight size={13} color="var(--color-text-muted)" />
+                </button>
+              )}
+              {links.children.length > 0 && (
+                <button onClick={() => setActiveTab('groups')} style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, cursor: 'pointer',
+                  border: '1px solid var(--color-accent)', backgroundColor: 'var(--color-accent-light)',
+                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)',
+                }}>
+                  <Network size={13} /> {links.children.length} {links.children.length === 1 ? t('Untergruppe') : t('Untergruppen')}
+                </button>
+              )}
+            </div>
           )}
           {community.description && (
             <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>
@@ -1515,7 +1537,7 @@ export default function CommunityDetail() {
 
         {/* Tab-Navigation (Premium-Segmented) */}
         <div style={{ padding: '14px 16px 12px' }}>
-          {isMember && <SegmentedTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} stacked />}
+          {isMember && <CommunityTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} />}
         </div>
       </div>
 
@@ -1674,7 +1696,7 @@ export default function CommunityDetail() {
             <Suspense fallback={null}><CallRoomsPanel communityId={community.id} isAdmin={isAdmin} /></Suspense>
           )}
 
-          {shownTab === 'groups' && <CommunityLinksPanel links={links} isAdmin={isAdmin} />}
+          {shownTab === 'groups' && <CommunityLinksPanel links={links} isAdmin={isAdmin} community={community} />}
 
           {shownTab === 'questions' && isGemeinde && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>

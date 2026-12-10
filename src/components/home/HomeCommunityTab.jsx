@@ -8,6 +8,8 @@ import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
 import { readCache, writeCache } from '../../lib/swrCache'
 import CommunityCard from '../community/CommunityCard'
+import CommunityWithSubgroups from '../community/CommunityWithSubgroups'
+import { useCommunityHierarchy } from '../../hooks/useCommunityHierarchy'
 import SiblingsSection from './SiblingsSection'
 import { useT } from '../../i18n'
 
@@ -86,12 +88,16 @@ export default function HomeCommunityTab() {
   const [requestTarget, setRequestTarget] = useState(null)
   const [requestedIds, setRequestedIds] = useState(new Set())
 
+  const { childrenByParent, parentOf, childIds } = useCommunityHierarchy()
   const myIds = new Set(myCommunities.map(c => c.id))
   const matches = (c) => !q || `${c.name} ${c.description || ''}`.toLowerCase().includes(q.toLowerCase())
-  const shownMine = myCommunities.filter(matches)
+  // Untergruppen stehen nicht einzeln da, sondern unter ihrer Obergruppe
+  // (nur ohne Suche – sonst wären sie über den Namen nicht auffindbar).
+  const nestedHere = (c, listIds) => !q && parentOf.has(c.id) && listIds.has(parentOf.get(c.id).id)
+  const shownMine = myCommunities.filter(matches).filter(c => !nestedHere(c, myIds))
   // Entdecken: erst manuell erstellte Communities, darunter die automatischen
   // Regions-Gruppen (Länder/Bundesländer).
-  const discoverAll = allPublic.filter(c => !myIds.has(c.id))
+  const discoverAll = allPublic.filter(c => !myIds.has(c.id)).filter(c => q || !childIds.has(c.id))
   const manualAll = discoverAll.filter(c => !c.region_key)
   const regionAll = discoverAll.filter(c => c.region_key)
   const publicCommunities = (q || showAllManual) ? manualAll : manualAll.slice(0, 6)
@@ -213,13 +219,15 @@ export default function HomeCommunityTab() {
         {!loading && shownMine.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {shownMine.map(c => (
-              <CommunityCard
-                key={c.id}
-                community={c}
-                members={previews[c.id] || []}
-                variant="member"
-                onOpen={() => navigate(`/community/${c.id}`)}
-              />
+              <CommunityWithSubgroups key={c.id} subgroups={q ? [] : (childrenByParent.get(c.id) || [])}>
+                <CommunityCard
+                  community={c}
+                  members={previews[c.id] || []}
+                  variant="member"
+                  parentName={parentOf.get(c.id)?.name}
+                  onOpen={() => navigate(`/community/${c.id}`)}
+                />
+              </CommunityWithSubgroups>
             ))}
           </div>
         )}
@@ -243,16 +251,18 @@ export default function HomeCommunityTab() {
         {!loadingPublic && publicCommunities.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {publicCommunities.map(c => (
-              <CommunityCard
-                key={c.id}
-                community={c}
-                members={previews[c.id] || []}
-                variant="discover"
-                onOpen={() => navigate(`/community/${c.id}`)}
-                onJoin={handleJoin}
-                joining={joining === c.id}
-                requested={requestedIds.has(c.id)}
-              />
+              <CommunityWithSubgroups key={c.id} subgroups={q ? [] : (childrenByParent.get(c.id) || [])}>
+                <CommunityCard
+                  community={c}
+                  members={previews[c.id] || []}
+                  variant="discover"
+                  parentName={parentOf.get(c.id)?.name}
+                  onOpen={() => navigate(`/community/${c.id}`)}
+                  onJoin={handleJoin}
+                  joining={joining === c.id}
+                  requested={requestedIds.has(c.id)}
+                />
+              </CommunityWithSubgroups>
             ))}
           </div>
         )}
