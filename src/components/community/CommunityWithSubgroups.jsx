@@ -30,10 +30,10 @@ export default function CommunityWithSubgroups({ subgroups = [], children }) {
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
         style={{
-          width: 'calc(100% - 28px)', margin: '-6px 14px 0', display: 'flex', alignItems: 'center', gap: 8,
-          padding: '11px 14px 9px', borderRadius: '0 0 14px 14px', cursor: 'pointer',
-          border: '1px solid var(--color-border)', borderTop: 'none',
-          backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)',
+          width: '100%', marginTop: 8, display: 'flex', alignItems: 'center', gap: 8,
+          padding: '10px 14px', borderRadius: 14, cursor: 'pointer',
+          border: '1px solid var(--color-border)',
+          backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)',
           fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
         }}
       >
@@ -43,7 +43,7 @@ export default function CommunityWithSubgroups({ subgroups = [], children }) {
       </button>
 
       {open && (
-        <div style={{ margin: '10px 0 0 22px', paddingLeft: 14, borderLeft: '2px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ margin: '8px 0 0 18px', paddingLeft: 14, borderLeft: '2px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {subgroups.map(c => (
             <div key={c.id} style={{ position: 'relative' }}>
               <span aria-hidden style={{ position: 'absolute', left: -14, top: '50%', width: 12, height: 2, backgroundColor: 'var(--color-border)' }} />
