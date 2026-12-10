@@ -193,14 +193,6 @@ export default function SiblingsSection() {
         <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
           <Users size={12} />{' '}{t('Geschwister')}
         </p>
-        {!q && canExpand && (
-          <button
-            onClick={() => setExpanded(v => !v)}
-            style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)', display: 'inline-flex', alignItems: 'center', gap: 3 }}
-          >
-            {expanded ? <>{t('Weniger anzeigen')}<ChevronUp size={14} /></> : <>{t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} /></>}
-          </button>
-        )}
       </div>
 
       {/* Suche */}
@@ -268,7 +260,28 @@ export default function SiblingsSection() {
         </div>
       )}
 
-      {showAll && hasMore && list.length > 0 && (
+      {list.length > 0 && !q && (canExpand || expanded) && (
+        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
+          {!expanded ? (
+            <button onClick={() => setExpanded(true)} style={linkBtn}>
+              {t('Alle anzeigen')}{totalUsers != null ? ` (${totalUsers})` : ''}<ChevronDown size={14} />
+            </button>
+          ) : (
+            <>
+              {hasMore && (
+                <button onClick={loadMore} disabled={loadingMore} style={linkBtn}>
+                  {loadingMore ? <Loader2 size={15} className="animate-spin" /> : <>{t('Mehr laden')}<ChevronDown size={14} /></>}
+                </button>
+              )}
+              <button onClick={() => setExpanded(false)} style={linkBtn}>
+                {t('Weniger anzeigen')}<ChevronUp size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {q && hasMore && list.length > 0 && (
         <button
           onClick={loadMore}
           disabled={loadingMore}
@@ -299,4 +312,9 @@ const badge = {
   display: 'inline-flex', alignItems: 'center', gap: 4, padding: '7px 12px', borderRadius: 999, flexShrink: 0,
   border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', color: 'var(--color-text-muted)',
   fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600,
+}
+
+const linkBtn = {
+  display: 'inline-flex', alignItems: 'center', gap: 4, padding: '10px 4px', border: 'none', background: 'none', cursor: 'pointer',
+  fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700, color: 'var(--color-accent-dark)',
 }
