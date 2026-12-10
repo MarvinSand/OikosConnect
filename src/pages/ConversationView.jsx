@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag } from 'lucide-react'
+import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Video } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import BodyPortal from '../components/common/BodyPortal'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
@@ -1243,6 +1243,8 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
     }, 0)
   }
 
+  const hasContent = !!text.trim() || !!verseDraft
+
   function handleTextareaClick(e) {
     cursorPosRef.current = e.target.selectionStart
   }
@@ -1254,7 +1256,7 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
   return (
     <div
       className={inFlow ? undefined : 'chat-input-bar'}
-      style={{ backgroundColor: 'var(--color-white)', borderTop: '1px solid var(--color-warm-3)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
+      style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-warm-3)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
     >
       {/* Reply preview */}
       {replyTo && <ReplyComposerPreview msg={replyTo} onCancel={onCancelReply} />}
@@ -1264,104 +1266,98 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpen
 
       {/* Attachment menu */}
       {showAttach && (
-        <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--color-warm-3)', display: 'flex', gap: 10 }}>
-          <button
-            onClick={() => { setShowAttach(false); onOpenPrayer() }}
-            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
-          >{t('🙏 Gebetsanliegen teilen')}</button>
-          <button
-            onClick={() => { setShowAttach(false); onOpenVerse() }}
-            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
-          >{t('📖 Bibelvers teilen')}</button>
-          <button
-            onClick={() => { setShowAttach(false); onOpenPhotoPicker() }}
-            style={{
-              flex: 1,
-              padding: '10px 12px',
-              borderRadius: 12,
-              border: '1.5px solid var(--color-warm-3)',
-              backgroundColor: 'var(--color-bg)',
-              fontFamily: 'Lora, serif',
-              fontSize: 13,
-              fontWeight: 500,
-              color: 'var(--color-text)',
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >{t('📷 Foto senden')}</button>
-          <button
-            onClick={() => { setShowAttach(false); onOpenMedia?.() }}
-            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
-          >{t('🎤 Audio / Video')}</button>
+        <div style={{ padding: '12px 14px 4px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+          {[
+            [HandHeart, t('Gebet'), onOpenPrayer, '#8E6CEF'],
+            [BookOpen, t('Bibelvers'), onOpenVerse, '#2E9E6B'],
+            [Camera, t('Foto'), onOpenPhotoPicker, '#E5484D'],
+            [Video, t('Audio/Video'), onOpenMedia, '#3E8EDE'],
+          ].map(([Icon, label, fn, color]) => (
+            <button key={label} onClick={() => { setShowAttach(false); fn?.() }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '4px 0', border: 'none', background: 'transparent', cursor: 'pointer' }}>
+              <span style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon size={22} color="#fff" />
+              </span>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--color-text)' }}>{label}</span>
+            </button>
+          ))}
         </div>
       )}
 
       {/* Emoji picker */}
       {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '10px 12px' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, padding: '10px 12px calc(10px)' }}>
         {/* Plus button */}
         <button
           onClick={() => { setShowAttach(v => !v); setShowEmoji(false) }}
+          aria-label={t('Anhang')}
           style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: showAttach ? 'var(--color-warm-1)' : 'var(--color-warm-4)',
-            color: showAttach ? 'var(--color-bg)' : 'var(--color-warm-1)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
+            width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent',
+            color: 'var(--color-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            transform: showAttach ? 'rotate(45deg)' : 'none', transition: 'transform .2s ease',
           }}
         >
-          <Plus size={18} />
+          <Plus size={26} strokeWidth={1.8} />
         </button>
 
-        {/* Textarea */}
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={e => { setText(e.target.value); autoResize() }}
-          onKeyDown={handleKeyDown}
-          onClick={handleTextareaClick}
-          onKeyUp={handleTextareaKeyUp}
-          placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht schreiben...')}
-          rows={1}
-          style={{
-            flex: 1, padding: '8px 12px', borderRadius: 18,
-            border: '1.5px solid var(--color-warm-3)',
-            backgroundColor: 'var(--color-bg)',
-            fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
-            resize: 'none', outline: 'none', lineHeight: '22px', overflowY: 'hidden',
-          }}
-        />
+        {/* Eingabefeld (Pille) mit Emoji-Knopf */}
+        <div style={{
+          flex: 1, display: 'flex', alignItems: 'flex-end', minHeight: 40,
+          borderRadius: 22, backgroundColor: 'var(--color-warm-4)',
+          border: '1px solid var(--color-warm-3)', paddingRight: 4,
+        }}>
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={e => { setText(e.target.value); autoResize() }}
+            onKeyDown={handleKeyDown}
+            onClick={handleTextareaClick}
+            onKeyUp={handleTextareaKeyUp}
+            placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht schreiben...')}
+            rows={1}
+            style={{
+              flex: 1, minWidth: 0, padding: '9px 6px 9px 16px', border: 'none', background: 'transparent',
+              fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)',
+              resize: 'none', outline: 'none', lineHeight: '22px', overflowY: 'hidden',
+            }}
+          />
+          <button
+            onClick={() => { setShowEmoji(v => !v); setShowAttach(false) }}
+            aria-label="Emoji"
+            style={{
+              width: 36, height: 36, margin: '2px 0', borderRadius: '50%', border: 'none', background: 'transparent',
+              color: showEmoji ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}
+          >
+            <Smile size={22} strokeWidth={1.8} />
+          </button>
+        </div>
 
-        {/* Emoji button */}
+        {/* Kamera (nur ohne Text) */}
+        {!hasContent && (
+          <button
+            onClick={onOpenPhotoPicker}
+            aria-label={t('Foto')}
+            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', color: 'var(--color-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <Camera size={24} strokeWidth={1.8} />
+          </button>
+        )}
+
+        {/* Senden / Mikrofon */}
         <button
-          onClick={() => { setShowEmoji(v => !v); setShowAttach(false) }}
+          onClick={hasContent ? handleSend : () => onOpenMedia?.()}
+          aria-label={hasContent ? t('Senden') : t('Sprachnachricht')}
           style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: showEmoji ? 'var(--color-accent)' : 'transparent',
-            color: showEmoji ? 'white' : 'var(--color-text-secondary)',
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0,
+            backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.25)', transition: 'transform .15s ease',
           }}
         >
-          <Smile size={20} />
-        </button>
-
-        {/* Send button */}
-        <button
-          onClick={handleSend}
-          disabled={!text.trim() && !verseDraft}
-          style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: 'transparent',
-            color: (text.trim() || verseDraft) ? 'var(--color-warm-1)' : 'var(--color-text-light)',
-            cursor: (text.trim() || verseDraft) ? 'pointer' : 'not-allowed',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          }}
-        >
-          <SendHorizontal size={22} />
+          {hasContent ? <SendHorizontal size={20} /> : <Mic size={21} />}
         </button>
       </div>
     </div>
