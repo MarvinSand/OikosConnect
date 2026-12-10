@@ -1243,21 +1243,6 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
     cursorPosRef.current = e.target.selectionStart
   }
 
-  function insertEmoji(emoji) {
-    const el = textareaRef.current
-    const pos = cursorPosRef.current ?? text.length
-    const newText = text.slice(0, pos) + emoji + text.slice(pos)
-    setText(newText)
-    cursorPosRef.current = pos + emoji.length
-    setTimeout(() => {
-      if (el) {
-        el.focus()
-        el.setSelectionRange(pos + emoji.length, pos + emoji.length)
-      }
-      autoResize()
-    }, 0)
-  }
-
   return (
     <div
       className={inFlow ? undefined : 'chat-input-bar'}
@@ -1268,9 +1253,6 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
 
       {/* Angehängter Bibelvers: über dem Nachrichtenfeld; Text optional dazu */}
       {verseDraft && <VerseComposerPreview att={verseDraft} onRemove={onRemoveVerse} />}
-
-      {/* Emoji picker */}
-      {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
 
       {/* Attachment menu */}
       {showAttach && (
