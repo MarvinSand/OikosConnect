@@ -8,7 +8,7 @@ import { useT } from '../../i18n'
 // variant="discover" → Beitreten-Button rechts
 export default function CommunityCard({
   community, members = [], variant = 'member',
-  onOpen, onJoin, joining = false, requested = false, parentName = null,
+  onOpen, onJoin, joining = false, requested = false, parentName = null, attached = false,
 }) {
   const { t } = useT()
   const cover = communityCover(community.id || community.name)
@@ -114,6 +114,7 @@ export default function CommunityCard({
     backgroundColor: 'var(--color-white)',
     boxShadow: '0 2px 14px rgba(58,46,36,0.07)',
     transition: 'transform 0.15s, box-shadow 0.15s',
+    ...(attached ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottom: 'none', boxShadow: 'none' } : {}),
   }
 
   if (isMember) {

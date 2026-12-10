@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, cloneElement } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp, ChevronRight, Network, Users } from 'lucide-react'
 import { communityCover, getInitials } from '../../lib/communityTheme'
@@ -25,14 +25,14 @@ export default function CommunityWithSubgroups({ subgroups = [], children }) {
 
   return (
     <div>
-      {children}
+      {cloneElement(children, { attached: true })}
       <button
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
         style={{
-          width: '100%', marginTop: 8, display: 'flex', alignItems: 'center', gap: 8,
-          padding: '10px 14px', borderRadius: 14, cursor: 'pointer',
-          border: '1px solid var(--color-border)',
+          width: '100%', margin: 0, display: 'flex', alignItems: 'center', gap: 8,
+          padding: '10px 14px', borderRadius: '0 0 18px 18px', cursor: 'pointer',
+          border: '1px solid var(--color-border)', borderTop: '1px solid var(--color-border)',
           backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)',
           fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
         }}
