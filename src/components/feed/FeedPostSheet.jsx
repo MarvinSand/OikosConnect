@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { X, Globe, Users, UserCheck, Search, Image, Loader2 } from 'lucide-react'
+import { X, Globe, Users, UserCheck, Search, Image, Loader2, Mic } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunities } from '../../hooks/useCommunities'
 import { supabase } from '../../lib/supabase'
@@ -7,6 +7,8 @@ import BibleReferenceChip from '../bible/BibleReferenceChip'
 import VersePickerSheet from '../bible/VersePickerSheet'
 import { insertVerseIntoText, setVerseQuoteInText, removeVerseFromText } from '../../lib/bibleLink'
 import { useT, tr } from '../../i18n'
+import MediaRecorderSheet from '../common/MediaRecorderSheet'
+import MediaPlayer from '../common/MediaPlayer'
 
 export const FEED_CATEGORIES = [
   { key: 'bibelstelle', get label() { return tr('Bibelstelle') }, emoji: '📖' },
@@ -143,6 +145,8 @@ export default function FeedPostSheet({
     : initialBody)
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
+  const [mediaDraft, setMediaDraft] = useState(null) // { blob, kind, duration, url }
+  const [showMedia, setShowMedia] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   // Mehrere Stellen: { att, quote } – ein Zitat steht als Text direkt hinter dem Stellennamen im Beitrag.
   const [verses, setVerses] = useState(() => initialVerse ? [{ att: initialVerse, quote: false }] : [])
@@ -198,6 +202,7 @@ export default function FeedPostSheet({
         visibilityUserIds,
         excludedUserIds: [],
         photoFile,
+        mediaDraft: mediaDraft ? { blob: mediaDraft.blob, kind: mediaDraft.kind, duration: mediaDraft.duration } : null,
         bibleVerses: verses.map(v => v.att),
       })
     } finally {
@@ -260,6 +265,22 @@ export default function FeedPostSheet({
                 {photoFile ? photoFile.name : t('Bild hinzufügen')}
               </span>
             </button>
+            {mediaDraft && (
+              <div style={{ position: 'relative', marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)' }}>
+                <MediaPlayer src={mediaDraft.url} kind={mediaDraft.kind} duration={mediaDraft.duration} maxWidth={360} />
+                <button onClick={() => { URL.revokeObjectURL(mediaDraft.url); setMediaDraft(null) }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: '50%', backgroundColor: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={13} /></button>
+              </div>
+            )}
+            <button onClick={() => setShowMedia(true)}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 10, border: '1px dashed var(--color-border)', background: 'var(--color-bg-secondary)', cursor: 'pointer', marginTop: 10, width: '100%' }}
+            >
+              <Mic size={16} color="var(--color-text-secondary)" />
+              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontWeight: 500 }}>{mediaDraft ? t('Audio/Video ersetzen') : t('Audio / Video hinzufügen')}</span>
+            </button>
+            {showMedia && <MediaRecorderSheet onClose={() => setShowMedia(false)} onDone={({ blob, kind, duration }) => {
+              if (mediaDraft) URL.revokeObjectURL(mediaDraft.url)
+              setMediaDraft({ blob, kind, duration, url: URL.createObjectURL(blob) }); setShowMedia(false)
+            }} />}
             <input ref={fileRef} type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setPhotoFile(f); e.target.value = '' }} style={{ display: 'none' }} />
 
             {/* Bibelstellen: Name (und Zitat) stehen im Text; blau + antippbar im Beitrag */}

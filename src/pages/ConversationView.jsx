@@ -9,6 +9,9 @@ const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/Activity
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useChat } from '../hooks/useChat'
+import MediaPlayer from '../components/common/MediaPlayer'
+import MediaRecorderSheet from '../components/common/MediaRecorderSheet'
+import { mediaUrl } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang } from '../i18n'
@@ -48,6 +51,8 @@ function previewText(msg) {
   if (msg.is_deleted) return tr('(Nachricht gelöscht)')
   if (msg.type === 'prayer_request') return `🙏 ${msg.text || tr('Gebetsanliegen')}`
   if (msg.type === 'bible_verse') return `📖 ${msg.bible_verse_reference || tr('Bibelvers')}`
+  if (msg.type === 'audio') return tr('🎤 Sprachnachricht')
+  if (msg.type === 'video') return tr('🎥 Videonachricht')
   if (msg.type === 'photo') return msg.is_view_once ? tr('📷 Foto (einmal ansehen)') : tr('📷 Foto')
   return msg.text || ''
 }
@@ -557,6 +562,9 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
           <PrayerCard msg={msg} isOwn={isOwn} user={user} showToast={showToast} />
         ) : msg.type === 'bible_verse' ? (
           <BibleVerseCard msg={msg} isOwn={isOwn} />
+        ) : (msg.type === 'audio' || msg.type === 'video') ? (
+          <MediaPlayer src={mediaUrl(msg.media_path)} kind={msg.type} duration={msg.media_duration}
+            color={isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'} />
         ) : msg.type === 'photo' ? (
           <PhotoMessage msg={msg} isOwn={isOwn} photoUrl={photoUrl} onView={onViewPhoto} />
         ) : (
@@ -1189,7 +1197,7 @@ function EmojiPicker({ onSelect }) {
 }
 
 // ─── Input Bar ────────────────────────────────────────────────
-function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
+function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onOpenMedia, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
   const { t } = useT()
   const [text, setText] = useState(initialText)
   const [showAttach, setShowAttach] = useState(false)
@@ -1281,6 +1289,10 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
               textAlign: 'center',
             }}
           >{t('📷 Foto senden')}</button>
+          <button
+            onClick={() => { setShowAttach(false); onOpenMedia?.() }}
+            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
+          >{t('🎤 Audio / Video')}</button>
         </div>
       )}
 
@@ -1400,7 +1412,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const {
     messages, loading, hasMore, loadMore,
     sendMessage, sendPrayerRequest, sendBibleVerse, deleteMessage,
-    sendPhoto, photoUrl, markPhotoViewed,
+    sendPhoto, sendMedia, photoUrl, markPhotoViewed,
     toggleReaction, pinMessage, unpinMessage, forwardMessage,
   } = useChat(conversationId)
 
@@ -1415,6 +1427,16 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const [photoViewOnce, setPhotoViewOnce] = useState(true) // standardmäßig: einmal ansehen
   const [photoSending, setPhotoSending] = useState(false)
   const photoInputRef = useRef(null)
+  const [showMedia, setShowMedia] = useState(false)
+  const [mediaSending, setMediaSending] = useState(false)
+
+  async function handleMediaDone({ blob, kind, duration }) {
+    setMediaSending(true)
+    const res = await sendMedia(blob, kind, duration)
+    setMediaSending(false)
+    if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
+    else setShowMedia(false)
+  }
 
   function handlePhotoPick(e) {
     const file = e.target.files?.[0]
@@ -1834,6 +1856,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
         verseDraft={verseDraft}
         onRemoveVerse={() => setVerseDraft(null)}
         onOpenPhotoPicker={() => photoInputRef.current?.click()}
+        onOpenMedia={() => setShowMedia(true)}
         replyTo={replyTo}
         onCancelReply={() => setReplyTo(null)}
         initialText={quoteTextRef.current}
@@ -1849,6 +1872,8 @@ export default function ConversationView({ embedded = false, conversationId: pro
         onChange={handlePhotoPick}
         style={{ display: 'none' }}
       />
+
+      {showMedia && <MediaRecorderSheet onClose={() => setShowMedia(false)} onDone={handleMediaDone} busy={mediaSending} />}
 
       {photoDraft && (
         <div
