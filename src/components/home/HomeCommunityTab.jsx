@@ -81,6 +81,7 @@ export default function HomeCommunityTab() {
   const [query, setQuery] = useState('')
   const [showAllManual, setShowAllManual] = useState(false)
   const [showAllRegions, setShowAllRegions] = useState(false)
+  const [regionTab, setRegionTab] = useState('countries')
   const q = query.trim()
   const [joining, setJoining] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -101,7 +102,21 @@ export default function HomeCommunityTab() {
   const manualAll = discoverAll.filter(c => !c.region_key)
   const regionAll = discoverAll.filter(c => c.region_key)
   const publicCommunities = (q || showAllManual) ? manualAll : manualAll.slice(0, 6)
-  const regionGroups = (q || showAllRegions) ? regionAll : regionAll.slice(0, 6)
+  const countryList = regionAll.filter(c => c.region_key.startsWith('country:'))
+  const stateList = regionAll.filter(c => c.region_key.startsWith('state:'))
+  // Bundesländer nach Land gruppiert (Länder-Kopf: Name der Länder-Gruppe, sonst Code)
+  const stateGroups = (() => {
+    const byCode = new Map()
+    for (const c of stateList) {
+      const code = c.region_key.split(':')[1]
+      if (!byCode.has(code)) byCode.set(code, [])
+      byCode.get(code).push(c)
+    }
+    const countryName = code => allPublic.concat(myCommunities).find(x => x.region_key === `country:${code}`)?.name || code
+    return [...byCode.entries()]
+      .map(([code, items]) => ({ code, label: countryName(code), items }))
+      .sort((x, y) => x.label.localeCompare(y.label))
+  })()
 
   const previews = useCommunityMembersPreview([
     ...shownMine.map(c => c.id),
@@ -272,24 +287,43 @@ export default function HomeCommunityTab() {
         )}
       </div>
 
-      {/* Bundesländer (automatische Regions-Gruppen) */}
+      {/* Regionen (automatische Regions-Gruppen: Länder + Bundesländer/Gebiete) */}
       {!loadingPublic && regionAll.length > 0 && (
         <div>
-          <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 12 }}>
-            <MapPin size={12} />{' '}{t('Bundesländer')}</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {regionGroups.map(c => (
-              <RegionRow
-                key={c.id}
-                community={c}
-                joining={joining === c.id}
-                onOpen={() => navigate(`/community/${c.id}`)}
-                onJoin={() => handleJoin(c)}
-              />
+          <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 10 }}>
+            <MapPin size={12} />{' '}{t('Regionen')}</p>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+            {[['countries', t('Länder'), countryList.length], ['states', t('Bundesländer'), stateList.length]].map(([k, label, n]) => (
+              <button key={k} onClick={() => { setRegionTab(k); setShowAllRegions(false) }}
+                style={{ padding: '7px 14px', borderRadius: 999, border: regionTab === k ? 'none' : '1.5px solid var(--color-border)', backgroundColor: regionTab === k ? 'var(--color-accent)' : 'var(--color-bg)', color: regionTab === k ? '#fff' : 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                {label} · {n}
+              </button>
             ))}
           </div>
-          {!q && regionAll.length > 6 && (
-            <ToggleMore open={showAllRegions} count={regionAll.length} onClick={() => setShowAllRegions(v => !v)} />
+          {regionTab === 'countries' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {(showAllRegions ? countryList : countryList.slice(0, 6)).map(c => (
+                <RegionRow key={c.id} community={c} joining={joining === c.id}
+                  onOpen={() => navigate(`/community/${c.id}`)} onJoin={() => handleJoin(c)} />
+              ))}
+              {countryList.length > 6 && (
+                <ToggleMore open={showAllRegions} count={countryList.length} onClick={() => setShowAllRegions(v => !v)} />
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {stateGroups.map(g => (
+                <div key={g.code}>
+                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '0 2px 6px' }}>{g.label}</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {g.items.map(c => (
+                      <RegionRow key={c.id} community={c} joining={joining === c.id}
+                        onOpen={() => navigate(`/community/${c.id}`)} onJoin={() => handleJoin(c)} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}
