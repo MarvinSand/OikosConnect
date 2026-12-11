@@ -17,7 +17,7 @@ import { useT, tr } from '../i18n'
 // (inkl. AddressAutocomplete/Google-Maps-Loader) in Homes kritischen
 // Ladepfad – obwohl der Community-Tab erst nach einem Tap sichtbar wird.
 const HomeCommunityTab = lazy(() => import('../components/home/HomeCommunityTab'))
-const DiscoverTab = lazy(() => import('../components/discover/DiscoverTab'))
+const LearnTab = lazy(() => import('../components/learn/LearnTab'))
 
 // ─── Gruppengebet mit meistem Engagement (Top-Goal) ───────────
 function TopGroupGoal() {
@@ -66,13 +66,14 @@ function TopGroupGoal() {
 const HOME_TABS = [
   { key: 'aktuelles', get label() { return tr('Aktuelles') } },
   { key: 'community', get label() { return tr('Community') } },
-  { key: 'entdecke', get label() { return tr('Entdecke Jesus') } },
+  { key: 'lernen', get label() { return tr('Lernbereich') } },
 ]
 
 export default function Home() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tabParam = searchParams.get('tab')
+  const rawTab = searchParams.get('tab')
+  const tabParam = rawTab === 'entdecke' ? 'lernen' : rawTab // alter Link
   const tab = HOME_TABS.some(t => t.key === tabParam) ? tabParam : 'aktuelles'
 
   function setTab(key) {
@@ -130,7 +131,7 @@ export default function Home() {
           ) : (
             <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>
               <Suspense fallback={<div style={{ height: 200, borderRadius: 18, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}>
-                <DiscoverTab />
+                <LearnTab />
               </Suspense>
             </div>
           )}
