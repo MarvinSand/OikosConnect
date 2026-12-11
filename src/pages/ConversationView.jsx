@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useChat } from '../hooks/useChat'
 import { useConversations } from '../hooks/useConversations'
+import VerseSaveButton from '../components/bible/VerseSaveButton'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang } from '../i18n'
 import { buildBibleLink } from '../lib/bibleLink'
@@ -244,9 +245,17 @@ function bibleLinkOf(msg) {
   return parsed ? buildBibleLink(parsed) : null
 }
 
+function verseRefOf(msg) {
+  if (msg.bible_book && msg.bible_chapter != null) {
+    return { bibleId: msg.bible_id, book: msg.bible_book, chapter: msg.bible_chapter, verseStart: msg.bible_verse_start, verseEnd: msg.bible_verse_end }
+  }
+  return parseReferenceQuery(msg.bible_verse_reference)
+}
+
 function BibleVerseCard({ msg, isOwn }) {
   const navigate = useNavigate()
   const to = bibleLinkOf(msg)
+  const ref = verseRefOf(msg)
   const linkColor = isOwn ? 'var(--color-bubble-own-link)' : 'var(--color-accent-dark)'
   return (
     <div style={{ minWidth: 0 }}>
@@ -271,6 +280,15 @@ function BibleVerseCard({ msg, isOwn }) {
       >
         📖 {msg.bible_verse_reference}
       </button>
+      {ref?.verseStart && (
+        <span style={{ float: 'right', marginLeft: 8 }} onClick={e => e.stopPropagation()}>
+          <VerseSaveButton
+            book={ref.book} chapter={ref.chapter} verseStart={ref.verseStart} verseEnd={ref.verseEnd}
+            label={msg.bible_verse_reference} bibleId={ref.bibleId} size={15}
+            color={isOwn ? 'var(--color-bubble-own-text-muted)' : undefined}
+          />
+        </span>
+      )}
       <p style={{
         fontFamily: 'Lora, serif',
         fontSize: 13,

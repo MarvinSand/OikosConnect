@@ -2,6 +2,7 @@ import { X, RotateCw, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useStationPassage } from '../../hooks/useStationPassage'
 import { useT } from '../../i18n'
+import VerseSaveButton from '../bible/VerseSaveButton'
 
 // Bottom-Sheet für eine einzelne Bibelstelle, angetippt aus einer Zeile
 // (Bekenntnis, Bibliothek). Nutzt denselben Cache-Hook wie die
@@ -46,12 +47,20 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId }) {
         )}
 
         {parsed && (
-          <button
-            onClick={openContext}
-            className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl font-medium mt-4"
-            style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent)' }}
-          >
-            <BookOpen size={15} />{' '}{t('Kontext ansehen')}</button>
+          <div className="flex items-stretch gap-2 mt-4">
+            <button
+              onClick={openContext}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl font-medium"
+              style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent)' }}
+            >
+              <BookOpen size={15} />{' '}{t('Kontext ansehen')}</button>
+            <div className="flex items-center justify-center px-4 rounded-xl" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
+              <VerseSaveButton
+                book={parsed.book} chapter={parsed.chapter} verseStart={parsed.verseStart} verseEnd={parsed.verseEnd}
+                label={label} bibleId={bibleId} size={17}
+              />
+            </div>
+          </div>
         )}
       </div>
     </>

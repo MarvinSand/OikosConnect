@@ -105,4 +105,16 @@ export default {
   'Weiter': 'Next',
   'Zurück': 'Back',
   'Schließen': 'Close',
+
+  // Vers speichern (VerseSaveButton)
+  'Vers speichern': 'Save verse',
+  'Vers gespeichert': 'Verse saved',
+  'Nicht mehr gespeichert': 'Removed from saved',
+  'Gespeichert – antippen zum Entfernen': 'Saved – tap to remove',
+  'Gespeicherte Verse und Notizen findest du im Bibel-Tab unter „Meine Verse“.': 'You will find saved verses and notes in the Bible tab under “My verses”.',
+  'Deine Notizen': 'Your notes',
+  'Was sagt dir dieser Vers? (nur für dich sichtbar)': 'What does this verse say to you? (only visible to you)',
+  'Notiz speichern': 'Save note',
+  'Notiz gespeichert': 'Note saved',
+  'Deine Gedanken (optional, nur für dich sichtbar)': 'Your thoughts (optional, only visible to you)',
 }

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { buildBibleLink } from '../../lib/bibleLink'
 import { useT } from '../../i18n'
+import VerseSaveButton from './VerseSaveButton'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
 
@@ -93,6 +94,14 @@ export default function BibleReferenceChip({ attachment, variant = 'block', show
           </p>
         )}
       </Tag>
+      {!onRemove && attachment.book && attachment.chapter != null && attachment.verseStart && (
+        <span className="flex-shrink-0 pt-0.5" onClick={e => e.stopPropagation()}>
+          <VerseSaveButton
+            book={attachment.book} chapter={attachment.chapter} verseStart={attachment.verseStart} verseEnd={attachment.verseEnd}
+            label={attachment.referenceLabel} bibleId={attachment.bibleId} size={15}
+          />
+        </span>
+      )}
       {onRemove && (
         <button onClick={onRemove} aria-label={t('Vers entfernen')} className="p-1 flex-shrink-0">
           <X size={14} style={{ color: 'var(--color-text-tertiary)' }} />

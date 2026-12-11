@@ -51,11 +51,19 @@ function StepTitle({ icon: Icon, title, sub }) {
   )
 }
 
-function RevealQuestion({ n, item, open, onOpen }) {
+function RevealQuestion({ n, item, open, onOpen, thought, onThought }) {
   const { t } = useT()
   return (
     <div style={card}>
       <p style={{ ...body, fontWeight: 700 }}>{n}. {t(item.q)}</p>
+      <textarea
+        value={thought}
+        onChange={e => onThought(e.target.value)}
+        rows={2}
+        maxLength={2000}
+        placeholder={t('Deine Gedanken (optional, nur für dich sichtbar)')}
+        style={{ ...input, marginTop: 10, fontSize: 14.5 }}
+      />
       {open ? (
         <p style={{ ...body, marginTop: 10, color: 'var(--color-text-secondary)', borderLeft: '3px solid var(--color-accent)', paddingLeft: 12 }}>{t(item.a)}</p>
       ) : (
@@ -202,7 +210,12 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
         <>
           <StepTitle icon={Brain} title={t('Kopf: Verstehen')} sub={t('Überleg erst selbst, dann deck die Antwort auf.')} />
           {lesson.head.map((h, i) => (
-            <RevealQuestion key={i} n={i + 1} item={h} open={revealed.includes(i)} onOpen={() => setRevealed(r => [...r, i])} />
+            <RevealQuestion
+              key={i} n={i + 1} item={h}
+              open={revealed.includes(i)} onOpen={() => setRevealed(r => [...r, i])}
+              thought={answers[`k${i}`] || ''}
+              onThought={val => setAnswers(a => ({ ...a, [`k${i}`]: val }))}
+            />
           ))}
           {lesson.quiz && <Quiz quiz={lesson.quiz} pick={quizPick} onPick={setQuizPick} />}
         </>
