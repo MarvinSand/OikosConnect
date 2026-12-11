@@ -186,16 +186,18 @@ export function parseGermanReference(ref) {
   }
 }
 
-// Findet Bibelstellen in Fließtext („Lies Psalm 8 und …“, „Lukas 15,1-10“, „1 Kor 13“).
+// Zerlegt Fließtext in Text- und Stellen-Segmente („Römer 5,12“, „1. Mose 3“, „Lukas 15,1-10“).
 // Nur genaue oder Präfix-Treffer auf Buchnamen/Kürzel, damit Wörter wie „Tag 3“
-// nicht als Stelle erkannt werden. Liefert [{ book, chapter, verseStart, verseEnd, text }].
-export function findReferencesInText(text) {
+// nicht als Stelle erkannt werden. Optional `defaultBook` (+ `defaultChapter`):
+// dann zählen auch buchlose Angaben in Klammern („(2,10)“) bzw. „V. 28“.
+// Liefert [{ text, ref? }], ref = { book, chapter, verseStart, verseEnd }.
+const REF_RE = /((?:[1-5]\.?\s?)?[A-ZÄÖÜ][a-zäöüß]+\.?)\s+(\d{1,3})(?:\s*[,:]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?/g
+export function splitReferences(text, { defaultBook, defaultChapter } = {}) {
   if (!text) return []
-  const re = /((?:[1-3]\.?\s?)?[A-ZÄÖÜ][a-zäöüß]+\.?)\s+(\d{1,3})(?:\s*[,:]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?/g
-  const out = []
-  const seen = new Set()
+  const hits = []
   let m
-  while ((m = re.exec(text))) {
+  REF_RE.lastIndex = 0
+  while ((m = REF_RE.exec(text))) {
     const k = norm(m[1])
     if (k.length < 2) continue
     const hit = SEARCH_KEYS.find(({ keys }) => keys.some(key => key === k || (k.length >= 3 && key.startsWith(k))))
@@ -203,14 +205,68 @@ export function findReferencesInText(text) {
     const book = findBook(hit.code)
     const chapter = parseInt(m[2], 10)
     if (chapter < 1 || chapter > book.chapters) continue
-    const ref = {
-      book: book.code, chapter,
-      verseStart: m[3] ? parseInt(m[3], 10) : null,
-      verseEnd: m[4] ? parseInt(m[4], 10) : null,
-      text: m[0],
+    hits.push({ start: m.index, end: m.index + m[0].length, ref: { book: book.code, chapter, verseStart: m[3] ? parseInt(m[3], 10) : null, verseEnd: m[4] ? parseInt(m[4], 10) : null } })
+    // Fortsetzungen gehören zum selben Buch: „5. Mose 8,3; 6,13; 6,16“
+    const cont = /^(\s*;\s*)(\d{1,3}),(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/
+    let pos = REF_RE.lastIndex
+    let c
+    while ((c = cont.exec(text.slice(pos)))) {
+      const ch = parseInt(c[2], 10)
+      if (ch < 1 || ch > book.chapters) break
+      const s = pos + c[1].length, e = pos + c[0].length
+      hits.push({ start: s, end: e, ref: { book: book.code, chapter: ch, verseStart: parseInt(c[3], 10), verseEnd: c[4] ? parseInt(c[4], 10) : null } })
+      pos = e
     }
-    const id = `${ref.book}.${ref.chapter}.${ref.verseStart}`
-    if (!seen.has(id)) { seen.add(id); out.push(ref) }
+    REF_RE.lastIndex = pos
+  }
+  const db = defaultBook && findBook(defaultBook)
+  if (db) {
+    const free = (s, e) => !hits.some(h => s < h.end && e > h.start)
+    // „(2,10)“, „(2,1-10)“, „(3,11; 4,2)“ → einzelne Angaben in Klammern
+    const paren = /\(([^()]{1,40})\)/g
+    while ((m = paren.exec(text))) {
+      const inner = /(\d{1,3}),(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g
+      let n
+      while ((n = inner.exec(m[1]))) {
+        const s = m.index + 1 + n.index, e = s + n[0].length
+        const before = m[1].slice(0, n.index)
+        if (/[A-Za-zÄÖÜäöü]{2,}\.?\s*$/.test(before)) continue // gehört zu einem Buchnamen
+        if (/Buch|Mose|Brief/.test(text.slice(Math.max(0, m.index - 40), m.index))) continue // anderes Buch genannt
+        const ch = parseInt(n[1], 10)
+        if (ch < 1 || ch > db.chapters || !free(s, e)) continue
+        hits.push({ start: s, end: e, ref: { book: db.code, chapter: ch, verseStart: parseInt(n[2], 10), verseEnd: n[3] ? parseInt(n[3], 10) : null } })
+      }
+    }
+    if (defaultChapter) {
+      const vv = /\bV(?:ers|\.)\s?(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g
+      while ((m = vv.exec(text))) {
+        const s = m.index, e = s + m[0].length
+        if (!free(s, e)) continue
+        hits.push({ start: s, end: e, ref: { book: db.code, chapter: defaultChapter, verseStart: parseInt(m[1], 10), verseEnd: m[2] ? parseInt(m[2], 10) : null } })
+      }
+    }
+  }
+  hits.sort((x, y) => x.start - y.start)
+  const out = []
+  let pos = 0
+  for (const h of hits) {
+    if (h.start < pos) continue
+    if (h.start > pos) out.push({ text: text.slice(pos, h.start) })
+    out.push({ text: text.slice(h.start, h.end), ref: h.ref })
+    pos = h.end
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) })
+  return out
+}
+
+// Nur die Stellen (dedupliziert): [{ book, chapter, verseStart, verseEnd, text }]
+export function findReferencesInText(text) {
+  const out = []
+  const seen = new Set()
+  for (const seg of splitReferences(text)) {
+    if (!seg.ref) continue
+    const id = `${seg.ref.book}.${seg.ref.chapter}.${seg.ref.verseStart}`
+    if (!seen.has(id)) { seen.add(id); out.push({ ...seg.ref, text: seg.text }) }
   }
   return out
 }

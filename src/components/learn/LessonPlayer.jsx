@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, createContext, useContext } from 'react'
 import { actionsOf } from '../../hooks/useLearnProgress'
 import { useNavigate } from 'react-router-dom'
 import { X, Clock, Brain, Heart, Hand, Lightbulb, Sparkles, Eye, Check, HandHeart, MessageCircle, BookOpen, Target } from 'lucide-react'
 import BodyPortal from '../common/BodyPortal'
 import BibleReferenceChip from '../bible/BibleReferenceChip'
 import PassageText from './PassageText'
+import RefText from '../bible/RefText'
 import { formatReferenceLabel } from '../../lib/bibleLink'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
@@ -52,11 +53,21 @@ function StepTitle({ icon: Icon, title, sub }) {
   )
 }
 
+// Stellen ohne Buch („(2,10)“, „V. 28“) beziehen sich auf den Lesetext der Lektion
+const RefCtx = createContext({})
+function lessonRefCtx(lesson) {
+  const books = [...new Set((lesson.read || []).map(r => r.book))]
+  if (books.length !== 1) return {}
+  const chapters = [...new Set(lesson.read.map(r => r.chapter))]
+  return { defaultBook: books[0], defaultChapter: chapters.length === 1 ? chapters[0] : undefined }
+}
+const LRef = ({ text }) => <RefText text={text} {...useContext(RefCtx)} />
+
 function RevealQuestion({ n, item, open, onOpen, thought, onThought }) {
   const { t } = useT()
   return (
     <div style={card}>
-      <p style={{ ...body, fontWeight: 700 }}>{n}. {t(item.q)}</p>
+      <p style={{ ...body, fontWeight: 700 }}>{n}. <LRef text={t(item.q)} /></p>
       <textarea
         value={thought}
         onChange={e => onThought(e.target.value)}
@@ -66,7 +77,7 @@ function RevealQuestion({ n, item, open, onOpen, thought, onThought }) {
         style={{ ...input, marginTop: 10, fontSize: 14.5 }}
       />
       {open ? (
-        <p style={{ ...body, marginTop: 10, color: 'var(--color-text-secondary)', borderLeft: '3px solid var(--color-accent)', paddingLeft: 12 }}>{t(item.a)}</p>
+        <p style={{ ...body, marginTop: 10, color: 'var(--color-text-secondary)', borderLeft: '3px solid var(--color-accent)', paddingLeft: 12 }}><LRef text={t(item.a)} /></p>
       ) : (
         <button
           onClick={onOpen}
@@ -110,7 +121,7 @@ function Quiz({ quiz, pick, onPick }) {
       </div>
       {answered && (
         <p style={{ ...body, fontSize: 14.5, marginTop: 12, color: 'var(--color-text-secondary)' }}>
-          <strong style={{ color: pick === quiz.correct ? GOOD : BAD }}>{pick === quiz.correct ? t('Richtig!') : t('Nicht ganz.')}</strong>{' '}{t(quiz.explain)}
+          <strong style={{ color: pick === quiz.correct ? GOOD : BAD }}>{pick === quiz.correct ? t('Richtig!') : t('Nicht ganz.')}</strong>{' '}<LRef text={t(quiz.explain)} />
         </p>
       )}
     </div>
@@ -176,12 +187,12 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
             <h1 style={{ fontFamily: font, fontSize: 28, fontWeight: 700, lineHeight: 1.2, color: 'var(--color-text)', margin: '0 0 6px' }}>{t(lesson.title)}</h1>
             <p style={{ fontFamily: font, fontSize: 14, color: 'var(--color-text-muted)', margin: 0 }}>{t(lesson.teaser)}</p>
           </div>
-          <p style={{ ...body, fontSize: 17, lineHeight: 1.7 }}>{t(lesson.hook)}</p>
+          <p style={{ ...body, fontSize: 17, lineHeight: 1.7 }}><LRef text={t(lesson.hook)} /></p>
           <div style={{ ...card, display: 'flex', gap: 12 }}>
             <Target size={20} style={{ color: 'var(--color-accent)', flexShrink: 0, marginTop: 2 }} />
             <div>
               <p style={label}>{t('Darum geht’s')}</p>
-              <p style={body}>{t(lesson.goal)}</p>
+              <p style={body}><LRef text={t(lesson.goal)} /></p>
             </div>
           </div>
           <div>
@@ -209,7 +220,7 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
                 {lesson.context.map((c, i) => (
                   <div key={i} style={{ ...card, display: 'flex', gap: 12 }}>
                     <Lightbulb size={18} style={{ color: 'var(--color-accent)', flexShrink: 0, marginTop: 3 }} />
-                    <p style={{ ...body, fontSize: 15 }}>{t(c)}</p>
+                    <p style={{ ...body, fontSize: 15 }}><LRef text={t(c)} /></p>
                   </div>
                 ))}
               </div>
@@ -235,7 +246,7 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
         <>
           <StepTitle icon={Sparkles} title={t('Der Aha-Moment')} sub={t('Das Wichtigste in einem Satz')} />
           <div style={{ borderRadius: 20, padding: '22px 20px', backgroundColor: 'var(--color-accent-light)', border: '1.5px solid var(--color-accent)' }}>
-            <p style={{ fontFamily: font, fontSize: 19, fontWeight: 700, lineHeight: 1.5, color: 'var(--color-text)', margin: 0 }}>{t(lesson.aha)}</p>
+            <p style={{ fontFamily: font, fontSize: 19, fontWeight: 700, lineHeight: 1.5, color: 'var(--color-text)', margin: 0 }}><LRef text={t(lesson.aha)} /></p>
           </div>
           {lesson.memory && (
             <div>
@@ -261,7 +272,7 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
           <StepTitle icon={Heart} title={t('Herz: Fühlen')} sub={t('Ehrlich vor Gott. Deine Antworten sieht nur du.')} />
           {lesson.heart.map((q, i) => (
             <div key={i}>
-              <p style={{ ...body, fontWeight: 700, marginBottom: 8 }}>{t(q)}</p>
+              <p style={{ ...body, fontWeight: 700, marginBottom: 8 }}><LRef text={t(q)} /></p>
               <textarea
                 value={answers[`h${i}`] || ''}
                 onChange={e => setAnswers(a => ({ ...a, [`h${i}`]: e.target.value }))}
@@ -359,6 +370,7 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
   }
 
   return (
+    <RefCtx.Provider value={lessonRefCtx(lesson)}>
     <BodyPortal>
       <div style={{ position: 'fixed', inset: 0, zIndex: 70, backgroundColor: 'var(--color-bg)', display: 'flex', flexDirection: 'column', maxWidth: 448, margin: '0 auto', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         {/* Kopf: Schließen, Schrittname, Fortschritt */}
@@ -405,5 +417,6 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
         </div>
       </div>
     </BodyPortal>
+    </RefCtx.Provider>
   )
 }

@@ -1,5 +1,6 @@
 import { X, Brain, Heart, Hand, Check } from 'lucide-react'
 import BodyPortal from '../../common/BodyPortal'
+import RefText from '../../bible/RefText'
 import { useT } from '../../../i18n'
 
 export const font = 'Lora, serif'
@@ -89,7 +90,7 @@ function QA({ icon: Icon, q, a }) {
     <div style={{ display: 'flex', gap: 8 }}>
       <Icon size={15} style={{ color: 'var(--color-accent)', flexShrink: 0, marginTop: 3 }} />
       <div style={{ minWidth: 0 }}>
-        <p style={{ ...muted, fontSize: 12.5 }}>{q}</p>
+        <p style={{ ...muted, fontSize: 12.5 }}><RefText text={q} /></p>
         <p style={{ ...body, fontSize: 14, marginTop: 3, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{a}</p>
       </div>
     </div>
