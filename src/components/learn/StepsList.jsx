@@ -13,9 +13,9 @@ const font = 'Lora, serif'
 const label = { fontFamily: font, fontSize: 11, fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--color-text-muted)', margin: 0 }
 
 // Alle gewählten Wochenschritte aus allen Lektionen.
-export function collectSteps(progress, extra = []) {
+export function collectSteps(progress, extra = [], only = null) {
   const out = []
-  for (const c of [...COURSES, ...extra]) {
+  for (const c of only ? [only] : [...COURSES, ...extra]) {
     if (!c?.lessons) continue
     for (const l of c.lessons) {
       const row = progress[progressKey(c.id, l.id)]
@@ -97,12 +97,13 @@ function StepItem({ item, onUpdate, onOpenRef }) {
 
 // „Deine Schritte“ im Lernbereich: offene Schritte abhaken, Notizen machen,
 // Bibelstellen direkt öffnen (Sheet mit Kontext, Übersetzung, Speichern + Notiz).
-export default function StepsList({ progress, onUpdate, extraCourses = [] }) {
+// course: nur die Challenges dieses Kurses (Kursansicht) – Offene + Erledigte sichtbar.
+export default function StepsList({ progress, onUpdate, extraCourses = [], course = null }) {
   const { t } = useT()
-  const [showDone, setShowDone] = useState(false)
+  const [showDone, setShowDone] = useState(!!course)
   const [showAll, setShowAll] = useState(false)
   const [ref, setRef] = useState(null)
-  const all = collectSteps(progress, extraCourses)
+  const all = collectSteps(progress, extraCourses, course)
   if (!all.length) return null
   all.sort((x, y) => (y.row.updated_at || '').localeCompare(x.row.updated_at || ''))
   const open = all.filter(s => !s.a.done_at)
@@ -112,7 +113,7 @@ export default function StepsList({ progress, onUpdate, extraCourses = [] }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <p style={label}>{t('Deine Schritte')}{open.length ? ` · ${open.length}` : ''}</p>
+        <p style={label}>{course ? t('Deine Challenges') : t('Deine Schritte')}{open.length ? ` · ${course ? t('{n} offen', { n: open.length }) : open.length}` : ''}</p>
         {done.length > 0 && (
           <button onClick={() => setShowDone(s => !s)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: font, fontSize: 12.5, color: 'var(--color-accent)', fontWeight: 600 }}>
             {showDone ? t('Erledigte ausblenden') : t('Erledigt ({n})', { n: done.length })}
@@ -133,6 +134,9 @@ export default function StepsList({ progress, onUpdate, extraCourses = [] }) {
           <button onClick={() => setShowAll(v => !v)} style={{ alignSelf: 'center', background: 'none', border: 'none', cursor: 'pointer', fontFamily: font, fontSize: 13, color: 'var(--color-accent)', fontWeight: 600 }}>
             {showAll ? t('Weniger anzeigen') : t('Alle anzeigen ({n})', { n: open.length })}
           </button>
+        )}
+        {showDone && done.length > 0 && course && (
+          <p style={{ ...label, marginTop: 6 }}>{t('Erledigt ✓')} · {done.length}</p>
         )}
         {showDone && done.map(s => (
           <StepItem key={`d:${progressKey(s.course.id, s.lesson.id)}#${s.idx}#${s.a.text}`} item={s} onUpdate={onUpdate} onOpenRef={setRef} />

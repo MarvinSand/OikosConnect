@@ -106,7 +106,7 @@ function Journey({ progress, onOpen }) {
   )
 }
 
-function CourseView({ course, progress, isAuthor, onBack, onOpenLesson, onSummary, onShare, onEdit }) {
+function CourseView({ course, progress, isAuthor, onBack, onOpenLesson, onSummary, onShare, onEdit, onStep }) {
   const { t } = useT()
   const back = (
     <button onClick={onBack} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: font, fontSize: 13, color: 'var(--color-accent)', fontWeight: 600 }}>
@@ -147,6 +147,8 @@ function CourseView({ course, progress, isAuthor, onBack, onOpenLesson, onSummar
           <p style={{ ...muted, fontSize: 13, marginTop: 6, color: 'var(--color-text-muted)' }}>{t('Erstellt von {name}', { name: course.authorName })}</p>
         )}
       </div>
+      {/* Challenges (Wochenschritte) aus diesem Kurs: offen + erledigt */}
+      <StepsList progress={progress} onUpdate={onStep} course={course} />
       {course.goals?.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {course.goals.map(g => (
@@ -428,6 +430,7 @@ export default function LearnTab() {
           onSummary={() => setSummary(courseId)}
           onShare={() => setShare(course)}
           onEdit={() => setBuilder({ course })}
+          onStep={onStep}
         />
         {overlays}
       </>
