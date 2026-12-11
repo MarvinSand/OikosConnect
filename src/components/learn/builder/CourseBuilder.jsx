@@ -169,14 +169,14 @@ export default function CourseBuilder({ course, onClose, onSaved }) {
 const iconBtn = disabled => ({ background: 'none', border: 'none', padding: 4, cursor: disabled ? 'default' : 'pointer', color: 'var(--color-text-secondary)', opacity: disabled ? 0.3 : 1, display: 'flex' })
 
 function summary(l, t) {
-  const parts = []
-  if (l.read.length) parts.push(<span key="r"><BookOpen size={11} style={{ verticalAlign: -1 }} /> {l.read.length}</span>)
-  const n = l.head.length + l.quizzes.length + l.heart.length + l.hand.length + l.context.length
+  const blocks = l.blocks || []
+  const pages = 1 + blocks.filter(b => b.type === 'page').length
+  const n = blocks.filter(b => b.type !== 'page').length
+  const verses = blocks.filter(b => b.type === 'passage' && b.ref).length
   return (
     <>
-      {parts}
-      {parts.length > 0 && ' · '}
-      {t('{n} Bausteine', { n })}
+      {verses > 0 && <><BookOpen size={11} style={{ verticalAlign: -1 }} /> {verses} · </>}
+      {t('{n} Bausteine', { n })}{pages > 1 ? ` · ${t('{n} Seiten', { n: pages })}` : ''}
     </>
   )
 }

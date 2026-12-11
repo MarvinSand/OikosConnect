@@ -47,7 +47,7 @@ function StepItem({ item, onUpdate, onOpenRef }) {
         </button>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontFamily: font, fontSize: 14.5, color: 'var(--color-text)', lineHeight: 1.4, textDecoration: done ? 'line-through' : 'none' }}>
-            {lesson.hand.includes(a.text) ? t(a.text) : a.text}
+            {lesson.hand?.includes(a.text) ? t(a.text) : a.text}
           </span>
           <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}>
             {item.course.emoji} {t(lesson.title)}

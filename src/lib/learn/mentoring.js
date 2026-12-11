@@ -23,9 +23,16 @@ export function buildCourseNotes(course, progress) {
     const row = progress[progressKey(course.id, l.id)]
     if (!row) continue
     const ans = row.answers || {}
-    const head = l.head.map((h, i) => ({ q: tr(h.q), a: ans[`k${i}`] || '' })).filter(x => x.a)
-    const heart = l.heart.map((q, i) => ({ q: tr(q), a: ans[`h${i}`] || '' })).filter(x => x.a)
-    const steps = actionsOf(row).map(a => ({ text: l.hand.includes(a.text) ? tr(a.text) : a.text, done: !!a.done_at, note: a.note || '' }))
+    let head, heart
+    if (l.blocks) {
+      // Baustein-Lektion: Gedanken zu Aufdeck-Karten + Antworten auf persönliche Fragen
+      head = l.blocks.filter(b => b.type === 'reveal').map(b => ({ q: b.q, a: ans[`b:${b.id}`] || '' })).filter(x => x.a)
+      heart = l.blocks.filter(b => b.type === 'question').map(b => ({ q: b.q, a: ans[`b:${b.id}`] || '' })).filter(x => x.a)
+    } else {
+      head = l.head.map((h, i) => ({ q: tr(h.q), a: ans[`k${i}`] || '' })).filter(x => x.a)
+      heart = l.heart.map((q, i) => ({ q: tr(q), a: ans[`h${i}`] || '' })).filter(x => x.a)
+    }
+    const steps = actionsOf(row).map(a => ({ text: l.hand?.includes(a.text) ? tr(a.text) : a.text, done: !!a.done_at, note: a.note || '' }))
     lessons.push({ id: l.id, title: tr(l.title), head, heart, steps })
   }
   return { course: course.id, title: tr(course.title), emoji: course.emoji, lessons }
