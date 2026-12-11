@@ -39,11 +39,13 @@ Deno.serve(async (req) => {
   if (Array.isArray(rooms)) {
     const ids = rooms.filter((r) => typeof r === 'string' && /^[0-9a-f-]{36}$/i.test(r)).slice(0, 20)
     const db0 = serviceClient()
-    const { data: rs } = await db0.from('call_rooms').select('id, community_id, visibility').in('id', ids)
+    const { data: rs } = await db0.from('call_rooms').select('id, community_id, visibility, member_ids').in('id', ids)
     const { data: ms } = await db0.from('community_members').select('community_id').eq('user_id', userId)
     const mine = new Set((ms || []).map((m: { community_id: string }) => m.community_id))
-    const allowed = (rs || []).filter((r: { visibility: string; community_id: string | null }) =>
-      r.visibility === 'public' || (r.community_id && mine.has(r.community_id)))
+    const allowed = (rs || []).filter((r: { visibility: string; community_id: string | null; member_ids: string[] | null }) =>
+      r.visibility === 'public'
+      || (r.visibility === 'private' && (r.member_ids || []).includes(userId))
+      || (r.community_id && mine.has(r.community_id)))
     const host = url.replace(/^wss?:/, 'https:').replace(/\/$/, '')
     const out: Record<string, { identity: string; name: string; avatar: string | null }[]> = {}
     const nowS = Math.floor(Date.now() / 1000)
@@ -72,10 +74,13 @@ Deno.serve(async (req) => {
   if (breakout != null && !/^b[1-9]$/.test(String(breakout))) return json({ error: 'bad_breakout' }, 400)
 
   const db = serviceClient()
-  const { data: room } = await db.from('call_rooms').select('id, community_id, name, kind, visibility').eq('id', roomId).maybeSingle()
+  const { data: room } = await db.from('call_rooms').select('id, community_id, name, kind, visibility, member_ids').eq('id', roomId).maybeSingle()
   if (!room) return json({ error: 'room_not_found' }, 404)
 
-  if (room.visibility !== 'public') {
+  // Private Räume (Mentoring, Mentor-Kennenlernen): nur eingetragene Personen
+  if (room.visibility === 'private') {
+    if (!(room.member_ids || []).includes(userId)) return json({ error: 'not_member' }, 403)
+  } else if (room.visibility !== 'public') {
     if (!room.community_id) return json({ error: 'not_member' }, 403)
     const { data: member } = await db.from('community_members').select('user_id')
       .eq('community_id', room.community_id).eq('user_id', userId).maybeSingle()

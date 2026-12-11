@@ -23,14 +23,14 @@ export function useStationPassage(book, chapter, verseStart, verseEnd, bibleId =
   const retry = useCallback(() => setAttempt(a => a + 1), [])
 
   useEffect(() => {
-    if (!book || !chapter || !verseStart) return
+    if (!book || !chapter) return // ohne Vers: ganzes Kapitel
     let cancelled = false
 
     async function load() {
       setLoading(true)
       setError(null)
       try {
-        const { data: cached } = await supabase
+        const { data: cached } = verseStart == null ? { data: null } : await supabase
           .from('bible_verses_cache')
           .select('html')
           .eq('bible_id', bibleId)

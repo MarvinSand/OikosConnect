@@ -2,26 +2,32 @@ import { RotateCw, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useStationPassage } from '../../hooks/useStationPassage'
 import { DEFAULT_BIBLE_ID, getLocalReadingPosition } from '../../hooks/useBible'
-import { formatReferenceLabel } from '../../lib/bibleLink'
+import { formatReferenceLabel, buildBibleLink } from '../../lib/bibleLink'
 import { useT } from '../../i18n'
 import VerseSaveButton from '../bible/VerseSaveButton'
+import TranslationSwitch from '../bible/TranslationSwitch'
+import { useVerseBibleId } from '../../lib/versePref'
 
 // Bibeltext direkt in der Lektion – in der Übersetzung, die zuletzt im Bibel-Tab gelesen wurde.
 export default function PassageText({ refData }) {
   const { t } = useT()
   const navigate = useNavigate()
-  const bibleId = getLocalReadingPosition()?.bibleId || DEFAULT_BIBLE_ID
+  const pref = useVerseBibleId()
+  const bibleId = pref || getLocalReadingPosition()?.bibleId || DEFAULT_BIBLE_ID
   const { book, chapter, verseStart, verseEnd } = refData
   const { html, loading, error, retry } = useStationPassage(book, chapter, verseStart, verseEnd, bibleId)
 
   return (
     <div style={{ backgroundColor: 'var(--color-bg-secondary)', borderRadius: 16, padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-accent)', margin: 0 }}>{formatReferenceLabel(refData)}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-accent)', margin: 0 }}>{formatReferenceLabel(refData)}</p>
+          <TranslationSwitch bibleId={bibleId} />
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <VerseSaveButton book={book} chapter={chapter} verseStart={verseStart} verseEnd={verseEnd} label={formatReferenceLabel(refData)} bibleId={bibleId} size={14} withText />
         <button
-          onClick={() => navigate(`/bible?book=${book}&chapter=${chapter}&verse=${verseStart}`)}
+          onClick={() => navigate(buildBibleLink({ bibleId, book, chapter, verseStart, verseEnd }))}
           style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}
         >
           <BookOpen size={13} /> {t('Kontext')}

@@ -3,6 +3,8 @@ import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
+const BiblePassageSheet = lazy(() => import('../components/discipleship/BiblePassageSheet'))
+import BodyPortal from '../components/common/BodyPortal'
 const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/ActivityChatInfoSheet'))
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -252,13 +254,26 @@ function verseRefOf(msg) {
   return parseReferenceQuery(msg.bible_verse_reference)
 }
 
+const stop = e => e.stopPropagation()
+
 function BibleVerseCard({ msg, isOwn }) {
   const navigate = useNavigate()
   const to = bibleLinkOf(msg)
   const ref = verseRefOf(msg)
   const linkColor = isOwn ? 'var(--color-bubble-own-link)' : 'var(--color-accent-dark)'
+  const [sheet, setSheet] = useState(false)
   return (
     <div style={{ minWidth: 0 }}>
+      {sheet && (
+        <BodyPortal>
+          {/* Portal-Events laufen im React-Baum durch die Blase (Long-Press-Menü) → abfangen */}
+          <div onClick={stop} onTouchStart={stop} onTouchEnd={stop} onPointerDown={stop} onMouseDown={stop} onContextMenu={stop}>
+            <Suspense fallback={null}>
+              <BiblePassageSheet label={msg.bible_verse_reference} parsed={ref} bibleId={ref?.bibleId} onClose={() => setSheet(false)} />
+            </Suspense>
+          </div>
+        </BodyPortal>
+      )}
       {msg.text && (
         <p style={{
           fontFamily: 'Lora, serif', fontSize: 14.5, margin: '0 0 8px 0', lineHeight: 1.45,
@@ -269,7 +284,7 @@ function BibleVerseCard({ msg, isOwn }) {
       <button
         type="button"
         disabled={!to}
-        onClick={e => { e.stopPropagation(); if (to) navigate(to) }}
+        onClick={e => { e.stopPropagation(); if (ref?.book) setSheet(true); else if (to) navigate(to) }}
         style={{
           display: 'block', border: 'none', background: 'none', padding: 0, margin: '0 0 4px 0',
           textAlign: 'left', cursor: to ? 'pointer' : 'default',

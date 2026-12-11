@@ -13,8 +13,9 @@ const font = 'Lora, serif'
 // Lesezeichen (`bible_bookmarks`, verse = erster Vers, Label = ganze Stelle) an
 // und erlaubt private Notizen (`bible_notes`). Beides erscheint im Bibel-Tab
 // unter „Meine Verse“ und im Vers-Sheet.
-export default function VerseSaveButton({ book, chapter, verseStart, verseEnd, label, bibleId, size = 15, withText = false, color }) {
+export default function VerseSaveButton({ book, chapter, verseStart: vs, verseEnd, label, bibleId, size = 15, withText = false, color }) {
   const { t } = useT()
+  const verseStart = vs || 1 // ganzes Kapitel → ab Vers 1
   const { user } = useAuth()
   const { showToast } = useToast()
   const [bookmark, setBookmark] = useState(null)

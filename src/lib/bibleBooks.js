@@ -185,3 +185,32 @@ export function parseGermanReference(ref) {
     verseEnd: verseEnd ? parseInt(verseEnd, 10) : null,
   }
 }
+
+// Findet Bibelstellen in Fließtext („Lies Psalm 8 und …“, „Lukas 15,1-10“, „1 Kor 13“).
+// Nur genaue oder Präfix-Treffer auf Buchnamen/Kürzel, damit Wörter wie „Tag 3“
+// nicht als Stelle erkannt werden. Liefert [{ book, chapter, verseStart, verseEnd, text }].
+export function findReferencesInText(text) {
+  if (!text) return []
+  const re = /((?:[1-3]\.?\s?)?[A-ZÄÖÜ][a-zäöüß]+\.?)\s+(\d{1,3})(?:\s*[,:]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?/g
+  const out = []
+  const seen = new Set()
+  let m
+  while ((m = re.exec(text))) {
+    const k = norm(m[1])
+    if (k.length < 2) continue
+    const hit = SEARCH_KEYS.find(({ keys }) => keys.some(key => key === k || (k.length >= 3 && key.startsWith(k))))
+    if (!hit) continue
+    const book = findBook(hit.code)
+    const chapter = parseInt(m[2], 10)
+    if (chapter < 1 || chapter > book.chapters) continue
+    const ref = {
+      book: book.code, chapter,
+      verseStart: m[3] ? parseInt(m[3], 10) : null,
+      verseEnd: m[4] ? parseInt(m[4], 10) : null,
+      text: m[0],
+    }
+    const id = `${ref.book}.${ref.chapter}.${ref.verseStart}`
+    if (!seen.has(id)) { seen.add(id); out.push(ref) }
+  }
+  return out
+}

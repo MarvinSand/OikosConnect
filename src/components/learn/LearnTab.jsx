@@ -1,11 +1,16 @@
-import { useState, lazy, Suspense } from 'react'
-import { Check, ChevronRight, Lock, Play, Hand, Trophy } from 'lucide-react'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Check, ChevronRight, Lock, Play, Trophy, NotebookPen } from 'lucide-react'
 import { COURSES, findCourse, progressKey, nextLesson } from '../../lib/learn/courses'
 import { useLearnProgress } from '../../hooks/useLearnProgress'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 
+import StepsList from './StepsList'
+import MentoringSection from './mentoring/MentoringSection'
+
 const LessonPlayer = lazy(() => import('./LessonPlayer'))
+const CourseSummary = lazy(() => import('./mentoring/CourseSummary'))
 
 const font = 'Lora, serif'
 const label = { fontFamily: font, fontSize: 11, fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--color-text-muted)', margin: 0 }
@@ -94,43 +99,7 @@ function Journey({ progress, onOpen }) {
   )
 }
 
-function OpenSteps({ progress, onDone }) {
-  const { t } = useT()
-  const open = []
-  for (const c of COURSES) {
-    for (const l of c.lessons) {
-      const row = progress[progressKey(c.id, l.id)]
-      if (row?.action && !row.action_done_at) open.push({ course: c, lesson: l, row })
-    }
-  }
-  if (!open.length) return null
-  open.sort((a, b) => (b.row.updated_at || '').localeCompare(a.row.updated_at || ''))
-  return (
-    <div>
-      <p style={{ ...label, marginBottom: 10 }}>{t('Deine Schritte')}</p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {open.slice(0, 5).map(({ course, lesson, row }) => (
-          <div key={progressKey(course.id, lesson.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)' }}>
-            <Hand size={18} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontFamily: font, fontSize: 14.5, color: 'var(--color-text)', lineHeight: 1.4 }}>{lesson.hand.includes(row.action) ? t(row.action) : row.action}</span>
-              <span style={{ display: 'block', fontFamily: font, fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}>{t(lesson.title)}</span>
-            </span>
-            <button
-              onClick={() => onDone(course.id, lesson.id)}
-              aria-label={t('Erledigt')}
-              style={{ width: 34, height: 34, borderRadius: 17, flexShrink: 0, border: '2px solid var(--color-accent)', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Check size={16} strokeWidth={3} style={{ color: 'var(--color-accent)' }} />
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function CourseView({ course, progress, onBack, onOpenLesson }) {
+function CourseView({ course, progress, onBack, onOpenLesson, onSummary }) {
   const { t } = useT()
   const done = doneIn(course, progress)
   const nextIdx = course.lessons.findIndex(l => !progress[progressKey(course.id, l.id)])
@@ -160,6 +129,19 @@ function CourseView({ course, progress, onBack, onOpenLesson }) {
           <div style={{ height: '100%', width: `${(done / course.lessons.length) * 100}%`, backgroundColor: 'var(--color-accent)', transition: 'width 0.4s' }} />
         </div>
       </div>
+      {done > 0 && (
+        <button
+          onClick={onSummary}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', padding: 14, borderRadius: 16, cursor: 'pointer', border: `1.5px solid ${done === course.lessons.length ? 'var(--color-accent)' : 'var(--color-bg-secondary)'}`, backgroundColor: done === course.lessons.length ? 'var(--color-accent-light)' : 'var(--color-bg)' }}
+        >
+          <NotebookPen size={20} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontFamily: font, fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{t('Deine Notizen')}</span>
+            <span style={{ display: 'block', fontFamily: font, fontSize: 12.5, color: 'var(--color-text-secondary)', marginTop: 2 }}>{t('Übersicht – und mit einem Mentor teilen')}</span>
+          </span>
+          <ChevronRight size={18} style={{ color: 'var(--color-text-tertiary)' }} />
+        </button>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {course.lessons.map((l, i) => {
           const isDone = !!progress[progressKey(course.id, l.id)]
@@ -197,17 +179,37 @@ function CourseView({ course, progress, onBack, onOpenLesson }) {
 export default function LearnTab() {
   const { t } = useT()
   const { showToast } = useToast()
-  const { progress, loading, saveLesson, setActionDone } = useLearnProgress()
+  const { progress, loading, saveLesson, updateAction } = useLearnProgress()
   const [courseId, setCourseId] = useState(null)
   const [open, setOpen] = useState(null) // { courseId, idx }
+  const [summary, setSummary] = useState(null) // courseId
+  const [params, setParams] = useSearchParams()
+  const focus = params.get('mentoring')
+
+  useEffect(() => { if (focus) setCourseId(null) }, [focus])
+  function clearFocus() {
+    const next = new URLSearchParams(params)
+    next.delete('mentoring')
+    setParams(next, { replace: true })
+  }
+
+  // Letzte Lektion eines Kurses gespeichert → Notizen-Übersicht öffnen
+  async function save(cId, lId, data) {
+    const course = findCourse(cId)
+    const wasComplete = course.lessons.every(l => progress[progressKey(cId, l.id)])
+    const ok = await saveLesson(cId, lId, data)
+    if (ok && !wasComplete && course.lessons.every(l => l.id === lId || progress[progressKey(cId, l.id)])) setSummary(cId)
+    return ok
+  }
 
   const openCourse = open && findCourse(open.courseId)
   const hasProgress = Object.keys(progress).some(k => findCourse(k.split('/')[0]))
   const next = nextLesson(progress)
 
-  async function markDone(cId, lId) {
-    const ok = await setActionDone(cId, lId, true)
-    showToast(ok ? t('Stark! Schritt erledigt ✓') : t('Konnte nicht gespeichert werden. Bitte versuche es erneut.'), ok ? undefined : 'error')
+  async function onStep(item, patch) {
+    const ok = await updateAction(item.course.id, item.lesson.id, item.idx, patch)
+    if (!ok) showToast(t('Konnte nicht gespeichert werden. Bitte versuche es erneut.'), 'error')
+    else if (patch.done) showToast(t('Stark! Schritt erledigt ✓'))
   }
 
   const player = openCourse && (
@@ -217,18 +219,24 @@ export default function LearnTab() {
         course={openCourse}
         index={open.idx}
         saved={progress[progressKey(open.courseId, openCourse.lessons[open.idx].id)]}
-        onSave={saveLesson}
+        onSave={save}
         onClose={() => setOpen(null)}
         onNext={open.idx < openCourse.lessons.length - 1 ? () => setOpen({ courseId: open.courseId, idx: open.idx + 1 }) : null}
       />
+    </Suspense>
+  )
+  const summarySheet = summary && (
+    <Suspense fallback={null}>
+      <CourseSummary course={findCourse(summary)} progress={progress} onClose={() => setSummary(null)} />
     </Suspense>
   )
 
   if (courseId) {
     return (
       <>
-        <CourseView course={findCourse(courseId)} progress={progress} onBack={() => setCourseId(null)} onOpenLesson={(c, idx) => setOpen({ courseId: c, idx })} />
+        <CourseView course={findCourse(courseId)} progress={progress} onBack={() => setCourseId(null)} onOpenLesson={(c, idx) => setOpen({ courseId: c, idx })} onSummary={() => setSummary(courseId)} />
         {player}
+        {summarySheet}
       </>
     )
   }
@@ -274,14 +282,16 @@ export default function LearnTab() {
         </div>
       )}
 
-      <OpenSteps progress={progress} onDone={markDone} />
+      <StepsList progress={progress} onUpdate={onStep} />
       <Journey progress={progress} onOpen={setCourseId} />
+      <MentoringSection focus={focus} onFocusDone={clearFocus} />
 
       <p style={{ fontFamily: font, fontSize: 12.5, color: 'var(--color-text-muted)', lineHeight: 1.5, margin: 0, display: 'flex', gap: 6, alignItems: 'flex-start' }}>
         <Lock size={13} style={{ flexShrink: 0, marginTop: 2 }} />
-        {t('Deine Antworten und Schritte sind privat und nur für dich sichtbar.')}
+        {t('Deine Antworten und Schritte sind privat und nur für dich sichtbar – außer du teilst sie mit einem Mentor.')}
       </p>
       {player}
+      {summarySheet}
     </div>
   )
 }

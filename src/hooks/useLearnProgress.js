@@ -5,7 +5,15 @@ import { progressKey } from '../lib/learn/courses'
 import { useAuth } from './useAuth'
 
 const CACHE_KEY = 'learn:progress'
-const COLS = 'path, unit, answers, action, action_done_at, decision, completed_at, updated_at'
+const COLS = 'path, unit, answers, action, action_done_at, actions, decision, completed_at, updated_at'
+
+// Schritte einer Lektion: neues Feld `actions` [{text, done_at, note}], Fallback alte Einzelspalte.
+export function actionsOf(row) {
+  if (!row) return []
+  if (Array.isArray(row.actions) && row.actions.length) return row.actions
+  if (row.action) return [{ text: row.action, done_at: row.action_done_at ?? null, note: '' }]
+  return []
+}
 
 // Fortschritt im Lernbereich (alle Kurse, eine Abfrage). Tabelle `discover_progress`:
 // eine Zeile pro abgeschlossener Lektion, nur für den Nutzer selbst lesbar.
@@ -32,45 +40,70 @@ export function useLearnProgress() {
 
   useEffect(() => { load() }, [load])
 
-  const saveLesson = useCallback(async (path, unit, { answers, action, decision }) => {
-    if (!user) return false
-    const cleanAnswers = Object.fromEntries(
-      Object.entries(answers || {}).map(([k, val]) => [k, String(val).trim().slice(0, 2000)]).filter(([, val]) => val),
-    )
-    const prev = progress[progressKey(path, unit)]
-    const act = action?.trim() ? action.trim().slice(0, 500) : null
-    const row = {
-      user_id: user.id,
-      path,
-      unit,
-      answers: Object.keys(cleanAnswers).length ? cleanAnswers : null,
-      action: act,
-      action_done_at: act && act === prev?.action ? prev.action_done_at ?? null : null,
-      decision: decision ?? null,
-      updated_at: new Date().toISOString(),
-    }
+  const writeRow = useCallback(async (key, row) => {
     const { data, error } = await supabase
       .from('discover_progress')
       .upsert(row, { onConflict: 'user_id,path,unit' })
       .select(COLS)
       .single()
     if (error) return false
-    commit({ ...progress, [progressKey(path, unit)]: data })
+    setProgress(cur => {
+      const next = { ...cur, [key]: data }
+      writeCache(user.id, CACHE_KEY, next)
+      return next
+    })
     return true
-  }, [user?.id, progress, commit])
+  }, [user?.id])
 
-  const setActionDone = useCallback(async (path, unit, done) => {
+  // actions: Liste von Texten; bestehende Häkchen/Notizen (gleicher Text) bleiben erhalten.
+  const saveLesson = useCallback(async (path, unit, { answers, actions, decision }) => {
+    if (!user) return false
+    const cleanAnswers = Object.fromEntries(
+      Object.entries(answers || {}).map(([k, val]) => [k, String(val).trim().slice(0, 2000)]).filter(([, val]) => val),
+    )
+    const key = progressKey(path, unit)
+    const prevActs = actionsOf(progress[key])
+    const texts = [...new Set((actions || []).map(a => String(a || '').trim().slice(0, 500)).filter(Boolean))].slice(0, 8)
+    const acts = texts.map(text => {
+      const old = prevActs.find(p => p.text === text)
+      return { text, done_at: old?.done_at ?? null, note: old?.note ?? '' }
+    })
+    return writeRow(key, {
+      user_id: user.id,
+      path,
+      unit,
+      answers: Object.keys(cleanAnswers).length ? cleanAnswers : null,
+      actions: acts,
+      action: acts[0]?.text ?? null,
+      action_done_at: acts[0]?.done_at ?? null,
+      decision: decision ?? null,
+      updated_at: new Date().toISOString(),
+    })
+  }, [user?.id, progress, writeRow])
+
+  // Einen Schritt abhaken / Notiz ändern: patch = { done?: bool, note?: string }
+  const updateAction = useCallback(async (path, unit, idx, patch) => {
     if (!user) return false
     const key = progressKey(path, unit)
-    const at = done ? new Date().toISOString() : null
+    const row = progress[key]
+    const acts = actionsOf(row).map(a => ({ ...a }))
+    if (!acts[idx]) return false
+    if ('done' in patch) acts[idx].done_at = patch.done ? new Date().toISOString() : null
+    if ('note' in patch) acts[idx].note = String(patch.note || '').slice(0, 2000)
+    // optimistisch
+    setProgress(cur => ({ ...cur, [key]: { ...cur[key], actions: acts } }))
     const { error } = await supabase
       .from('discover_progress')
-      .update({ action_done_at: at })
+      .update({ actions: acts, action: acts[0]?.text ?? null, action_done_at: acts[0]?.done_at ?? null })
       .eq('user_id', user.id).eq('path', path).eq('unit', unit)
-    if (error) return false
-    commit({ ...progress, [key]: { ...progress[key], action_done_at: at } })
+    if (error) { setProgress(cur => ({ ...cur, [key]: row })); return false }
+    setProgress(cur => {
+      const next = { ...cur, [key]: { ...cur[key], actions: acts, action: acts[0]?.text ?? null, action_done_at: acts[0]?.done_at ?? null } }
+      writeCache(user.id, CACHE_KEY, next)
+      return next
+    })
     return true
-  }, [user?.id, progress, commit])
+  }, [user?.id, progress])
 
-  return { progress, loading, saveLesson, setActionDone, reload: load }
+  return { progress, loading, saveLesson, updateAction, reload: load }
 }

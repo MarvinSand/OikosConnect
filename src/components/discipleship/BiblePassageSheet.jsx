@@ -3,19 +3,26 @@ import { useNavigate } from 'react-router-dom'
 import { useStationPassage } from '../../hooks/useStationPassage'
 import { useT } from '../../i18n'
 import VerseSaveButton from '../bible/VerseSaveButton'
+import TranslationSwitch from '../bible/TranslationSwitch'
+import { useVerseBibleId } from '../../lib/versePref'
+import { DEFAULT_BIBLE_ID, getLocalReadingPosition } from '../../hooks/useBible'
+import { buildBibleLink } from '../../lib/bibleLink'
 
 // Bottom-Sheet für eine einzelne Bibelstelle, angetippt aus einer Zeile
 // (Bekenntnis, Bibliothek). Nutzt denselben Cache-Hook wie die
 // Stationsdetailseite - book/chapter/verse sind hier nur nicht aus einer
 // festen Spalte, sondern aus lib/bibleBooks.js#parseGermanReference geparst.
-export default function BiblePassageSheet({ label, parsed, onClose, bibleId }) {
+export default function BiblePassageSheet({ label, parsed, onClose, bibleId: givenId }) {
   const { t } = useT()
   const navigate = useNavigate()
-  const { html, loading, error, retry } = useStationPassage(parsed?.book, parsed?.chapter, parsed?.verseStart, parsed?.verseEnd, bibleId || undefined)
+  // eigene Wahl (Übersetzung gewechselt) > Übersetzung des Teilenden > letzte Leseposition
+  const pref = useVerseBibleId()
+  const bibleId = String(pref || givenId || getLocalReadingPosition()?.bibleId || DEFAULT_BIBLE_ID)
+  const { html, loading, error, retry } = useStationPassage(parsed?.book, parsed?.chapter, parsed?.verseStart, parsed?.verseEnd, bibleId)
 
   function openContext() {
     onClose?.()
-    navigate(`/bible?book=${parsed.book}&chapter=${parsed.chapter}&verse=${parsed.verseStart}`)
+    navigate(buildBibleLink({ bibleId, book: parsed.book, chapter: parsed.chapter, verseStart: parsed.verseStart, verseEnd: parsed.verseEnd }))
   }
 
   return (
@@ -29,7 +36,10 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId }) {
         }}
       >
         <div className="flex items-center justify-between mb-3">
-          <p className="font-bold" style={{ color: 'var(--color-text)' }}>{label}</p>
+          <div className="flex items-center gap-2 min-w-0">
+            <p className="font-bold" style={{ color: 'var(--color-text)' }}>{label}</p>
+            {parsed && <TranslationSwitch bibleId={bibleId} />}
+          </div>
           <button onClick={onClose}><X size={18} style={{ color: 'var(--color-text-tertiary)' }} /></button>
         </div>
 

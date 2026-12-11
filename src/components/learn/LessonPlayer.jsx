@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { actionsOf } from '../../hooks/useLearnProgress'
 import { useNavigate } from 'react-router-dom'
 import { X, Clock, Brain, Heart, Hand, Lightbulb, Sparkles, Eye, Check, HandHeart, MessageCircle, BookOpen, Target } from 'lucide-react'
 import BodyPortal from '../common/BodyPortal'
@@ -127,7 +128,18 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
   const [draft] = useState(() => readDraft(key))
   const [step, setStep] = useState(draft?.step ?? 0)
   const [answers, setAnswers] = useState(draft?.answers ?? saved?.answers ?? {})
-  const [action, setAction] = useState(draft?.action ?? saved?.action ?? '')
+  // Mehrere Schritte wählbar: Vorschläge (picked) + ein eigener (custom)
+  const [picked, setPicked] = useState(() => {
+    if (draft?.picked) return draft.picked
+    const src = draft?.action != null ? [draft.action] : actionsOf(saved).map(a => a.text)
+    return src.filter(x => lesson.hand.includes(x))
+  })
+  const [custom, setCustom] = useState(() => {
+    if (draft?.custom != null) return draft.custom
+    const src = draft?.action != null ? [draft.action] : actionsOf(saved).map(a => a.text)
+    return src.find(x => x && !lesson.hand.includes(x)) || ''
+  })
+  const chosen = [...lesson.hand.filter(h => picked.includes(h)), ...(custom.trim() ? [custom.trim()] : [])]
   const [decision, setDecision] = useState(draft?.decision ?? saved?.decision ?? null)
   const [revealed, setRevealed] = useState(draft?.revealed ?? (saved ? lesson.head.map((_, i) => i) : []))
   const [quizPick, setQuizPick] = useState(draft?.quizPick ?? null)
@@ -135,18 +147,17 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
   const scrollRef = useRef(null)
 
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify({ step, answers, action, decision, revealed, quizPick })) } catch { /* ignore */ }
-  }, [key, step, answers, action, decision, revealed, quizPick])
+    try { localStorage.setItem(key, JSON.stringify({ step, answers, picked, custom, decision, revealed, quizPick })) } catch { /* ignore */ }
+  }, [key, step, answers, picked, custom, decision, revealed, quizPick])
 
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }) }, [step])
 
   const last = step === STEPS.length - 1
-  const customAction = lesson.hand.includes(action) ? '' : action
 
   async function finish() {
     if (lesson.decision && !decision) { showToast(t('Bitte wähle eine Antwort aus.'), 'info'); return }
     setBusy(true)
-    const ok = await onSave(course.id, lesson.id, { answers, action, decision })
+    const ok = await onSave(course.id, lesson.id, { answers, actions: chosen, decision })
     setBusy(false)
     if (!ok) { showToast(t('Konnte nicht gespeichert werden. Bitte versuche es erneut.'), 'error'); return }
     try { localStorage.removeItem(key) } catch { /* ignore */ }
@@ -265,14 +276,14 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
       )
       case 'hand': return (
         <>
-          <StepTitle icon={Hand} title={t('Hand: Tun')} sub={t('Wähle einen konkreten Schritt für diese Woche.')} />
+          <StepTitle icon={Hand} title={t('Hand: Tun')} sub={t('Wähle einen oder mehrere konkrete Schritte für diese Woche.')} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {lesson.hand.map(h => {
-              const on = action === h
+              const on = picked.includes(h)
               return (
                 <button
                   key={h}
-                  onClick={() => setAction(on ? '' : h)}
+                  onClick={() => setPicked(p => on ? p.filter(x => x !== h) : [...p, h])}
                   aria-pressed={on}
                   style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10, textAlign: 'left', padding: '13px 14px', borderRadius: 14, cursor: 'pointer',
@@ -281,7 +292,7 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
                     color: 'var(--color-text)', fontFamily: font, fontSize: 15, lineHeight: 1.45,
                   }}
                 >
-                  <span style={{ width: 20, height: 20, borderRadius: 10, flexShrink: 0, marginTop: 1, border: `2px solid ${on ? 'var(--color-accent)' : 'var(--color-text-muted)'}`, backgroundColor: on ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, marginTop: 1, border: `2px solid ${on ? 'var(--color-accent)' : 'var(--color-text-muted)'}`, backgroundColor: on ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {on && <Check size={12} strokeWidth={3} style={{ color: '#000' }} />}
                   </span>
                   {t(h)}
@@ -291,10 +302,10 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
           </div>
           <div>
             <p style={label}>{t('Oder dein eigener Schritt')}</p>
-            <textarea value={customAction} onChange={e => setAction(e.target.value)} maxLength={500} rows={2} placeholder={t('Was willst du diese Woche konkret tun?')} style={input} />
+            <textarea value={custom} onChange={e => setCustom(e.target.value)} maxLength={500} rows={2} placeholder={t('Was willst du diese Woche konkret tun?')} style={input} />
           </div>
           <p style={{ fontFamily: font, fontSize: 12.5, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.5 }}>
-            {t('Dein Schritt erscheint im Lernbereich unter „Deine Schritte“, bis du ihn abhakst.')}
+            {t('Deine Schritte erscheinen im Lernbereich unter „Deine Schritte“ – dort kannst du sie abhaken, Notizen machen und Bibelstellen direkt öffnen.')}
           </p>
         </>
       )
@@ -304,12 +315,12 @@ export default function LessonPlayer({ course, index, saved, onSave, onClose, on
           <div style={card}>
             <p style={{ ...body, fontStyle: 'italic', fontSize: 16.5, lineHeight: 1.7 }}>{t(lesson.prayer)}</p>
           </div>
-          {action.trim() && (
+          {chosen.length > 0 && (
             <div style={{ ...card, display: 'flex', gap: 12 }}>
               <Hand size={18} style={{ color: 'var(--color-accent)', flexShrink: 0, marginTop: 3 }} />
-              <div>
-                <p style={label}>{t('Dein Schritt diese Woche')}</p>
-                <p style={body}>{lesson.hand.includes(action) ? t(action) : action}</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <p style={label}>{chosen.length > 1 ? t('Deine Schritte diese Woche') : t('Dein Schritt diese Woche')}</p>
+                {chosen.map(a => <p key={a} style={body}>{lesson.hand.includes(a) ? t(a) : a}</p>)}
               </div>
             </div>
           )}
