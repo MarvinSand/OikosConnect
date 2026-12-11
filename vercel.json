@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/event/:id", "destination": "/api/share?type=event&id=:id" },
     { "source": "/gemeinde/:id", "destination": "/api/share?type=gemeinde&id=:id" },
+    { "source": "/lernen/:id", "destination": "/api/share?type=learn&id=:id" },
     { "source": "/((?!\\.well-known/).*)", "destination": "/index.html" }
   ],
   "headers": [

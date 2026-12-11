@@ -25,6 +25,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 // shared heavy deps (Google Maps SDK bindings) end up in async chunks instead
 // of the entry bundle
 const SharePreview = lazy(() => import('./pages/SharePreview'))
+const LearnLink = lazy(() => import('./pages/LearnLink'))
 const Home = lazy(() => import('./pages/Home'))
 const WorldMap = lazy(() => import('./pages/WorldMap'))
 const ProfileView = lazy(() => import('./pages/ProfileView'))
@@ -426,6 +427,8 @@ export default function App() {
               {/* Geteilte Events/Gemeinden: öffentliche Vorschau, eingeloggt direkt auf die Karte */}
               <Route path="/event/:id" element={<Suspense fallback={<LoadingSpinner />}><SharePreview kind="event" /></Suspense>} />
               <Route path="/gemeinde/:id" element={<Suspense fallback={<LoadingSpinner />}><SharePreview kind="gemeinde" /></Suspense>} />
+              {/* Geteilte Kurse/Bibelstudien aus dem Lernbereich */}
+              <Route path="/lernen/:id" element={<Suspense fallback={<LoadingSpinner />}><LearnLink /></Suspense>} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               {/* Beide möglichen YouVersion-Callback-Pfade (je nach Domain,
                   siehe resolveYouVersionRedirectUri) müssen öffentlich sein:

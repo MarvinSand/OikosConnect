@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Link2, Send, Check } from 'lucide-react'
+import { X, Link2, Send, Check, Newspaper } from 'lucide-react'
 import BodyPortal from '../common/BodyPortal'
 import ForwardSheet from '../prayer/ForwardSheet'
 import { useToast } from '../../context/ToastContext'
@@ -8,7 +8,7 @@ import { useT } from '../../i18n'
 
 // Teilen-Sheet für Events/Gemeinden: in der App (Geschwister + Communities)
 // oder als Link außerhalb (System-Teilen / kopieren).
-export default function ShareEntitySheet({ title, heading, text, url, onClose }) {
+export default function ShareEntitySheet({ title, heading, text, url, onClose, onFeed }) {
   const { t } = useT()
   const { showToast } = useToast()
   const [forward, setForward] = useState(false)
@@ -58,6 +58,12 @@ export default function ShareEntitySheet({ title, heading, text, url, onClose })
             <div style={icon('var(--color-accent-light)')}><Send size={16} color="var(--color-accent-dark)" /></div>
             <div style={{ flex: 1 }}><p style={h}>{t('In der App teilen')}</p><p style={sub}>{t('An Geschwister oder in Communities senden')}</p></div>
           </button>
+          {onFeed && (
+            <button onClick={onFeed} style={row}>
+              <div style={icon('var(--color-accent-light)')}><Newspaper size={16} color="var(--color-accent-dark)" /></div>
+              <div style={{ flex: 1 }}><p style={h}>{t('Im Feed teilen')}</p><p style={sub}>{t('Als Beitrag für deine Geschwister')}</p></div>
+            </button>
+          )}
           <button onClick={system} style={row}>
             <div style={icon('var(--color-warm-4)')}><Link2 size={16} color="var(--color-warm-1)" /></div>
             <div style={{ flex: 1 }}><p style={h}>{t('Außerhalb teilen')}</p><p style={sub}>{t('Link per Messenger, E-Mail … senden – auch an Leute ohne App')}</p></div>

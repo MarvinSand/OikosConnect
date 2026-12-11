@@ -40,13 +40,13 @@ export default function MentoringSection({ focus, onFocusDone }) {
       <p style={{ ...label, marginBottom: 10 }}>{t('Mentoring')}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {asMentee.map(x => (
-          <Row key={x.id} p={m.people[x.mentor_id]} top={x.status === 'active' ? t('Dein Mentor') : t('Anfrage gesendet')} sub={courseTitle(x.course)} onClick={() => setDetail(x.id)} highlight={x.status === 'active'} />
+          <Row key={x.id} p={m.people[x.mentor_id]} top={x.status === 'active' ? t('Dein Mentor') : t('Anfrage gesendet')} sub={courseTitle(x.course, x.shared_notes)} onClick={() => setDetail(x.id)} highlight={x.status === 'active'} />
         ))}
         {requests.map(x => (
-          <Row key={x.id} p={m.people[x.mentee_id]} top={t('Neue Mentoring-Anfrage')} sub={courseTitle(x.course)} onClick={() => setDetail(x.id)} highlight />
+          <Row key={x.id} p={m.people[x.mentee_id]} top={t('Neue Mentoring-Anfrage')} sub={courseTitle(x.course, x.shared_notes)} onClick={() => setDetail(x.id)} highlight />
         ))}
         {mentees.map(x => (
-          <Row key={x.id} p={m.people[x.mentee_id]} top={t('Du begleitest')} sub={courseTitle(x.course)} onClick={() => setDetail(x.id)} />
+          <Row key={x.id} p={m.people[x.mentee_id]} top={t('Du begleitest')} sub={courseTitle(x.course, x.shared_notes)} onClick={() => setDetail(x.id)} />
         ))}
 
         {!mentor || mentor.status === 'declined' ? (
@@ -177,7 +177,7 @@ function MentorshipDetail({ ms, me, person, m, onClose }) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {ms.course && <span style={chip}>{courseTitle(ms.course)}</span>}
+        {ms.course && <span style={chip}>{courseTitle(ms.course, ms.shared_notes)}</span>}
         {(ms.topics || []).filter(id => id !== ms.course).map(id => topicOf(id) && <span key={id} style={chip}>{topicOf(id).emoji} {t(topicOf(id).label)}</span>)}
       </div>
 

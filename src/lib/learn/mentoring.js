@@ -34,4 +34,6 @@ export function buildCourseNotes(course, progress) {
 export const notesCount = notes =>
   (notes?.lessons || []).reduce((n, l) => n + l.head.length + l.heart.length + l.steps.filter(s => s.note).length, 0)
 
-export const courseTitle = id => (findCourse(id) ? tr(findCourse(id).title) : id || '')
+// notes = shared_notes eines Mentorings (eigene Bibelstudien tragen dort ihren Titel)
+export const courseTitle = (id, notes) => (findCourse(id) ? tr(findCourse(id).title)
+  : notes?.title || (id?.startsWith('u-') ? tr('Bibelstudium') : id || ''))

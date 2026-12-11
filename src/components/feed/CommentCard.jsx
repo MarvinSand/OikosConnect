@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import LearnLinkCards from '../learn/LearnLinkCards'
 import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Trash2 } from 'lucide-react'
 import PostEngagementBar from './PostEngagementBar'
@@ -145,6 +146,7 @@ export default function CommentCard({ comment, currentUserId, onLike, onRepost, 
         <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
           {comment.body}
         </p>
+        <LearnLinkCards text={comment.body} />
       </div>
 
       {/* Engagement */}

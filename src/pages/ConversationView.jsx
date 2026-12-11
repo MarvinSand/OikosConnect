@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
+import LearnLinkCards from '../components/learn/LearnLinkCards'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag } from 'lucide-react'
@@ -550,6 +551,7 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
             {msg.text}
           </p>
         )}
+        {!msg.is_deleted && msg.text && <LearnLinkCards text={msg.text} own={isOwn} />}
       </div>
 
       {/* Reactions */}

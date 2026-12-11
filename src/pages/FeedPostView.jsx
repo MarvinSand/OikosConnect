@@ -12,6 +12,7 @@ import FeedCardFrame from '../components/feed/FeedCardFrame'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
+import LearnLinkCards from '../components/learn/LearnLinkCards'
 import { versesFromRow } from '../lib/bibleLink'
 import { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import { useT, tr, getLang } from '../i18n'
@@ -289,6 +290,7 @@ export default function FeedPostView() {
               <img src={post.photo_url} alt="" style={{ width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}
             <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={post.body} attachments={versesFromRow(post)} /></p>
+            <LearnLinkCards text={post.body} />
           </div>
 
           {/* Engagement */}

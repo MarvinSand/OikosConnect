@@ -30,6 +30,7 @@ import { EMPTY_DATE_FILTER, matchesDateFilter, isDateFilterActive } from '../lib
 import { CreateCommunitySheet, JoinCommunityModal, RequestJoinSheet } from '../components/community/CommunitySheets'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
+import LearnLinkCards from '../components/learn/LearnLinkCards'
 import { versesFromRow } from '../lib/bibleLink'
 import FeedPostSheet, { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import ModerationSheet from '../components/common/ModerationSheet'
@@ -1156,6 +1157,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
         <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
           <VerseInlineText text={displayBody} attachments={versesFromRow(post)} />
         </p>
+        <LearnLinkCards text={post.body} />
         {bodyLong && (
           <button
             onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}

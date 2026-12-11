@@ -13,9 +13,10 @@ const font = 'Lora, serif'
 const label = { fontFamily: font, fontSize: 11, fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--color-text-muted)', margin: 0 }
 
 // Alle gewählten Wochenschritte aus allen Lektionen.
-export function collectSteps(progress) {
+export function collectSteps(progress, extra = []) {
   const out = []
-  for (const c of COURSES) {
+  for (const c of [...COURSES, ...extra]) {
+    if (!c?.lessons) continue
     for (const l of c.lessons) {
       const row = progress[progressKey(c.id, l.id)]
       actionsOf(row).forEach((a, idx) => out.push({ course: c, lesson: l, row, a, idx }))
@@ -96,12 +97,12 @@ function StepItem({ item, onUpdate, onOpenRef }) {
 
 // „Deine Schritte“ im Lernbereich: offene Schritte abhaken, Notizen machen,
 // Bibelstellen direkt öffnen (Sheet mit Kontext, Übersetzung, Speichern + Notiz).
-export default function StepsList({ progress, onUpdate }) {
+export default function StepsList({ progress, onUpdate, extraCourses = [] }) {
   const { t } = useT()
   const [showDone, setShowDone] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [ref, setRef] = useState(null)
-  const all = collectSteps(progress)
+  const all = collectSteps(progress, extraCourses)
   if (!all.length) return null
   all.sort((x, y) => (y.row.updated_at || '').localeCompare(x.row.updated_at || ''))
   const open = all.filter(s => !s.a.done_at)

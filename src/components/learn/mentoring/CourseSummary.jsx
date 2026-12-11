@@ -61,7 +61,7 @@ export function MentorStatus({ ms, person }) {
 function ShareWithMentor({ course, notes, m, onBack, onDone }) {
   const { t } = useT()
   const { showToast } = useToast()
-  const [topics, setTopics] = useState([course.id])
+  const [topics, setTopics] = useState(course.userMade ? [] : [course.id])
   const [list, setList] = useState(null)
   const [pick, setPick] = useState(null) // null = automatisch
   const [message, setMessage] = useState('')
