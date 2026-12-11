@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import MediaPlayer from '../components/common/MediaPlayer'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Send, BookOpen, HandHeart, HelpCircle, MessageSquare, MoreHorizontal } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
@@ -57,7 +58,7 @@ function UserAvatar({ profile, size = 36 }) {
 }
 
 const POST_SELECT = `
-  id, author_id, type, category, title, body, photo_url,
+  id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   is_public, view_count, bookmark_count, created_at,
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
@@ -286,6 +287,12 @@ export default function FeedPostView() {
             {verseBlocks(post).map(att => (
               <BibleReferenceChip key={att.referenceLabel} attachment={att} variant="block" openAsSheet />
             ))}
+            {post.media_url && (
+              <div style={{ marginBottom: 8 }} onClick={e => e.stopPropagation()}>
+                <MediaPlayer src={post.media_url} kind={post.media_type} duration={post.media_duration} maxWidth={420} />
+              </div>
+            )}
+
             {post.type === 'photo' && post.photo_url && (
               <img src={post.photo_url} alt="" style={{ width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}

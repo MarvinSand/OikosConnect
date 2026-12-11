@@ -547,9 +547,22 @@ export default function SettingsView() {
     setField('city', loc.city || loc.shortName || form.city)
     setSavingLoc(true)
     try {
-      await updateProfile({ latitude: loc.lat, longitude: loc.lng, city: loc.city || loc.shortName || null })
+      // Ort im Profil = Ort auf der Weltkarte: Adresse speichern und die
+      // Weltkarte-Sichtbarkeit einschalten (Genauigkeit bleibt wie eingestellt)
+      await updateProfile({
+        latitude: loc.lat,
+        longitude: loc.lng,
+        city: loc.city || loc.shortName || null,
+        country: loc.country || null,
+        address_full: loc.address || null,
+        address_street: loc.street || null,
+        address_district: loc.district || null,
+        show_on_world_map: true,
+        world_map_last_updated: new Date().toISOString(),
+      })
+      setShowOnMap(true)
       syncRegionGroupsFromCoords(loc.lat, loc.lng).catch(() => {})
-      showToast(t('Standort aktualisiert ✓'))
+      showToast(t('Standort aktualisiert – auch auf der Weltkarte sichtbar ✓'))
     } catch {
       showToast(t('Fehler beim Speichern'), 'error')
     } finally {

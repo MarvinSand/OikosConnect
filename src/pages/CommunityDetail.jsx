@@ -4,14 +4,19 @@ import {
   ArrowLeft, Settings, Copy, LogOut,
   MoreVertical, Shield, Plus, Trash2, MapPin, Clock, Pin, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network
 } from 'lucide-react'
+import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
+import CommunityParentRequest from '../components/community/CommunityParentRequest'
+import { useCommunityLinks } from '../hooks/useCommunityLinks'
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
-import SegmentedTabs from '../components/layout/SegmentedTabs'
+import CommunityTabs from '../components/community/CommunityTabs'
 import MemberAvatarStack from '../components/community/MemberAvatarStack'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
+import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow } from '../components/bible/StudyScheduleEditor'
+import { nextOccurrenceRange, formatRecurrenceLabel } from '../lib/recurrence'
 import MembersSheet from '../components/community/MembersSheet'
 import { communityCover, getInitials as getCommunityInitials } from '../lib/communityTheme'
 import { useAuth } from '../hooks/useAuth'
@@ -349,12 +354,14 @@ function CreateAnnouncementSheet({ onClose, onSubmit, canPin = false }) {
 function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }) {
   const { t } = useT()
   const [showModeration, setShowModeration] = useState(false)
-  const date = new Date(event.starts_at)
+  const occ = event.recurrence_freq ? nextOccurrenceRange(event) : null
+  const date = occ?.start || new Date(event.starts_at)
+  const recurLabel = formatRecurrenceLabel(event)
   const dayNum = date.getDate()
   const monthStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { month: 'short' })
   const weekdayStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { weekday: 'long' })
   const timeStr = date.toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' })
-  const isPast = date < new Date()
+  const isPast = event.recurrence_freq ? !occ : date < new Date()
   const isOwn = event.created_by === currentUserId
 
   const rsvpOptions = [
@@ -378,6 +385,9 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
           <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.title}</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
             <Clock size={11} />{' '}{t('{weekdayStr}, {timeStr} Uhr', { weekdayStr, timeStr })}</p>
+          {recurLabel && (
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', margin: '0 0 3px', fontWeight: 600 }}>🔁 {recurLabel}</p>
+          )}
           {event.location && (
             <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
               <MapPin size={11} /> {event.location}
@@ -439,35 +449,35 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
 function CreateEventForm({ onClose, onSubmit }) {
   const { t } = useT()
   const [title, setTitle] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
+  const [sched, setSched] = useState(() => ({ ...emptySchedule(), recurrence_freq: null, recurrence_weekdays: [] }))
+  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
   const { showToast } = useToast()
 
   async function handleSubmit() {
-    if (!title.trim() || !date || !time) return
+    if (!title.trim() || scheduleInvalid(sched)) return
     setSaving(true)
-    const starts_at = new Date(`${date}T${time}`).toISOString()
-    const { error } = await onSubmit({ title: title.trim(), starts_at, location: location.trim() || null, description: description.trim() || null })
+    const { error } = await onSubmit({ title: title.trim(), ...scheduleToRow(sched), location: location.trim() || null, description: description.trim() || null })
     if (!error) { showToast(t('Termin erstellt ✓')); onClose() }
     else showToast(t('Fehler beim Erstellen'), 'error')
     setSaving(false)
   }
 
-  const canSubmit = title.trim() && date && time
+  const canSubmit = title.trim() && !scheduleInvalid(sched)
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
-      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.25s ease-out' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
-        <h3 style={sheetTitle}>{t('Termin erstellen')}</h3>
+      <div ref={sheetRef} style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px calc(48px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.25s ease-out' }}>
+        <div data-sheet-drag style={{ touchAction: 'none', margin: '-16px -20px 0', padding: '16px 20px 0' }}>
+          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
+          <h3 style={sheetTitle}>{t('Termin erstellen')}</h3>
+        </div>
         <label style={lbl}>{t('Titel *')}</label>
         <input autoFocus type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('z.B. Hauskreis')} style={inp} />
-        <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-          <div style={{ flex: 1 }}><label style={lbl}>{t('Datum *')}</label><input type="date" value={date} onChange={e => setDate(e.target.value)} style={inp} /></div>
-          <div style={{ flex: 1 }}><label style={lbl}>{t('Uhrzeit *')}</label><input type="time" value={time} onChange={e => setTime(e.target.value)} style={inp} /></div>
+        <div style={{ marginTop: 12 }}>
+          <StudyScheduleEditor value={sched} onChange={setSched} />
         </div>
         <label style={{ ...lbl, marginTop: 12 }}>{t('Ort')}</label>
         <input type="text" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('z.B. Gemeindehaus')} style={inp} />
@@ -532,6 +542,8 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
   const [req, setReq] = useState(null)
   const [deciderName, setDeciderName] = useState('')
   const [declining, setDeclining] = useState(false)
+  const [approving, setApproving] = useState(false)
+  const [history, setHistory] = useState('all')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const name = msg.profiles?.full_name || msg.profiles?.username || tr('Jemand')
@@ -560,11 +572,12 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
 
   async function decide(approve) {
     setBusy(true)
-    const ok = await onDecide(msg.join_request_id, approve, approve ? null : note.trim() || null)
+    const ok = await onDecide(msg.join_request_id, approve, approve ? null : note.trim() || null, history)
     setBusy(false)
     if (ok) {
       setReq(r => ({ ...(r || {}), status: approve ? 'approved' : 'declined', decision_note: approve ? null : note.trim() || null, decided_by: user?.id, decided_at: new Date().toISOString() }))
       setDeclining(false)
+      setApproving(false)
     }
   }
 
@@ -578,10 +591,25 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
         <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{t('Gesendet am {time}', { time: formatDateTime(req?.created_at || msg.created_at) })}</p>
         {text && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', margin: '6px 0 0', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>}
 
-        {status === 'pending' && isAdmin && !declining && (
+        {status === 'pending' && isAdmin && !declining && !approving && (
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button disabled={busy} onClick={() => setDeclining(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Ablehnen')}</button>
-            <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
+            <button disabled={busy} onClick={() => setApproving(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Annehmen')}</button>
+          </div>
+        )}
+        {status === 'pending' && isAdmin && approving && (
+          <div style={{ marginTop: 10 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Welchen Chatverlauf soll {name} sehen?', { name })}</p>
+            {[['none', 'Kein Verlauf (ab jetzt)'], ['7d', 'Letzte 7 Tage'], ['30d', 'Letzte 30 Tage'], ['all', 'Gesamter Verlauf']].map(([val, label]) => (
+              <label key={val} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
+                <input type="radio" name={`hist-${msg.id}`} checked={history === val} onChange={() => setHistory(val)} style={{ accentColor: 'var(--color-accent)' }} />
+                {t(label)}
+              </label>
+            ))}
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button disabled={busy} onClick={() => setApproving(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
+              <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
+            </div>
           </div>
         )}
         {status === 'pending' && isAdmin && declining && (
@@ -770,7 +798,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
 }
 
 function SettingsSheet({
-  community, isAdmin, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete,
+  community, isAdmin, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete, links,
   joinRequests, onRespondJoinRequest,
 }) {
   const { t } = useT()
@@ -968,6 +996,8 @@ function SettingsSheet({
                 <CommunityLocationsEditor communityId={community.id} />
               </>
             )}
+
+            {links && <CommunityParentRequest communityId={community.id} links={links} />}
 
             {/* Profilbild */}
             <div>
@@ -1211,9 +1241,10 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['chat', 'board', 'events', 'prayers', 'rooms', 'questions', 'reports'].includes(t) ? t : 'chat'
+    return ['chat', 'board', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'chat'
   })
   const [showSettings, setShowSettings] = useState(false)
+  const links = useCommunityLinks(community?.id)
   const [showCreateEvent, setShowCreateEvent] = useState(false)
   const [showCreatePost, setShowCreatePost] = useState(false)
   const [showAddPrayer, setShowAddPrayer] = useState(false)
@@ -1225,8 +1256,10 @@ export default function CommunityDetail() {
   const [showShareQr, setShowShareQr] = useState(false)
   const [requestSent, setRequestSent] = useState(false)
   
-  const upcomingEvents = events.filter(e => new Date(e.starts_at) >= new Date())
-  const pastEvents = events.filter(e => new Date(e.starts_at) < new Date())
+  const evNext = e => e.recurrence_freq ? (nextOccurrenceRange(e)?.start || null) : new Date(e.starts_at)
+  const upcomingEvents = events.filter(e => { const d = evNext(e); return !!d && (!!e.recurrence_freq || d >= new Date()) })
+    .sort((a, b) => evNext(a) - evNext(b))
+  const pastEvents = events.filter(e => !upcomingEvents.includes(e))
 
   async function handleRoleChange(userId, role) {
     try {
@@ -1295,9 +1328,9 @@ export default function CommunityDetail() {
     await reload()
   }
 
-  async function handleRespondJoinRequest(requestId, approve, note = null) {
+  async function handleRespondJoinRequest(requestId, approve, note = null, history = 'all') {
     try {
-      await respondToJoinRequest(requestId, approve, note)
+      await respondToJoinRequest(requestId, approve, note, history)
       showToast(approve ? t('Anfrage angenommen ✓') : t('Anfrage abgelehnt'))
       return true
     } catch {
@@ -1336,7 +1369,8 @@ export default function CommunityDetail() {
     { key: 'events', label: t('Events'), icon: CalendarDays },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
-    ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle }] : []),
+    ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network, badge: isAdmin ? links.pending.length + (links.parent?.direction === 'invite' && links.parent?.status === 'pending' ? 1 : 0) : 0 }] : []),
+    ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle, badge: isAdmin ? openQuestions : 0 }] : []),
     ...(isAdmin ? [{ key: 'reports', label: t('Meldungen'), icon: Shield }] : []),
   ]
 
@@ -1450,6 +1484,33 @@ export default function CommunityDetail() {
           <h2 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
             {community.name}
           </h2>
+          {(links.parent?.status === 'approved' || links.children.length > 0) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 8px' }}>
+              {links.parent?.status === 'approved' && (
+                <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '4px 11px 4px 5px', borderRadius: 999, cursor: 'pointer',
+                  border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)',
+                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-text)',
+                }}>
+                  <span style={{
+                    width: 20, height: 20, borderRadius: 7, flexShrink: 0,
+                    background: links.parent.avatar_url ? `url(${links.parent.avatar_url}) center/cover` : communityCover(links.parent.id).gradient,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 9, fontWeight: 800,
+                  }}>{!links.parent.avatar_url && getCommunityInitials(links.parent.name)}</span>
+                  <span style={{ color: 'var(--color-text-muted)', fontWeight: 500 }}>{t('Teil von')}</span> {links.parent.name} <ChevronRight size={13} color="var(--color-text-muted)" />
+                </button>
+              )}
+              {links.children.length > 0 && (
+                <button onClick={() => setActiveTab('groups')} style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, cursor: 'pointer',
+                  border: '1px solid var(--color-accent)', backgroundColor: 'var(--color-accent-light)',
+                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)',
+                }}>
+                  <Network size={13} /> {links.children.length} {links.children.length === 1 ? t('Untergruppe') : t('Untergruppen')}
+                </button>
+              )}
+            </div>
+          )}
           {community.description && (
             <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>
               {community.description}
@@ -1476,7 +1537,7 @@ export default function CommunityDetail() {
 
         {/* Tab-Navigation (Premium-Segmented) */}
         <div style={{ padding: '14px 16px 12px' }}>
-          {isMember && <SegmentedTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} stacked />}
+          {isMember && <CommunityTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} />}
         </div>
       </div>
 
@@ -1635,6 +1696,8 @@ export default function CommunityDetail() {
             <Suspense fallback={null}><CallRoomsPanel communityId={community.id} isAdmin={isAdmin} /></Suspense>
           )}
 
+          {shownTab === 'groups' && <CommunityLinksPanel links={links} isAdmin={isAdmin} community={community} />}
+
           {shownTab === 'questions' && isGemeinde && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>
               {questions.length === 0 ? (
@@ -1666,6 +1729,7 @@ export default function CommunityDetail() {
       {showSettings && (
         <SettingsSheet
           community={community} isAdmin={isAdmin} isOwner={isOwner} currentUserId={user?.id}
+          links={links}
           onClose={() => setShowSettings(false)} onLeave={handleLeave} onUpdate={updateCommunity}
           onDelete={handleDeleteCommunity}
           joinRequests={joinRequests} onRespondJoinRequest={handleRespondJoinRequest}

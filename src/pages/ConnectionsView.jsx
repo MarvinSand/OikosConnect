@@ -1,8 +1,11 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useT } from '../i18n'
 import { useConnectionsList } from '../hooks/useConnectionsList'
+import { useFriendships } from '../hooks/useFriendships'
+import { useToast } from '../context/ToastContext'
 import { profilePreviewState } from '../lib/profilePreview'
 
 function getInitials(name) {
@@ -56,7 +59,28 @@ export default function ConnectionsView() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const profileUserId = id || user?.id
-  const { connections, totalCount, loading, query, searchConnections } = useConnectionsList(profileUserId)
+  const [searchParams] = useSearchParams()
+  const mutualOnly = !!id && id !== user?.id && searchParams.get('mutual') === '1'
+  const { connections, totalCount, loading, query, searchConnections } = useConnectionsList(profileUserId, { mutual: mutualOnly })
+  const { getFriendshipStatus, getFriendship, sendRequest, acceptRequest } = useFriendships()
+  const { showToast } = useToast()
+  const [busyId, setBusyId] = useState(null)
+
+  async function handleAction(e, personId, status) {
+    e.stopPropagation()
+    setBusyId(personId)
+    try {
+      if (status === 'none') { await sendRequest(personId); showToast(t('Anfrage gesendet ✓')) }
+      else if (status === 'received') {
+        const f = getFriendship(personId)
+        if (f) { await acceptRequest(f.id); showToast(t('Verbunden ✓')) }
+      }
+    } catch (err) {
+      showToast(err.message || t('Fehler'), 'error')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   return (
     <div className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
@@ -90,7 +114,7 @@ export default function ConnectionsView() {
           <ArrowLeft size={22} />
         </button>
         <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)', letterSpacing: '-0.01em' }}>
-          {t('Geschwister')} {totalCount > 0 && <span style={{ color: 'var(--color-text-secondary)', fontWeight: 500 }}>({totalCount})</span>}
+          {mutualOnly ? t('Gemeinsame Geschwister') : t('Geschwister')} {totalCount > 0 && <span style={{ color: 'var(--color-text-secondary)', fontWeight: 500 }}>({totalCount})</span>}
         </h2>
       </header>
 
@@ -174,6 +198,26 @@ export default function ConnectionsView() {
                 </p>
               )}
             </div>
+            {c.id !== user?.id && (() => {
+              const st = getFriendshipStatus(c.id)
+              const active = st === 'none' || st === 'received'
+              const label = st === 'friends' ? t('Verbunden') : st === 'sent' ? t('Angefragt') : st === 'received' ? t('Annehmen') : t('Anfrage senden')
+              return (
+                <span
+                  role={active ? 'button' : undefined}
+                  onClick={active ? (e) => handleAction(e, c.id, st) : undefined}
+                  style={{
+                    flexShrink: 0, padding: '6px 12px', borderRadius: 16, fontSize: 12, fontWeight: 600,
+                    opacity: busyId === c.id ? 0.5 : 1,
+                    background: active ? 'var(--color-accent)' : 'transparent',
+                    color: active ? '#fff' : 'var(--color-text-secondary)',
+                    border: active ? 'none' : '1px solid var(--color-border)',
+                  }}
+                >
+                  {label}
+                </span>
+              )
+            })()}
           </button>
         ))}
       </div>

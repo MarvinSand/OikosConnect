@@ -2,14 +2,18 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import LearnLinkCards from '../components/learn/LearnLinkCards'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag } from 'lucide-react'
+import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 const BiblePassageSheet = lazy(() => import('../components/discipleship/BiblePassageSheet'))
 import BodyPortal from '../components/common/BodyPortal'
+import { useSheetDismiss } from '../hooks/useSheetDismiss'
 const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/ActivityChatInfoSheet'))
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useChat } from '../hooks/useChat'
+import MediaPlayer from '../components/common/MediaPlayer'
+import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
+import { mediaUrl, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
 import VerseSaveButton from '../components/bible/VerseSaveButton'
 import { useToast } from '../context/ToastContext'
@@ -50,6 +54,8 @@ function previewText(msg) {
   if (msg.is_deleted) return tr('(Nachricht gelöscht)')
   if (msg.type === 'prayer_request') return `🙏 ${msg.text || tr('Gebetsanliegen')}`
   if (msg.type === 'bible_verse') return `📖 ${msg.bible_verse_reference || tr('Bibelvers')}`
+  if (msg.type === 'audio') return tr('🎤 Sprachnachricht')
+  if (msg.type === 'video') return tr('🎥 Videonachricht')
   if (msg.type === 'photo') return msg.is_view_once ? tr('📷 Foto (einmal ansehen)') : tr('📷 Foto')
   return msg.text || ''
 }
@@ -424,7 +430,56 @@ function useLongPress(callback, ms = 500) {
 }
 
 // ─── Message Bubble ───────────────────────────────────────────
-function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto }) {
+// ─── Absender-Profil (Tipp auf Name/Avatar im Community-Chat) ──
+function SenderProfileSheet({ profile, userId, onClose }) {
+  const { t } = useT()
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
+  const [busy, setBusy] = useState(false)
+  const name = profile?.full_name || profile?.username || tr('Geschwister')
+  const identityLabel = profile?.is_christian === false
+    ? t('Noch nicht Christ/in')
+    : profile?.gender === 'brother' ? t('Bruder in Christus')
+    : profile?.gender === 'sister' ? t('Schwester in Christus')
+    : t('Bruder/Schwester in Christus')
+
+  async function startChat() {
+    if (busy) return
+    setBusy(true)
+    const { data: convId, error } = await supabase.rpc('start_direct_chat', { other_user_id: userId })
+    setBusy(false)
+    if (error) { showToast(error.message?.includes('dm_restricted') ? t('Diese Person nimmt nur Nachrichten von Geschwistern an.') : t('Fehler beim Öffnen des Chats'), 'error'); return }
+    onClose(); navigate(`/chat/${convId}`)
+  }
+
+  return (
+    <BodyPortal>
+      <div onClick={onClose} className="fixed inset-0 bg-black/30 z-[70]" />
+      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 shadow-glass animate-[sheetSlideUp_0.25s_ease-out]" style={{ paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))' }}>
+        <div className="w-10 h-1.5 bg-warm-3 rounded-full mx-auto mb-5" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+          <Avatar name={name} size={60} isChristian={profile?.is_christian} avatarUrl={profile?.avatar_url} />
+          <div style={{ minWidth: 0 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name}</p>
+            {profile?.username && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '1px 0 0' }}>@{profile.username}</p>}
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '3px 0 0' }}>{identityLabel}</p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button onClick={startChat} disabled={busy} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: 'none', background: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+            {t('Nachricht senden')}
+          </button>
+          <button onClick={() => { onClose(); navigate(`/user/${userId}`) }} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+            {t('Profil anzeigen')}
+          </button>
+        </div>
+      </div>
+    </BodyPortal>
+  )
+}
+
+function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto, onOpenSender }) {
   const { t } = useT()
   const bubbleRef = useRef(null)
 
@@ -473,7 +528,11 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
     >
       {/* Sender name + avatar for community/activity chats (non-own) */}
       {isCommunity && !isOwn && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, margin: '0 0 2px 4px' }}>
+        <div
+          role="button"
+          onClick={(e) => { e.stopPropagation(); if (msg.sender_id) onOpenSender?.(msg) }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, margin: '0 0 2px 4px', cursor: 'pointer' }}
+        >
           <Avatar name={senderName} size={16} isChristian={msg.profiles?.is_christian} avatarUrl={msg.profiles?.avatar_url} />
           <p style={{
             fontFamily: 'Lora, serif',
@@ -536,6 +595,9 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
           <PrayerCard msg={msg} isOwn={isOwn} user={user} showToast={showToast} />
         ) : msg.type === 'bible_verse' ? (
           <BibleVerseCard msg={msg} isOwn={isOwn} />
+        ) : (msg.type === 'audio' || msg.type === 'video') ? (
+          <MediaPlayer src={mediaUrl(msg.media_path)} kind={msg.type} duration={msg.media_duration}
+            color={isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'} />
         ) : msg.type === 'photo' ? (
           <PhotoMessage msg={msg} isOwn={isOwn} photoUrl={photoUrl} onView={onViewPhoto} />
         ) : (
@@ -1169,7 +1231,7 @@ function EmojiPicker({ onSelect }) {
 }
 
 // ─── Input Bar ────────────────────────────────────────────────
-function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
+export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, onSendVoice, replyTo, onCancelReply, initialText = '', verseDraft = null, onRemoveVerse, inFlow = false }) {
   const { t } = useT()
   const [text, setText] = useState(initialText)
   const [showAttach, setShowAttach] = useState(false)
@@ -1215,6 +1277,58 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
     }, 0)
   }
 
+  const hasContent = !!text.trim() || !!verseDraft
+
+  // ── Sprachnachricht: gedrückt halten, nach oben wischen = sperren, nach links = abbrechen ──
+  const voice = useVoiceRecorder()
+  const [locked, setLocked] = useState(false)
+  const [drag, setDrag] = useState({ dx: 0, dy: 0 })
+  const [hint, setHint] = useState(false)
+  const gestureRef = useRef({ active: false, started: false, x: 0, y: 0, timer: null, locked: false })
+
+  function sendVoice(r) {
+    if (r && r.duration >= 1) onSendVoice?.(r.blob, Math.max(1, Math.round(r.duration)))
+  }
+  function micDown(e) {
+    if (hasContent) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const g = gestureRef.current
+    g.active = true; g.started = false; g.locked = false; g.x = e.clientX; g.y = e.clientY
+    setDrag({ dx: 0, dy: 0 })
+    g.timer = setTimeout(async () => {
+      const ok = await voice.start()
+      if (!ok) { g.active = false; return }
+      g.started = true
+      if (!g.active) { sendVoice(await voice.finish()) } // schon losgelassen
+    }, 220)
+  }
+  function micMove(e) {
+    const g = gestureRef.current
+    if (!g.active || !g.started || g.locked) return
+    const dx = g.x - e.clientX, dy = g.y - e.clientY
+    setDrag({ dx: Math.max(0, dx), dy: Math.max(0, dy) })
+    if (dy > 70) { g.locked = true; setLocked(true); setDrag({ dx: 0, dy: 0 }) }
+    else if (dx > 110) { g.active = false; setDrag({ dx: 0, dy: 0 }); voice.cancel() }
+  }
+  async function micUp() {
+    const g = gestureRef.current
+    clearTimeout(g.timer)
+    if (!g.active) return
+    g.active = false
+    setDrag({ dx: 0, dy: 0 })
+    if (!g.started) { setHint(true); setTimeout(() => setHint(false), 1800); return } // kurzer Tipp
+    if (g.locked) return // Aufnahme läuft weiter
+    sendVoice(await voice.finish())
+  }
+  function cancelVoice() { voice.cancel(); setLocked(false) }
+  async function sendLocked() {
+    if (voice.state === 'review') { const r = voice.takeResult(); sendVoice(r && { blob: r.blob, duration: r.duration }) }
+    else sendVoice(await voice.finish())
+    setLocked(false)
+  }
+  const recording = voice.state !== 'idle'
+
   function handleTextareaClick(e) {
     cursorPosRef.current = e.target.selectionStart
   }
@@ -1223,25 +1337,10 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
     cursorPosRef.current = e.target.selectionStart
   }
 
-  function insertEmoji(emoji) {
-    const el = textareaRef.current
-    const pos = cursorPosRef.current ?? text.length
-    const newText = text.slice(0, pos) + emoji + text.slice(pos)
-    setText(newText)
-    cursorPosRef.current = pos + emoji.length
-    setTimeout(() => {
-      if (el) {
-        el.focus()
-        el.setSelectionRange(pos + emoji.length, pos + emoji.length)
-      }
-      autoResize()
-    }, 0)
-  }
-
   return (
     <div
       className={inFlow ? undefined : 'chat-input-bar'}
-      style={{ backgroundColor: 'var(--color-white)', borderTop: '1px solid var(--color-warm-3)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
+      style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-warm-3)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
     >
       {/* Reply preview */}
       {replyTo && <ReplyComposerPreview msg={replyTo} onCancel={onCancelReply} />}
@@ -1249,106 +1348,148 @@ function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker, replyT
       {/* Angehängter Bibelvers: über dem Nachrichtenfeld; Text optional dazu */}
       {verseDraft && <VerseComposerPreview att={verseDraft} onRemove={onRemoveVerse} />}
 
-      {/* Emoji picker */}
-      {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
-
       {/* Attachment menu */}
       {showAttach && (
-        <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--color-warm-3)', display: 'flex', gap: 10 }}>
-          <button
-            onClick={() => { setShowAttach(false); onOpenPrayer() }}
-            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
-          >{t('🙏 Gebetsanliegen teilen')}</button>
-          <button
-            onClick={() => { setShowAttach(false); onOpenVerse() }}
-            style={{ flex: 1, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text)', cursor: 'pointer', textAlign: 'center' }}
-          >{t('📖 Bibelvers teilen')}</button>
-          <button
-            onClick={() => { setShowAttach(false); onOpenPhotoPicker() }}
-            style={{
-              flex: 1,
-              padding: '10px 12px',
-              borderRadius: 12,
-              border: '1.5px solid var(--color-warm-3)',
-              backgroundColor: 'var(--color-bg)',
-              fontFamily: 'Lora, serif',
-              fontSize: 13,
-              fontWeight: 500,
-              color: 'var(--color-text)',
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >{t('📷 Foto senden')}</button>
+        <div style={{ padding: '12px 14px 4px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+          {[
+            [HandHeart, t('Gebet'), onOpenPrayer, '#8E6CEF'],
+            [BookOpen, t('Bibelvers'), onOpenVerse, '#2E9E6B'],
+            [Paperclip, t('Datei'), onOpenPhotoPicker, '#3E8EDE'],
+          ].map(([Icon, label, fn, color]) => (
+            <button key={label} onClick={() => { setShowAttach(false); fn?.() }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '4px 0', border: 'none', background: 'transparent', cursor: 'pointer' }}>
+              <span style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon size={22} color="#fff" />
+              </span>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--color-text)' }}>{label}</span>
+            </button>
+          ))}
         </div>
       )}
 
       {/* Emoji picker */}
       {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '10px 12px' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 6, padding: '10px 12px' }}>
         {/* Plus button */}
         <button
           onClick={() => { setShowAttach(v => !v); setShowEmoji(false) }}
+          aria-label={t('Anhang')}
           style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: showAttach ? 'var(--color-warm-1)' : 'var(--color-warm-4)',
-            color: showAttach ? 'var(--color-bg)' : 'var(--color-warm-1)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
+            width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent',
+            color: 'var(--color-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            transform: showAttach ? 'rotate(45deg)' : 'none', transition: 'transform .2s ease',
           }}
         >
-          <Plus size={18} />
+          <Plus size={26} strokeWidth={1.8} />
         </button>
 
-        {/* Textarea */}
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={e => { setText(e.target.value); autoResize() }}
-          onKeyDown={handleKeyDown}
-          onClick={handleTextareaClick}
-          onKeyUp={handleTextareaKeyUp}
-          placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht schreiben...')}
-          rows={1}
-          style={{
-            flex: 1, padding: '8px 12px', borderRadius: 18,
-            border: '1.5px solid var(--color-warm-3)',
-            backgroundColor: 'var(--color-bg)',
-            fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
-            resize: 'none', outline: 'none', lineHeight: '22px', overflowY: 'hidden',
-          }}
-        />
+        {/* Eingabefeld (Pille) mit Emoji-Knopf */}
+        <div style={{
+          flex: 1, display: 'flex', alignItems: 'flex-end', minHeight: 40,
+          borderRadius: 22, backgroundColor: 'var(--color-warm-4)',
+          border: '1px solid var(--color-warm-3)', paddingRight: 4,
+        }}>
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={e => { setText(e.target.value); autoResize() }}
+            onKeyDown={handleKeyDown}
+            onClick={handleTextareaClick}
+            onKeyUp={handleTextareaKeyUp}
+            placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht schreiben...')}
+            rows={1}
+            style={{
+              flex: 1, minWidth: 0, padding: '9px 6px 9px 16px', border: 'none', background: 'transparent',
+              fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)',
+              resize: 'none', outline: 'none', lineHeight: '22px', overflowY: 'hidden',
+            }}
+          />
+          <button
+            onClick={() => { setShowEmoji(v => !v); setShowAttach(false) }}
+            aria-label="Emoji"
+            style={{
+              width: 36, height: 36, margin: '2px 0', borderRadius: '50%', border: 'none', background: 'transparent',
+              color: showEmoji ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}
+          >
+            <Smile size={22} strokeWidth={1.8} />
+          </button>
+        </div>
 
-        {/* Emoji button */}
+        {/* Kamera (nur ohne Text) */}
+        {!hasContent && (
+          <button
+            onClick={onOpenPhotoPicker}
+            aria-label={t('Foto')}
+            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', color: 'var(--color-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <Camera size={24} strokeWidth={1.8} />
+          </button>
+        )}
+
+        {/* Senden / Mikrofon (gedrückt halten) */}
         <button
-          onClick={() => { setShowEmoji(v => !v); setShowAttach(false) }}
+          onClick={hasContent ? handleSend : undefined}
+          onPointerDown={hasContent ? undefined : micDown}
+          onPointerMove={hasContent ? undefined : micMove}
+          onPointerUp={hasContent ? undefined : micUp}
+          onPointerCancel={hasContent ? undefined : micUp}
+          onContextMenu={e => e.preventDefault()}
+          aria-label={hasContent ? t('Senden') : t('Sprachnachricht (gedrückt halten)')}
           style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: showEmoji ? 'var(--color-accent)' : 'transparent',
-            color: showEmoji ? 'white' : 'var(--color-text-secondary)',
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0, touchAction: 'none',
+            backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+            transform: recording && !locked ? `translate(${-drag.dx * 0.5}px, ${-Math.min(drag.dy, 70)}px) scale(1.5)` : 'none',
+            transition: recording && !locked ? 'none' : 'transform .15s ease',
+            zIndex: 2, position: 'relative',
+            ...((locked || voice.state === 'review') ? { opacity: 0, pointerEvents: 'none' } : {}),
           }}
         >
-          <Smile size={20} />
+          {hasContent ? <SendHorizontal size={20} /> : <Mic size={21} />}
         </button>
 
-        {/* Send button */}
-        <button
-          onClick={handleSend}
-          disabled={!text.trim() && !verseDraft}
-          style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none',
-            backgroundColor: 'transparent',
-            color: (text.trim() || verseDraft) ? 'var(--color-warm-1)' : 'var(--color-text-light)',
-            cursor: (text.trim() || verseDraft) ? 'pointer' : 'not-allowed',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          }}
-        >
-          <SendHorizontal size={22} />
-        </button>
+        {hint && (
+          <div style={{ position: 'absolute', right: 12, bottom: 'calc(100% + 6px)', padding: '6px 10px', borderRadius: 10, backgroundColor: 'var(--color-text)', color: 'var(--color-bg)', fontSize: 12 }}>
+            {t('Gedrückt halten zum Aufnehmen')}
+          </div>
+        )}
+
+        {/* Aufnahme-Leiste ersetzt Eingabefeld, solange aufgenommen wird */}
+        {recording && (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'var(--color-bg)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', zIndex: 1 }}>
+            {(locked || voice.state === 'review') && (
+              <button onClick={cancelVoice} aria-label={t('Verwerfen')} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><TrashIcon size={22} /></button>
+            )}
+            {voice.state === 'review' && voice.result ? (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <MediaPlayer src={voice.result.url} kind="audio" duration={Math.round(voice.result.duration)} maxWidth={400} />
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#E5484D', animation: 'pulse 1s ease-in-out infinite', flexShrink: 0 }} />
+                <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text)' }}>{fmtDuration(voice.secs)}</span>
+                {!locked && (
+                  <span style={{ flex: 1, textAlign: 'center', fontSize: 12.5, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: Math.max(0.3, 1 - drag.dx / 80) }}>
+                    <ChevronLeft size={14} />{t('Zum Abbrechen wischen')}
+                  </span>
+                )}
+              </div>
+            )}
+            {locked && voice.state === 'recording' && (
+              <button onClick={() => voice.finishToReview()} aria-label={t('Pause')} style={{ width: 40, height: 40, borderRadius: '50%', border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pause size={20} fill="#E5484D" /></button>
+            )}
+            {(locked || voice.state === 'review') && (
+              <button onClick={sendLocked} aria-label={t('Senden')} style={{ width: 42, height: 42, borderRadius: '50%', border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SendHorizontal size={20} /></button>
+            )}
+            {!locked && voice.state === 'recording' && (
+              <div style={{ width: 42, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'var(--color-text-muted)', opacity: drag.dy > 0 ? 1 : 0.7 }}><Lock size={14} /></div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -1398,7 +1539,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const {
     messages, loading, hasMore, loadMore,
     sendMessage, sendPrayerRequest, sendBibleVerse, deleteMessage,
-    sendPhoto, photoUrl, markPhotoViewed,
+    sendPhoto, sendMedia, photoUrl, markPhotoViewed,
     toggleReaction, pinMessage, unpinMessage, forwardMessage,
   } = useChat(conversationId)
 
@@ -1414,10 +1555,27 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const [photoSending, setPhotoSending] = useState(false)
   const photoInputRef = useRef(null)
 
+  async function handleSendVoice(blob, duration) {
+    const res = await sendMedia(blob, 'audio', duration)
+    if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
+  }
+
+  // Video aus „Datei“: max. 1 Min., wird bei Bedarf auf 720p komprimiert
+  async function sendVideoFile(file) {
+    showToast(t('Video wird vorbereitet …'))
+    const d = await probeDuration(file, 'video')
+    if (d && d > MAX_VIDEO_SEC + 0.5) { showToast(t('Das Video ist länger als 1 Minute.'), 'error'); return }
+    const out = await compressVideoFile(file, d || MAX_VIDEO_SEC)
+    if (!out) { showToast(t('Das Video ist zu groß. Bitte ein kürzeres wählen.'), 'error'); return }
+    const res = await sendMedia(out, 'video', Math.max(1, Math.round(Math.min(d || 1, MAX_VIDEO_SEC))))
+    if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
+  }
+
   function handlePhotoPick(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    if (file.type?.startsWith('video/')) { sendVideoFile(file); return }
     setPhotoViewOnce(true)
     setPhotoDraft({ file, url: URL.createObjectURL(file) })
   }
@@ -1436,6 +1594,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
   // Long-press / right-click menu state
   const [menuMsg, setMenuMsg] = useState(null)
   const [reportMsg, setReportMsg] = useState(null)
+  const [senderMsg, setSenderMsg] = useState(null)
   const [menuRect, setMenuRect] = useState(null)
   const [replyTo, setReplyTo] = useState(null)
   const [forwardMsg, setForwardMsg] = useState(null)
@@ -1814,6 +1973,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
                 registerRef={registerRef}
                 photoUrl={photoUrl}
                 onViewPhoto={(m, url) => setViewerPhoto({ msg: m, url })}
+                onOpenSender={setSenderMsg}
               />
             </div>
           )
@@ -1830,6 +1990,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
         verseDraft={verseDraft}
         onRemoveVerse={() => setVerseDraft(null)}
         onOpenPhotoPicker={() => photoInputRef.current?.click()}
+        onSendVoice={handleSendVoice}
         replyTo={replyTo}
         onCancelReply={() => setReplyTo(null)}
         initialText={quoteTextRef.current}
@@ -1841,10 +2002,11 @@ export default function ConversationView({ embedded = false, conversationId: pro
       <input
         ref={photoInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         onChange={handlePhotoPick}
         style={{ display: 'none' }}
       />
+
 
       {photoDraft && (
         <div
@@ -1955,6 +2117,10 @@ export default function ConversationView({ embedded = false, conversationId: pro
           onClose={() => setShowVerse(false)}
           onSend={att => setVerseDraft(att)}
         />
+      )}
+
+      {senderMsg && (
+        <SenderProfileSheet profile={senderMsg.profiles} userId={senderMsg.sender_id} onClose={() => setSenderMsg(null)} />
       )}
 
       {/* Long-press / context menu */}

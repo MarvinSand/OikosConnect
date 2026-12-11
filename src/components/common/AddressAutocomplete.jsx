@@ -233,7 +233,7 @@ export default function AddressAutocomplete({
           background: 'var(--color-bg)', borderRadius: 12,
           border: '1px solid var(--color-border)',
           boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
-          zIndex: 10000, overflow: 'hidden',
+          zIndex: 100000, overflow: 'hidden',
         }}>
           {suggestions.length > 0 ? suggestions.map((s, i) => (
             <button

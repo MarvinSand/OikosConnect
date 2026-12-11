@@ -48,11 +48,11 @@ export function useCommunityDetail(communityId) {
         .limit(50),
       supabase
         .from('community_events')
-        .select('id, title, description, starts_at, location, created_by, created_at')
+        .select('id, title, description, starts_at, ends_at, location, created_by, created_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates')
         .eq('community_id', communityId)
-        .gte('starts_at', new Date(Date.now() - 86400000 * 7).toISOString())
+        .or(`recurrence_freq.not.is.null,starts_at.gte.${new Date(Date.now() - 86400000 * 7).toISOString()}`)
         .order('starts_at')
-        .limit(20),
+        .limit(40),
       // RLS lässt Nicht-Admins nur ihre eigene Anfrage sehen – für sie kommt
       // hier höchstens 1 Zeile zurück, ungefährlich mitzuladen.
       supabase
@@ -204,10 +204,10 @@ export function useCommunityDetail(communityId) {
   // Beitrittsanfrage annehmen/ablehnen – läuft über die Security-Definer-RPC
   // (decide_join_request, optional mit Text), da direktes Einfügen in community_members für
   // request-Communities per RLS gesperrt ist.
-  async function respondToJoinRequest(requestId, approve, note = null) {
+  async function respondToJoinRequest(requestId, approve, note = null, history = 'all') {
     setJoinRequests(prev => prev.filter(r => r.id !== requestId))
     const { error } = await supabase.rpc('decide_join_request', {
-      p_request_id: requestId, p_approve: approve, p_note: note || null,
+      p_request_id: requestId, p_approve: approve, p_note: note || null, p_history: history,
     })
     if (error) { await load(); throw error }
     if (approve) await load()
@@ -289,7 +289,7 @@ export function useCommunityDetail(communityId) {
     const { data, error } = await supabase
       .from('community_events')
       .insert({ ...eventData, community_id: communityId, created_by: user.id })
-      .select('id, title, description, starts_at, location, created_by, created_at')
+      .select('id, title, description, starts_at, ends_at, location, created_by, created_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates')
       .single()
     if (!error && data) {
       setEvents(prev => [...prev, data].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)))

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } fro
 import { useSearchParams } from 'react-router-dom'
 import { GoogleMap, useJsApiLoader, Polyline } from '@react-google-maps/api'
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer'
-import { Plus, Navigation, Settings } from 'lucide-react'
+import { Plus, Navigation, Settings, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useWorldMap, haversine } from '../../hooks/useWorldMap'
 import { useOikosWorldMapSource } from '../../hooks/useOikosWorldMapSource'
@@ -481,6 +481,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
   // (Standort/Event hosten) hängt daran, damit er beim Aufziehen mitwandert
   // statt starr auf Höhe des eingeklappten Drawers stehen zu bleiben.
   const [drawerLift, setDrawerLift] = useState(DRAWER_PEEK)
+  const [hideLocationHint, setHideLocationHint] = useState(() => { try { return localStorage.getItem('oikos_hide_location_hint') === '1' } catch { return false } })
   const [showPrivacyBanner, setShowPrivacyBanner] = useState(false)
   const [showLocationSettings, setShowLocationSettings] = useState(false)
   const [selectedOikosPerson, setSelectedOikosPerson] = useState(null)
@@ -685,6 +686,9 @@ export default function WorldMapView({ onNavigateToProfile }) {
     if (target) {
       focusOn(target.latitude, target.longitude)
       setSelectedUser(target)
+    } else if (focusId === myProfile?.id && myProfile?.latitude != null && myProfile?.longitude != null) {
+      // Eigener Ort aus dem eigenen Profil: auf den eigenen Standort zentrieren
+      focusOn(myProfile.latitude, myProfile.longitude)
     } else {
       showToast(t('Diese Person ist auf der Weltkarte nicht sichtbar'))
     }
@@ -893,7 +897,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
         </div>
 
         {/* No location hint */}
-        {!myProfile?.latitude && (
+        {!myProfile?.latitude && !hideLocationHint && drawerLift <= DRAWER_PEEK + 10 && (
           <div style={{
             position: 'absolute', bottom: `calc(var(--bottom-nav-h, 64px) + ${DRAWER_PEEK}px + 12px)`, left: 12, right: 80, zIndex: 500,
             background: C.surfaceBlur, borderRadius: 12,
@@ -911,6 +915,9 @@ export default function WorldMapView({ onNavigateToProfile }) {
             </div>
             <button onClick={() => setShowLocationSettings(true)} style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: C.accent, color: '#fff', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
               {t('Standort')}
+            </button>
+            <button onClick={() => { setHideLocationHint(true); try { localStorage.setItem('oikos_hide_location_hint', '1') } catch { /* ignore */ } }} aria-label={t('Schließen')} style={{ padding: 4, border: 'none', background: 'transparent', color: C.textTer, cursor: 'pointer', display: 'flex' }}>
+              <X size={16} />
             </button>
           </div>
         )}

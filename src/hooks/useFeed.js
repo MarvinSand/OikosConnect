@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { uploadMedia } from '../lib/media'
 import { compressImage } from '../lib/image'
 import { verseFieldsFromAttachment, verseFieldsFromAttachments } from '../lib/bibleLink'
 import { readCache, writeCache } from '../lib/swrCache'
@@ -8,7 +9,7 @@ import { readCache, writeCache } from '../lib/swrCache'
 const PAGE_SIZE = 20
 
 export const POST_SELECT = `
-  id, author_id, type, category, title, body, photo_url,
+  id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   is_public, visibility_mode,
   visibility_user_ids, excluded_user_ids, view_count, bookmark_count, created_at, updated_at, moderation_hidden_at,
@@ -285,6 +286,7 @@ export async function createFeedPost(userId, {
   visibilityUserIds = [],
   excludedUserIds = [],
   photoFile = null,
+  mediaDraft = null, // { blob, kind: 'audio'|'video', duration }
   bibleReference = null,
   bibleVerse = null,
   bibleVerseRef = null,
@@ -299,6 +301,17 @@ export async function createFeedPost(userId, {
       // Nicht still ohne Foto posten – der Aufrufer zeigt „Fehler beim
       // Posten", der Entwurf bleibt erhalten und kann erneut gesendet werden.
       console.error('Photo upload failed', err)
+      return null
+    }
+  }
+
+  let mediaFields = {}
+  if (mediaDraft) {
+    try {
+      const up = await uploadMedia(mediaDraft.blob, userId, 'feed', mediaDraft.kind)
+      mediaFields = { media_url: up.url, media_type: mediaDraft.kind, media_duration: mediaDraft.duration }
+    } catch (err) {
+      console.error('Media upload failed', err)
       return null
     }
   }
@@ -326,6 +339,7 @@ export async function createFeedPost(userId, {
     title: title || null,
     body,
     photo_url,
+    ...mediaFields,
     ...verseFields,
     is_public: visibilityMode === 'public', // for legacy RLS fallback
     visibility_mode: visibilityMode,

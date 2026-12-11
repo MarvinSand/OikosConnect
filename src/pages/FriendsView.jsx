@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
+import MediaPlayer from '../components/common/MediaPlayer'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { Search, Users, Plus, Hash, Check, X, MoreVertical, Copy, ChevronRight, MessageCircle, Bell, Globe, BookOpen, HandHeart, HelpCircle, Image, MessageSquare, MoreHorizontal, Newspaper, Send, Trash2, UserCheck, Loader2, SlidersHorizontal, Bookmark, ArrowLeft } from 'lucide-react'
@@ -1150,7 +1151,13 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
           <BibleReferenceChip key={att.referenceLabel} attachment={att} variant="block" openAsSheet />
         ))}
 
-        {post.type === 'photo' && post.photo_url && (
+        {post.media_url && (
+              <div style={{ marginBottom: 8 }} onClick={e => e.stopPropagation()}>
+                <MediaPlayer src={post.media_url} kind={post.media_type} duration={post.media_duration} maxWidth={420} />
+              </div>
+            )}
+
+            {post.type === 'photo' && post.photo_url && (
           <img src={post.photo_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 10, marginBottom: 8, display: 'block' }} />
         )}
 

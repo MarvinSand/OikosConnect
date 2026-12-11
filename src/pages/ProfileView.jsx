@@ -171,6 +171,8 @@ export default function ProfileView() {
   }
 
   const cityVisible = profile?.show_city !== false && profile?.city
+  const onWorldMap = !!(profile?.show_on_world_map && profile?.latitude != null && profile?.longitude != null)
+  const hasCoords = profile?.latitude != null && profile?.longitude != null
   const churchVisible = profile?.show_church !== false && profile?.church_name
   const bioVisible = profile?.show_bio !== false && profile?.bio_text
   const displayName = profile?.full_name || profile?.username || '—'
@@ -330,11 +332,39 @@ export default function ProfileView() {
               gap: 6,
             }}
           >
-            {cityVisible && (
+            {cityVisible && (onWorldMap ? (
+              // Ort antippen → Weltkarte zentriert auf den eigenen Standort
+              <button
+                type="button"
+                onClick={() => navigate(`/worldmap?focus=${user.id}`)}
+                aria-label={t('Auf der Weltkarte anzeigen')}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                  background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                  font: 'inherit', color: 'var(--color-accent-dark)',
+                }}
+              >
+                <MapPin size={13} /> {profile.city}
+              </button>
+            ) : hasCoords ? (
+              // Standort vorhanden, aber nicht auf der Karte → Sichtbarkeit einstellen
+              <button
+                type="button"
+                onClick={() => navigate('/settings?section=profile&anchor=location')}
+                aria-label={t('Sichtbarkeit auf der Weltkarte einstellen')}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                  background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                  font: 'inherit', color: 'var(--color-accent-dark)',
+                }}
+              >
+                <MapPin size={13} /> {profile.city}
+              </button>
+            ) : (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <MapPin size={13} /> {profile.city}
               </span>
-            )}
+            ))}
             {cityVisible && churchVisible && <span aria-hidden> · </span>}
             {churchVisible && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>

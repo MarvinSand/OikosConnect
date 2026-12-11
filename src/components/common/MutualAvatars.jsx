@@ -7,10 +7,10 @@ function getInitials(name) {
 
 // Kleiner, sich überlappender Avatar-Stapel (max. 2 Bilder) + Anzahl-Text.
 // Für "gemeinsame Freunde"-Hinweise neben Namen oder auf Vorschlagskarten.
-export default function MutualAvatars({ people = [], count = people.length, size = 18 }) {
+export default function MutualAvatars({ people = [], count = people.length, size = 18, max = 2 }) {
   const { t } = useT()
   if (count === 0) return null
-  const shown = people.slice(0, 2)
+  const shown = people.slice(0, max)
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>

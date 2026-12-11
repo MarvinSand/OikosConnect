@@ -8,6 +8,8 @@ import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
 import { readCache, writeCache } from '../../lib/swrCache'
 import CommunityCard from '../community/CommunityCard'
+import CommunityWithSubgroups from '../community/CommunityWithSubgroups'
+import { useCommunityHierarchy } from '../../hooks/useCommunityHierarchy'
 import SiblingsSection from './SiblingsSection'
 import { useT } from '../../i18n'
 
@@ -79,6 +81,7 @@ export default function HomeCommunityTab() {
   const [query, setQuery] = useState('')
   const [showAllManual, setShowAllManual] = useState(false)
   const [showAllRegions, setShowAllRegions] = useState(false)
+  const [regionTab, setRegionTab] = useState('countries')
   const q = query.trim()
   const [joining, setJoining] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -86,16 +89,34 @@ export default function HomeCommunityTab() {
   const [requestTarget, setRequestTarget] = useState(null)
   const [requestedIds, setRequestedIds] = useState(new Set())
 
+  const { childrenByParent, parentOf, childIds } = useCommunityHierarchy()
   const myIds = new Set(myCommunities.map(c => c.id))
   const matches = (c) => !q || `${c.name} ${c.description || ''}`.toLowerCase().includes(q.toLowerCase())
-  const shownMine = myCommunities.filter(matches)
+  // Untergruppen stehen nicht einzeln da, sondern unter ihrer Obergruppe
+  // (nur ohne Suche – sonst wären sie über den Namen nicht auffindbar).
+  const nestedHere = (c, listIds) => !q && parentOf.has(c.id) && listIds.has(parentOf.get(c.id).id)
+  const shownMine = myCommunities.filter(matches).filter(c => !nestedHere(c, myIds))
   // Entdecken: erst manuell erstellte Communities, darunter die automatischen
   // Regions-Gruppen (Länder/Bundesländer).
-  const discoverAll = allPublic.filter(c => !myIds.has(c.id))
+  const discoverAll = allPublic.filter(c => !myIds.has(c.id)).filter(c => q || !childIds.has(c.id))
   const manualAll = discoverAll.filter(c => !c.region_key)
   const regionAll = discoverAll.filter(c => c.region_key)
   const publicCommunities = (q || showAllManual) ? manualAll : manualAll.slice(0, 6)
-  const regionGroups = (q || showAllRegions) ? regionAll : regionAll.slice(0, 6)
+  const countryList = regionAll.filter(c => c.region_key.startsWith('country:'))
+  const stateList = regionAll.filter(c => c.region_key.startsWith('state:'))
+  // Bundesländer nach Land gruppiert (Länder-Kopf: Name der Länder-Gruppe, sonst Code)
+  const stateGroups = (() => {
+    const byCode = new Map()
+    for (const c of stateList) {
+      const code = c.region_key.split(':')[1]
+      if (!byCode.has(code)) byCode.set(code, [])
+      byCode.get(code).push(c)
+    }
+    const countryName = code => allPublic.concat(myCommunities).find(x => x.region_key === `country:${code}`)?.name || code
+    return [...byCode.entries()]
+      .map(([code, items]) => ({ code, label: countryName(code), items }))
+      .sort((x, y) => x.label.localeCompare(y.label))
+  })()
 
   const previews = useCommunityMembersPreview([
     ...shownMine.map(c => c.id),
@@ -213,13 +234,15 @@ export default function HomeCommunityTab() {
         {!loading && shownMine.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {shownMine.map(c => (
-              <CommunityCard
-                key={c.id}
-                community={c}
-                members={previews[c.id] || []}
-                variant="member"
-                onOpen={() => navigate(`/community/${c.id}`)}
-              />
+              <CommunityWithSubgroups key={c.id} subgroups={q ? [] : (childrenByParent.get(c.id) || [])}>
+                <CommunityCard
+                  community={c}
+                  members={previews[c.id] || []}
+                  variant="member"
+                  parentName={parentOf.get(c.id)?.name}
+                  onOpen={() => navigate(`/community/${c.id}`)}
+                />
+              </CommunityWithSubgroups>
             ))}
           </div>
         )}
@@ -243,16 +266,18 @@ export default function HomeCommunityTab() {
         {!loadingPublic && publicCommunities.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {publicCommunities.map(c => (
-              <CommunityCard
-                key={c.id}
-                community={c}
-                members={previews[c.id] || []}
-                variant="discover"
-                onOpen={() => navigate(`/community/${c.id}`)}
-                onJoin={handleJoin}
-                joining={joining === c.id}
-                requested={requestedIds.has(c.id)}
-              />
+              <CommunityWithSubgroups key={c.id} subgroups={q ? [] : (childrenByParent.get(c.id) || [])}>
+                <CommunityCard
+                  community={c}
+                  members={previews[c.id] || []}
+                  variant="discover"
+                  parentName={parentOf.get(c.id)?.name}
+                  onOpen={() => navigate(`/community/${c.id}`)}
+                  onJoin={handleJoin}
+                  joining={joining === c.id}
+                  requested={requestedIds.has(c.id)}
+                />
+              </CommunityWithSubgroups>
             ))}
           </div>
         )}
@@ -262,24 +287,43 @@ export default function HomeCommunityTab() {
         )}
       </div>
 
-      {/* Bundesländer (automatische Regions-Gruppen) */}
+      {/* Regionen (automatische Regions-Gruppen: Länder + Bundesländer/Gebiete) */}
       {!loadingPublic && regionAll.length > 0 && (
         <div>
-          <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 12 }}>
-            <MapPin size={12} />{' '}{t('Bundesländer')}</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {regionGroups.map(c => (
-              <RegionRow
-                key={c.id}
-                community={c}
-                joining={joining === c.id}
-                onOpen={() => navigate(`/community/${c.id}`)}
-                onJoin={() => handleJoin(c)}
-              />
+          <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 10 }}>
+            <MapPin size={12} />{' '}{t('Regionen')}</p>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+            {[['countries', t('Länder'), countryList.length], ['states', t('Bundesländer'), stateList.length]].map(([k, label, n]) => (
+              <button key={k} onClick={() => { setRegionTab(k); setShowAllRegions(false) }}
+                style={{ padding: '7px 14px', borderRadius: 999, border: regionTab === k ? 'none' : '1.5px solid var(--color-border)', backgroundColor: regionTab === k ? 'var(--color-accent)' : 'var(--color-bg)', color: regionTab === k ? '#fff' : 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                {label} · {n}
+              </button>
             ))}
           </div>
-          {!q && regionAll.length > 6 && (
-            <ToggleMore open={showAllRegions} count={regionAll.length} onClick={() => setShowAllRegions(v => !v)} />
+          {regionTab === 'countries' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {(showAllRegions ? countryList : countryList.slice(0, 6)).map(c => (
+                <RegionRow key={c.id} community={c} joining={joining === c.id}
+                  onOpen={() => navigate(`/community/${c.id}`)} onJoin={() => handleJoin(c)} />
+              ))}
+              {countryList.length > 6 && (
+                <ToggleMore open={showAllRegions} count={countryList.length} onClick={() => setShowAllRegions(v => !v)} />
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {stateGroups.map(g => (
+                <div key={g.code}>
+                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '0 2px 6px' }}>{g.label}</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {g.items.map(c => (
+                      <RegionRow key={c.id} community={c} joining={joining === c.id}
+                        onOpen={() => navigate(`/community/${c.id}`)} onJoin={() => handleJoin(c)} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}
