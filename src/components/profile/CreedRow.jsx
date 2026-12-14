@@ -43,7 +43,14 @@ export function CreedRow({
               <p style={{ fontSize: 11.5, color: 'var(--color-text-tertiary)' }}>
                 {isOfficial ? t('Offiziell') : t('von {name}', { name: creed.profiles?.full_name || creed.profiles?.username || t('Jemandem') })}
                 {creed.created_at && ` · ${formatCreedDate(creed.created_at)}`}
+                {creed.adoption_count > 0 && ` · ${t('{n}× übernommen', { n: creed.adoption_count })}`}
               </p>
+            )}
+            {isOwn && creed.adoption_count > 0 && (
+              <p style={{ fontSize: 11.5, color: 'var(--color-text-tertiary)' }}>{t('{n}× übernommen', { n: creed.adoption_count })}</p>
+            )}
+            {isOwn && creed.source_creed_id && (
+              <p style={{ fontSize: 11.5, color: 'var(--color-text-tertiary)' }}>{t('Kopie')}</p>
             )}
           </div>
         </button>

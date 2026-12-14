@@ -323,6 +323,8 @@ export default {
   "Bekenntnisse durchsuchen…": "Search creeds…",
   "Keine öffentlichen Bekenntnisse gefunden.": "No public creeds found.",
   "{title} (Kopie)": "{title} (copy)",
+  "{n}× übernommen": "adopted {n}×",
+  "Kopie": "Copy",
   "{name} hat noch kein öffentliches Bekenntnis geteilt.": "{name} hasn't shared a public creed yet.",
   "Diese Person": "This person",
   "Privat": "Private",
