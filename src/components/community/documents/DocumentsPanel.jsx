@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X, Info } from 'lucide-react'
+import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X, Info, ChevronLeft, ChevronRight } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import BodyPortal from '../../common/BodyPortal'
 import { useCommunityDocuments } from '../../../hooks/useCommunityDocuments'
@@ -27,7 +27,7 @@ function typeStyle(d) {
   return { Icon: FileIcon, color: '#667085' }
 }
 
-// Dokumentenbibliothek einer Community (nur wenn communities.documents_enabled = true).
+// Dokumentenbibliothek einer Community (immer aktiv).
 export default function DocumentsPanel({ community, members, isAdmin }) {
   const { t } = useT()
   const { user } = useAuth()
@@ -48,7 +48,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   const [prompt, setPrompt] = useState(null) // { kind: 'folder'|'text'|'rename-doc'|'rename-folder', value, target? }
 
   const canManage = d => d.created_by === user.id || isAdmin
-  const shown = lib.docs.filter(d => folderId === null || d.folder_id === folderId)
+  const shown = lib.docs.filter(d => (d.folder_id || null) === folderId)
   const currentFolder = lib.folders.find(f => f.id === folderId)
 
   async function runSearch(e) {
@@ -174,15 +174,10 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,image/*" />
       </div>
 
-      {!results && lib.folders.length > 0 && (
-        <div data-no-swipe-back style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6, marginBottom: 6, scrollbarWidth: 'none' }}>
-          <button style={pill(folderId === null)} onClick={() => setFolderId(null)}>{t('Alle')}</button>
-          {lib.folders.map(f => (
-            <button key={f.id} style={pill(folderId === f.id)} onClick={() => setFolderId(f.id)}>
-              <Folder size={13} />{f.name}{f.visibility !== 'community' && <Lock size={11} />}
-            </button>
-          ))}
-        </div>
+      {!results && currentFolder && (
+        <button onClick={() => setFolderId(null)} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: 'none', cursor: 'pointer', padding: '2px 0 8px', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-secondary)' }}>
+          <ChevronLeft size={18} />{t('Dokumente')} <span style={{ color: 'var(--color-text-muted)' }}>/</span> <b style={{ color: 'var(--color-text)' }}>{currentFolder.name}</b>
+        </button>
       )}
       {!results && currentFolder && (currentFolder.created_by === user.id || isAdmin) && (
         <div style={{ display: 'flex', gap: 14, marginBottom: 6 }}>
@@ -194,13 +189,31 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
 
       {lib.loading ? (
         <div style={{ height: 90, borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && !(!results && folderId === null && lib.folders.length > 0) ? (
         <div style={{ textAlign: 'center', padding: '36px 16px' }}>
           <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
           {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.')}</p>}
         </div>
-      ) : <div className="doc-grid">{list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}</div>}
+      ) : <div className="doc-grid">
+          {!results && folderId === null && lib.folders.map(f => {
+            const n = lib.docs.filter(d => d.folder_id === f.id).length
+            return (
+              <button key={f.id} onClick={() => setFolderId(f.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'none', border: 'none', borderBottom: '1px solid var(--color-border)', cursor: 'pointer', textAlign: 'left', padding: '10px 0' }}>
+                <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, backgroundColor: '#F2B134', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Folder size={19} /></span>
+                <span style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                    <span>{n} {t('Dokumente')}</span>
+                    {f.visibility !== 'community' && <Lock size={11} />}
+                  </div>
+                </span>
+                <ChevronRight size={18} style={{ color: 'var(--color-text-muted)' }} />
+              </button>
+            )
+          })}
+          {list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}
+        </div>}
 
       {menu && (
         <AnchoredMenu anchorRect={menu.rect} onClose={() => setMenu(null)}>
