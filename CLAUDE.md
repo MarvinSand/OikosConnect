@@ -424,3 +424,7 @@ useEffect(() => {
 ## Challenges in Communities (Dez. 2026, phase136)
 
 - Tab „Challenges“ (`components/community/ChallengesPanel.jsx`, immer sichtbar) + Kachel in `CommunityHome`. Tabellen `community_challenges` (`owner_id` = Zugewiesene, `created_by`, `status open|done`, `notes`, `due_date`) und `community_challenge_comments`; RLS: nur Mitglieder lesen/kommentieren, Mitglieder legen für sich an, Admins weisen anderen zu. Trigger `challenge_guard`: nur die zugewiesene Person ändert Status/Notizen, nur Ersteller/Admin den Rest. Benachrichtigungstyp `community_challenge` (Kommentar → Besitzer, Zuweisung durch andere → Zugewiesene; Deep-Link `/community/<id>?tab=challenges&challenge=<id>`), automatisch in den Push-Einstellungen über `notificationTypeMeta`. **phase136 live eingespielt** (14.12.2026, in Schritten per `execute_sql`; Rollback-Test ok). Achtung: `notifications_type_check` live enthält auch `mentor_*`-Typen – bei neuen Typen immer die Live-Definition als Basis nehmen.
+
+## Bekenntnisse: Übernahmen-Zähler (Dez. 2026, phase137)
+
+- Kopien = `creeds.source_creed_id` (beim Übernehmen gesetzt; Trigger biegt Kopien von Kopien auf das Original um). `creeds.adoption_count` (Trigger, zählt verschiedene Nutzer mit Kopie, auch private) → „N× übernommen“ in `CreedRow`. Entdecken-Liste (`CreedsTab`) und fremde Profile (`UserCreedsTab`) zeigen nur Originale (`source_creed_id is null`). **phase137 live eingespielt** (14.12.2026, Rollback-Test ok).

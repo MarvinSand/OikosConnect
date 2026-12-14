@@ -39,9 +39,10 @@ export default function UserCreedsTab({ userId, displayName }) {
     setLoading(true)
     const { data } = await supabase
       .from('creeds')
-      .select('id, title, user_id, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
+      .select('id, title, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
       .eq('user_id', userId)
       .eq('visibility', 'public')
+      .is('source_creed_id', null)
       .order('updated_at', { ascending: false })
     // Falls das Profil-Embed fehlt: Anzeigename der besuchten Person nutzen.
     setCreeds((data || []).map(c => c.profiles?.full_name || c.profiles?.username || !displayName ? c : { ...c, profiles: { full_name: displayName } }))
