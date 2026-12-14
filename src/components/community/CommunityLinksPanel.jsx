@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Users, Network } from 'lucide-react'
+import { ChevronRight, ChevronDown, ChevronUp, Plus, Users, Network } from 'lucide-react'
+import CommunityParentRequest from './CommunityParentRequest'
 import { communityCover, getInitials } from '../../lib/communityTheme'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
@@ -26,6 +27,7 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
   const { showToast } = useToast()
   const [merge, setMerge] = useState({})
   const [busy, setBusy] = useState(null)
+  const [manage, setManage] = useState(false)
   const { parent, children, pending, decide, remove } = links
   const approvedParent = parent && parent.status === 'approved' ? parent : null
   const incoming = parent && parent.status === 'pending' && parent.direction === 'invite' ? parent : null
@@ -43,6 +45,24 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px calc(84px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {isAdmin && community && (
+        <section>
+          <button onClick={() => setManage(v => !v)} aria-expanded={manage}
+            style={{ ...card, width: '100%', cursor: 'pointer', textAlign: 'left', borderStyle: 'dashed', borderColor: 'var(--color-accent)', backgroundColor: manage ? 'var(--color-accent-light)' : 'var(--color-surface)' }}>
+            <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, backgroundColor: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Plus size={18} color="var(--color-accent-dark)" />
+            </span>
+            <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{t('Untergruppe hinzufügen')}</span>
+            {manage ? <ChevronUp size={18} color="var(--color-text-muted)" /> : <ChevronDown size={18} color="var(--color-text-muted)" />}
+          </button>
+          {manage && (
+            <div style={{ ...card, display: 'block', marginTop: 8, padding: 14 }}>
+              <CommunityParentRequest communityId={community.id} links={links} />
+            </div>
+          )}
+        </section>
+      )}
+
       {incoming && (
         <section>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Einladung')}</p>
