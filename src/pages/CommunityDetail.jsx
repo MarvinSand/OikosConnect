@@ -4,12 +4,13 @@ import {
   ArrowLeft, Settings, Copy, LogOut,
   Shield, Plus, Trash2, MapPin, Clock, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid, Flag
 } from 'lucide-react'
 import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
 import CommunityParentRequest from '../components/community/CommunityParentRequest'
 import { useCommunityLinks } from '../hooks/useCommunityLinks'
 import CommunityHome from '../components/community/CommunityHome'
+const ChallengesPanel = lazy(() => import('../components/community/ChallengesPanel'))
 const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
@@ -1064,7 +1065,7 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
+    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'challenges', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
   })
   const [showSettings, setShowSettings] = useState(false)
   const links = useCommunityLinks(community?.id)
@@ -1186,6 +1187,7 @@ export default function CommunityDetail() {
     { key: 'chat', label: t('Chat'), icon: MessageCircle },
     { key: 'events', label: t('Events'), icon: CalendarDays },
     { key: 'documents', label: t('Dokumente'), icon: Library },
+    { key: 'challenges', label: t('Challenges'), icon: Flag },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
     ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network, badge: isAdmin ? links.pending.length + (links.parent?.direction === 'invite' && links.parent?.status === 'pending' ? 1 : 0) : 0 }] : []),
@@ -1420,6 +1422,11 @@ export default function CommunityDetail() {
           {/* DOKUMENTE tab (immer aktiv) */}
           {shownTab === 'documents' && (
             <Suspense fallback={null}><DocumentsPanel community={community} members={members} isAdmin={isAdmin} /></Suspense>
+          )}
+
+          {/* CHALLENGES tab (immer aktiv) */}
+          {shownTab === 'challenges' && (
+            <Suspense fallback={null}><ChallengesPanel community={community} members={members} isAdmin={isAdmin} focusId={searchParams.get('challenge')} /></Suspense>
           )}
 
           {/* EVENTS tab */}

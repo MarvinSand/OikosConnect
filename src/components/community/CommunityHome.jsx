@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { MessageCircle, CalendarDays, HandHeart, Video, Library, Network, HelpCircle, Shield, ChevronRight } from 'lucide-react'
+import { MessageCircle, CalendarDays, HandHeart, Video, Library, Network, HelpCircle, Shield, Flag, ChevronRight } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 
-const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, documents: Library, groups: Network, questions: HelpCircle, reports: Shield }
+const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, documents: Library, groups: Network, questions: HelpCircle, reports: Shield, challenges: Flag }
 
 function fmtDate(d) {
   return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' +
@@ -25,12 +25,12 @@ function msgPreview(m, t) {
 export default function CommunityHome({ community, conversationId, tabs, upcomingEvents, evNext, prayers, onOpen }) {
   const { user } = useAuth()
   const { t } = useT()
-  const [info, setInfo] = useState({ lastMsg: null, unread: 0, rooms: [], docs: null })
+  const [info, setInfo] = useState({ lastMsg: null, unread: 0, rooms: [], docs: null, challenges: null })
 
   useEffect(() => {
     let alive = true
     async function load() {
-      const out = { lastMsg: null, unread: 0, rooms: [], docs: null }
+      const out = { lastMsg: null, unread: 0, rooms: [], docs: null, challenges: null }
       const jobs = []
       if (conversationId && user) {
         jobs.push((async () => {
@@ -63,6 +63,10 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
           out.docs = count ?? 0
         })())
       }
+      jobs.push((async () => {
+        const { data } = await supabase.from('community_challenges').select('id, title, owner_id').eq('community_id', community.id).eq('status', 'open').order('created_at', { ascending: false }).limit(100)
+        out.challenges = data || []
+      })())
       await Promise.all(jobs)
       if (alive) setInfo(out)
     }
@@ -82,6 +86,14 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
     rooms: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
       : nextStudy ? { text: nextStudy.name + ' · ' + fmtDate(new Date(nextStudy.starts_at)) }
       : { text: info.rooms.length ? `${info.rooms.length} ${t('Räume')}` : t('Noch keine Räume') },
+    challenges: (() => {
+      const open = info.challenges
+      if (open == null) return { text: '…' }
+      if (open.length === 0) return { text: t('Keine offenen Challenges') }
+      const mine = open.filter(c => c.owner_id === user?.id)
+      const lead = mine[0] ? `${t('Deine')}: ${mine[0].title}` : open[0].title
+      return { text: `${open.length} ${t('offen')} · ${lead}`, strong: mine.length > 0 }
+    })(),
     documents: { text: info.docs == null ? '…' : info.docs === 0 ? t('Noch keine Dokumente') : `${info.docs} ${t('Dokumente')}` },
   }
 
