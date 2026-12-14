@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X, Info } from 'lucide-react'
+import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X, Info, ChevronLeft, ChevronRight } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import BodyPortal from '../../common/BodyPortal'
 import { useCommunityDocuments } from '../../../hooks/useCommunityDocuments'
@@ -27,7 +27,7 @@ function typeStyle(d) {
   return { Icon: FileIcon, color: '#667085' }
 }
 
-// Dokumentenbibliothek einer Community (nur wenn communities.documents_enabled = true).
+// Dokumentenbibliothek einer Community (immer aktiv).
 export default function DocumentsPanel({ community, members, isAdmin }) {
   const { t } = useT()
   const { user } = useAuth()
@@ -48,7 +48,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   const [prompt, setPrompt] = useState(null) // { kind: 'folder'|'text'|'rename-doc'|'rename-folder', value, target? }
 
   const canManage = d => d.created_by === user.id || isAdmin
-  const shown = lib.docs.filter(d => folderId === null || d.folder_id === folderId)
+  const shown = lib.docs.filter(d => (d.folder_id || null) === folderId)
   const currentFolder = lib.folders.find(f => f.id === folderId)
 
   async function runSearch(e) {
@@ -99,7 +99,6 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         } finally { setUploading(false) }
         return
       }
-      else if (prompt.kind === 'text') { const d = await lib.createTextDocument(value, user.id, folderId); open(d, true) }
       else if (prompt.kind === 'rename-doc') await lib.updateDocument(prompt.target.id, { title: value })
       else if (prompt.kind === 'rename-folder') await lib.updateFolder(prompt.target.id, { name: value })
       setPrompt(null)
@@ -174,15 +173,10 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,image/*" />
       </div>
 
-      {!results && lib.folders.length > 0 && (
-        <div data-no-swipe-back style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6, marginBottom: 6, scrollbarWidth: 'none' }}>
-          <button style={pill(folderId === null)} onClick={() => setFolderId(null)}>{t('Alle')}</button>
-          {lib.folders.map(f => (
-            <button key={f.id} style={pill(folderId === f.id)} onClick={() => setFolderId(f.id)}>
-              <Folder size={13} />{f.name}{f.visibility !== 'community' && <Lock size={11} />}
-            </button>
-          ))}
-        </div>
+      {!results && currentFolder && (
+        <button onClick={() => setFolderId(null)} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: 'none', cursor: 'pointer', padding: '2px 0 8px', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-secondary)' }}>
+          <ChevronLeft size={18} />{t('Dokumente')} <span style={{ color: 'var(--color-text-muted)' }}>/</span> <b style={{ color: 'var(--color-text)' }}>{currentFolder.name}</b>
+        </button>
       )}
       {!results && currentFolder && (currentFolder.created_by === user.id || isAdmin) && (
         <div style={{ display: 'flex', gap: 14, marginBottom: 6 }}>
@@ -194,13 +188,31 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
 
       {lib.loading ? (
         <div style={{ height: 90, borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && !(!results && folderId === null && lib.folders.length > 0) ? (
         <div style={{ textAlign: 'center', padding: '36px 16px' }}>
           <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
           {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.')}</p>}
         </div>
-      ) : <div className="doc-grid">{list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}</div>}
+      ) : <div className="doc-grid">
+          {!results && folderId === null && lib.folders.map(f => {
+            const n = lib.docs.filter(d => d.folder_id === f.id).length
+            return (
+              <button key={f.id} onClick={() => setFolderId(f.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'none', border: 'none', borderBottom: '1px solid var(--color-border)', cursor: 'pointer', textAlign: 'left', padding: '10px 0' }}>
+                <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, backgroundColor: '#F2B134', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Folder size={19} /></span>
+                <span style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                    <span>{n} {t('Dokumente')}</span>
+                    {f.visibility !== 'community' && <Lock size={11} />}
+                  </div>
+                </span>
+                <ChevronRight size={18} style={{ color: 'var(--color-text-muted)' }} />
+              </button>
+            )
+          })}
+          {list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}
+        </div>}
 
       {menu && (
         <AnchoredMenu anchorRect={menu.rect} onClose={() => setMenu(null)}>
@@ -229,7 +241,6 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {[
                 ...Object.entries(NEW_TYPES).map(([ext, v]) => ({ key: ext, label: v.label, hint: ext === 'docx' ? t('Briefe, Protokolle, Texte') : ext === 'xlsx' ? t('Tabellen, Listen, Rechnen') : t('Folien & Präsentationen'), color: v.color, Icon: ext === 'docx' ? FileText : ext === 'xlsx' ? FileSpreadsheet : Presentation, onPick: () => setPrompt({ kind: 'office', ext, value: '' }) })),
-                { key: 'text', label: t('Live-Text'), hint: t('Gemeinsam gleichzeitig schreiben'), color: '#7A5AF8', Icon: FileText, onPick: () => setPrompt({ kind: 'text', value: '' }) },
               ].map(o => (
                 <button key={o.key} onClick={() => { setNewSheet(false); o.onPick() }} style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8, padding: 14, borderRadius: 16, cursor: 'pointer', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
                   <span style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: o.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><o.Icon size={21} /></span>
@@ -247,7 +258,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
           <div onClick={() => setPrompt(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
           <form onSubmit={e => { e.preventDefault(); submitPrompt() }} style={{ position: 'relative', width: '100%', maxWidth: 340, backgroundColor: 'var(--color-bg)', borderRadius: 18, padding: 18 }}>
             <div style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
-              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'office' ? t(NEW_TYPES[prompt.ext].label) : prompt.kind === 'text' ? t('Neues Dokument') : t('Umbenennen')}
+              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'office' ? t(NEW_TYPES[prompt.ext].label) : t('Umbenennen')}
             </div>
             <input autoFocus value={prompt.value} maxLength={prompt.kind === 'folder' || prompt.kind === 'rename-folder' ? 80 : 200} onChange={e => setPrompt({ ...prompt, value: e.target.value })}
               placeholder={prompt.kind === 'folder' ? t('Ordnername') : t('Titel')}

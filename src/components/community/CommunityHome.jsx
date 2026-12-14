@@ -57,7 +57,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
         const { data } = await supabase.from('call_rooms').select('id, name, kind, is_study, starts_at, ends_at').eq('community_id', community.id).order('created_at', { ascending: false }).limit(20)
         out.rooms = data || []
       })())
-      if (community.documents_enabled) {
+      {
         jobs.push((async () => {
           const { count } = await supabase.from('community_documents').select('id', { count: 'exact', head: true }).eq('community_id', community.id)
           out.docs = count ?? 0
