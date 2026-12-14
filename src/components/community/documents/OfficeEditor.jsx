@@ -30,7 +30,7 @@ export default function OfficeEditor({ doc, onClose }) {
         {url && <iframe title={doc.title} src={url} onLoad={() => setTimeout(() => setReady(true), 2500)} allow="clipboard-read; clipboard-write" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }} />}
         {url && !ready && !error && (
           <div style={{ position: 'absolute', inset: 0, zIndex: 1, backgroundColor: 'var(--color-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', pointerEvents: 'none' }}>
-            <div style={{ width: 30, height: 30, borderRadius: '50%', border: '3px solid var(--color-border)', borderTopColor: 'var(--color-accent)', animation: oikos-spin 0.9s linear infinite }} />
+            <div style={{ width: 30, height: 30, borderRadius: '50%', border: '3px solid var(--color-border)', borderTopColor: 'var(--color-accent)', animation: 'oikos-spin 0.9s linear infinite' }} />
             <div style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-secondary)' }}>{t('Dokument wird geöffnet …')}<br /><span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Beim ersten Mal kann das einige Sekunden dauern.')}</span></div>
           </div>
         )}
