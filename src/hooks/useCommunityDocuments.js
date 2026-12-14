@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-const DOC_COLS = 'id, community_id, folder_id, title, kind, mime_type, size_bytes, extract_status, visibility, members_can_edit, created_by, created_at, updated_at'
+const DOC_COLS = 'id, community_id, folder_id, title, kind, mime_type, size_bytes, extract_status, visibility, members_can_edit, created_by, created_at, updated_at, updated_by'
 
 export function useCommunityDocuments(communityId, enabled) {
   const [docs, setDocs] = useState([])

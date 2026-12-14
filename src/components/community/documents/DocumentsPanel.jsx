@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X } from 'lucide-react'
+import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X, Info } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import BodyPortal from '../../common/BodyPortal'
 import { useCommunityDocuments } from '../../../hooks/useCommunityDocuments'
@@ -10,6 +10,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { useT } from '../../../i18n'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../../common/AnchoredMenu'
 import DocumentAccessSheet from './DocumentAccessSheet'
+import DocumentInfoSheet from './DocumentInfoSheet'
 const DocumentEditor = lazy(() => import('./DocumentEditor'))
 const OfficeEditor = lazy(() => import('./OfficeEditor'))
 const OFFICE_EXT = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/i
@@ -40,6 +41,8 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   const [uploading, setUploading] = useState(false)
   const [editing, setEditing] = useState(null)
   const [access, setAccess] = useState(null) // { type, target }
+  const [info, setInfo] = useState(null)
+  const nameOf = id => { const m = (members || []).find(x => x.user_id === id); return m?.profile?.full_name || m?.profile?.username || '' }
   const [menu, setMenu] = useState(null)     // { doc, anchor }
   const [newSheet, setNewSheet] = useState(false)
   const [prompt, setPrompt] = useState(null) // { kind: 'folder'|'text'|'rename-doc'|'rename-folder', value, target? }
@@ -140,7 +143,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
             {snippet
               ? <div style={{ fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.4 }}>{snippet.replace(/<\/?b>/g, '')}</div>
               : <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
-                  <span>{d.kind === 'text' ? t('Textdokument') : formatSize(d.size_bytes)} · {new Date(d.updated_at).toLocaleDateString()}</span>
+                  <span>{d.kind === 'text' ? t('Textdokument') : formatSize(d.size_bytes)} · {new Date(d.updated_at).toLocaleDateString()}{(d.updated_by || d.created_by) && nameOf(d.updated_by || d.created_by) ? ` · ${nameOf(d.updated_by || d.created_by)}` : ''}</span>
                   <VisBadge v={d.visibility} folder={folder} />
                 </div>}
           </span>
@@ -202,6 +205,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
       {menu && (
         <AnchoredMenu anchorRect={menu.rect} onClose={() => setMenu(null)}>
           <button style={anchoredMenuItemStyle} onClick={() => { open(menu.doc); setMenu(null) }}><FileText size={14} /> {t('Öffnen')}</button>
+          <button style={anchoredMenuItemStyle} onClick={() => { setInfo(menu.doc); setMenu(null) }}><Info size={14} /> {t('Details & Verlauf')}</button>
           {canManage(menu.doc) && <>
             <button style={anchoredMenuItemStyle} onClick={() => { setAccess({ type: 'document', target: menu.doc }); setMenu(null) }}><Share2 size={14} /> {t('Freigabe & Sichtbarkeit')}</button>
             <button style={anchoredMenuItemStyle} onClick={() => { setPrompt({ kind: 'rename-doc', value: menu.doc.title, target: menu.doc }); setMenu(null) }}><Pencil size={14} /> {t('Umbenennen')}</button>
@@ -256,6 +260,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         </div></BodyPortal>
       )}
 
+      {info && <DocumentInfoSheet doc={info} onClose={() => setInfo(null)} />}
       {access && <DocumentAccessSheet type={access.type} target={access.target} parentVisibility={lib.folders.find(f => f.id === access.target.folder_id)?.visibility || 'community'} members={members} currentUserId={user.id} onClose={() => setAccess(null)} onChanged={lib.reload} />}
       {office && (
         <BodyPortal><Suspense fallback={null}>

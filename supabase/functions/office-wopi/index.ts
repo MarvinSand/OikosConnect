@@ -114,7 +114,8 @@ Deno.serve(async (req) => {
       if (bytes.byteLength > 25 * 1024 * 1024) return json({ error: 'too_large' }, 413)
       const { error } = await admin.storage.from('community-docs').upload(doc.storage_path, bytes, { upsert: true, contentType: 'application/octet-stream' })
       if (error) return json({ error: 'save_failed' }, 500)
-      await admin.from('community_documents').update({ size_bytes: bytes.byteLength }).eq('id', p.d)
+      await admin.from('community_documents').update({ size_bytes: bytes.byteLength, updated_by: p.u }).eq('id', p.d)
+      await admin.rpc('log_document_edit', { p_doc: p.d, p_user: p.u })
       return json({ LastModifiedTime: new Date().toISOString() })
     }
     return json({ error: 'not_found' }, 404)

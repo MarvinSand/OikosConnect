@@ -36,6 +36,13 @@ export default function DocumentAccessSheet({ target, type, members, currentUser
     const { error } = await supabase.from(table).update({ visibility: v }).eq('id', target.id)
     if (error) { showToast(t('Speichern fehlgeschlagen'), 'error'); setVisibility(target.visibility) } else onChanged?.()
   }
+  // Partielle Unique-Indizes → kein upsert/onConflict möglich: erst löschen, dann einfügen
+  async function writeShares(ids, canEdit) {
+    if (!ids.length) return {}
+    const del = await supabase.from('community_document_shares').delete().eq(col, target.id).in('user_id', ids)
+    if (del.error) return del
+    return supabase.from('community_document_shares').insert(ids.map(id => ({ [col]: target.id, user_id: id, can_edit: canEdit })))
+  }
   // „Alle dürfen bearbeiten“: setzt alle Personen auf Bearbeiten bzw. zurück auf Lesen (danach einzeln anpassbar)
   async function toggleAllEdit() {
     if (busy) return
@@ -46,7 +53,7 @@ export default function DocumentAccessSheet({ target, type, members, currentUser
     setShares(next ? Object.fromEntries(ids.map(id => [id, true])) : {})
     setMembersCanEdit(false)
     let error
-    if (next) ({ error } = await supabase.from('community_document_shares').upsert(ids.map(id => ({ [col]: target.id, user_id: id, can_edit: true })), { onConflict: `${col},user_id` }))
+    if (next) ({ error } = await writeShares(ids, true))
     else ({ error } = await supabase.from('community_document_shares').delete().eq(col, target.id))
     if (!error && isDoc && target.members_can_edit) ({ error } = await supabase.from('community_documents').update({ members_can_edit: false }).eq('id', target.id))
     if (error) { setShares(prev); showToast(t('Speichern fehlgeschlagen'), 'error') } else onChanged?.()
@@ -61,7 +68,7 @@ export default function DocumentAccessSheet({ target, type, members, currentUser
     setShares(next)
     let error
     if (state === 'none') ({ error } = await supabase.from('community_document_shares').delete().eq(col, target.id).eq('user_id', uid))
-    else ({ error } = await supabase.from('community_document_shares').upsert({ [col]: target.id, user_id: uid, can_edit: state === 'edit' }, { onConflict: `${col},user_id` }))
+    else ({ error } = await writeShares([uid], state === 'edit'))
     if (error) { setShares(prev); showToast(t('Speichern fehlgeschlagen'), 'error') } else onChanged?.()
     setBusy(false)
   }
