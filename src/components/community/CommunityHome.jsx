@@ -39,6 +39,13 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
             supabase.from('conversation_members').select('last_read_at').eq('conversation_id', conversationId).eq('user_id', user.id).maybeSingle(),
           ])
           out.lastMsg = last?.[0] || null
+          if (out.lastMsg?.sender_id) {
+            if (out.lastMsg.sender_id === user.id) out.lastMsg.senderName = t('Du')
+            else {
+              const { data: pr } = await supabase.from('profiles').select('full_name, username').eq('id', out.lastMsg.sender_id).maybeSingle()
+              out.lastMsg.senderName = (pr?.full_name || pr?.username || '').split(' ')[0]
+            }
+          }
           if (out.lastMsg && out.lastMsg.sender_id !== user.id && (!cm?.last_read_at || new Date(out.lastMsg.created_at) > new Date(cm.last_read_at))) {
             const q = supabase.from('messages').select('id', { count: 'exact', head: true }).eq('conversation_id', conversationId).neq('sender_id', user.id)
             const { count } = cm?.last_read_at ? await q.gt('created_at', cm.last_read_at) : await q
@@ -69,7 +76,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
   const lastPrayer = prayers?.[0]
 
   const previews = {
-    chat: { text: msgPreview(info.lastMsg, t) || t('Noch keine Nachrichten'), badge: info.unread, strong: info.unread > 0 },
+    chat: { text: msgPreview(info.lastMsg, t) ? (info.lastMsg.senderName ? `${info.lastMsg.senderName}: ` : '') + msgPreview(info.lastMsg, t) : t('Noch keine Nachrichten'), badge: info.unread, strong: info.unread > 0 },
     events: { text: upcomingEvents[0] ? upcomingEvents[0].title : t('Keine Termine geplant') },
     prayers: { text: lastPrayer ? lastPrayer.title : t('Noch keine Gebetsanliegen') },
     rooms: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
