@@ -623,7 +623,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
 }
 
 function SettingsSheet({
-  community, isAdmin, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete, links,
+  community, isAdmin, isMember = true, isOwner, currentUserId, onClose, onLeave, onUpdate, onDelete, links,
   joinRequests, onRespondJoinRequest,
 }) {
   const { t } = useT()
@@ -983,7 +983,7 @@ function SettingsSheet({
           </div>
         )}
 
-        <div className="mt-8 pt-6 border-t border-warm-3">
+        {isMember && <div className="mt-8 pt-6 border-t border-warm-3">
           {!showLeaveConfirm ? (
             <button onClick={() => setShowLeaveConfirm(true)} className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border-[1.5px] border-red-200 text-red-600 font-serif text-[15px] font-bold hover:bg-red-50 transition-colors">
               <LogOut size={18} />{' '}{t('Community verlassen')}</button>
@@ -996,7 +996,7 @@ function SettingsSheet({
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Nur der Ersteller darf die Community löschen. */}
         {isOwner && (
@@ -1053,7 +1053,7 @@ export default function CommunityDetail() {
   const { leaveCommunity, deleteCommunity } = useCommunities()
 
   const {
-    community, members, myMembership, isAdmin, isOwner, adminCount,
+    community, members, myMembership, isAdmin, parentAdmin, isOwner, adminCount,
     loading, conversationId, reload, changeRole, removeMember,
     events, myRsvps, createEvent, deleteEvent, rsvpEvent,
     updateCommunity, joinRequests, respondToJoinRequest,
@@ -1261,7 +1261,7 @@ export default function CommunityDetail() {
             <button onClick={() => navigate(-1)} aria-label={t('Zurück')} style={hasBanner ? glassBtn : plainHeaderBtn}>
               <ArrowLeft size={20} color={hasBanner ? '#fff' : 'var(--color-text)'} />
             </button>
-            {isMember ? (
+            {(isMember || parentAdmin) ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {community.is_public && (
                   <button onClick={() => setShowShareQr(true)} aria-label={t('QR-Code teilen')} style={hasBanner ? glassBtn : plainHeaderBtn}>
@@ -1533,7 +1533,7 @@ export default function CommunityDetail() {
 
       {showSettings && (
         <SettingsSheet
-          community={community} isAdmin={isAdmin} isOwner={isOwner} currentUserId={user?.id}
+          community={community} isAdmin={isAdmin || parentAdmin} isMember={isMember} isOwner={isOwner} currentUserId={user?.id}
           links={links}
           onClose={() => setShowSettings(false)} onLeave={handleLeave} onUpdate={updateCommunity}
           onDelete={handleDeleteCommunity}
