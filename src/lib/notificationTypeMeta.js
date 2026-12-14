@@ -22,6 +22,7 @@ export const NOTIFICATION_TYPE_META = {
   community_join_decision: { icon: '✅', get label() { return tr('Entscheidung zu deiner Anfrage') } },
   community_link_request: { icon: '🔗', get label() { return tr('Untergruppen-Anfragen & Einladungen') } },
   community_link_decision: { icon: '✅', get label() { return tr('Entscheidung zu Untergruppen') } },
+  community_challenge: { icon: '🏁', get label() { return tr('Challenges & Kommentare') } },
   community_question: { icon: '❓', get label() { return tr('Fragen an deine Gemeinde') } },
   community_answer: { icon: '💬', get label() { return tr('Antworten auf deine Fragen') } },
   study_reminder: { icon: '📖', get label() { return tr('Bibelstudium-Erinnerung') } },
