@@ -1,0 +1,222 @@
+import { lazy, Suspense, useRef, useState } from 'react'
+import { Search, Upload, FilePlus2, FolderPlus, FileText, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X } from 'lucide-react'
+import { supabase } from '../../../lib/supabase'
+import BodyPortal from '../../common/BodyPortal'
+import { useCommunityDocuments } from '../../../hooks/useCommunityDocuments'
+import { uploadCommunityDocument, openCommunityDocument, formatSize, fileKind } from '../../../lib/docs'
+import { useToast } from '../../../context/ToastContext'
+import { useAuth } from '../../../hooks/useAuth'
+import { useT } from '../../../i18n'
+import AnchoredMenu, { anchoredMenuItemStyle } from '../../common/AnchoredMenu'
+import DocumentAccessSheet from './DocumentAccessSheet'
+const DocumentEditor = lazy(() => import('./DocumentEditor'))
+
+const ICONS = { pdf: FileText, word: FileText, text: FileText, image: ImageIcon, sheet: FileIcon, other: FileIcon }
+
+// Dokumentenbibliothek einer Community (nur wenn communities.documents_enabled = true).
+export default function DocumentsPanel({ community, members, isAdmin }) {
+  const { t } = useT()
+  const { user } = useAuth()
+  const { showToast } = useToast()
+  const lib = useCommunityDocuments(community.id, true)
+  const fileRef = useRef(null)
+  const [folderId, setFolderId] = useState(null) // null = alle
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [access, setAccess] = useState(null) // { type, target }
+  const [menu, setMenu] = useState(null)     // { doc, anchor }
+  const [prompt, setPrompt] = useState(null) // { kind: 'folder'|'text'|'rename-doc'|'rename-folder', value, target? }
+
+  const canManage = d => d.created_by === user.id || isAdmin
+  const shown = lib.docs.filter(d => folderId === null || d.folder_id === folderId)
+  const currentFolder = lib.folders.find(f => f.id === folderId)
+
+  async function runSearch(e) {
+    e?.preventDefault()
+    const q = query.trim()
+    if (!q) { setResults(null); return }
+    try { setResults(await lib.search(q)) } catch { showToast(t('Suche fehlgeschlagen'), 'error') }
+  }
+
+  async function onFiles(e) {
+    const files = [...(e.target.files || [])]
+    e.target.value = ''
+    if (!files.length) return
+    setUploading(true)
+    let ok = 0
+    for (const file of files) {
+      try { await uploadCommunityDocument({ communityId: community.id, userId: user.id, file, folderId }); ok++ }
+      catch (err) { showToast(err?.message === 'too_large' ? t('„{name}“ ist größer als 25 MB', { name: file.name }) : t('Hochladen fehlgeschlagen'), 'error') }
+    }
+    setUploading(false)
+    if (ok) { showToast(t('{n} Datei(en) hochgeladen', { n: ok })); lib.reload() }
+  }
+
+  async function open(d, justCreated = false) {
+    try {
+      if (d.kind === 'text') {
+        const { data: can } = justCreated ? { data: true } : await supabase.rpc('can_edit_document', { p_doc: d.id })
+        setEditing({ doc: d, canEdit: !!can })
+      } else {
+        const { data: row, error } = await supabase.from('community_documents').select('storage_path').eq('id', d.id).single()
+        if (error) throw error
+        await openCommunityDocument(row)
+      }
+    } catch { showToast(t('Öffnen fehlgeschlagen'), 'error') }
+  }
+
+  async function submitPrompt() {
+    const value = prompt.value.trim()
+    if (!value) return
+    try {
+      if (prompt.kind === 'folder') await lib.createFolder(value, user.id)
+      else if (prompt.kind === 'text') { const d = await lib.createTextDocument(value, user.id, folderId); open(d, true) }
+      else if (prompt.kind === 'rename-doc') await lib.updateDocument(prompt.target.id, { title: value })
+      else if (prompt.kind === 'rename-folder') await lib.updateFolder(prompt.target.id, { name: value })
+      setPrompt(null)
+    } catch { showToast(t('Speichern fehlgeschlagen'), 'error') }
+  }
+
+  async function remove(d) {
+    if (!window.confirm(t('„{name}“ endgültig löschen?', { name: d.title }))) return
+    try { await lib.deleteDocument(d) } catch { showToast(t('Löschen fehlgeschlagen'), 'error') }
+  }
+  async function removeFolder(f) {
+    if (!window.confirm(t('Ordner „{name}“ löschen? Die Dokumente bleiben erhalten.', { name: f.name }))) return
+    try { await lib.deleteFolder(f.id); setFolderId(null) } catch { showToast(t('Löschen fehlgeschlagen'), 'error') }
+  }
+
+  const pill = active => ({
+    flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, cursor: 'pointer',
+    fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600,
+    border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
+    backgroundColor: active ? 'var(--color-accent-light)' : 'transparent',
+    color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
+  })
+  const action = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 6px', borderRadius: 12, cursor: 'pointer',
+    border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700 }
+
+  function VisBadge({ v, folder }) {
+    const eff = v === 'inherit' ? (folder?.visibility || 'community') : v
+    if (eff === 'community') return null
+    return <span title={t('Eingeschränkt')} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, color: 'var(--color-text-muted)' }}>{eff === 'people' ? <Lock size={11} /> : <Users size={11} />}{eff === 'people' ? t('Ausgewählte') : t('Öffentlich')}</span>
+  }
+
+  function Row({ d, snippet }) {
+    const Icon = d.kind === 'text' ? FileText : ICONS[fileKind(d.title, d.mime_type || '')] || FileIcon
+    const folder = lib.folders.find(f => f.id === d.folder_id)
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 4px', borderBottom: '1px solid var(--color-border)' }}>
+        <button onClick={() => open(d)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
+          <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} /></span>
+          <span style={{ minWidth: 0 }}>
+            <div style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.title}</div>
+            {snippet
+              ? <div style={{ fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.4 }}>{snippet.replace(/<\/?b>/g, '')}</div>
+              : <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                  <span>{d.kind === 'text' ? t('Textdokument') : formatSize(d.size_bytes)} · {new Date(d.updated_at).toLocaleDateString()}</span>
+                  <VisBadge v={d.visibility} folder={folder} />
+                </div>}
+          </span>
+        </button>
+        <button aria-label={t('Mehr')} onClick={e => setMenu({ doc: d, rect: e.currentTarget.getBoundingClientRect() })} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 6 }}><MoreVertical size={18} /></button>
+      </div>
+    )
+  }
+
+  const list = results
+    ? results.map(r => ({ d: lib.docs.find(x => x.id === r.id), snippet: r.snippet })).filter(x => x.d)
+    : shown.map(d => ({ d }))
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px calc(24px + env(safe-area-inset-bottom, 0px))' }}>
+      <form onSubmit={runSearch} style={{ position: 'relative', marginBottom: 10 }}>
+        <Search size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--color-text-muted)' }} />
+        <input value={query} onChange={e => { setQuery(e.target.value); if (!e.target.value) setResults(null) }} placeholder={t('In Dokumenten suchen …')}
+          style={{ width: '100%', boxSizing: 'border-box', padding: '10px 36px 10px 34px', borderRadius: 12, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontSize: 14, outline: 'none' }} />
+        {query && <button type="button" aria-label={t('Zurücksetzen')} onClick={() => { setQuery(''); setResults(null) }} style={{ position: 'absolute', right: 8, top: 8, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}><X size={16} /></button>}
+      </form>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <button style={action} disabled={uploading} onClick={() => fileRef.current?.click()}><Upload size={15} />{uploading ? t('Lädt …') : t('Hochladen')}</button>
+        <button style={action} onClick={() => setPrompt({ kind: 'text', value: '' })}><FilePlus2 size={15} />{t('Neues Dokument')}</button>
+        <button style={action} onClick={() => setPrompt({ kind: 'folder', value: '' })}><FolderPlus size={15} />{t('Ordner')}</button>
+        <input ref={fileRef} type="file" multiple hidden onChange={onFiles}
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.md,.csv,image/*" />
+      </div>
+
+      {!results && lib.folders.length > 0 && (
+        <div data-no-swipe-back style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6, marginBottom: 6, scrollbarWidth: 'none' }}>
+          <button style={pill(folderId === null)} onClick={() => setFolderId(null)}>{t('Alle')}</button>
+          {lib.folders.map(f => (
+            <button key={f.id} style={pill(folderId === f.id)} onClick={() => setFolderId(f.id)}>
+              <Folder size={13} />{f.name}{f.visibility !== 'community' && <Lock size={11} />}
+            </button>
+          ))}
+        </div>
+      )}
+      {!results && currentFolder && (currentFolder.created_by === user.id || isAdmin) && (
+        <div style={{ display: 'flex', gap: 14, marginBottom: 6 }}>
+          <button onClick={() => setAccess({ type: 'folder', target: currentFolder })} style={{ ...pill(false), border: 'none', padding: '4px 0' }}><Share2 size={13} />{t('Freigabe')}</button>
+          <button onClick={() => setPrompt({ kind: 'rename-folder', value: currentFolder.name, target: currentFolder })} style={{ ...pill(false), border: 'none', padding: '4px 0' }}><Pencil size={13} />{t('Umbenennen')}</button>
+          <button onClick={() => removeFolder(currentFolder)} style={{ ...pill(false), border: 'none', padding: '4px 0' }}><Trash2 size={13} />{t('Löschen')}</button>
+        </div>
+      )}
+
+      {lib.loading ? (
+        <div style={{ height: 90, borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+      ) : list.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '36px 16px' }}>
+          <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
+          {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Lade PDFs, Word-Dateien oder Scans hoch oder schreibe direkt ein Dokument.')}</p>}
+        </div>
+      ) : list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}
+
+      {menu && (
+        <AnchoredMenu anchorRect={menu.rect} onClose={() => setMenu(null)}>
+          <button style={anchoredMenuItemStyle} onClick={() => { open(menu.doc); setMenu(null) }}><FileText size={14} /> {t('Öffnen')}</button>
+          {canManage(menu.doc) && <>
+            <button style={anchoredMenuItemStyle} onClick={() => { setAccess({ type: 'document', target: menu.doc }); setMenu(null) }}><Share2 size={14} /> {t('Freigabe & Sichtbarkeit')}</button>
+            <button style={anchoredMenuItemStyle} onClick={() => { setPrompt({ kind: 'rename-doc', value: menu.doc.title, target: menu.doc }); setMenu(null) }}><Pencil size={14} /> {t('Umbenennen')}</button>
+            {lib.folders.length > 0 && (
+              <select aria-label={t('In Ordner verschieben')} value={menu.doc.folder_id || ''} onChange={async e => { try { await lib.updateDocument(menu.doc.id, { folder_id: e.target.value || null }) } catch { showToast(t('Speichern fehlgeschlagen'), 'error') } setMenu(null) }}
+                style={{ ...anchoredMenuItemStyle, border: 'none' }}>
+                <option value="">{t('Kein Ordner')}</option>
+                {lib.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+            )}
+            <button style={{ ...anchoredMenuItemStyle, color: 'var(--color-error, #c0392b)' }} onClick={() => { remove(menu.doc); setMenu(null) }}><Trash2 size={14} /> {t('Löschen')}</button>
+          </>}
+        </AnchoredMenu>
+      )}
+
+      {prompt && (
+        <BodyPortal><div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <div onClick={() => setPrompt(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
+          <form onSubmit={e => { e.preventDefault(); submitPrompt() }} style={{ position: 'relative', width: '100%', maxWidth: 340, backgroundColor: 'var(--color-bg)', borderRadius: 18, padding: 18 }}>
+            <div style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
+              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'text' ? t('Neues Dokument') : t('Umbenennen')}
+            </div>
+            <input autoFocus value={prompt.value} maxLength={prompt.kind === 'folder' || prompt.kind === 'rename-folder' ? 80 : 200} onChange={e => setPrompt({ ...prompt, value: e.target.value })}
+              placeholder={prompt.kind === 'folder' ? t('Ordnername') : t('Titel')}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontSize: 15, outline: 'none' }} />
+            <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+              <button type="button" onClick={() => setPrompt(null)} style={{ ...action, flex: 1 }}>{t('Abbrechen')}</button>
+              <button type="submit" style={{ ...action, flex: 1, backgroundColor: 'var(--color-accent)', color: '#fff', border: 'none' }}>{t('Speichern')}</button>
+            </div>
+          </form>
+        </div></BodyPortal>
+      )}
+
+      {access && <DocumentAccessSheet type={access.type} target={access.target} members={members} currentUserId={user.id} onClose={() => setAccess(null)} onChanged={lib.reload} />}
+      {editing && (
+        <BodyPortal><Suspense fallback={null}>
+          <DocumentEditor doc={editing.doc} canEdit={editing.canEdit} onClose={() => { setEditing(null); lib.reload() }} onSaved={lib.reload} />
+        </Suspense></BodyPortal>
+      )}
+    </div>
+  )
+}

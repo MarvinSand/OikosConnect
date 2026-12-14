@@ -445,3 +445,14 @@ input, textarea, [contenteditable="true"] {
   user-select: text;
 }
 img, svg { -webkit-user-drag: none; }
+
+/* Dokumentenbibliothek: TipTap-Editor (phase133) */
+.doc-prose { outline: none; min-height: 50vh; font-family: Lora, serif; font-size: 16px; line-height: 1.65; color: var(--color-text); }
+.doc-prose h1 { font-size: 24px; font-weight: 800; margin: 18px 0 8px; }
+.doc-prose h2 { font-size: 19px; font-weight: 700; margin: 16px 0 6px; }
+.doc-prose p { margin: 0 0 10px; }
+.doc-prose ul, .doc-prose ol { margin: 0 0 10px; padding-left: 22px; }
+.doc-prose ul { list-style: disc; }
+.doc-prose ol { list-style: decimal; }
+.doc-prose blockquote { border-left: 3px solid var(--color-accent); margin: 0 0 10px; padding: 2px 0 2px 12px; color: var(--color-text-secondary); font-style: italic; }
+.doc-prose code { font-size: 14px; background: var(--color-bg-secondary); padding: 1px 5px; border-radius: 5px; }
