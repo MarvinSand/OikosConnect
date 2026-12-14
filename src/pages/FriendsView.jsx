@@ -43,6 +43,7 @@ import AnchoredMenu, { anchoredMenuItemStyle } from '../components/common/Anchor
 import { useBlocks } from '../hooks/useBlocks'
 import { profilePreviewState } from '../lib/profilePreview'
 import { useT, tr, getLang } from '../i18n'
+import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Avatar ────────────────────────────────────────────────
 function Avatar({ name, size = 40, isChristian, avatarUrl }) {
@@ -1157,7 +1158,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
             )}
 
             {post.type === 'photo' && post.photo_url && (
-          <img src={post.photo_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 10, marginBottom: 8, display: 'block' }} />
+          <ZoomImage src={post.photo_url} loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 420, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 10, marginBottom: 8, display: 'block' }} />
         )}
 
         <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
@@ -1508,7 +1509,7 @@ function PrayerFeedPager() {
   }
 
   return (
-    <div ref={rootRef} className="h-full flex flex-col bg-bg md:max-w-2xl md:mx-auto md:w-full">
+    <div ref={rootRef} className="h-full flex flex-col bg-bg page-col">
       <AppHeader />
       <div style={{ flexShrink: 0, padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
         <SegmentedTabs
@@ -1552,7 +1553,7 @@ export default function FriendsView() {
   const headerTitle = activeTab === 'chats' ? tr('Chats') : activeTab === 'communities' ? tr('Communities') : tr('Geschwister')
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {activeTab !== 'feed' && (
         <div className="bg-bg border-b border-warm-3 px-4 sticky top-0 z-10 flex items-center gap-2" style={{ paddingTop: 16, paddingBottom: 14 }}>
           {activeTab === 'friends' && (

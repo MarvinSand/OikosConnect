@@ -63,7 +63,7 @@ export default function AnsweredPrayersView() {
   const monthKeys = Object.keys(byMonth).sort((a, b) => b.localeCompare(a))
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:max-w-2xl md:mx-auto">
+    <div className="bg-bg min-h-full pb-24 page-col">
       {/* Header */}
       <PageHeader
         title={t('Erhörte Gebete')}

@@ -579,7 +579,7 @@ export default function Prayers() {
 
 
   return (
-    <div ref={rootRef} className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full" style={{ position: 'relative' }}>
+    <div ref={rootRef} className="bg-bg min-h-full pb-24 md:pb-10 page-col" style={{ position: 'relative' }}>
       {/* Sticky-Header: Suche/Filter (immer sichtbar) + Switcher */}
       <div style={{ position: 'sticky', top: 0, zIndex: 30, backgroundColor: 'var(--color-bg)' }}>
       {/* Search + filter – direkt über den Gebetsanliegen, immer sichtbar */}

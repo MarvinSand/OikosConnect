@@ -9,6 +9,7 @@ import { useHomeHighlights } from '../../hooks/useHomeHighlights'
 import { useT, getLang } from '../../i18n'
 import { isRecurring, nextOccurrence } from '../../lib/recurrence'
 import HighlightComposerSheet from './HighlightComposerSheet'
+import ZoomImage from '../common/ZoomImage'
 
 function fmtDate(iso) {
   if (!iso) return ''
@@ -175,7 +176,7 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
           <p style={{ ...textStyle, margin: item.title ? 0 : '0 24px 0 0', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.description}</p>
         )}
         {item.photo_url && (
-          <img src={item.photo_url} alt="" loading="lazy" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 12, marginTop: 10 }} />
+          <ZoomImage src={item.photo_url} loading="lazy" style={{ width: '100%', maxHeight: 320, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginTop: 10 }} />
         )}
         {item.author_name && <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{item.author_name}</p>}
         {item.note && <p style={{ ...textStyle, margin: '8px 0 0' }}>{item.note}</p>}

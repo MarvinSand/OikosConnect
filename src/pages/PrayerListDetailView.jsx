@@ -509,7 +509,7 @@ export default function PrayerListDetailView() {
   }
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:max-w-2xl md:mx-auto">
+    <div className="bg-bg min-h-full pb-24 page-col">
       <Confetti show={confetti} />
 
       {/* Header */}

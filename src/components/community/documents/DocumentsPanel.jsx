@@ -200,7 +200,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
           <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
           {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.')}</p>}
         </div>
-      ) : list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}
+      ) : <div className="doc-grid">{list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}</div>}
 
       {menu && (
         <AnchoredMenu anchorRect={menu.rect} onClose={() => setMenu(null)}>

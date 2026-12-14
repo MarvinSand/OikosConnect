@@ -246,7 +246,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div style={{ backgroundColor: 'var(--color-bg)', minHeight: '100%' }} className="pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
+    <div style={{ backgroundColor: 'var(--color-bg)', minHeight: '100%' }} className="pb-24 md:pb-10 page-col">
       {/* Header */}
       <PageHeader
         title={t('Benachrichtigungen')}

@@ -179,7 +179,7 @@ export default function ProfileView() {
 
   return (
     <div
-      className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full"
+      className="bg-bg min-h-full pb-24 md:pb-10 page-col"
       style={{ position: 'relative' }}
     >
       {/* Header bar */}

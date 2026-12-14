@@ -128,13 +128,13 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
       </div>
 
       {/* Kacheln */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      <div className="tile-grid">
         {tabs.filter(x => x.key !== 'home').map(tab => {
           const Icon = ICONS[tab.key] || tab.icon
           const p = previews[tab.key]
           const badge = tab.key === 'chat' ? info.unread : tab.badge
           return (
-            <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 104, gridColumn: tab.key === 'chat' ? 'span 2' : undefined, minWidth: 0 }}>
+            <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 104, minWidth: 0 }} className={tab.key === 'chat' ? 'tile-wide' : undefined}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
                 <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{tab.label}</span>
