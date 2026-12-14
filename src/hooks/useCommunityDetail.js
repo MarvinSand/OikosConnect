@@ -7,7 +7,6 @@ export function useCommunityDetail(communityId) {
   const [community, setCommunity] = useState(null)
   const [members, setMembers] = useState([])
   const [conversationId, setConversationId] = useState(null)
-  const [posts, setPosts] = useState([])
   const [events, setEvents] = useState([])
   const [myRsvps, setMyRsvps] = useState({})
   const [joinRequests, setJoinRequests] = useState([])
@@ -22,7 +21,6 @@ export function useCommunityDetail(communityId) {
       { data: communityData },
       { data: membersData },
       { data: convData },
-      postsResult,
       eventsResult,
       joinRequestsResult,
       questionsResult,
@@ -39,13 +37,6 @@ export function useCommunityDetail(communityId) {
         .eq('community_id', communityId)
         .eq('type', 'community')
         .maybeSingle(),
-      supabase
-        .from('community_posts')
-        .select('id, title, content, is_pinned, created_at, author_id, moderation_hidden_at, profiles:author_id(id, username, full_name, is_christian)')
-        .eq('community_id', communityId)
-        .order('is_pinned', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(50),
       supabase
         .from('community_events')
         .select('id, title, description, starts_at, ends_at, location, created_by, created_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates')
@@ -70,7 +61,6 @@ export function useCommunityDetail(communityId) {
     ])
 
     setCommunity(communityData)
-    setPosts(postsResult.data || [])
 
     // Mitglied? Die eigene Zeile ist per RLS immer lesbar; Nicht-Mitglieder
     // (öffentliche Community per QR/Entdecken) sehen nur Bio + Mitglieder.
@@ -252,39 +242,6 @@ export function useCommunityDetail(communityId) {
     return { error, data }
   }
 
-  async function createPost({ title, content, is_pinned = false }) {
-    const tempId = `temp-${Date.now()}`
-    const myProfile = members.find(m => m.user_id === user.id)?.profile
-    const optimistic = {
-      id: tempId, title: title || null, content, is_pinned,
-      author_id: user.id, created_at: new Date().toISOString(), profiles: myProfile || null,
-    }
-    setPosts(prev => is_pinned ? [optimistic, ...prev] : [optimistic, ...prev])
-
-    const { data, error } = await supabase
-      .from('community_posts')
-      .insert({ community_id: communityId, author_id: user.id, title: title || null, content, is_pinned })
-      .select('id, title, content, is_pinned, created_at, author_id, moderation_hidden_at, profiles:author_id(id, username, full_name, is_christian)')
-      .single()
-
-    if (!error && data) {
-      setPosts(prev => prev.map(p => p.id === tempId ? data : p))
-    } else {
-      setPosts(prev => prev.filter(p => p.id !== tempId))
-    }
-    return { error }
-  }
-
-  async function deletePost(postId) {
-    setPosts(prev => prev.filter(p => p.id !== postId))
-    await supabase.from('community_posts').delete().eq('id', postId)
-  }
-
-  async function togglePinPost(postId, isPinned) {
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, is_pinned: isPinned } : p))
-    await supabase.from('community_posts').update({ is_pinned: isPinned }).eq('id', postId)
-  }
-
   async function createEvent(eventData) {
     const { data, error } = await supabase
       .from('community_events')
@@ -325,7 +282,6 @@ export function useCommunityDetail(communityId) {
   return {
     community, members, myMembership, isAdmin, isOwner, adminCount,
     loading, conversationId, reload: load, changeRole, removeMember,
-    posts, createPost, deletePost, togglePinPost,
     events, myRsvps, createEvent, deleteEvent, rsvpEvent,
     updateCommunity, joinRequests, respondToJoinRequest,
     questions, askQuestion, answerQuestion,

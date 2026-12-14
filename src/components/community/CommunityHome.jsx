@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import { MessageCircle, CalendarDays, HandHeart, Video, Library, Network, HelpCircle, Shield, ChevronRight } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../hooks/useAuth'
+import { useT } from '../../i18n'
+
+const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, documents: Library, groups: Network, questions: HelpCircle, reports: Shield }
+
+function fmtDate(d) {
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' +
+    d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+}
+
+function msgPreview(m, t) {
+  if (!m) return null
+  if (m.type === 'prayer_request') return '🙏 ' + t('Gebetsanliegen')
+  if (m.type === 'bible_verse') return '📖 ' + t('Bibelvers')
+  if (m.type === 'audio') return '🎤 ' + t('Audionachricht')
+  if (m.type === 'video') return '🎬 ' + t('Videonachricht')
+  if (m.type === 'image' || m.type === 'photo') return '📷 ' + t('Foto')
+  return m.text || null
+}
+
+// Startseite einer Community: Termine oben, darunter Kacheln mit Vorschau.
+export default function CommunityHome({ community, conversationId, tabs, upcomingEvents, evNext, prayers, onOpen }) {
+  const { user } = useAuth()
+  const { t } = useT()
+  const [info, setInfo] = useState({ lastMsg: null, unread: 0, rooms: [], docs: null })
+
+  useEffect(() => {
+    let alive = true
+    async function load() {
+      const out = { lastMsg: null, unread: 0, rooms: [], docs: null }
+      const jobs = []
+      if (conversationId && user) {
+        jobs.push((async () => {
+          const [{ data: last }, { data: cm }] = await Promise.all([
+            supabase.from('messages').select('text, type, created_at, sender_id').eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(1),
+            supabase.from('conversation_members').select('last_read_at').eq('conversation_id', conversationId).eq('user_id', user.id).maybeSingle(),
+          ])
+          out.lastMsg = last?.[0] || null
+          if (out.lastMsg?.sender_id) {
+            if (out.lastMsg.sender_id === user.id) out.lastMsg.senderName = t('Du')
+            else {
+              const { data: pr } = await supabase.from('profiles').select('full_name, username').eq('id', out.lastMsg.sender_id).maybeSingle()
+              out.lastMsg.senderName = (pr?.full_name || pr?.username || '').split(' ')[0]
+            }
+          }
+          if (out.lastMsg && out.lastMsg.sender_id !== user.id && (!cm?.last_read_at || new Date(out.lastMsg.created_at) > new Date(cm.last_read_at))) {
+            const q = supabase.from('messages').select('id', { count: 'exact', head: true }).eq('conversation_id', conversationId).neq('sender_id', user.id)
+            const { count } = cm?.last_read_at ? await q.gt('created_at', cm.last_read_at) : await q
+            out.unread = count || 0
+          }
+        })())
+      }
+      jobs.push((async () => {
+        const { data } = await supabase.from('call_rooms').select('id, name, kind, is_study, starts_at, ends_at').eq('community_id', community.id).order('created_at', { ascending: false }).limit(20)
+        out.rooms = data || []
+      })())
+      if (community.documents_enabled) {
+        jobs.push((async () => {
+          const { count } = await supabase.from('community_documents').select('id', { count: 'exact', head: true }).eq('community_id', community.id)
+          out.docs = count ?? 0
+        })())
+      }
+      await Promise.all(jobs)
+      if (alive) setInfo(out)
+    }
+    load().catch(() => {})
+    return () => { alive = false }
+  }, [community.id, community.documents_enabled, conversationId, user?.id])
+
+  const now = new Date()
+  const liveStudy = info.rooms.find(r => r.is_study && r.starts_at && new Date(r.starts_at) <= now && (!r.ends_at || new Date(r.ends_at) >= now))
+  const nextStudy = info.rooms.filter(r => r.is_study && r.starts_at && new Date(r.starts_at) > now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0]
+  const lastPrayer = prayers?.[0]
+
+  const previews = {
+    chat: { text: msgPreview(info.lastMsg, t) ? (info.lastMsg.senderName ? `${info.lastMsg.senderName}: ` : '') + msgPreview(info.lastMsg, t) : t('Noch keine Nachrichten'), badge: info.unread, strong: info.unread > 0 },
+    events: { text: upcomingEvents[0] ? upcomingEvents[0].title : t('Keine Termine geplant') },
+    prayers: { text: lastPrayer ? lastPrayer.title : t('Noch keine Gebetsanliegen') },
+    rooms: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
+      : nextStudy ? { text: nextStudy.name + ' · ' + fmtDate(new Date(nextStudy.starts_at)) }
+      : { text: info.rooms.length ? `${info.rooms.length} ${t('Räume')}` : t('Noch keine Räume') },
+    documents: { text: info.docs == null ? '…' : info.docs === 0 ? t('Noch keine Dokumente') : `${info.docs} ${t('Dokumente')}` },
+  }
+
+  const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px calc(var(--bottom-nav-h, 64px) + 16px)' }}>
+      {/* Nächste Termine */}
+      <div style={{ ...card, padding: 14, marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Nächste Termine')}</h4>
+          <button onClick={() => onOpen('events')} style={{ border: 'none', background: 'none', color: 'var(--color-accent-dark)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{t('Alle')}</button>
+        </div>
+        {upcomingEvents.length === 0 && !liveStudy && !nextStudy ? (
+          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>{t('Keine Termine geplant')}</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {upcomingEvents.slice(0, 3).map(ev => {
+              const d = evNext(ev)
+              return (
+                <button key={ev.id} onClick={() => onOpen('events')} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 'none', background: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
+                  <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><CalendarDays size={16} color="var(--color-accent-dark)" /></span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ev.title}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-secondary)' }}>{d ? fmtDate(d) : ''}</span>
+                  </span>
+                </button>
+              )
+            })}
+            {(liveStudy || nextStudy) && (() => {
+              const r = liveStudy || nextStudy
+              return (
+                <button onClick={() => onOpen('rooms')} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 'none', background: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
+                  <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Video size={16} color="var(--color-accent-dark)" /></span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{r.name}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-secondary)' }}>{liveStudy ? t('läuft jetzt') : fmtDate(new Date(r.starts_at))}</span>
+                  </span>
+                </button>
+              )
+            })()}
+          </div>
+        )}
+      </div>
+
+      {/* Kacheln */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        {tabs.filter(x => x.key !== 'home').map(tab => {
+          const Icon = ICONS[tab.key] || tab.icon
+          const p = previews[tab.key]
+          const badge = tab.key === 'chat' ? info.unread : tab.badge
+          return (
+            <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 104, gridColumn: tab.key === 'chat' ? 'span 2' : undefined, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
+                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{tab.label}</span>
+                {badge > 0 && <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: 'var(--color-accent)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{badge}</span>}
+                <ChevronRight size={14} color="var(--color-text-secondary)" />
+              </div>
+              {p && (
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.35, color: p.strong ? 'var(--color-text)' : 'var(--color-text-secondary)', fontWeight: p.strong ? 600 : 400, display: '-webkit-box', WebkitLineClamp: tab.key === 'chat' ? 2 : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.text}</p>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

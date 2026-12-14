@@ -2,13 +2,15 @@ import { useState, lazy, Suspense, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, Settings, Copy, LogOut,
-  MoreVertical, Shield, Plus, Trash2, MapPin, Clock, Pin, Globe, Lock, Users,
+  Shield, Plus, Trash2, MapPin, Clock, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid
 } from 'lucide-react'
 import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
 import CommunityParentRequest from '../components/community/CommunityParentRequest'
 import { useCommunityLinks } from '../hooks/useCommunityLinks'
+import CommunityHome from '../components/community/CommunityHome'
+const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
@@ -27,13 +29,7 @@ import PrayerCardList from '../components/prayer/PrayerCardList'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/image'
-import AnchoredMenu, { anchoredMenuItemStyle } from '../components/common/AnchoredMenu'
 import ModerationSheet from '../components/common/ModerationSheet'
-import AdminContentMenuItems from '../components/moderation/AdminContentMenuItems'
-import ModerationHiddenNotice from '../components/moderation/ModerationHiddenNotice'
-import AdminHighlightMenuItem from '../components/moderation/AdminHighlightMenuItem'
-import { useModerationDeleted } from '../lib/moderationState'
-import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { useT, tr, getLang } from '../i18n'
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 import CommunityLocationsEditor from '../components/community/CommunityLocationsEditor'
@@ -175,178 +171,6 @@ function CommunityReportsTab({ communityId }) {
         </div>
       ))}
     </div>
-  )
-}
-
-function PostCard({ post, currentUserId, isAdmin, onDelete, onTogglePin, canHighlight = false }) {
-  const { t } = useT()
-  const [showFull, setShowFull] = useState(false)
-  const [openMenu, setOpenMenu] = useState(false)
-  const [showModeration, setShowModeration] = useState(false)
-  const menuBtnRef = useRef(null)
-  const { isAppAdmin } = useIsAppAdmin()
-  const moderationDeleted = useModerationDeleted('community_post', post.id)
-  const name = post.profiles?.full_name || post.profiles?.username || tr('Unbekannt')
-  const isPinned = post.is_pinned
-  const isOwn = post.author_id === currentUserId
-  const longContent = post.content && post.content.length > 200
-
-  if (moderationDeleted) return null
-
-  return (
-    <div style={{
-      backgroundColor: isPinned ? 'rgba(201,168,76,0.05)' : 'var(--color-white)',
-      borderRadius: 14,
-      padding: '14px 16px',
-      marginBottom: 12,
-      border: `1px solid ${isPinned ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
-      borderLeft: `4px solid ${isPinned ? 'var(--color-accent)' : 'var(--color-warm-1)'}`,
-      boxShadow: '0 1px 4px rgba(58,46,36,0.06)',
-      position: 'relative',
-    }}>
-      <ModerationHiddenNotice contentType="community_post" contentId={post.id} hiddenAt={post.moderation_hidden_at} show={isAppAdmin || isAdmin} />
-      {isPinned && (
-        <div style={{ position: 'absolute', top: 10, right: 44, display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 10, fontWeight: 600, color: 'var(--color-gold-text)', backgroundColor: 'rgba(201,168,76,0.15)', padding: '2px 7px', borderRadius: 20 }}>{t('📌 Angepinnt')}</span>
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
-        <Avatar name={name} size={36} isChristian={post.profiles?.is_christian} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
-        </div>
-
-        <div style={{ flexShrink: 0 }}>
-          <button ref={menuBtnRef} onClick={() => setOpenMenu(v => !v)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)' }}>
-            <MoreVertical size={15} />
-          </button>
-          {openMenu && (
-            <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setOpenMenu(false)} minWidth={200}>
-              {isAdmin && (
-                <button
-                  onClick={() => { setOpenMenu(false); onTogglePin(post.id, !isPinned) }}
-                  style={anchoredMenuItemStyle}
-                >
-                  <Pin size={13} /> {isPinned ? t('Loslösen') : t('Anpinnen')}
-                </button>
-              )}
-              {(isAdmin || isOwn) && (
-                <button
-                  onClick={() => { setOpenMenu(false); onDelete(post.id) }}
-                  style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
-                >
-                  <Trash2 size={13} />{' '}{t('Löschen')}</button>
-              )}
-              {!isOwn && (
-                <button
-                  onClick={() => { setOpenMenu(false); setShowModeration(true) }}
-                  style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
-                >{t('Melden')}</button>
-              )}
-              {canHighlight && (
-                <AdminHighlightMenuItem kind="community_post" refId={post.id} label={post.title || post.content} onClose={() => setOpenMenu(false)} />
-              )}
-              {(isAppAdmin || isAdmin) && !isOwn && (
-                <AdminContentMenuItems
-                  contentType="community_post"
-                  contentId={post.id}
-                  hiddenAt={post.moderation_hidden_at}
-                  onClose={() => setOpenMenu(false)}
-                />
-              )}
-            </AnchoredMenu>
-          )}
-          {showModeration && (
-            <ModerationSheet
-              contentType="community_post"
-              contentId={post.id}
-              authorId={post.author_id}
-              authorName={name}
-              onClose={() => setShowModeration(false)}
-            />
-          )}
-        </div>
-      </div>
-
-      {post.title && (
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px', lineHeight: 1.4 }}>
-          {post.title}
-        </p>
-      )}
-
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', margin: 0, lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'break-word', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: showFull ? 'unset' : 6, WebkitBoxOrient: 'vertical' }}>
-        {post.content}
-      </p>
-      {longContent && !showFull && (
-        <button onClick={() => setShowFull(true)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0', fontStyle: 'italic' }}>{t('Mehr anzeigen…')}</button>
-      )}
-    </div>
-  )
-}
-
-// ─── Create Announcement Sheet (Admin) ───────────────────────
-function CreateAnnouncementSheet({ onClose, onSubmit, canPin = false }) {
-  const { t } = useT()
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [isPinned, setIsPinned] = useState(false)
-  const [saving, setSaving] = useState(false)
-
-  async function handleSubmit() {
-    if (!content.trim()) return
-    setSaving(true)
-    await onSubmit({ title: title.trim() || null, content: content.trim(), is_pinned: canPin && isPinned })
-    setSaving(false)
-    onClose()
-  }
-
-  return (
-    <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
-      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.25s ease-out', maxHeight: '85vh', overflowY: 'auto' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
-        <h3 style={sheetTitle}>{t('Ankündigung schreiben')}</h3>
-
-        <label style={lbl}>{t('Titel (optional)')}</label>
-        <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('z.B. Wichtige Info')} style={inp} />
-
-        <label style={{ ...lbl, marginTop: 12 }}>{t('Inhalt *')}</label>
-        <textarea
-          autoFocus
-          value={content}
-          onChange={e => setContent(e.target.value.slice(0, 1000))}
-          placeholder={t('Was möchtest du mitteilen?')}
-          rows={5}
-          style={{ ...inp, resize: 'vertical' }}
-        />
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', textAlign: 'right', marginTop: 2 }}>{content.length}/1000</p>
-
-        {canPin && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, padding: '10px 12px', borderRadius: 12, backgroundColor: 'var(--color-warm-4)', border: '1px solid var(--color-warm-3)' }}>
-          <div>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>{t('📌 Anpinnen')}</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>{t('Immer oben anzeigen')}</p>
-          </div>
-          <button
-            onClick={() => setIsPinned(v => !v)}
-            style={{ width: 44, height: 26, borderRadius: 13, border: 'none', backgroundColor: isPinned ? 'var(--color-accent)' : 'var(--color-warm-3)', cursor: 'pointer', position: 'relative', transition: 'background-color 0.2s', flexShrink: 0 }}
-          >
-            <div style={{ width: 20, height: 20, borderRadius: '50%', backgroundColor: 'white', position: 'absolute', top: 3, left: isPinned ? 21 : 3, transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-          </button>
-        </div>
-        )}
-
-        <button
-          onClick={handleSubmit}
-          disabled={!content.trim() || saving}
-          style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 18, backgroundColor: content.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: content.trim() ? 'pointer' : 'not-allowed' }}
-        >
-          {saving ? t('Veröffentliche…') : t('Veröffentlichen')}
-        </button>
-      </div>
-    </>
   )
 }
 
@@ -1140,6 +964,22 @@ function SettingsSheet({
               </div>
             )}
 
+            {/* Dokumentenbibliothek: jede Community kann sie selbst aktivieren (speichert sofort) */}
+            <div className="flex items-center justify-between gap-3 p-4 rounded-xl border border-warm-3 mb-3">
+              <div className="min-w-0">
+                <div className="font-serif text-[15px] font-bold text-dark">{t('Dokumentenbibliothek')}</div>
+                <div className="font-serif text-[12.5px] text-dark-muted">{t('Tab „Dokumente“ mit Dateien, Ordnern, Suche und gemeinsamen Textdokumenten.')}</div>
+              </div>
+              <input
+                type="checkbox" aria-label={t('Dokumentenbibliothek')} checked={!!community.documents_enabled}
+                onChange={async e => {
+                  const { error } = await onUpdate({ documents_enabled: e.target.checked })
+                  showToast(error ? t('Speichern fehlgeschlagen') : t('Community gespeichert ✓'), error ? 'error' : undefined)
+                }}
+                style={{ width: 22, height: 22, accentColor: 'var(--color-accent)', flexShrink: 0 }}
+              />
+            </div>
+
             <button onClick={handleSave} disabled={!isChanged || saving} className={`w-full py-3.5 rounded-xl font-serif text-[15px] font-bold mt-2 transition-all ${isChanged ? 'bg-warm-1 text-bg shadow-md' : 'bg-warm-3 text-dark-muted'}`}>
               {saving ? t('Speichere...') : t('Änderungen speichern')}
             </button>
@@ -1230,7 +1070,6 @@ export default function CommunityDetail() {
   const {
     community, members, myMembership, isAdmin, isOwner, adminCount,
     loading, conversationId, reload, changeRole, removeMember,
-    posts, createPost, deletePost, togglePinPost,
     events, myRsvps, createEvent, deleteEvent, rsvpEvent,
     updateCommunity, joinRequests, respondToJoinRequest,
     questions, answerQuestion,
@@ -1241,12 +1080,11 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['chat', 'board', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'chat'
+    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
   })
   const [showSettings, setShowSettings] = useState(false)
   const links = useCommunityLinks(community?.id)
   const [showCreateEvent, setShowCreateEvent] = useState(false)
-  const [showCreatePost, setShowCreatePost] = useState(false)
   const [showAddPrayer, setShowAddPrayer] = useState(false)
   const [showPastEvents, setShowPastEvents] = useState(false)
   const [selectedMember, setSelectedMember] = useState(null)
@@ -1339,10 +1177,6 @@ export default function CommunityDetail() {
     }
   }
 
-  async function handleDeletePost(postId) {
-    await deletePost(postId)
-    showToast(t('Beitrag gelöscht'))
-  }
 
   async function handleDeleteEvent(eventId) {
     if (!window.confirm(t('Termin wirklich löschen?'))) return
@@ -1364,9 +1198,10 @@ export default function CommunityDetail() {
   const openQuestions = questions.filter(q => q.status === 'open').length
 
   const tabs = [
+    { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
     { key: 'chat', label: t('Chat'), icon: MessageCircle },
-    { key: 'board', label: t('Pinnwand'), icon: Pin },
     { key: 'events', label: t('Events'), icon: CalendarDays },
+    ...(community?.documents_enabled ? [{ key: 'documents', label: t('Dokumente'), icon: Library }] : []),
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
     { key: 'rooms', label: t('Räume'), icon: Video },
     ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network, badge: isAdmin ? links.pending.length + (links.parent?.direction === 'invite' && links.parent?.status === 'pending' ? 1 : 0) : 0 }] : []),
@@ -1484,7 +1319,7 @@ export default function CommunityDetail() {
           <h2 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
             {community.name}
           </h2>
-          {(links.parent?.status === 'approved' || links.children.length > 0) && (
+          {links.parent?.status === 'approved' && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 8px' }}>
               {links.parent?.status === 'approved' && (
                 <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{
@@ -1500,19 +1335,10 @@ export default function CommunityDetail() {
                   <span style={{ color: 'var(--color-text-muted)', fontWeight: 500 }}>{t('Teil von')}</span> {links.parent.name} <ChevronRight size={13} color="var(--color-text-muted)" />
                 </button>
               )}
-              {links.children.length > 0 && (
-                <button onClick={() => setActiveTab('groups')} style={{
-                  display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, cursor: 'pointer',
-                  border: '1px solid var(--color-accent)', backgroundColor: 'var(--color-accent-light)',
-                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-accent-dark)',
-                }}>
-                  <Network size={13} /> {links.children.length} {links.children.length === 1 ? t('Untergruppe') : t('Untergruppen')}
-                </button>
-              )}
             </div>
           )}
           {community.description && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               {community.description}
             </p>
           )}
@@ -1535,8 +1361,8 @@ export default function CommunityDetail() {
           </div>
         </div>
 
-        {/* Tab-Navigation (Premium-Segmented) */}
-        <div style={{ padding: '14px 16px 12px' }}>
+        {/* Tab-Navigation */}
+        <div style={{ padding: isMember ? '12px 16px 10px' : 0 }}>
           {isMember && <CommunityTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} />}
         </div>
       </div>
@@ -1552,7 +1378,7 @@ export default function CommunityDetail() {
             </div>
             <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Chat und Inhalte sind nur für Mitglieder')}</p>
             <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 18px', lineHeight: 1.5 }}>
-              {needsRequest ? t('Sende eine Beitrittsanfrage – die Admins entscheiden darüber.') : t('Tritt bei, um den Chat, die Pinnwand und alle Inhalte zu sehen.')}
+              {needsRequest ? t('Sende eine Beitrittsanfrage – die Admins entscheiden darüber.') : t('Tritt bei, um den Chat und alle Inhalte zu sehen.')}
             </p>
             <button
               onClick={handleJoinFromGate}
@@ -1571,6 +1397,18 @@ export default function CommunityDetail() {
 
         {/* Tab content */}
         <div style={{ flex: 1, overflow: 'hidden', display: isMember ? 'flex' : 'none', flexDirection: 'column' }}>
+
+          {shownTab === 'home' && (
+            <CommunityHome
+              community={community}
+              conversationId={conversationId}
+              tabs={tabs}
+              upcomingEvents={upcomingEvents}
+              evNext={evNext}
+              prayers={prayers}
+              onOpen={setActiveTab}
+            />
+          )}
 
           {/* CHAT tab – gleicher Chat wie in Direktnachrichten */}
           {shownTab === 'chat' && (
@@ -1595,33 +1433,9 @@ export default function CommunityDetail() {
             )
           )}
 
-          {/* PINNWAND tab */}
-          {shownTab === 'board' && (
-            <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>
-              {isMember && (
-                <button
-                  onClick={() => setShowCreatePost(true)}
-                  style={{ width: '100%', padding: '12px 0', borderRadius: 14, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, marginBottom: 16, boxShadow: '0 2px 8px rgba(175,138,100,0.3)' }}
-                >
-                  <Plus size={15} />{' '}{t('Ankündigung schreiben')}</button>
-              )}
-
-              {/* Pinned posts */}
-              {posts.filter(p => p.is_pinned).map(p => (
-                <PostCard key={p.id} post={p} currentUserId={user.id} isAdmin={isAdmin} onDelete={handleDeletePost} onTogglePin={togglePinPost} canHighlight={!!community?.is_public} />
-              ))}
-
-              {/* Normal posts */}
-              {posts.filter(p => !p.is_pinned).length === 0 && posts.filter(p => p.is_pinned).length === 0 && (
-                <div style={{ textAlign: 'center', padding: '30px 16px' }}>
-                  <p style={{ fontSize: 32, margin: '0 0 8px' }}>📌</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>{t('Noch keine Beiträge.')}</p>
-                </div>
-              )}
-              {posts.filter(p => !p.is_pinned).map(p => (
-                <PostCard key={p.id} post={p} currentUserId={user.id} isAdmin={isAdmin} onDelete={handleDeletePost} onTogglePin={togglePinPost} canHighlight={!!community?.is_public} />
-              ))}
-            </div>
+          {/* DOKUMENTE tab (nur Communities mit documents_enabled) */}
+          {shownTab === 'documents' && community.documents_enabled && (
+            <Suspense fallback={null}><DocumentsPanel community={community} members={members} isAdmin={isAdmin} /></Suspense>
           )}
 
           {/* EVENTS tab */}
@@ -1761,9 +1575,7 @@ export default function CommunityDetail() {
       {showCreateEvent && (
         <CreateEventForm onClose={() => setShowCreateEvent(false)} onSubmit={createEvent} />
       )}
-      {showCreatePost && (
-        <CreateAnnouncementSheet onClose={() => setShowCreatePost(false)} onSubmit={createPost} canPin={isAdmin} />
-      )}
+
       {showAddPrayer && (
         <AddPrayerSheet onClose={() => setShowAddPrayer(false)} onSubmit={handleAddPrayer} />
       )}
