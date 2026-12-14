@@ -1,17 +1,20 @@
 -- Dokumentenbibliothek in Communities (Dez. 2026, phase133, Prototyp)
 -- Dateien in privatem Storage-Bucket `community-docs`, Volltextsuche (Postgres, Deutsch) über extrahierten Text,
 -- Rechte per RLS pro Ordner/Dokument, Textdokumente = Yjs-Dokument (TipTap) mit Realtime-Broadcast.
--- Nur in Communities mit `documents_enabled = true` (nur App-Admins dürfen das Flag setzen).
+-- Pro Community aktivierbar (`documents_enabled`, Standard aus) – Community-Admins schalten es in den Einstellungen ein.
 -- Idempotent. NICHT automatisch eingespielt – erst nach Review ausführen.
 
 -- ── Feature-Flag pro Community ─────────────────────────────────
 alter table public.communities add column if not exists documents_enabled boolean not null default false;
 
+-- Aktivieren/Deaktivieren dürfen Community-Admins (bestehende Update-Policy auf communities) und App-Admins.
+-- Zusätzlich Guard, damit Nicht-Admins (falls die Update-Policy mehr erlaubt) das Flag nicht ändern können.
 create or replace function public.guard_documents_enabled() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.documents_enabled is distinct from old.documents_enabled
-     and auth.uid() is not null and not public.is_app_admin() then
+     and auth.uid() is not null
+     and not (public.is_community_admin(old.id) or public.is_app_admin()) then
     new.documents_enabled := old.documents_enabled;
   end if;
   return new;

@@ -963,6 +963,22 @@ function SettingsSheet({
               </div>
             )}
 
+            {/* Dokumentenbibliothek: jede Community kann sie selbst aktivieren (speichert sofort) */}
+            <div className="flex items-center justify-between gap-3 p-4 rounded-xl border border-warm-3 mb-3">
+              <div className="min-w-0">
+                <div className="font-serif text-[15px] font-bold text-dark">{t('Dokumentenbibliothek')}</div>
+                <div className="font-serif text-[12.5px] text-dark-muted">{t('Tab „Dokumente“ mit Dateien, Ordnern, Suche und gemeinsamen Textdokumenten.')}</div>
+              </div>
+              <input
+                type="checkbox" aria-label={t('Dokumentenbibliothek')} checked={!!community.documents_enabled}
+                onChange={async e => {
+                  const { error } = await onUpdate({ documents_enabled: e.target.checked })
+                  showToast(error ? t('Speichern fehlgeschlagen') : t('Community gespeichert ✓'), error ? 'error' : undefined)
+                }}
+                style={{ width: 22, height: 22, accentColor: 'var(--color-accent)', flexShrink: 0 }}
+              />
+            </div>
+
             <button onClick={handleSave} disabled={!isChanged || saving} className={`w-full py-3.5 rounded-xl font-serif text-[15px] font-bold mt-2 transition-all ${isChanged ? 'bg-warm-1 text-bg shadow-md' : 'bg-warm-3 text-dark-muted'}`}>
               {saving ? t('Speichere...') : t('Änderungen speichern')}
             </button>
