@@ -99,7 +99,6 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         } finally { setUploading(false) }
         return
       }
-      else if (prompt.kind === 'text') { const d = await lib.createTextDocument(value, user.id, folderId); open(d, true) }
       else if (prompt.kind === 'rename-doc') await lib.updateDocument(prompt.target.id, { title: value })
       else if (prompt.kind === 'rename-folder') await lib.updateFolder(prompt.target.id, { name: value })
       setPrompt(null)
@@ -242,7 +241,6 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {[
                 ...Object.entries(NEW_TYPES).map(([ext, v]) => ({ key: ext, label: v.label, hint: ext === 'docx' ? t('Briefe, Protokolle, Texte') : ext === 'xlsx' ? t('Tabellen, Listen, Rechnen') : t('Folien & Präsentationen'), color: v.color, Icon: ext === 'docx' ? FileText : ext === 'xlsx' ? FileSpreadsheet : Presentation, onPick: () => setPrompt({ kind: 'office', ext, value: '' }) })),
-                { key: 'text', label: t('Live-Text'), hint: t('Gemeinsam gleichzeitig schreiben'), color: '#7A5AF8', Icon: FileText, onPick: () => setPrompt({ kind: 'text', value: '' }) },
               ].map(o => (
                 <button key={o.key} onClick={() => { setNewSheet(false); o.onPick() }} style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8, padding: 14, borderRadius: 16, cursor: 'pointer', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
                   <span style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: o.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><o.Icon size={21} /></span>
@@ -260,7 +258,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
           <div onClick={() => setPrompt(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
           <form onSubmit={e => { e.preventDefault(); submitPrompt() }} style={{ position: 'relative', width: '100%', maxWidth: 340, backgroundColor: 'var(--color-bg)', borderRadius: 18, padding: 18 }}>
             <div style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
-              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'office' ? t(NEW_TYPES[prompt.ext].label) : prompt.kind === 'text' ? t('Neues Dokument') : t('Umbenennen')}
+              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'office' ? t(NEW_TYPES[prompt.ext].label) : t('Umbenennen')}
             </div>
             <input autoFocus value={prompt.value} maxLength={prompt.kind === 'folder' || prompt.kind === 'rename-folder' ? 80 : 200} onChange={e => setPrompt({ ...prompt, value: e.target.value })}
               placeholder={prompt.kind === 'folder' ? t('Ordnername') : t('Titel')}
