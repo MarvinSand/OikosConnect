@@ -44,6 +44,15 @@ async function verify(tok: string | null) {
 const admin = createClient(SB_URL, SRV, { auth: { persistSession: false } })
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
+// Discovery ändert sich kaum → 10 Minuten im Speicher halten
+let discCache: { t: number; x: string } | null = null
+async function discovery(): Promise<string> {
+  if (discCache && Date.now() - discCache.t < 600_000) return discCache.x
+  const x = await (await fetch(`${OFFICE}/hosting/discovery`)).text()
+  discCache = { t: Date.now(), x }
+  return x
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const url = new URL(req.url)
@@ -57,14 +66,17 @@ Deno.serve(async (req) => {
       const { data: u } = await sb.auth.getUser()
       if (!u?.user) return json({ error: 'unauthorized' }, 401)
       const { documentId } = await req.json()
-      const { data: canRead } = await sb.rpc('can_read_document', { p_doc: documentId })
+      // parallel statt nacheinander – spart Round-Trips beim Öffnen
+      const [{ data: canRead }, { data: canEdit }, { data: doc }, disc] = await Promise.all([
+        sb.rpc('can_read_document', { p_doc: documentId }),
+        sb.rpc('can_edit_document', { p_doc: documentId }),
+        admin.from('community_documents').select('storage_path, kind').eq('id', documentId).single(),
+        discovery(),
+      ])
       if (!canRead) return json({ error: 'forbidden' }, 403)
-      const { data: canEdit } = await sb.rpc('can_edit_document', { p_doc: documentId })
-      const { data: doc } = await admin.from('community_documents').select('storage_path, kind').eq('id', documentId).single()
       if (!doc?.storage_path || doc.kind !== 'file') return json({ error: 'not_a_file' }, 400)
       const ext = doc.storage_path.split('.').pop()!.toLowerCase()
       const action = canEdit ? 'edit' : 'view'
-      const disc = await (await fetch(`${OFFICE}/hosting/discovery`)).text()
       const find = (a: string) => disc.match(new RegExp(`<action[^>]*\\bext="${ext}"[^>]*\\bname="${a}"[^>]*\\burlsrc="([^"]+)"`))?.[1]
       const urlsrc = find(action) || find('view')
       if (!urlsrc) return json({ error: 'unsupported' }, 415)

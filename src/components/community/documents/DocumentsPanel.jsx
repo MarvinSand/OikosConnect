@@ -256,7 +256,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         </div></BodyPortal>
       )}
 
-      {access && <DocumentAccessSheet type={access.type} target={access.target} members={members} currentUserId={user.id} onClose={() => setAccess(null)} onChanged={lib.reload} />}
+      {access && <DocumentAccessSheet type={access.type} target={access.target} parentVisibility={lib.folders.find(f => f.id === access.target.folder_id)?.visibility || 'community'} members={members} currentUserId={user.id} onClose={() => setAccess(null)} onChanged={lib.reload} />}
       {office && (
         <BodyPortal><Suspense fallback={null}>
           <OfficeEditor doc={office} onClose={() => { setOffice(null); lib.reload() }} />
