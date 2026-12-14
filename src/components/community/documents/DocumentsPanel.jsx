@@ -1,9 +1,10 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Search, Upload, FilePlus2, FolderPlus, FileText, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X } from 'lucide-react'
+import { Search, Upload, Plus, FolderPlus, FileText, FileSpreadsheet, Presentation, File as FileIcon, Image as ImageIcon, Folder, MoreVertical, Trash2, Pencil, Share2, Lock, Users, X } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import BodyPortal from '../../common/BodyPortal'
 import { useCommunityDocuments } from '../../../hooks/useCommunityDocuments'
-import { uploadCommunityDocument, openCommunityDocument, formatSize, fileKind } from '../../../lib/docs'
+import { blankOfficeFile, NEW_TYPES } from '../../../lib/blankOffice'
+import { uploadCommunityDocument, openCommunityDocument, formatSize } from '../../../lib/docs'
 import { useToast } from '../../../context/ToastContext'
 import { useAuth } from '../../../hooks/useAuth'
 import { useT } from '../../../i18n'
@@ -13,7 +14,17 @@ const DocumentEditor = lazy(() => import('./DocumentEditor'))
 const OfficeEditor = lazy(() => import('./OfficeEditor'))
 const OFFICE_EXT = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/i
 
-const ICONS = { pdf: FileText, word: FileText, text: FileText, image: ImageIcon, sheet: FileIcon, other: FileIcon }
+// Symbol + Farbe je Dateityp (feste Farben, im Hell-/Dunkelmodus gleich lesbar)
+function typeStyle(d) {
+  const n = ((d.storage_path || '') + ' ' + (d.mime_type || '')).toLowerCase()
+  if (d.kind === 'text') return { Icon: FileText, color: '#7A5AF8' }
+  if (/(\.docx?|\.odt|\.rtf|wordprocessing|msword)/.test(n)) return { Icon: FileText, color: '#2B579A' }
+  if (/(\.xlsx?|\.ods|\.csv|spreadsheet|excel|text\/csv)/.test(n)) return { Icon: FileSpreadsheet, color: '#217346' }
+  if (/(\.pptx?|\.odp|presentation|powerpoint)/.test(n)) return { Icon: Presentation, color: '#D24726' }
+  if (/(\.pdf|application\/pdf)/.test(n)) return { Icon: FileText, color: '#C0392B' }
+  if (/(\.(png|jpe?g|webp|gif|heic)|image\/)/.test(n)) return { Icon: ImageIcon, color: '#0E9384' }
+  return { Icon: FileIcon, color: '#667085' }
+}
 
 // Dokumentenbibliothek einer Community (nur wenn communities.documents_enabled = true).
 export default function DocumentsPanel({ community, members, isAdmin }) {
@@ -30,6 +41,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   const [editing, setEditing] = useState(null)
   const [access, setAccess] = useState(null) // { type, target }
   const [menu, setMenu] = useState(null)     // { doc, anchor }
+  const [newSheet, setNewSheet] = useState(false)
   const [prompt, setPrompt] = useState(null) // { kind: 'folder'|'text'|'rename-doc'|'rename-folder', value, target? }
 
   const canManage = d => d.created_by === user.id || isAdmin
@@ -76,6 +88,14 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
     if (!value) return
     try {
       if (prompt.kind === 'folder') await lib.createFolder(value, user.id)
+      else if (prompt.kind === 'office') {
+        setPrompt(null); setUploading(true)
+        try {
+          const d = await uploadCommunityDocument({ communityId: community.id, userId: user.id, file: blankOfficeFile(prompt.ext, value), folderId })
+          await lib.reload(); open(d)
+        } finally { setUploading(false) }
+        return
+      }
       else if (prompt.kind === 'text') { const d = await lib.createTextDocument(value, user.id, folderId); open(d, true) }
       else if (prompt.kind === 'rename-doc') await lib.updateDocument(prompt.target.id, { title: value })
       else if (prompt.kind === 'rename-folder') await lib.updateFolder(prompt.target.id, { name: value })
@@ -109,12 +129,12 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   }
 
   function Row({ d, snippet }) {
-    const Icon = d.kind === 'text' ? FileText : ICONS[fileKind(d.title, d.mime_type || '')] || FileIcon
+    const { Icon, color } = typeStyle(d)
     const folder = lib.folders.find(f => f.id === d.folder_id)
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 4px', borderBottom: '1px solid var(--color-border)' }}>
         <button onClick={() => open(d)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
-          <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} /></span>
+          <span style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, backgroundColor: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={19} /></span>
           <span style={{ minWidth: 0 }}>
             <div style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.title}</div>
             {snippet
@@ -144,11 +164,11 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
       </form>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-        <button style={action} disabled={uploading} onClick={() => fileRef.current?.click()}><Upload size={15} />{uploading ? t('Lädt …') : t('Hochladen')}</button>
-        <button style={action} onClick={() => setPrompt({ kind: 'text', value: '' })}><FilePlus2 size={15} />{t('Neues Dokument')}</button>
+        <button style={{ ...action, flex: 1.3, backgroundColor: 'var(--color-accent)', color: '#fff', border: 'none' }} disabled={uploading} onClick={() => setNewSheet(true)}><Plus size={16} />{uploading ? t('Lädt …') : t('Neu')}</button>
+        <button style={action} disabled={uploading} onClick={() => fileRef.current?.click()}><Upload size={15} />{t('Hochladen')}</button>
         <button style={action} onClick={() => setPrompt({ kind: 'folder', value: '' })}><FolderPlus size={15} />{t('Ordner')}</button>
         <input ref={fileRef} type="file" multiple hidden onChange={onFiles}
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.md,.csv,image/*" />
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,image/*" />
       </div>
 
       {!results && lib.folders.length > 0 && (
@@ -175,7 +195,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         <div style={{ textAlign: 'center', padding: '36px 16px' }}>
           <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
-          {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Lade PDFs, Word-Dateien oder Scans hoch oder schreibe direkt ein Dokument.')}</p>}
+          {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.')}</p>}
         </div>
       ) : list.map(({ d, snippet }) => <Row key={d.id} d={d} snippet={snippet} />)}
 
@@ -197,12 +217,33 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         </AnchoredMenu>
       )}
 
+      {newSheet && (
+        <BodyPortal><div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div onClick={() => setNewSheet(false)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
+          <div style={{ position: 'relative', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-bg)', borderRadius: '22px 22px 0 0', padding: '16px 16px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+            <div style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: '2px 4px 12px' }}>{t('Neu erstellen')}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              {[
+                ...Object.entries(NEW_TYPES).map(([ext, v]) => ({ key: ext, label: v.label, hint: ext === 'docx' ? t('Briefe, Protokolle, Texte') : ext === 'xlsx' ? t('Tabellen, Listen, Rechnen') : t('Folien & Präsentationen'), color: v.color, Icon: ext === 'docx' ? FileText : ext === 'xlsx' ? FileSpreadsheet : Presentation, onPick: () => setPrompt({ kind: 'office', ext, value: '' }) })),
+                { key: 'text', label: t('Live-Text'), hint: t('Gemeinsam gleichzeitig schreiben'), color: '#7A5AF8', Icon: FileText, onPick: () => setPrompt({ kind: 'text', value: '' }) },
+              ].map(o => (
+                <button key={o.key} onClick={() => { setNewSheet(false); o.onPick() }} style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8, padding: 14, borderRadius: 16, cursor: 'pointer', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
+                  <span style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: o.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><o.Icon size={21} /></span>
+                  <span style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{o.label}</span>
+                  <span style={{ fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.35 }}>{o.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div></BodyPortal>
+      )}
+
       {prompt && (
         <BodyPortal><div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <div onClick={() => setPrompt(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
           <form onSubmit={e => { e.preventDefault(); submitPrompt() }} style={{ position: 'relative', width: '100%', maxWidth: 340, backgroundColor: 'var(--color-bg)', borderRadius: 18, padding: 18 }}>
             <div style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
-              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'text' ? t('Neues Dokument') : t('Umbenennen')}
+              {prompt.kind === 'folder' ? t('Neuer Ordner') : prompt.kind === 'office' ? t(NEW_TYPES[prompt.ext].label) : prompt.kind === 'text' ? t('Neues Dokument') : t('Umbenennen')}
             </div>
             <input autoFocus value={prompt.value} maxLength={prompt.kind === 'folder' || prompt.kind === 'rename-folder' ? 80 : 200} onChange={e => setPrompt({ ...prompt, value: e.target.value })}
               placeholder={prompt.kind === 'folder' ? t('Ordnername') : t('Titel')}
