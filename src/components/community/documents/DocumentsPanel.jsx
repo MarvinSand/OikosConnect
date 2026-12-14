@@ -10,6 +10,8 @@ import { useT } from '../../../i18n'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../../common/AnchoredMenu'
 import DocumentAccessSheet from './DocumentAccessSheet'
 const DocumentEditor = lazy(() => import('./DocumentEditor'))
+const OfficeEditor = lazy(() => import('./OfficeEditor'))
+const OFFICE_EXT = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/i
 
 const ICONS = { pdf: FileText, word: FileText, text: FileText, image: ImageIcon, sheet: FileIcon, other: FileIcon }
 
@@ -20,6 +22,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
   const { showToast } = useToast()
   const lib = useCommunityDocuments(community.id, true)
   const fileRef = useRef(null)
+  const [office, setOffice] = useState(null)
   const [folderId, setFolderId] = useState(null) // null = alle
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
@@ -62,6 +65,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
       } else {
         const { data: row, error } = await supabase.from('community_documents').select('storage_path').eq('id', d.id).single()
         if (error) throw error
+        if (OFFICE_EXT.test(row.storage_path || '')) { setOffice(d); return }
         await openCommunityDocument(row)
       }
     } catch { showToast(t('Öffnen fehlgeschlagen'), 'error') }
@@ -212,6 +216,11 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
       )}
 
       {access && <DocumentAccessSheet type={access.type} target={access.target} members={members} currentUserId={user.id} onClose={() => setAccess(null)} onChanged={lib.reload} />}
+      {office && (
+        <BodyPortal><Suspense fallback={null}>
+          <OfficeEditor doc={office} onClose={() => { setOffice(null); lib.reload() }} />
+        </Suspense></BodyPortal>
+      )}
       {editing && (
         <BodyPortal><Suspense fallback={null}>
           <DocumentEditor doc={editing.doc} canEdit={editing.canEdit} onClose={() => { setEditing(null); lib.reload() }} onSaved={lib.reload} />
