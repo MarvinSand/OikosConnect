@@ -83,7 +83,7 @@ export default function ConnectionsView() {
   }
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {/* Header */}
       <header
         className="flex items-center gap-3 px-2"

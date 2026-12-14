@@ -1508,7 +1508,7 @@ function PrayerFeedPager() {
   }
 
   return (
-    <div ref={rootRef} className="h-full flex flex-col bg-bg md:max-w-2xl md:mx-auto md:w-full">
+    <div ref={rootRef} className="h-full flex flex-col bg-bg page-col">
       <AppHeader />
       <div style={{ flexShrink: 0, padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
         <SegmentedTabs
@@ -1552,7 +1552,7 @@ export default function FriendsView() {
   const headerTitle = activeTab === 'chats' ? tr('Chats') : activeTab === 'communities' ? tr('Communities') : tr('Geschwister')
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {activeTab !== 'feed' && (
         <div className="bg-bg border-b border-warm-3 px-4 sticky top-0 z-10 flex items-center gap-2" style={{ paddingTop: 16, paddingBottom: 14 }}>
           {activeTab === 'friends' && (

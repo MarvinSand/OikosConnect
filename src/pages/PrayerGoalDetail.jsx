@@ -60,7 +60,7 @@ export default function PrayerGoalDetail() {
   }]
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:max-w-2xl md:mx-auto">
+    <div className="bg-bg min-h-full pb-24 page-col">
       {/* Header */}
       <div style={{
         backgroundColor: 'var(--color-white)', borderBottom: '1px solid var(--color-warm-3)',

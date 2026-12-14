@@ -30,7 +30,7 @@ export default function StudyDetail() {
   }
   const next = room ? nextStudyDate(room) : null
   return (
-    <div className="bg-bg min-h-full pb-24 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="bg-bg min-h-full pb-24 page-col">
       <PageHeader title={t('Bibelstudium')} />
       <div style={{ padding: 16 }}>
         {room === undefined && <p style={{ color: 'var(--color-text-tertiary)' }}>{t('Lade…')}</p>}

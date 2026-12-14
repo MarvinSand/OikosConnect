@@ -47,7 +47,7 @@ export default function NotificationSettingsView() {
   const { minutes, setMinutes } = useStudyReminderMinutes()
 
   return (
-    <div className="bg-bg min-h-full pb-24 md:pb-10 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {/* Header */}
       <PageHeader title={t('Benachrichtigungs-Einstellungen')} />
 

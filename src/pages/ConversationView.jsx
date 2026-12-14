@@ -1804,7 +1804,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
 
   return (
     <div
-      className={embedded ? 'flex flex-col' : 'flex flex-col bg-bg md:max-w-2xl md:mx-auto md:w-full'}
+      className={embedded ? 'flex flex-col' : 'flex flex-col bg-bg page-col'}
       style={embedded ? { flex: 1, minHeight: 0, width: '100%' } : { height: '100%' }}
     >
       <style>{'\n        @keyframes menuFadeIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }\n        @keyframes msgHighlight { 0% { background-color: rgba(196,151,74,0); } 25% { background-color: rgba(196,151,74,0.25); } 100% { background-color: rgba(196,151,74,0); } }\n        .msg-highlight { animation: msgHighlight 1.8s ease-out; border-radius: 14px; }\n      '}</style>

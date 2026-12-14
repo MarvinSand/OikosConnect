@@ -251,6 +251,24 @@
   }
 }
 
+/* Zentrale Inhaltsbreite für Seiten: Handy = volle Breite, Desktop wächst mit
+   dem Fenster (statt schmalem Streifen mit leeren Flächen). */
+.page-col { width: 100%; }
+@media (min-width: 768px) { .page-col { max-width: 44rem; margin-left: auto; margin-right: auto; } }
+@media (min-width: 1100px) { .page-col { max-width: 62rem; } }
+@media (min-width: 1500px) { .page-col { max-width: 78rem; } }
+
+/* Kachel-Raster: 2 Spalten mobil, mehr auf breiten Bildschirmen. */
+.tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 1100px) { .tile-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+@media (min-width: 1500px) { .tile-grid { grid-template-columns: repeat(4, 1fr); } }
+.tile-grid > .tile-wide { grid-column: span 2; }
+
+/* Dokumentenliste: auf breiten Bildschirmen mehrspaltig. */
+.doc-grid { display: block; }
+@media (min-width: 1100px) { .doc-grid { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 14px; } }
+@media (min-width: 1500px) { .doc-grid { grid-template-columns: repeat(3, 1fr); } }
+
 /* Feed-Karten (Posts/Kommentare): in der Handyansicht randlos (volle Breite,
    nur oben/unten getrennt), auf dem Desktop mit Rand links/rechts. */
 .feed-card-frame {
@@ -282,7 +300,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 42rem; /* = md:max-w-2xl */
+  max-width: 42rem;
   /* When keyboard is open, --bottom-nav-h is forced to 0 (nav hidden) and
      --keyboard-inset lifts the bar above the soft keyboard. */
   bottom: calc(var(--bottom-nav-h, calc(55px + env(safe-area-inset-bottom, 0px))) + var(--keyboard-inset, 0px));
@@ -296,8 +314,11 @@
   .chat-input-bar {
     bottom: 0;
     left: calc(50% + 110px);
+    max-width: 44rem;
   }
 }
+@media (min-width: 1100px) { .chat-input-bar { max-width: 62rem; } }
+@media (min-width: 1500px) { .chat-input-bar { max-width: 78rem; } }
 
 /* YouVersion-Kapiteltext: Versnummer klein & gedämpft (nicht als Wort lesbar),
    Vers-Wrapper (siehe wrapVersesInHtml) antippbar mit sanftem Hover/Auswahl. */
