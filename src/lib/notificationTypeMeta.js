@@ -20,6 +20,8 @@ export const NOTIFICATION_TYPE_META = {
   bible_note_comment: { icon: '💬', get label() { return tr('Kommentare zu Bibel-Notizen') } },
   community_join_request: { icon: '🙋', get label() { return tr('Beitrittsanfragen') } },
   community_join_decision: { icon: '✅', get label() { return tr('Entscheidung zu deiner Anfrage') } },
+  community_link_request: { icon: '🔗', get label() { return tr('Untergruppen-Anfragen & Einladungen') } },
+  community_link_decision: { icon: '✅', get label() { return tr('Entscheidung zu Untergruppen') } },
   community_question: { icon: '❓', get label() { return tr('Fragen an deine Gemeinde') } },
   community_answer: { icon: '💬', get label() { return tr('Antworten auf deine Fragen') } },
   study_reminder: { icon: '📖', get label() { return tr('Bibelstudium-Erinnerung') } },
