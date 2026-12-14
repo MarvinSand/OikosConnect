@@ -4,7 +4,11 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1'
 import JSZip from 'npm:jszip@3.10.1'
-import { corsHeaders } from '../_shared/cors.ts'
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
 
 const MAX_CHARS = 300000
 const MAX_BYTES = 25 * 1024 * 1024

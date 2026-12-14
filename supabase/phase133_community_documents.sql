@@ -2,7 +2,7 @@
 -- Dateien in privatem Storage-Bucket `community-docs`, Volltextsuche (Postgres, Deutsch) über extrahierten Text,
 -- Rechte per RLS pro Ordner/Dokument, Textdokumente = Yjs-Dokument (TipTap) mit Realtime-Broadcast.
 -- Pro Community aktivierbar (`documents_enabled`, Standard aus) – Community-Admins schalten es in den Einstellungen ein.
--- Idempotent. NICHT automatisch eingespielt – erst nach Review ausführen.
+-- Idempotent. Live eingespielt am 14.12.2026 (in Teilen per execute_sql, ohne drop policy – Policies existieren dort bereits).
 
 -- ── Feature-Flag pro Community ─────────────────────────────────
 alter table public.communities add column if not exists documents_enabled boolean not null default false;
@@ -159,8 +159,9 @@ alter table public.community_documents enable row level security;
 alter table public.community_document_shares enable row level security;
 
 drop policy if exists "Ordner lesen" on public.community_document_folders;
+-- created_by-Zweig nötig: bei INSERT … RETURNING sieht die STABLE-Funktion die neue Zeile noch nicht
 create policy "Ordner lesen" on public.community_document_folders for select
-  using (public.can_read_folder(id));
+  using (created_by = (select auth.uid()) or public.can_read_folder(id));
 drop policy if exists "Ordner anlegen" on public.community_document_folders;
 create policy "Ordner anlegen" on public.community_document_folders for insert
   with check (created_by = (select auth.uid()) and public.is_community_member(community_id) and public.documents_enabled_for(community_id));
@@ -173,7 +174,7 @@ create policy "Ordner löschen" on public.community_document_folders for delete
 
 drop policy if exists "Dokumente lesen" on public.community_documents;
 create policy "Dokumente lesen" on public.community_documents for select
-  using (public.can_read_document(id));
+  using (created_by = (select auth.uid()) or public.can_read_document(id));
 drop policy if exists "Dokumente anlegen" on public.community_documents;
 create policy "Dokumente anlegen" on public.community_documents for insert
   with check (created_by = (select auth.uid()) and public.is_community_member(community_id) and public.documents_enabled_for(community_id)

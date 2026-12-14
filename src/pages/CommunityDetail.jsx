@@ -4,11 +4,12 @@ import {
   ArrowLeft, Settings, Copy, LogOut,
   Shield, Plus, Trash2, MapPin, Clock, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid
 } from 'lucide-react'
 import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
 import CommunityParentRequest from '../components/community/CommunityParentRequest'
 import { useCommunityLinks } from '../hooks/useCommunityLinks'
+import CommunityHome from '../components/community/CommunityHome'
 const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
@@ -1079,7 +1080,7 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['chat', 'documents', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'chat'
+    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
   })
   const [showSettings, setShowSettings] = useState(false)
   const links = useCommunityLinks(community?.id)
@@ -1197,6 +1198,7 @@ export default function CommunityDetail() {
   const openQuestions = questions.filter(q => q.status === 'open').length
 
   const tabs = [
+    { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
     { key: 'chat', label: t('Chat'), icon: MessageCircle },
     { key: 'events', label: t('Events'), icon: CalendarDays },
     ...(community?.documents_enabled ? [{ key: 'documents', label: t('Dokumente'), icon: Library }] : []),
@@ -1395,6 +1397,18 @@ export default function CommunityDetail() {
 
         {/* Tab content */}
         <div style={{ flex: 1, overflow: 'hidden', display: isMember ? 'flex' : 'none', flexDirection: 'column' }}>
+
+          {shownTab === 'home' && (
+            <CommunityHome
+              community={community}
+              conversationId={conversationId}
+              tabs={tabs}
+              upcomingEvents={upcomingEvents}
+              evNext={evNext}
+              prayers={prayers}
+              onOpen={setActiveTab}
+            />
+          )}
 
           {/* CHAT tab – gleicher Chat wie in Direktnachrichten */}
           {shownTab === 'chat' && (
