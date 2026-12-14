@@ -43,6 +43,7 @@ import AnchoredMenu, { anchoredMenuItemStyle } from '../components/common/Anchor
 import { useBlocks } from '../hooks/useBlocks'
 import { profilePreviewState } from '../lib/profilePreview'
 import { useT, tr, getLang } from '../i18n'
+import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Avatar ────────────────────────────────────────────────
 function Avatar({ name, size = 40, isChristian, avatarUrl }) {
@@ -1157,7 +1158,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
             )}
 
             {post.type === 'photo' && post.photo_url && (
-          <img src={post.photo_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 10, marginBottom: 8, display: 'block' }} />
+          <ZoomImage src={post.photo_url} loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 420, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 10, marginBottom: 8, display: 'block' }} />
         )}
 
         <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>

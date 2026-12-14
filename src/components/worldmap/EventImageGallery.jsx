@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import ZoomImage from '../common/ZoomImage'
 
 // Event-Bilder: ein großes Bild, darunter kleine Vorschauen. Pfeile/Wischen schalten weiter.
 export default function EventImageGallery({ urls, C }) {
@@ -27,13 +28,11 @@ export default function EventImageGallery({ urls, C }) {
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
         }}
       >
-        <a href={urls[cur]} target="_blank" rel="noopener noreferrer" style={{ display: 'block' }}>
-          <img
-            src={urls[cur]}
-            alt=""
-            style={{ width: '100%', maxHeight: 320, objectFit: 'contain', borderRadius: 12, display: 'block', background: C.bgSec }}
-          />
-        </a>
+        <ZoomImage
+          key={urls[cur]}
+          src={urls[cur]}
+          style={{ width: '100%', maxHeight: 320, objectFit: 'contain', borderRadius: 12, display: 'block', background: C.bgSec }}
+        />
         {n > 1 && (
           <>
             <button type="button" onClick={() => go(-1)} aria-label="‹" style={arrow('left')}><ChevronLeft size={18} /></button>

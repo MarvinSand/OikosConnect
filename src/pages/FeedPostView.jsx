@@ -16,6 +16,7 @@ import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineTex
 import { versesFromRow } from '../lib/bibleLink'
 import { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import { useT, tr, getLang } from '../i18n'
+import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Helpers ─────────────────────────────────────────────────
 const TYPE_CONFIG = {
@@ -293,7 +294,7 @@ export default function FeedPostView() {
             )}
 
             {post.type === 'photo' && post.photo_url && (
-              <img src={post.photo_url} alt="" style={{ width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 12, marginBottom: 10, display: 'block' }} />
+              <ZoomImage src={post.photo_url} style={{ width: '100%', maxHeight: 480, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}
             <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={post.body} attachments={versesFromRow(post)} /></p>
           </div>
