@@ -29,6 +29,7 @@ export function useCommunityHierarchy() {
       childrenByParent.get(r.parent_id).push(child)
       parentOf.set(r.id, { id: r.parent_id, name: r.parent_name })
     }
+    for (const list of childrenByParent.values()) list.sort((a, b) => b.memberCount - a.memberCount || String(a.name).localeCompare(String(b.name)))
     return { childrenByParent, parentOf, childIds: new Set(parentOf.keys()) }
   }, [rows])
 }
