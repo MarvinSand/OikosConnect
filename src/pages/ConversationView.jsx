@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft } from 'lucide-react'
+import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft, FileText, Download } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import BodyPortal from '../components/common/BodyPortal'
 import { useSheetDismiss } from '../hooks/useSheetDismiss'
@@ -53,8 +53,27 @@ function previewText(msg) {
   if (msg.type === 'bible_verse') return `📖 ${msg.bible_verse_reference || tr('Bibelvers')}`
   if (msg.type === 'audio') return tr('🎤 Sprachnachricht')
   if (msg.type === 'video') return tr('🎥 Videonachricht')
+  if (msg.type === 'file') return `📎 ${msg.file_name || tr('Dokument')}`
   if (msg.type === 'photo') return msg.is_view_once ? tr('📷 Foto (einmal ansehen)') : tr('📷 Foto')
   return msg.text || ''
+}
+
+// ─── Dokument-Nachricht ────────────────────────────────────────
+function FileMessage({ msg, isOwn }) {
+  const url = msg.file_path ? supabase.storage.from('chat-files').getPublicUrl(msg.file_path).data?.publicUrl : null
+  const color = isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'
+  const kb = msg.file_size ? (msg.file_size > 1048576 ? (msg.file_size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(msg.file_size / 1024)) + ' KB') : ''
+  return (
+    <a href={url || undefined} target="_blank" rel="noopener noreferrer" download={msg.file_name || undefined}
+      style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color, minWidth: 160, maxWidth: 260 }}>
+      <span style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(127,127,127,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><FileText size={20} color={color} /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.3 }}>{msg.file_name || 'Dokument'}</span>
+        {kb && <span style={{ display: 'block', fontSize: 11.5, opacity: 0.7 }}>{kb}</span>}
+      </span>
+      <Download size={16} color={color} style={{ flexShrink: 0, opacity: 0.8 }} />
+    </a>
+  )
 }
 
 // ─── Foto-Nachricht (inkl. „einmal ansehen") ──────────────────
@@ -565,6 +584,8 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
         ) : (msg.type === 'audio' || msg.type === 'video') ? (
           <MediaPlayer src={mediaUrl(msg.media_path)} kind={msg.type} duration={msg.media_duration}
             color={isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'} />
+        ) : msg.type === 'file' ? (
+          <FileMessage msg={msg} isOwn={isOwn} />
         ) : msg.type === 'photo' ? (
           <PhotoMessage msg={msg} isOwn={isOwn} photoUrl={photoUrl} onView={onViewPhoto} />
         ) : (
@@ -1505,7 +1526,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const {
     messages, loading, hasMore, loadMore,
     sendMessage, sendPrayerRequest, sendBibleVerse, deleteMessage,
-    sendPhoto, sendMedia, photoUrl, markPhotoViewed,
+    sendPhoto, sendMedia, sendFile, photoUrl, markPhotoViewed,
     toggleReaction, pinMessage, unpinMessage, forwardMessage,
   } = useChat(conversationId)
 
@@ -1537,11 +1558,19 @@ export default function ConversationView({ embedded = false, conversationId: pro
     if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
   }
 
+  async function sendDocument(file) {
+    if (file.size > 20 * 1024 * 1024) { showToast(t('Die Datei ist größer als 20 MB.'), 'error'); return }
+    showToast(t('Dokument wird gesendet …'))
+    const res = await sendFile(file)
+    if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
+  }
+
   function handlePhotoPick(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
     if (file.type?.startsWith('video/')) { sendVideoFile(file); return }
+    if (!file.type?.startsWith('image/')) { sendDocument(file); return }
     setPhotoViewOnce(true)
     setPhotoDraft({ file, url: URL.createObjectURL(file) })
   }
@@ -1968,7 +1997,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
       <input
         ref={photoInputRef}
         type="file"
-        accept="image/*,video/*"
+        accept="image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.zip"
         onChange={handlePhotoPick}
         style={{ display: 'none' }}
       />

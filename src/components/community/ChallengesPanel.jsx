@@ -189,7 +189,10 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
   )
 }
 
-export default function ChallengesPanel({ community, members, isAdmin, focusId }) {
+// scope: `community` (Community-Tab) oder `room` (Bibelstudium)
+export default function ChallengesPanel({ community, room, members, isAdmin, focusId }) {
+  const scope = room || community
+  const scopeCol = room ? 'call_room_id' : 'community_id'
   const { user } = useAuth()
   const { t } = useT()
   const { showToast } = useToast()
@@ -201,7 +204,7 @@ export default function ChallengesPanel({ community, members, isAdmin, focusId }
   const [openId, setOpenId] = useState(focusId || null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('community_challenges').select('*').eq('community_id', community.id).order('created_at', { ascending: false })
+    const { data, error } = await supabase.from('community_challenges').select('*').eq(scopeCol, scope.id).order('created_at', { ascending: false })
     if (error) { setLoading(false); return }
     setItems(data || [])
     const ids = (data || []).map(c => c.id)
@@ -212,7 +215,7 @@ export default function ChallengesPanel({ community, members, isAdmin, focusId }
       setCounts(map)
     } else setCounts({})
     setLoading(false)
-  }, [community.id])
+  }, [scope.id, scopeCol])
   useEffect(() => { load() }, [load])
 
   const profileOf = id => members.find(m => m.user_id === id)?.profile
@@ -225,7 +228,7 @@ export default function ChallengesPanel({ community, members, isAdmin, focusId }
       const { error } = await supabase.from('community_challenges').update(fields).eq('id', form.id)
       if (error) { showToast(t('Speichern fehlgeschlagen'), 'error'); return }
     } else {
-      const { error } = await supabase.from('community_challenges').insert({ ...fields, community_id: community.id, created_by: user.id })
+      const { error } = await supabase.from('community_challenges').insert({ ...fields, [scopeCol]: scope.id, created_by: user.id })
       if (error) { showToast(t('Speichern fehlgeschlagen'), 'error'); return }
     }
     setForm(null); load()

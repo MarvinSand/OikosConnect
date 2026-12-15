@@ -117,7 +117,7 @@ export default function BibleStudiesPanel() {
             <span style={{ ...chip, background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)' }}>{s.visibility === 'public' ? <Globe size={11} /> : <Users size={11} />}{where}</span>
             <span style={{ flex: 1 }} />{actions}
           </div>
-          <div style={{ fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 20, lineHeight: 1.2, color: 'var(--color-text)' }}>{s.name}</div>
+          <div onClick={() => navigate(`/study/${s.id}`)} style={{ fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 20, lineHeight: 1.2, color: 'var(--color-text)', cursor: 'pointer' }}>{s.name}</div>
           {s.description && <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>{s.description}</div>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, flex: 1 }}>
@@ -137,7 +137,7 @@ export default function BibleStudiesPanel() {
       )
     }
     return (
-      <div key={s.id} onClick={() => navigate(`/call/${s.id}`)} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12, cursor: 'pointer' }}>
+      <div key={s.id} onClick={() => navigate(`/study/${s.id}`)} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12, cursor: 'pointer' }}>
         <div style={{ width: 46, height: 46, borderRadius: 14, background: 'rgba(58,95,138,.22)', color: '#5BC0F8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><CalendarDays size={22} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: '#5BC0F8' }}>{when}</div>
