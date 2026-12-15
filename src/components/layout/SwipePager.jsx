@@ -94,7 +94,13 @@ export default function SwipePager({ count, index, onIndexChange, renderPane, sy
 
   useLayoutEffect(() => {
     setVisited(v => (v.has(index) ? v : new Set(v).add(index)))
-    if (mounted.current) setProgress(index, true)
+    if (mounted.current) {
+      setProgress(index, true)
+      const pane = trackRef.current?.children[index]
+      if (pane?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pane.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' })
+      }
+    }
     else { setProgress(index, false); settle(index) }
     mounted.current = true
   }, [index]) // eslint-disable-line react-hooks/exhaustive-deps

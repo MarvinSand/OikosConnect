@@ -484,3 +484,5 @@ img, svg { -webkit-user-drag: none; }
 .doc-prose code { font-size: 14px; background: var(--color-bg-secondary); padding: 1px 5px; border-radius: 5px; }
 
 @keyframes oikos-spin { to { transform: rotate(360deg) } }
+
+@keyframes tabBadgePop { from { transform: scale(0.4); opacity: 0 } to { transform: scale(1); opacity: 1 } }

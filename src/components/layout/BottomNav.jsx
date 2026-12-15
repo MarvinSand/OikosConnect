@@ -8,7 +8,7 @@ import { useT } from '../../i18n'
 // Labels stehen weiterhin als aria-label für VoiceOver bereit.
 const tabs = [
   { path: '/',         icon: Home,      label: 'Home',      match: ['/'] },
-  { path: '/prayers',  icon: HandHeart, label: 'For You',   match: ['/friends', '/prayer', '/prayers'] },
+  { path: '/friends',  icon: HandHeart, label: 'For You',   match: ['/friends', '/prayer', '/prayers'] },
   { path: '/worldmap', icon: Globe,     label: 'Weltkarte', match: ['/worldmap'] },
   { path: '/bible',    icon: BookOpen,  label: 'Bibel',     match: ['/bible'] },
   { path: '/profile',  icon: User,      label: 'Profil',    match: ['/profile'] },
