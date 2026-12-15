@@ -4,7 +4,7 @@ import { useT } from '../../i18n'
 
 const tabs = [
   { path: '/',                 icon: Home,       label: 'Home',         match: ['/']                   },
-  { path: '/prayers',          icon: BookOpen,   label: 'For You',      match: ['/friends', '/prayer', '/prayers'] },
+  { path: '/friends',          icon: BookOpen,   label: 'For You',      match: ['/friends', '/prayer', '/prayers'] },
   { path: '/worldmap',         icon: Globe,      label: 'Weltkarte',    match: ['/worldmap']           },
   { path: '/bible',            icon: Book,       label: 'Bibel',        match: ['/bible']              },
   { path: '/profile',          icon: User,       label: 'Profil',       match: ['/profile']            },

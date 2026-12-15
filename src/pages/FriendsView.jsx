@@ -23,6 +23,7 @@ import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
 import AppHeader from '../components/layout/AppHeader'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
+import { useNewCounts } from '../hooks/useNewCounts'
 import SwipePager from '../components/layout/SwipePager'
 import { isPrayerFeedRoute } from '../lib/prayerFeedRoute'
 import DateFilterControl from '../components/ui/DateFilterControl'
@@ -1494,15 +1495,17 @@ function FeedTab() {
 // ─── Gebete ⇄ Feed (Wisch-Pager) ─────────────────────────────
 const PrayersPane = lazy(() => import('./Prayers'))
 const PRAYER_FEED_TABS = [
-  { key: 'prayers', get label() { return tr('Gebete') }, icon: HandHeart, target: '/prayers' },
   { key: 'feed',    get label() { return tr('Feed') },   icon: Newspaper, target: '/friends?tab=feed' },
+  { key: 'prayers', get label() { return tr('Gebete') }, icon: HandHeart, target: '/prayers' },
 ]
 
 function PrayerFeedPager() {
   const navigate = useNavigate()
   const location = useLocation()
   const rootRef = useRef(null)
-  const index = location.pathname === '/prayers' ? 0 : 1
+  const index = location.pathname === '/prayers' ? 1 : 0
+  const newCounts = useNewCounts(PRAYER_FEED_TABS[index].key)
+  const tabs = PRAYER_FEED_TABS.map(t => ({ ...t, badge: newCounts[t.key] }))
 
   function go(i) {
     if (i !== index) navigate(PRAYER_FEED_TABS[i].target, { replace: true })
@@ -1513,7 +1516,8 @@ function PrayerFeedPager() {
       <AppHeader />
       <div style={{ flexShrink: 0, padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
         <SegmentedTabs
-          tabs={PRAYER_FEED_TABS}
+          tabs={tabs}
+          hint
           active={PRAYER_FEED_TABS[index].key}
           onSelect={key => go(PRAYER_FEED_TABS.findIndex(t => t.key === key))}
           synced
@@ -1526,7 +1530,7 @@ function PrayerFeedPager() {
           onIndexChange={go}
           syncRef={rootRef}
           paneClassName="mobile-nav-padding"
-          renderPane={i => i === 0
+          renderPane={i => i === 1
             ? <Suspense fallback={null}><PrayersPane /></Suspense>
             : <FeedTab />}
         />

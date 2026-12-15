@@ -20,7 +20,7 @@ export default function BibleView() {
       <div className="sticky top-0 z-30 px-4 py-2" style={{ backgroundColor: 'var(--color-bg)', height: 56 }}>
         <SegmentedTabs
           tabs={[{ key: 'bible', label: t('Bibel') }, { key: 'studies', label: t('Bibelstudium') }]}
-          active={tab} onSelect={setTab}
+          active={tab} onSelect={setTab} hint
         />
       </div>
       <div style={{ display: tab === 'bible' ? 'block' : 'none' }}><BibleReader /></div>

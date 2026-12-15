@@ -88,7 +88,7 @@ export default function Home() {
 
       {/* Premium-Tabs */}
       <div style={{ padding: '12px 16px 0' }}>
-        <SegmentedTabs tabs={HOME_TABS} active={tab} onSelect={setTab} synced />
+        <SegmentedTabs tabs={HOME_TABS} active={tab} onSelect={setTab} synced hint />
       </div>
 
       {/* Wisch-Pager: Seiten folgen dem Finger, der Tab-Indikator wandert mit */}
