@@ -1,9 +1,17 @@
+import { useEffect, useState } from 'react'
 // Wiederverwendbare Premium-Segmented-Control (Pillen-Optik).
 // tabs: [{ key, label, icon? }] – icon ist eine lucide-Komponente.
 // active: aktueller key · onSelect(key)
 // stacked: Icon über dem Label (kompakt, für 4–5 Tabs).
 // synced: Indikator folgt der CSS-Variable --pager-progress (siehe SwipePager).
-export default function SegmentedTabs({ tabs, active, onSelect, style, synced = false, stacked = false }) {
+export default function SegmentedTabs({ tabs, active, onSelect, style, synced = false, stacked = false, hint = false }) {
+  // Hinweis-Blinken: nur zweimal direkt nach dem Öffnen der Seite.
+  const [nudge, setNudge] = useState(hint)
+  useEffect(() => {
+    if (!hint) return undefined
+    const id = setTimeout(() => setNudge(false), 2400)
+    return () => clearTimeout(id)
+  }, [hint])
   const n = tabs.length
   const activeIndex = Math.max(0, tabs.findIndex(t => t.key === active))
   return (
@@ -31,7 +39,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
         return (
           <button
             key={t.key}
-            onClick={() => onSelect(t.key)}
+            onClick={() => { setNudge(false); onSelect(t.key) }}
             aria-pressed={isActive}
             style={{
               position: 'relative', zIndex: 1,
@@ -43,7 +51,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
               color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
               backgroundColor: 'transparent',
               transition: 'color 0.2s',
-              animation: t.pulse && !isActive ? 'tabNudge 1.8s ease-in-out infinite' : undefined,
+              animation: nudge && !isActive ? 'tabNudge 1.2s ease-in-out 2' : undefined,
             }}
           >
             {Icon && <Icon size={stacked ? 18 : 16} strokeWidth={isActive ? 2.4 : 2} />}

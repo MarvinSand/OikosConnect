@@ -1505,7 +1505,7 @@ function PrayerFeedPager() {
   const rootRef = useRef(null)
   const index = location.pathname === '/prayers' ? 1 : 0
   const newCounts = useNewCounts(PRAYER_FEED_TABS[index].key)
-  const tabs = PRAYER_FEED_TABS.map(t => ({ ...t, badge: newCounts[t.key], pulse: true }))
+  const tabs = PRAYER_FEED_TABS.map(t => ({ ...t, badge: newCounts[t.key] }))
 
   function go(i) {
     if (i !== index) navigate(PRAYER_FEED_TABS[i].target, { replace: true })
@@ -1517,6 +1517,7 @@ function PrayerFeedPager() {
       <div style={{ flexShrink: 0, padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
         <SegmentedTabs
           tabs={tabs}
+          hint
           active={PRAYER_FEED_TABS[index].key}
           onSelect={key => go(PRAYER_FEED_TABS.findIndex(t => t.key === key))}
           synced
