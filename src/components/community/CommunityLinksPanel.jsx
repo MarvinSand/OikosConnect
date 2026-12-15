@@ -28,7 +28,9 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
   const [merge, setMerge] = useState({})
   const [busy, setBusy] = useState(null)
   const [manage, setManage] = useState(false)
-  const { parent, children, pending, decide, remove } = links
+  const { parent, children: rawChildren, pending, decide, remove } = links
+  // Größte Untergruppe (meiste Mitglieder) immer oben
+  const children = [...rawChildren].sort((a, b) => (Number(b.member_count) || 0) - (Number(a.member_count) || 0) || String(a.name).localeCompare(String(b.name)))
   const approvedParent = parent && parent.status === 'approved' ? parent : null
   const incoming = parent && parent.status === 'pending' && parent.direction === 'invite' ? parent : null
   const requests = pending.filter(p => p.direction !== 'invite')

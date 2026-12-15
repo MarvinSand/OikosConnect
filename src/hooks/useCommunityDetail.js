@@ -168,6 +168,11 @@ export function useCommunityDetail(communityId) {
 
   const myMembership = members.find(m => m.user_id === user?.id)
   const isAdmin = myMembership?.role === 'admin'
+  const [parentAdmin, setParentAdmin] = useState(false)
+  useEffect(() => {
+    if (!communityId || !user) return
+    supabase.rpc('is_parent_admin', { p_community: communityId }).then(({ data }) => setParentAdmin(data === true))
+  }, [communityId, user?.id])
   const isOwner = !!community && community.created_by === user?.id
   const adminCount = members.filter(m => m.role === 'admin').length
 
@@ -280,7 +285,7 @@ export function useCommunityDetail(communityId) {
   }
 
   return {
-    community, members, myMembership, isAdmin, isOwner, adminCount,
+    community, members, myMembership, isAdmin, parentAdmin, isOwner, adminCount,
     loading, conversationId, reload: load, changeRole, removeMember,
     events, myRsvps, createEvent, deleteEvent, rsvpEvent,
     updateCommunity, joinRequests, respondToJoinRequest,
