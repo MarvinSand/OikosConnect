@@ -232,9 +232,22 @@ export async function publishPassage({ bibleId, book, chapter, verseStart = null
   const p = { bibleId: bibleId ? String(bibleId) : null, book, chapter: +chapter, verseStart, verseEnd }
   await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(p)), { reliable: true, topic: 'study-passage' })
   supabase.from('call_rooms').update({ live_passage: { ...p, open: true } }).eq('id', state.roomId).then(() => {})
+  logStudyPassage(state.roomId, p)
   emit({ passage: { ...p, seq: ++passageSeq, own: true }, passageOpen: true })
   if (!state.passageOpen) sendStudyData('study-show', { open: true })
   return true
+}
+
+// Meeting-Protokoll: gesendete Stelle pro Tag einmal festhalten (nur Leitung darf schreiben)
+async function logStudyPassage(roomId, p) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const today = new Date().toLocaleDateString('sv-SE')
+    const { data: ex } = await supabase.from('study_log_entries').select('id, passage').eq('call_room_id', roomId).eq('kind', 'passage').eq('session_date', today)
+    if ((ex || []).some(e => e.passage?.book === p.book && e.passage?.chapter === p.chapter && (e.passage?.verseStart ?? null) === (p.verseStart ?? null) && (e.passage?.verseEnd ?? null) === (p.verseEnd ?? null))) return
+    await supabase.from('study_log_entries').insert({ call_room_id: roomId, kind: 'passage', session_date: today, passage: p, created_by: user.id })
+  } catch { /* Protokoll ist optional */ }
 }
 
 function sendStudyData(topic, payload) {

@@ -429,3 +429,11 @@ useEffect(() => {
 ## Bekenntnisse: Übernahmen-Zähler (Dez. 2026, phase137)
 
 - Kopien = `creeds.source_creed_id` (beim Übernehmen gesetzt; Trigger biegt Kopien von Kopien auf das Original um). `creeds.adoption_count` (Trigger, zählt verschiedene Nutzer mit Kopie, auch private) → „N× übernommen“ in `CreedRow`. Entdecken-Liste (`CreedsTab`) und fremde Profile (`UserCreedsTab`) zeigen nur Originale (`source_creed_id is null`). **phase137 live eingespielt** (14.12.2026, Rollback-Test ok).
+
+## Bibelstudium: Gruppenchat, Übersicht, Challenges, Meetings (Dez. 2026, phase139)
+
+- Seite `/study/:roomId` (`pages/StudyDetail.jsx`, Vollbild-Route) = Übersicht mit Tabs Übersicht | Chat | Challenges | Meetings (`CommunityTabs`). Karten in `BibleStudiesPanel` öffnen sie; „Beitreten“ führt in `/call/:id`.
+- **Chat:** `conversations.type='study'` + `call_room_id` (unique), angelegt/beigetreten per RPC `get_or_create_study_chat(room)`; Zugriff überall über `can_access_call_room()` (`can_access_study_conversation`, eigene PERMISSIVE-Policies auf `messages`/`conversations`, `can_self_join_conversation` erweitert). Gerendert mit `ConversationView embedded`. Studien-Chats stehen **nicht** in `get_my_conversations` (Filter `type not in ('moderation','study')`). Der alte In-Call-Chat (`call_room_messages`, `CallChatPanel`) bleibt unverändert.
+- **Dokumente im Chat (überall):** `messages.type='file'` + `file_path/file_name/file_size`, Bucket `chat-files` (öffentlich, 20 MB, Pfad `<conv>/<user>/…`), „Datei“-Knopf nimmt PDF/Office/Text; `useChat.sendFile`, `FileMessage`.
+- **Challenges:** `community_challenges.call_room_id` (community_id jetzt nullable, Check: eins von beiden); Studien-Policies + `is_study_manager()` (Ersteller/Leiter); `ChallengesPanel` nimmt `room` statt `community`. Benachrichtigungs-Deeplink `/study/<id>?tab=challenges`.
+- **Meetings:** Tabelle `study_log_entries` (`passage` | `note`, `session_date`); `callSession.publishPassage` protokolliert gesendete Stellen automatisch (1× pro Tag/Stelle), Leitung ergänzt Notizen (`StudyLogPanel`). **phase139 live eingespielt (15.12.2026, Rollback-Test ok).**

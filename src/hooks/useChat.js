@@ -5,7 +5,7 @@ import { compressImage } from '../lib/image'
 import { useAuth } from './useAuth'
 
 const PAGE_SIZE = 50
-const MSG_SELECT = 'id, conversation_id, sender_id, type, text, bible_verse_reference, bible_verse_text, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, personal_prayer_request_id, prayer_request_id, is_deleted, created_at, reply_to_id, forwarded_from_id, is_pinned, pinned_at, image_path, is_view_once, viewed_at, join_request_id, media_path, media_duration'
+const MSG_SELECT = 'id, conversation_id, sender_id, type, text, bible_verse_reference, bible_verse_text, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, personal_prayer_request_id, prayer_request_id, is_deleted, created_at, reply_to_id, forwarded_from_id, is_pinned, pinned_at, image_path, is_view_once, viewed_at, join_request_id, media_path, media_duration, file_path, file_name, file_size'
 
 async function attachProfiles(messages) {
   if (!messages || messages.length === 0) return messages
@@ -407,6 +407,27 @@ export function useChat(conversationId) {
     return { error }
   }
 
+  // ── Dokument senden (PDF, Office, Text …; max. 20 MB) ──────────
+  async function sendFile(file) {
+    if (!file || !user || !conversationId) return { error: new Error('missing') }
+    if (file.size > 20 * 1024 * 1024) return { error: new Error('too_large') }
+    const safe = (file.name || 'datei').replace(/[^\w.\-]+/g, '_').slice(-80)
+    const path = `${conversationId}/${user.id}/${Date.now()}-${safe}`
+    const { error: upErr } = await supabase.storage.from('chat-files').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream', cacheControl: '31536000' })
+    if (upErr) return { error: upErr }
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({ conversation_id: conversationId, sender_id: user.id, type: 'file', file_path: path, file_name: file.name || safe, file_size: file.size })
+      .select(MSG_SELECT)
+      .single()
+    if (!error && data) {
+      setMessages(prev => prev.find(m => m.id === data.id) ? prev : [...prev, { ...data, profiles: null, reactions: [] }])
+    } else if (error) {
+      try { await supabase.storage.from('chat-files').remove([path]) } catch {}
+    }
+    return { error }
+  }
+
   // Öffentliche URL eines Chat-Fotos
   function photoUrl(path) {
     if (!path) return null
@@ -443,6 +464,9 @@ export function useChat(conversationId) {
       bible_verse_end: sourceMsg.bible_verse_end ?? null,
       media_path: sourceMsg.media_path || null,
       media_duration: sourceMsg.media_duration ?? null,
+      file_path: sourceMsg.file_path || null,
+      file_name: sourceMsg.file_name || null,
+      file_size: sourceMsg.file_size ?? null,
       forwarded_from_id: sourceMsg.id,
     }))
     await supabase.from('messages').insert(rows)
@@ -456,7 +480,7 @@ export function useChat(conversationId) {
     sendMessage,
     sendPrayerRequest,
     sendBibleVerse,
-    sendPhoto, sendMedia,
+    sendPhoto, sendMedia, sendFile,
     photoUrl,
     markPhotoViewed,
     deleteMessage,

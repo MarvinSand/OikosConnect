@@ -188,6 +188,7 @@ function AppShellInner() {
     location.pathname.startsWith('/chat/') ||
     location.pathname.startsWith('/community/') ||
     location.pathname.startsWith('/call/') ||
+    location.pathname.startsWith('/study/') ||
     isPrayerFeedRoute(location.pathname, location.search)
 
   return (
