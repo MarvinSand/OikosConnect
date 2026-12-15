@@ -98,7 +98,7 @@ export default function SwipePager({ count, index, onIndexChange, renderPane, sy
       setProgress(index, true)
       const pane = trackRef.current?.children[index]
       if (pane?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        pane.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' })
+        pane.animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
       }
     }
     else { setProgress(index, false); settle(index) }

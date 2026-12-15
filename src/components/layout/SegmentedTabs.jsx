@@ -43,6 +43,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
               color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
               backgroundColor: 'transparent',
               transition: 'color 0.2s',
+              animation: t.pulse && !isActive ? 'tabNudge 1.8s ease-in-out infinite' : undefined,
             }}
           >
             {Icon && <Icon size={stacked ? 18 : 16} strokeWidth={isActive ? 2.4 : 2} />}
