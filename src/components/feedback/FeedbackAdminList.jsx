@@ -3,7 +3,7 @@ import { CheckCircle2, Trash2, RotateCcw } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 import FeedbackThread from './FeedbackThread'
 import { FEEDBACK_BUCKET, FEEDBACK_CATEGORIES } from './FeedbackSheet'
 
@@ -79,7 +79,7 @@ export default function FeedbackAdminList() {
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {item.author?.full_name || item.author?.username || t('Unbekannt')}{item.author?.username ? ` · @${item.author.username}` : ''}
               </span>
-              <span>{new Date(item.created_at).toLocaleString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span>{new Date(item.created_at).toLocaleString(getLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
             </div>
             <p style={{ fontSize: 14, color: 'var(--color-text)', margin: '0 0 8px', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{item.message}</p>
             {item.image_paths?.length > 0 && (

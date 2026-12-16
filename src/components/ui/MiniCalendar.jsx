@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useT } from '../../i18n'
+import { useT, getLocale } from '../../i18n'
 
 // Compact month calendar for picking a date range (from / to).
 // value: { from: 'YYYY-MM-DD'|null, to: 'YYYY-MM-DD'|null }
 // onChange({ from, to }) – first tap sets `from`, second tap sets `to`.
 
-const localeOf = lang => (lang === 'en' ? 'en-US' : 'de-DE')
+const localeOf = lang => getLocale(lang)
 
 function toKey(d) {
   const y = d.getFullYear()

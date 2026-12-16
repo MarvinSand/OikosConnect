@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Copy, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2 } from 'lucide-react'
 import CreedComments from './CreedComments'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 
-const loc = () => (getLang() === 'en' ? 'en-US' : 'de-DE')
+const loc = () => getLocale()
 
 export function formatCreedDate(iso) {
   if (!iso) return ''
