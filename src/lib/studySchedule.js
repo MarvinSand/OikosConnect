@@ -1,3 +1,4 @@
+import { getLocale } from '../i18n'
 import { nextOccurrenceRange } from './recurrence'
 
 // Termine eines Bibelstudiums nutzen dieselbe Logik wie Karten-Events (lib/recurrence.js).
@@ -57,7 +58,7 @@ export function isStudyLive(room, now = new Date()) {
 }
 
 export function formatStudyDate(date, lang = 'de') {
-  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', {
+  return new Intl.DateTimeFormat(getLocale(lang), {
     weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   }).format(date)
 }

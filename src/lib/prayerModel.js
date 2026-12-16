@@ -9,7 +9,7 @@
 // kommen.
 
 import { verseAttachmentFromRow, versesFromRow } from './bibleLink'
-import { tr, getLang } from '../i18n'
+import { tr, getLang, getLocale } from '../i18n'
 
 export const KIND_OIKOS = 'oikos'
 export const KIND_PERSONAL = 'personal'
@@ -158,7 +158,7 @@ export function timeAgo(dateStr) {
   if (hours < 48) return tr('gestern')
   const days = Math.floor(hours / 24)
   if (days < 7) return tr('vor {n} Tagen', { n: days })
-  return new Date(dateStr).toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'long' })
+  return new Date(dateStr).toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })
 }
 
 export function formatLastPrayed(iso) {
@@ -169,11 +169,11 @@ export function formatLastPrayed(iso) {
   const yesterday = new Date(today.getTime() - 86400000)
   const dDay = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   if (dDay.getTime() === today.getTime())
-    return tr('heute um {time} Uhr', { time: d.toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' }) })
+    return tr('heute um {time} Uhr', { time: d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' }) })
   if (dDay.getTime() === yesterday.getTime()) return tr('gestern')
   const diffDays = Math.round((today - dDay) / 86400000)
   if (diffDays < 30) return tr('vor {n} Tagen', { n: diffDays })
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'long' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })
 }
 
 export function getInitials(name) {
