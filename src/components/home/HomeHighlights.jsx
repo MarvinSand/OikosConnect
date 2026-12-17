@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, X, MapPin, CalendarDays, HandHeart, Megaphone, FileText, BookOpen } from 'lucide-react'
 import { nextStudyDate } from '../../lib/studySchedule'
@@ -65,15 +65,81 @@ export default function HomeHighlights() {
         </p>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {items.filter(item => !(item.kind === 'event' && isRecurring(item) && !nextOccurrence(item))).map(item => (
-          <HighlightCard key={item.id} item={item} isAdmin={isAppAdmin} onRemove={() => remove(item)} navigate={navigate} />
-        ))}
-      </div>
+      <HighlightCarousel
+        items={items.filter(item => !(item.kind === 'event' && isRecurring(item) && !nextOccurrence(item)))}
+        renderItem={item => <HighlightCard item={item} isAdmin={isAppAdmin} onRemove={() => remove(item)} navigate={navigate} />}
+      />
 
       {showComposer && (
         <HighlightComposerSheet onClose={() => setShowComposer(false)} onCreated={() => { setShowComposer(false); reload() }} />
       )}
+    </div>
+  )
+}
+
+const AUTO_MS = 6000
+
+// Mehrere Einträge: automatisch von rechts nach links weiterschieben, per Wischen/Punkte steuerbar.
+function HighlightCarousel({ items, renderItem }) {
+  const [idx, setIdx] = useState(0)
+  const [drag, setDrag] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touch = useRef(null)
+  const boxRef = useRef(null)
+  const n = items.length
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const cur = Math.min(idx, Math.max(n - 1, 0))
+
+  useEffect(() => {
+    if (n < 2 || paused) return
+    const id = setTimeout(() => setIdx(i => (Math.min(i, n - 1) + 1) % n), AUTO_MS)
+    return () => clearTimeout(id)
+  }, [n, paused, cur])
+
+  if (n === 0) return null
+  if (n === 1) return renderItem(items[0])
+
+  function onStart(e) {
+    const t = e.touches[0]
+    touch.current = { x: t.clientX, y: t.clientY, lock: null }
+    setPaused(true)
+  }
+  function onMove(e) {
+    const s = touch.current; if (!s) return
+    const t = e.touches[0]
+    const dx = t.clientX - s.x, dy = t.clientY - s.y
+    if (!s.lock) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; s.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y' }
+    if (s.lock === 'x') setDrag(dx)
+  }
+  function onEnd() {
+    const s = touch.current; touch.current = null
+    const w = boxRef.current?.offsetWidth || 300
+    if (s?.lock === 'x' && Math.abs(drag) > w * 0.2) setIdx(i => (Math.min(i, n - 1) + (drag < 0 ? 1 : n - 1)) % n)
+    setDrag(0)
+    setTimeout(() => setPaused(false), 4000)
+  }
+
+  return (
+    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div ref={boxRef} style={{ overflow: 'hidden', borderRadius: 16 }} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
+        <div style={{
+          display: 'flex', alignItems: 'stretch', touchAction: 'pan-y',
+          transform: `translateX(calc(${-cur * 100}% + ${drag}px))`,
+          transition: drag || reduce ? 'none' : 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}>
+          {items.map((item, i) => (
+            <div key={item.id} aria-hidden={i !== cur} style={{ flex: '0 0 100%', minWidth: 0, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{renderItem(item)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 10 }}>
+        {items.map((item, i) => (
+          <button key={item.id} onClick={() => { setIdx(i); setPaused(false) }} aria-label={`${i + 1} / ${n}`}
+            style={{ width: i === cur ? 18 : 6, height: 6, borderRadius: 3, border: 'none', padding: 0, cursor: 'pointer', backgroundColor: i === cur ? 'var(--color-accent)' : 'var(--color-border)', transition: 'width 0.3s, background-color 0.3s' }} />
+        ))}
+      </div>
     </div>
   )
 }
@@ -83,7 +149,9 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
   const important = item.is_important
   const base = {
     position: 'relative',
+    flex: 1,
     borderRadius: 16,
+    boxSizing: 'border-box',
     padding: '14px 16px',
     border: important ? '1.5px solid var(--color-accent)' : '1px solid var(--color-border)',
     backgroundColor: important ? 'var(--color-accent-light)' : 'var(--color-white)',
