@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, ImagePlus, Send, ChevronDown } from 'lucide-react'
+import { X, ImagePlus, Send, ChevronDown, Mail } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
@@ -16,17 +16,22 @@ export const FEEDBACK_CATEGORIES = [
   { key: 'idea', label: 'Idee' },
   { key: 'improvement', label: 'Verbesserung' },
   { key: 'bug', label: 'Fehler' },
+  { key: 'contact', label: 'Kontakt' },
 ]
+const FEEDBACK_CHOICES = FEEDBACK_CATEGORIES.filter(c => c.key !== 'contact')
 
 const fieldStyle = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
 
 // Feedback / Ideen / Verbesserungen / Fehlermeldungen an die Moderatoren, optional mit Bildern.
-export default function FeedbackSheet({ onClose }) {
+// `contact` = Kontaktformular (Einstellungen): Betreff + Antwort-E-Mail, Kategorie 'contact'.
+export default function FeedbackSheet({ onClose, contact = false, contactEmail = null }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
   const fileRef = useRef(null)
-  const [category, setCategory] = useState('feedback')
+  const [category, setCategory] = useState(contact ? 'contact' : 'feedback')
+  const [subject, setSubject] = useState('')
+  const [replyEmail, setReplyEmail] = useState(user.email || '')
   const [message, setMessage] = useState('')
   const [images, setImages] = useState([]) // { blob, contentType, ext, preview }
   const [sending, setSending] = useState(false)
@@ -69,15 +74,16 @@ export default function FeedbackSheet({ onClose }) {
       }
       const { error } = await supabase.from('app_feedback').insert({
         user_id: user.id, category, message: message.trim(), image_paths: paths,
+        ...(contact ? { subject: subject.trim() || null, contact_email: replyEmail.trim() || null } : {}),
         app_info: `${navigator.userAgent}`.slice(0, 300),
       })
       if (error) throw error
-      showToast(t('Danke für dein Feedback!'))
+      showToast(contact ? t('Danke für deine Nachricht!') : t('Danke für dein Feedback!'))
       onClose()
     } catch (err) {
       console.error('feedback failed', err)
       if (paths.length) supabase.storage.from(FEEDBACK_BUCKET).remove(paths).catch(() => {})
-      showToast(t('Feedback konnte nicht gesendet werden'), 'error')
+      showToast(contact ? t('Nachricht konnte nicht gesendet werden') : t('Feedback konnte nicht gesendet werden'), 'error')
       setSending(false)
     }
   }
@@ -93,14 +99,21 @@ export default function FeedbackSheet({ onClose }) {
       }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--color-border)', margin: '0 auto 14px' }} />
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
-          <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Feedback senden')}</h3>
+          <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{contact ? t('Kontakt & Hilfe') : t('Feedback senden')}</h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, display: 'flex' }}><X size={18} /></button>
         </div>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
-          {t('Teile uns Feedback, Ideen oder Verbesserungsvorschläge mit – oder melde, wenn etwas nicht funktioniert.')}
+          {contact
+            ? t('Fragen, Hilfe oder ein anderes Anliegen? Schreib uns – wir melden uns bei dir.')
+            : t('Teile uns Feedback, Ideen oder Verbesserungsvorschläge mit – oder melde, wenn etwas nicht funktioniert.')}
         </p>
+        {contact && contactEmail && (
+          <a href={`mailto:${contactEmail}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: '0 0 12px', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-accent-dark)', textDecoration: 'none' }}>
+            <Mail size={14} /> {t('Oder per E-Mail:')} {contactEmail}
+          </a>
+        )}
 
-        {openItems.length > 0 && (
+        {!contact && openItems.length > 0 && (
           <div style={{ marginBottom: 14 }}>
             <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>{t('Offene Anfragen')}</p>
             {openItems.map(it => (
@@ -115,14 +128,18 @@ export default function FeedbackSheet({ onClose }) {
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          {FEEDBACK_CATEGORIES.map(c => (
+        {contact && (
+          <input value={subject} onChange={e => setSubject(e.target.value.slice(0, 120))} placeholder={t('Betreff (optional)')}
+            style={{ ...fieldStyle, marginBottom: 10 }} />
+        )}
+        {!contact && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          {FEEDBACK_CHOICES.map(c => (
             <button key={c.key} onClick={() => setCategory(c.key)} style={{
               border: 'none', cursor: 'pointer', padding: '6px 14px', borderRadius: 20, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
               backgroundColor: category === c.key ? 'var(--color-accent)' : 'var(--color-accent-light)', color: category === c.key ? '#000' : 'var(--color-text)',
             }}>{t(c.label)}</button>
           ))}
-        </div>
+        </div>}
 
         <textarea value={message} onChange={e => setMessage(e.target.value.slice(0, 4000))} rows={5}
           placeholder={category === 'bug' ? t('Was hat nicht funktioniert? Was hast du gerade gemacht?') : t('Deine Nachricht …')}
@@ -142,6 +159,13 @@ export default function FeedbackSheet({ onClose }) {
           )}
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pick} />
         </div>
+
+        {contact && (
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 4px' }}>{t('Antwort an (E-Mail)')}</label>
+            <input type="email" value={replyEmail} onChange={e => setReplyEmail(e.target.value.slice(0, 200))} style={fieldStyle} />
+          </div>
+        )}
 
         <button onClick={send} disabled={!message.trim() || sending} style={{
           marginTop: 16, width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer',

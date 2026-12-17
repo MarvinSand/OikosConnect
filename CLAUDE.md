@@ -437,3 +437,7 @@ useEffect(() => {
 - **Dokumente im Chat (überall):** `messages.type='file'` + `file_path/file_name/file_size`, Bucket `chat-files` (öffentlich, 20 MB, Pfad `<conv>/<user>/…`), „Datei“-Knopf nimmt PDF/Office/Text; `useChat.sendFile`, `FileMessage`.
 - **Challenges:** `community_challenges.call_room_id` (community_id jetzt nullable, Check: eins von beiden); Studien-Policies + `is_study_manager()` (Ersteller/Leiter); `ChallengesPanel` nimmt `room` statt `community`. Benachrichtigungs-Deeplink `/study/<id>?tab=challenges`.
 - **Meetings:** Tabelle `study_log_entries` (`passage` | `note`, `session_date`); `callSession.publishPassage` protokolliert gesendete Stellen automatisch (1× pro Tag/Stelle), Leitung ergänzt Notizen (`StudyLogPanel`). **phase139 live eingespielt (15.12.2026, Rollback-Test ok).**
+
+## Kontaktformular & Moderations-Postfach (Dez. 2026, phase140)
+
+- Einstellungen → „Kontakt & Hilfe“ öffnet `FeedbackSheet` mit `contact` (Betreff, Nachricht, Antwort-E-Mail vorbelegt, Bilder; E-Mail-Adresse bleibt als Link sichtbar). Speichert in `app_feedback` mit `category='contact'` + `subject`/`contact_email`. Moderation → Tab „Nachrichten“ (`FeedbackAdminList`) filtert Alle/Kontakt/Feedback. Die Moderationsansicht nutzt jetzt `PageHeader` + `CommunityTabs` (Text auf Akzentfarbe immer `#000`, nicht weiß). **phase140 noch nicht live eingespielt.**

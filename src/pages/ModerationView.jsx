@@ -9,6 +9,8 @@ import { useAuth } from '../hooks/useAuth'
 import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang } from '../i18n'
+import PageHeader from '../components/layout/PageHeader'
+import CommunityTabs from '../components/community/CommunityTabs'
 import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
 
 const ACTION_BTNS = [
@@ -306,46 +308,28 @@ export default function ModerationView() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--color-bg)' }}>
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px',
-        background: 'var(--color-white)', borderBottom: '1px solid var(--color-border)',
-      }}>
-        <button onClick={() => navigate('/settings')} aria-label={t('Zurück')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex' }}>
-          <ArrowLeft size={20} />
-        </button>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--color-text)' }}>{t('Moderation')}</div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{openCount === 1 ? t('1 offene Meldung') : t('{openCount} offene Meldungen', { openCount })}</div>
+      <PageHeader
+        title={t('Moderation')}
+        subtitle={openCount === 1 ? t('1 offene Meldung') : t('{openCount} offene Meldungen', { openCount })}
+        onBack={() => navigate('/settings')}
+        right={<button onClick={loadReports} aria-label={t('Aktualisieren')} style={{ width: 40, height: 40, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><RefreshCw size={18} /></button>}
+      >
+        <div style={{ padding: '4px 16px 10px', overflow: 'hidden' }}>
+          <CommunityTabs
+            active={tab}
+            onSelect={setTab}
+            tabs={[
+              { key: 'reports', label: t('Meldungen'), icon: Flag, badge: openCount },
+              { key: 'hidden', label: t('Versteckt'), icon: EyeOff },
+              { key: 'feedback', label: t('Nachrichten'), icon: MessageSquarePlus },
+              { key: 'admins', label: t('Admins'), icon: Shield },
+              { key: 'chat', label: t('Admin-Chat'), icon: MessageSquare },
+            ]}
+          />
         </div>
-        <button onClick={loadReports} aria-label={t('Aktualisieren')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)' }}>
-          <RefreshCw size={18} />
-        </button>
-      </div>
+      </PageHeader>
 
-      <div style={{ display: 'flex', gap: 4, padding: '8px 12px', borderBottom: '1px solid var(--color-border)', background: 'var(--color-white)' }}>
-        {[
-          { k: 'reports', label: t('Meldungen ({openCount})', { openCount }), icon: Flag },
-          { k: 'hidden', label: t('Versteckt'), icon: EyeOff },
-          { k: 'feedback', label: t('Feedback'), icon: MessageSquarePlus },
-          { k: 'admins', label: t('Admins'), icon: Shield },
-          { k: 'chat', label: t('Admin-Chat'), icon: MessageSquare },
-        ].map(t => (
-          <button
-            key={t.k}
-            onClick={() => setTab(t.k)}
-            style={{
-              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-              padding: '8px 6px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
-              background: tab === t.k ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-              color: tab === t.k ? 'white' : 'var(--color-text)',
-            }}
-          >
-            <t.icon size={14} /> {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px 24px' }}>
         {tab === 'reports' && (
           loading ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>{t('Laden…')}</p>
           : grouped.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>{t('Keine offenen Meldungen.')}</p>
@@ -355,7 +339,7 @@ export default function ModerationView() {
               onClick={() => loadPreview(g)}
               style={{
                 display: 'block', width: '100%', textAlign: 'left', marginBottom: 10,
-                padding: 14, borderRadius: 12, border: '1px solid var(--color-border)',
+                padding: 14, borderRadius: 16, border: '1px solid var(--color-border)',
                 background: 'var(--color-white)', cursor: 'pointer',
               }}
             >
@@ -390,7 +374,7 @@ export default function ModerationView() {
                 const key = `${item.type}:${item.id}`
                 const authorName = item.author?.full_name || item.author?.username
                 return (
-                  <div key={key} style={{ marginBottom: 10, padding: 14, borderRadius: 12, border: '1px solid var(--color-border)', background: 'var(--color-white)' }}>
+                  <div key={key} style={{ marginBottom: 10, padding: 14, borderRadius: 16, border: '1px solid var(--color-border)', background: 'var(--color-white)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)' }}>
                       <EyeOff size={13} /> {item.label}{authorName ? ` · ${authorName}` : ''}
                     </div>
@@ -457,7 +441,7 @@ export default function ModerationView() {
                   }}
                 />
                 <button onClick={searchUsers} style={{
-                  border: 'none', background: 'var(--color-accent)', color: 'white', borderRadius: 10,
+                  border: 'none', background: 'var(--color-accent)', color: '#000', borderRadius: 10,
                   padding: '0 14px', cursor: 'pointer',
                 }}><Search size={16} /></button>
               </div>
@@ -478,7 +462,7 @@ export default function ModerationView() {
                       <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{t('du')}</span>
                     ) : (
                       <button onClick={() => grantAdmin(u.id)} style={{
-                        border: 'none', background: 'var(--color-accent)', color: 'white', borderRadius: 8,
+                        border: 'none', background: 'var(--color-accent)', color: '#000', borderRadius: 8,
                         padding: '6px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12,
                       }}>
                         <UserPlus size={14} />{' '}{t('Admin machen')}</button>
@@ -511,7 +495,7 @@ export default function ModerationView() {
                   <div style={{
                     display: 'inline-block', maxWidth: '85%', padding: '8px 12px', borderRadius: 12,
                     background: m.sender_id === user.id ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-                    color: m.sender_id === user.id ? 'white' : 'var(--color-text)', fontSize: 14,
+                    color: m.sender_id === user.id ? '#000' : 'var(--color-text)', fontSize: 14,
                   }}>
                     {m.is_deleted ? <em>{t('gelöscht')}</em> : m.text}
                   </div>
@@ -530,7 +514,7 @@ export default function ModerationView() {
                 }}
               />
               <button onClick={sendChat} style={{
-                border: 'none', background: 'var(--color-accent)', color: 'white', borderRadius: 10,
+                border: 'none', background: 'var(--color-accent)', color: '#000', borderRadius: 10,
                 padding: '0 16px', cursor: 'pointer', fontWeight: 600,
               }}>{t('Senden')}</button>
             </div>
@@ -579,7 +563,7 @@ export default function ModerationView() {
                       <img src={a.avatar_url} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
                     ) : (
                       <div style={{
-                        width: 40, height: 40, borderRadius: '50%', background: 'var(--color-accent)', color: 'white',
+                        width: 40, height: 40, borderRadius: '50%', background: 'var(--color-accent)', color: '#000',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700,
                       }}>{(acc?.name || '?').slice(0, 1).toUpperCase()}</div>
                     )}

@@ -25,6 +25,7 @@ import { useT, tr } from '../i18n'
 // wird erst im Unterbereich „Profil bearbeiten" gebraucht.
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 const BlockedUsersSheet = lazy(() => import('../components/common/BlockedUsersSheet'))
+const FeedbackSheet = lazy(() => import('../components/feedback/FeedbackSheet'))
 
 // Setzt `node` (z. B. fett gedruckte E-Mail) an die Stelle von {email} im übersetzten Text.
 function withEmail(text, node) {
@@ -441,6 +442,7 @@ export default function SettingsView() {
   const [showChangePassword, setShowChangePassword] = useState(false)
   const [showChangeEmail, setShowChangeEmail] = useState(false)
   const [showBlocked, setShowBlocked] = useState(false)
+  const [showContact, setShowContact] = useState(false)
 
   // Datenschutz-Toggles
   const [showOnMap, setShowOnMap] = useState(false)
@@ -709,14 +711,12 @@ export default function SettingsView() {
             <MenuRow icon={FileText} title={t('Nutzungsbedingungen')} onClick={() => navigate(TERMS_PATH)} />
             <MenuRow icon={Lock} title={t('Datenschutzerklärung')} onClick={() => navigate(PRIVACY_PATH)} />
             <MenuRow icon={FileText} title={t('Impressum')} onClick={() => navigate(IMPRINT_PATH)} />
-            {LEGAL.contactEmail && (
-              <MenuRow
-                icon={Mail}
-                title={t('Kontakt & Hilfe')}
-                desc={LEGAL.contactEmail}
-                onClick={() => { window.location.href = `mailto:${LEGAL.contactEmail}` }}
-              />
-            )}
+            <MenuRow
+              icon={Mail}
+              title={t('Kontakt & Hilfe')}
+              desc={t('Nachricht direkt in der App senden')}
+              onClick={() => setShowContact(true)}
+            />
             <button onClick={() => logout().catch(() => supabase.auth.signOut({ scope: 'local' }))} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: '1px solid var(--color-border)', background: 'none', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer', marginBottom: 10 }}>
               {t('Ausloggen')}
             </button>
@@ -912,6 +912,7 @@ export default function SettingsView() {
         <DeleteModal loading={deleting} onCancel={() => setShowDelete(false)} onConfirm={handleDelete} />
       )}
 
+      {showContact && <Suspense fallback={null}><FeedbackSheet contact contactEmail={LEGAL.contactEmail} onClose={() => setShowContact(false)} /></Suspense>}
       {showBlocked && <Suspense fallback={null}><BlockedUsersSheet onClose={() => setShowBlocked(false)} /></Suspense>}
 
       {showChangeEmail && (
