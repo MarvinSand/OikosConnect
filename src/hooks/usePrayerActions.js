@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase'
+import { compressImage } from '../lib/image'
+import { uploadMedia } from '../lib/media'
 import { useAuth } from './useAuth'
 import { useToast } from '../context/ToastContext'
 import { usePrayerLists, LATER_LIST_NAME } from './usePrayerLists'
@@ -78,9 +80,35 @@ export function usePrayerActions() {
     }
   }
 
+  // Anhänge eines Kommentars hochladen → Spaltenwerte.
+  async function buildExtras(x) {
+    const out = {}
+    if (x.photoFile) {
+      const { blob, contentType, ext } = await compressImage(x.photoFile, 1080, 0.8)
+      const path = `${user.id}/comments/${Date.now()}.${ext}`
+      const { error } = await supabase.storage.from('feed-photos').upload(path, blob, { contentType, upsert: false, cacheControl: '31536000' })
+      if (error) throw error
+      out.photo_url = supabase.storage.from('feed-photos').getPublicUrl(path).data.publicUrl
+    } else if ('keepPhoto' in x) {
+      out.photo_url = x.keepPhoto ? undefined : null
+    }
+    if (x.mediaDraft) {
+      const up = await uploadMedia(x.mediaDraft.blob, user.id, 'comments', x.mediaDraft.kind)
+      Object.assign(out, { media_url: up.url, media_type: x.mediaDraft.kind, media_duration: Math.round(x.mediaDraft.duration || 0) })
+    } else if ('keepMedia' in x && !x.keepMedia) {
+      Object.assign(out, { media_url: null, media_type: null, media_duration: null })
+    }
+    out.bible_verses = x.bibleVerses?.length ? x.bibleVerses : null
+    out.prayer_ref = x.prayerRef || null
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined))
+  }
+
+  const NOTE_COLS = 'id, text, is_public, author_id, created_at, reply_to_id, edited_at, bible_verses, photo_url, media_url, media_type, media_duration, prayer_ref'
+
   // Kommentar zu einem Gebet. isPublic=false → nur der Ersteller sieht ihn.
   // replyToId gesetzt → öffentliche Antwort auf einen anderen Kommentar.
-  async function comment(prayer, text, isPublic = true, replyToId = null) {
+  // extras: { photoFile, mediaDraft, bibleVerses, prayerRef }
+  async function comment(prayer, text, isPublic = true, replyToId = null, extras = {}) {
     // Kein profiles-Embed im .select() – prayer_notes hat keine für PostgREST
     // auflösbare FK-Beziehung zu profiles (siehe usePrayerEngagement.js).
     const { data, error } = await supabase
@@ -91,8 +119,9 @@ export function usePrayerActions() {
         text,
         is_public: isPublic,
         reply_to_id: replyToId,
+        ...(await buildExtras(extras)),
       })
-      .select('id, text, is_public, author_id, created_at, reply_to_id')
+      .select(NOTE_COLS)
       .single()
     if (error) throw error
     return {
@@ -103,6 +132,18 @@ export function usePrayerActions() {
         username: user.email?.split('@')[0] || null,
       },
     }
+  }
+
+  // Eigenen Kommentar bearbeiten (RLS: nur author_id = auth.uid()).
+  async function updateComment(noteId, text, isPublic, extras = {}) {
+    const { data, error } = await supabase
+      .from('prayer_notes')
+      .update({ text, is_public: isPublic, edited_at: new Date().toISOString(), ...(await buildExtras(extras)) })
+      .eq('id', noteId).eq('author_id', user.id)
+      .select(NOTE_COLS)
+      .single()
+    if (error) throw error
+    return data
   }
 
   // Eigenen Kommentar löschen (RLS erlaubt nur author_id = auth.uid()).
@@ -151,5 +192,5 @@ export function usePrayerActions() {
     showToast(`Zu „${LATER_LIST_NAME}" hinzugefügt ✓`)
   }
 
-  return { pray, comment, deleteComment, updatePrayer, toggleAnswered, remove, laterPray }
+  return { pray, comment, updateComment, deleteComment, updatePrayer, toggleAnswered, remove, laterPray }
 }

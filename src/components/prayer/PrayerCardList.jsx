@@ -40,7 +40,7 @@ export default function PrayerCardList({
   const { user } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
-  const { logsMap, notesMap, pending, pushLog, pushNote, removeNote } = usePrayerEngagement(prayers)
+  const { logsMap, notesMap, pending, pushLog, pushNote, updateNote, removeNote } = usePrayerEngagement(prayers)
   const actions = usePrayerActions()
   const [listPrayer, setListPrayer] = useState(null)
   const [forwardPrayer, setForwardPrayer] = useState(null)
@@ -62,9 +62,14 @@ export default function PrayerCardList({
     }
   }
 
-  async function handleComment(prayer, text, isPublic, replyToId = null) {
-    const note = await actions.comment(prayer, text, isPublic, replyToId)
+  async function handleComment(prayer, text, isPublic, replyToId = null, extras = {}) {
+    const note = await actions.comment(prayer, text, isPublic, replyToId, extras)
     pushNote(prayer.key, note)
+  }
+
+  async function handleUpdateComment(prayer, note, text, isPublic, extras = {}) {
+    const updated = await actions.updateComment(note.id, text, isPublic, extras)
+    updateNote(prayer.key, note.id, updated)
   }
 
   async function handleDeleteComment(prayer, note) {
@@ -147,6 +152,7 @@ export default function PrayerCardList({
               onPray={handlePray}
               onComment={handleComment}
               onDeleteComment={handleDeleteComment}
+              onUpdateComment={handleUpdateComment}
               onPrivateReply={handlePrivateReply}
               onUpdate={handleUpdate}
               onToggleAnswered={handleToggleAnswered}

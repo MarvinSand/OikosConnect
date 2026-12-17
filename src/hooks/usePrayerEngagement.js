@@ -98,11 +98,14 @@ export function usePrayerEngagement(prayers) {
   function pushNote(prayerKey, note) {
     setNotesMap(prev => ({ ...prev, [prayerKey]: [note, ...(prev[prayerKey] || [])] }))
   }
+  function updateNote(prayerKey, noteId, patch) {
+    setNotesMap(prev => ({ ...prev, [prayerKey]: (prev[prayerKey] || []).map(n => n.id === noteId ? { ...n, ...patch } : n) }))
+  }
   function removeNote(prayerKey, noteId) {
     setNotesMap(prev => ({ ...prev, [prayerKey]: (prev[prayerKey] || []).filter(n => n.id !== noteId) }))
   }
 
-  return { logsMap, notesMap, loading, pending: loadedSignature !== signature, reload: load, pushLog, pushNote, removeNote }
+  return { logsMap, notesMap, loading, pending: loadedSignature !== signature, reload: load, pushLog, pushNote, updateNote, removeNote }
 }
 
 // Aus den Logs eines Gebets die Anzeigewerte der Karte ableiten:
