@@ -337,4 +337,11 @@ export default {
   'Antwort an (E-Mail)': 'Reply to (email)',
   'Kontakt': 'Contact',
   'Keine Nachrichten.': 'No messages.',
+  'Neue Nachricht': 'New message',
+  'Meine Anfragen': 'My requests',
+  'Noch keine Anfragen.': 'No requests yet.',
+  'Erledigt – wenn du schreibst, wird die Anfrage wieder geöffnet.': 'Done – if you write, the request will be reopened.',
+  'Antwort zusätzlich per E-Mail erhalten': 'Also receive the reply by email',
+  'Antwort auch per E-Mail an {email}': 'Also reply by email to {email}',
+  'Offen': 'Open',
 }
