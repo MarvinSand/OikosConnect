@@ -6,7 +6,8 @@ import BibleReferenceChip from '../bible/BibleReferenceChip'
 import VersePickerSheet from '../bible/VersePickerSheet'
 import MediaRecorderSheet from '../common/MediaRecorderSheet'
 import MediaPlayer from '../common/MediaPlayer'
-import { insertVerseIntoText } from '../../lib/bibleLink'
+import BodyPortal from '../common/BodyPortal'
+import { insertVerseIntoText, setVerseQuoteInText, removeVerseFromText } from '../../lib/bibleLink'
 
 const PrayerAttachSheet = lazy(() =>
   import('../../pages/ConversationView').then(m => ({ default: m.PrayerAttachSheet })))
@@ -25,7 +26,7 @@ export default function CommentInput({
   const editing = !!initial
   const [text, setText] = useState(initial?.text || '')
   const [isPublic, setIsPublic] = useState(initial ? initial.is_public !== false : true)
-  const [verses, setVerses] = useState(initial?.bible_verses || [])
+  const [verses, setVerses] = useState(() => (initial?.bible_verses || []).map(att => ({ att, quote: !!initial.text?.includes(`${att.referenceLabel} „`) })))
   const [prayerRef, setPrayerRef] = useState(initial?.prayer_ref || null)
   const [photoFile, setPhotoFile] = useState(null)
   const [photoUrl, setPhotoUrl] = useState(initial?.photo_url || null)
@@ -62,8 +63,8 @@ export default function CommentInput({
   const open = focused || text || hasAttachment
 
   function attachVerse(att) {
-    if (verses.some(v => v.referenceLabel === att.referenceLabel)) return
-    setVerses(prev => [...prev, att])
+    if (verses.some(v => v.att.referenceLabel === att.referenceLabel)) return
+    setVerses(prev => [...prev, { att, quote: false }])
     setText(prev => insertVerseIntoText(prev, att, { quote: false, pos: cursorRef.current ?? prev.length }).slice(0, MAX_LEN))
   }
 
@@ -78,7 +79,7 @@ export default function CommentInput({
         keepPhoto: !!photoUrl,
         mediaDraft: mediaDraft ? { blob: mediaDraft.blob, kind: mediaDraft.kind, duration: mediaDraft.duration } : null,
         keepMedia: existingMedia,
-        bibleVerses: verses,
+        bibleVerses: verses.map(v => v.att),
         prayerRef,
       })
       if (!editing) {
@@ -154,10 +155,20 @@ export default function CommentInput({
           </div>
         )
       })()}
-      {verses.map(v => (
-        <div key={v.referenceLabel} style={{ marginTop: 8 }}>
-          <BibleReferenceChip attachment={v} variant="block" showVerse={false}
-            onRemove={() => setVerses(prev => prev.filter(x => x.referenceLabel !== v.referenceLabel))} />
+      {verses.map((v, i) => (
+        <div key={v.att.referenceLabel} style={{ marginTop: 8 }}>
+          <BibleReferenceChip attachment={v.att} variant="block" showVerse={false}
+            onRemove={() => { setVerses(prev => prev.filter((_, j) => j !== i)); setText(prev => removeVerseFromText(prev, v.att)) }} />
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
+            <input type="checkbox" checked={v.quote} style={{ accentColor: 'var(--color-accent)' }}
+              onChange={() => {
+                const quote = !v.quote
+                setVerses(prev => prev.map((x, j) => j === i ? { ...x, quote } : x))
+                setText(prev => setVerseQuoteInText(prev, v.att, quote).slice(0, MAX_LEN))
+              }} />{t('Vers im Kommentar einblenden')}</label>
+          <p style={{ margin: '2px 0 0 26px', fontSize: 11, color: 'var(--color-text-tertiary)', lineHeight: 1.4 }}>
+            {v.quote ? t('Der Vers steht im Text direkt hinter der Stelle.') : t('Der Vers erscheint erst, wenn jemand auf die blaue Stelle tippt.')}
+          </p>
         </div>
       ))}
       {prayerRef && (
@@ -198,7 +209,11 @@ export default function CommentInput({
         setMediaDraft({ blob, kind, duration, url: URL.createObjectURL(blob) }); setShowMedia(false)
       }} />}
       {showVerse && (
-        <VersePickerSheet onClose={() => setShowVerse(false)} onSelect={att => { attachVerse(att); setShowVerse(false) }} />
+        <BodyPortal>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 80 }}>
+            <VersePickerSheet onClose={() => setShowVerse(false)} onSelect={att => { attachVerse(att); setShowVerse(false) }} />
+          </div>
+        </BodyPortal>
       )}
       {showPrayer && (
         <Suspense fallback={null}>
