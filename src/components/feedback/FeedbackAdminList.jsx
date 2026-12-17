@@ -21,7 +21,7 @@ export default function FeedbackAdminList() {
   const load = useCallback(async () => {
     setLoading(true)
     const { data, error } = await supabase.from('app_feedback')
-      .select('id, user_id, category, message, image_paths, app_info, status, created_at, subject, contact_email')
+      .select('id, user_id, category, message, image_paths, app_info, status, created_at, subject, contact_email, email_reply')
       .order('created_at', { ascending: false }).limit(200)
     if (error) { showToast(t('Feedback laden fehlgeschlagen'), 'error'); setLoading(false); return }
     const rows = data || []
@@ -115,7 +115,7 @@ export default function FeedbackAdminList() {
               </div>
             )}
             {item.app_info && <p style={{ fontSize: 10, color: 'var(--color-text-tertiary)', margin: '0 0 8px', wordBreak: 'break-all' }}>{item.app_info}</p>}
-            <FeedbackThread feedbackId={item.id} open={item.status === 'open'} />
+            <FeedbackThread feedbackId={item.id} open={item.status === 'open'} mailTo={item.email_reply && item.contact_email ? { email: item.contact_email, subject: `Re: ${item.subject || 'Oikos Connect'}` } : null} />
             <div style={{ display: 'flex', gap: 8, marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--color-border)' }}>
               <button onClick={() => setStatus(item, item.status === 'open' ? 'done' : 'open')} style={btn}>
                 {item.status === 'open' ? <><CheckCircle2 size={14} /> {t('Erledigt')}</> : <><RotateCcw size={14} /> {t('Wieder öffnen')}</>}
