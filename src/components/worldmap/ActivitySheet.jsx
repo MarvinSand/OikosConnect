@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Shield, X, Calendar, Clock, MapPin, Users, Trash2, Pencil, MessageCircle, ChevronRight, Check, Repeat, Megaphone, Share2 } from 'lucide-react'
@@ -144,8 +144,30 @@ function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, a
   )
 }
 
-export default function ActivitySheet({ activity, currentUserId, onClose, onJoin, onJoinChat, onLeave, onDelete, onEdit, onSetAdmin }) {
+export default function ActivitySheet({ activity, currentUserId, onClose, onJoin, onJoinChat, onLeave, onDelete, onEdit, onSetAdmin, onFocusLocation }) {
   const { t } = useT()
+  const sheetRef = useRef(null)
+  const dragRef = useRef(null)
+  const [dragY, setDragY] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  function onTouchStart(e) {
+    const el = sheetRef.current
+    dragRef.current = { y: e.touches[0].clientY, atTop: !el || el.scrollTop <= 0 }
+  }
+  function onTouchMove(e) {
+    const d = dragRef.current
+    if (!d) return
+    const dy = e.touches[0].clientY - d.y
+    if (d.atTop && dy > 0) { setDragging(true); setDragY(dy) }
+    else if (dragging) setDragY(0)
+  }
+  function onTouchEnd() {
+    const dy = dragY
+    dragRef.current = null
+    setDragging(false)
+    if (dy > 110) onClose()
+    else setDragY(0)
+  }
   const navigate = useNavigate()
   const { showToast } = useToast()
   const [joining, setJoining] = useState(false)
@@ -226,13 +248,18 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
     <>
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }}>
         <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
-        <div style={{
+        <div ref={sheetRef}
+          onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}
+          style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
           background: C.bg,
           borderRadius: '20px 20px 0 0',
           padding: '20px 20px 52px',
           maxHeight: '82%',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          transform: dragY ? `translateY(${dragY}px)` : undefined,
+          transition: dragging ? 'none' : 'transform 0.2s ease-out',
           animation: 'worldSheetUp 0.25s ease-out',
         }}>
           <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 16px' }} />
@@ -335,9 +362,11 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
               </div>
             )}
             {activity.location_name && (
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <MapPin size={15} color={C.textSec} style={{ flexShrink: 0 }} />
-                <p style={{ fontSize: 13, color: C.textSec, margin: 0 }}>
+              <div
+                onClick={onFocusLocation && activity.latitude != null && activity.longitude != null ? () => onFocusLocation(activity) : undefined}
+                style={{ display: 'flex', gap: 10, alignItems: 'center', cursor: onFocusLocation ? 'pointer' : 'default' }}>
+                <MapPin size={15} color={onFocusLocation ? C.accentDark : C.textSec} style={{ flexShrink: 0 }} />
+                <p style={{ fontSize: 13, color: onFocusLocation ? C.accentDark : C.textSec, fontWeight: onFocusLocation ? 600 : 400, margin: 0 }}>
                   {activity.location_name}
                 </p>
               </div>
