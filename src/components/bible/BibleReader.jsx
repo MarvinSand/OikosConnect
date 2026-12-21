@@ -91,7 +91,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     return () => clearTimeout(timer)
   }, [needsDbPosition])
   const waitingForPosition = needsDbPosition && readingProgress === undefined && !positionWaitOver && !userNavigatedRef.current
-  const { html, loading, error, retry: retryChapter } = useChapterText(bibleId, waitingForPosition ? null : book, chapter)
+  const { html, loading, error, rateLimited, retry: retryChapter } = useChapterText(bibleId, waitingForPosition ? null : book, chapter)
   // Der volle ~1479-Übersetzungen-Katalog wird erst geladen, wenn der Picker
   // tatsächlich geöffnet wird - nicht schon beim Öffnen des Bibel-Tabs.
   const { favorites: favoriteVersionIds, toggleFavorite: toggleFavoriteVersion } = useFavoriteBibleVersions()
@@ -470,7 +470,9 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
         {loading && <p style={{ color: 'var(--color-text-tertiary)' }}>{t('Lädt…')}</p>}
         {error && (
           <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)' }}>
-            {t('Der Bibeltext konnte gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.')}
+            {rateLimited
+              ? t('Der Bibel-Dienst ist gerade ausgelastet. Der Text wird automatisch erneut geladen.')
+              : t('Der Bibeltext konnte gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.')}
             <button
               onClick={retryChapter}
               className="block mt-3 px-4 py-2 rounded-full text-sm font-semibold"
