@@ -20,6 +20,8 @@ export default {
   'Zurück': 'Back',
   'Weitere Farben': 'More colors',
   'Querverweise': 'Cross-references',
+  'Vergleichen': 'Compare',
+  'Übersetzung hinzufügen': 'Add translation',
   'Öffentliche Notizen': 'Public notes',
   'Notiz': 'Note',
   'Lesezeichen': 'Bookmark',

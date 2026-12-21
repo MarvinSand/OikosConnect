@@ -507,6 +507,8 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           verseStart={verseStart}
           verseEnd={verseEnd}
           bibleId={bibleId}
+          favoriteVersionIds={favoriteVersionIds}
+          onToggleFavoriteVersion={toggleFavoriteVersion}
           onJumpTo={(r) => goToChapter(r.book, r.chapter, r.verseStart)}
           referenceLabel={referenceLabel()}
           existingHighlight={verseStart != null ? highlightFor(verseStart) : null}

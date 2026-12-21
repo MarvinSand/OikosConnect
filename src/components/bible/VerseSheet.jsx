@@ -1,13 +1,14 @@
 import { lazy, Suspense, useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Bookmark, StickyNote, X, Share2, ChevronDown, ChevronUp, MoreHorizontal, Link2, Globe, GitBranch, ChevronRight } from 'lucide-react'
+import { Bookmark, StickyNote, X, Share2, ChevronDown, ChevronUp, MoreHorizontal, Link2, Globe, GitBranch, ChevronRight, Languages, Plus } from 'lucide-react'
 import { useT } from '../../i18n'
-import { loadVerseSnippet } from '../../hooks/useBible'
+import { loadVerseSnippet, useVersionMeta } from '../../hooks/useBible'
 import { crossRefsFor } from '../../lib/crossRefs'
 import { HIGHLIGHT_COLORS, PRIMARY_COLORS, MORE_COLORS, highlightTextColor, colorsEqual, isCustomHex, normalizeColorKey } from '../../lib/bibleColors'
 import BibleReferenceChip from './BibleReferenceChip'
 import BibleNoteCard from './BibleNoteCard'
+import VersionPicker from './VersionPicker'
 import VisibilityPicker, { VISIBILITY_OPTIONS } from '../common/VisibilityPicker'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -37,6 +38,61 @@ function CrossRefItem({ item, bibleId, onJump, load }) {
       </div>
       <ChevronRight size={16} style={{ color: 'var(--color-text-tertiary)', marginTop: 2, flexShrink: 0 }} />
     </button>
+  )
+}
+
+const CMP_KEY = 'oikos_compare_versions'
+function loadCompareIds() { try { return JSON.parse(localStorage.getItem(CMP_KEY)) || [] } catch { return [] } }
+
+// Dieselben Verse in weiteren Übersetzungen (Auswahl wird gemerkt).
+function ComparePanel({ book, chapter, verseStart, verseEnd, bibleId, favorites, onToggleFavorite }) {
+  const { t } = useT()
+  const [ids, setIds] = useState(loadCompareIds)
+  const [picking, setPicking] = useState(false)
+  const metaOf = useVersionMeta(ids)
+  const ref = `${book}.${chapter}.${verseStart}${verseEnd && verseEnd !== verseStart ? `-${book}.${chapter}.${verseEnd}` : ''}`
+  const save = (next) => { setIds(next); try { localStorage.setItem(CMP_KEY, JSON.stringify(next)) } catch { /* ignore */ } }
+  const shown = ids.filter(id => String(id) !== String(bibleId))
+  return (
+    <div className="flex flex-col gap-2">
+      {shown.map(id => <CompareItem key={id} id={id} ref_={ref} meta={metaOf(id)} onRemove={() => save(ids.filter(x => x !== id))} />)}
+      <button onClick={() => setPicking(true)} className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold" style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent-dark, var(--color-accent))' }}>
+        <Plus size={16} />{t('Übersetzung hinzufügen')}
+      </button>
+      {picking && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 90 }} data-no-swipe-back>
+          <VersionPicker
+            currentId={bibleId}
+            favorites={favorites}
+            onToggleFavorite={onToggleFavorite}
+            onSelect={(vid) => { const v = String(vid); if (!ids.map(String).includes(v)) save([...ids, v]); setPicking(false) }}
+            onClose={() => setPicking(false)}
+          />
+        </div>,
+        document.body,
+      )}
+    </div>
+  )
+}
+
+function CompareItem({ id, ref_, meta, onRemove }) {
+  const [text, setText] = useState(null)
+  useEffect(() => {
+    let off = false
+    setText(null)
+    loadVerseSnippet(id, ref_).then(s => { if (!off) setText(s.text || '') })
+    return () => { off = true }
+  }, [id, ref_])
+  return (
+    <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
+      <div className="flex items-center justify-between mb-0.5">
+        <p className="text-xs font-semibold" style={{ color: 'var(--color-accent-dark, var(--color-accent))' }}>{meta?.abbreviation || meta?.localized_abbreviation || meta?.title || id}</p>
+        <button onClick={onRemove} aria-label="Entfernen" style={{ color: 'var(--color-text-tertiary)' }}><X size={14} /></button>
+      </div>
+      <p className="text-sm" style={{ color: 'var(--color-text)', fontFamily: 'Lora, serif', lineHeight: 1.5, minHeight: 20 }}>
+        {text == null ? <span style={{ color: 'var(--color-text-tertiary)' }}>…</span> : (text || '–')}
+      </p>
+    </div>
   )
 }
 
@@ -116,7 +172,7 @@ export default function VerseSheet({
   noteVisibility, setNoteVisibility, noteCommunityId, setNoteCommunityId, noteSiblingIds, setNoteSiblingIds, myCommunities,
   linkedFeedPosts, linkedPrayers, linkedCreeds, referencesLoading,
   savedColors, recentColors, isColorSaved, onToggleSaveColor,
-  onClose, onHighlight, onRemoveHighlight, onBookmark, onSaveNote, onRemoveNote, onShareToFeed, onJumpTo,
+  onClose, onHighlight, onRemoveHighlight, onBookmark, onSaveNote, onRemoveNote, onShareToFeed, onJumpTo, favoriteVersionIds, onToggleFavoriteVersion,
 }) {
   const navigate = useNavigate()
   const { t } = useT()
@@ -325,6 +381,7 @@ export default function VerseSheet({
 
         {/* Aktionen */}
         <div className="flex items-center gap-1.5 flex-wrap" data-nodrag>
+          <ActionChip icon={Languages} label={t('Vergleichen')} active={expanded && section === 'compare'} onClick={() => pick('compare')} />
           <ActionChip icon={GitBranch} label={t('Querverweise')} count={refCount} active={expanded && section === 'refs'} onClick={() => pick('refs')} />
           <ActionChip icon={Globe} label={t('Öffentliche Notizen')} count={publicNotes.length} active={expanded && section === 'public'} onClick={() => pick('public')} />
           <ActionChip icon={StickyNote} label={t('Notiz')} count={ownNotes.length} active={expanded && section === 'note'} onClick={() => pick('note')} />
@@ -333,6 +390,11 @@ export default function VerseSheet({
 
       {/* Inhalt (nach dem Hochziehen) */}
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4" style={{ borderTop: '1px solid var(--color-border)', paddingTop: 12, overscrollBehavior: 'contain' }}>
+        {section === 'compare' && verseStart != null && (
+          <ComparePanel book={book} chapter={chapter} verseStart={verseStart} verseEnd={verseEnd} bibleId={bibleId}
+            favorites={favoriteVersionIds} onToggleFavorite={onToggleFavoriteVersion} />
+        )}
+
         {section === 'refs' && (
           <CrossRefsPanel
             book={book} chapter={chapter} verseStart={verseStart} verseEnd={verseEnd} bibleId={bibleId}
