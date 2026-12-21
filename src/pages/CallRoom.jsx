@@ -86,27 +86,49 @@ export default function CallRoom() {
   const mic = connected && room.localParticipant.isMicrophoneEnabled
   const cam = connected && room.localParticipant.isCameraEnabled
 
+  // Sprecheransicht (wie bei Zoom): standardmäßig aus = alle Kacheln gleich groß, feste Reihenfolge.
+  // Eingeschaltet wird erst groß, wer ≥ 3 s am Stück spricht (Husten o. Ä. zählt nicht);
+  // danach kurze Nachlaufzeit gegen Flackern.
+  const SPEAK_MS = 3000
+  const HOLD_MS = 1500
+  const [speakerView, setSpeakerView] = useState(() => { try { return localStorage.getItem('oikos-speaker-view') === '1' } catch { return false } })
+  const toggleSpeakerView = () => setSpeakerView(v => { const n = !v; try { localStorage.setItem('oikos-speaker-view', n ? '1' : '0') } catch { /* ignorieren */ } return n })
   const speakerRef = useRef(null)
   const speakAtRef = useRef(0)
+  const speakStartRef = useRef(new Map()) // identity -> Beginn des aktuellen Dauerredens
   const [, setTick] = useState(0)
+  const now = Date.now()
+  for (const p of participants) {
+    if (p.isSpeaking) { if (!speakStartRef.current.has(p.identity)) speakStartRef.current.set(p.identity, now) }
+    else speakStartRef.current.delete(p.identity)
+  }
   const ordered0 = useMemo(() => {
+    if (!speakerView) return [...participants]
     const score = p => (p.isSpeaking ? 4 : 0) + (p.isCameraEnabled ? 2 : 0) + (p.isLocal ? 1 : 0)
     return [...participants].sort((a, b) => score(b) - score(a) || (b.lastSpokeAt || 0) - (a.lastSpokeAt || 0))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [participants.map(p => `${p.identity}:${p.isSpeaking}:${p.isCameraEnabled}`).join('|')])
-  // Sprecheransicht wie bei Zoom: nur wer gerade spricht, wird groß gezeigt (kurze Nachlaufzeit gegen Flackern);
-  // spricht niemand, sind alle Kacheln gleich groß.
-  const talking = participants.find(p => p.isSpeaking && !p.isLocal) || participants.find(p => p.isSpeaking)
-  if (talking) { speakerRef.current = talking.identity; speakAtRef.current = Date.now() }
-  const holding = !talking && speakerRef.current && Date.now() - speakAtRef.current < 1500
-  const main = participants.length > 1 && (talking || holding)
+  }, [speakerView, participants.map(p => `${p.identity}:${p.isSpeaking}:${p.isCameraEnabled}`).join('|')])
+  const longTalker = speakerView
+    ? participants.filter(p => p.isSpeaking && now - (speakStartRef.current.get(p.identity) || now) >= SPEAK_MS)
+      .sort((a, b) => (speakStartRef.current.get(a.identity) - speakStartRef.current.get(b.identity)))[0]
+    : null
+  const talking = longTalker && (participants.find(p => p.identity === speakerRef.current && p.isSpeaking && now - speakStartRef.current.get(p.identity) >= SPEAK_MS) || longTalker)
+  if (talking) { speakerRef.current = talking.identity; speakAtRef.current = now }
+  const holding = speakerView && !talking && speakerRef.current && now - speakAtRef.current < HOLD_MS
+  const main = speakerView && participants.length > 1 && (talking || holding)
     ? (participants.find(p => p.identity === speakerRef.current) || talking || null)
     : null
   useEffect(() => {
-    if (talking || !speakerRef.current) return
-    const rest = 1550 - (Date.now() - speakAtRef.current)
-    if (rest <= 0) return
-    const id = setTimeout(() => setTick(x => x + 1), rest)
+    if (!speakerView) return
+    // Neu rendern, sobald jemand die 3 s erreicht bzw. die Nachlaufzeit endet.
+    let rest = Infinity
+    for (const p of participants) {
+      const st = speakStartRef.current.get(p.identity)
+      if (p.isSpeaking && st && Date.now() - st < SPEAK_MS) rest = Math.min(rest, SPEAK_MS - (Date.now() - st))
+    }
+    if (!talking && speakerRef.current) rest = Math.min(rest, HOLD_MS - (Date.now() - speakAtRef.current))
+    if (!Number.isFinite(rest) || rest < 0) return
+    const id = setTimeout(() => setTick(x => x + 1), rest + 50)
     return () => clearTimeout(id)
   })
   const ordered = main ? [main, ...ordered0.filter(p => p.identity !== main.identity)] : ordered0
@@ -162,6 +184,11 @@ export default function CallRoom() {
             {s.passageOpen ? <Eye size={18} /> : <EyeOff size={18} />}
           </button>
         )}
+        <button onClick={toggleSpeakerView} aria-pressed={speakerView}
+          aria-label={t('Sprecheransicht')} title={speakerView ? t('Sprecheransicht aus') : t('Sprecheransicht: Sprecher groß zeigen')}
+          style={{ background: speakerView ? '#3A5F8A' : 'none', border: 'none', borderRadius: 999, padding: '5px 8px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 4, alignItems: 'center', fontSize: 12 }}>
+          <Maximize2 size={16} /> {t('Sprecher')}
+        </button>
         <button onClick={() => setShowList(v => !v)} style={{ background: 'none', border: 'none', color: '#fff', display: 'flex', gap: 4, alignItems: 'center', cursor: 'pointer' }}>
           <Users size={18} /> {allParticipants.length}
         </button>
