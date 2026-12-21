@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Bookmark, StickyNote, X, Share2, ChevronDown, ChevronUp, MoreHorizontal, Link2, Globe, GitBranch, ChevronRight } from 'lucide-react'
 import { useT } from '../../i18n'
@@ -8,6 +9,8 @@ import { HIGHLIGHT_COLORS, PRIMARY_COLORS, MORE_COLORS, highlightTextColor, colo
 import BibleReferenceChip from './BibleReferenceChip'
 import BibleNoteCard from './BibleNoteCard'
 import VisibilityPicker, { VISIBILITY_OPTIONS } from '../common/VisibilityPicker'
+
+const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
 
 const EASE = 'cubic-bezier(0.22, 0.9, 0.24, 1)'
 
@@ -207,7 +210,8 @@ export default function VerseSheet({
     setExpanded(true)
   }
 
-  const jump = (item) => onJumpTo?.(item)
+  const [previewRef, setPreviewRef] = useState(null)
+  const jump = (item) => setPreviewRef(item)
 
   return (
     <div
@@ -446,6 +450,20 @@ export default function VerseSheet({
           </button>
         </>)}
       </div>
+      {previewRef && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 90 }} data-no-swipe-back>
+          <Suspense fallback={null}>
+            <BiblePassageSheet
+              label={previewRef.label}
+              parsed={{ book: previewRef.book, chapter: previewRef.chapter, verseStart: previewRef.verseStart, verseEnd: previewRef.verseEnd }}
+              bibleId={bibleId}
+              onClose={() => setPreviewRef(null)}
+              onContext={() => onJumpTo?.(previewRef)}
+            />
+          </Suspense>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

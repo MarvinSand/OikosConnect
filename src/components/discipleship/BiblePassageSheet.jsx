@@ -7,13 +7,14 @@ import { useT } from '../../i18n'
 // (Bekenntnis, Bibliothek). Nutzt denselben Cache-Hook wie die
 // Stationsdetailseite - book/chapter/verse sind hier nur nicht aus einer
 // festen Spalte, sondern aus lib/bibleBooks.js#parseGermanReference geparst.
-export default function BiblePassageSheet({ label, parsed, onClose, bibleId }) {
+export default function BiblePassageSheet({ label, parsed, onClose, bibleId, onContext }) {
   const { t } = useT()
   const navigate = useNavigate()
   const { html, loading, error, retry } = useStationPassage(parsed?.book, parsed?.chapter, parsed?.verseStart, parsed?.verseEnd, bibleId || undefined)
 
   function openContext() {
     onClose?.()
+    if (onContext) { onContext(parsed); return }
     navigate(`/bible?book=${parsed.book}&chapter=${parsed.chapter}&verse=${parsed.verseStart}`)
   }
 
