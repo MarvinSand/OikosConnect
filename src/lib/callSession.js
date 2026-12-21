@@ -283,6 +283,32 @@ export async function toggleMic() {
   await ar.localParticipant.setMicrophoneEnabled(!ar.localParticipant.isMicrophoneEnabled).catch(() => {})
   emit()
 }
+// Geräteauswahl (Mikrofon, Lautsprecher/Kopfhörer, Kamera)
+const chosenDevices = {}
+export function getChosenDevice(kind) { return chosenDevices[kind] || '' }
+export async function listDevices(kind) {
+  try {
+    // Ohne Berechtigung sind die Namen leer; ein kurzer Zugriff schaltet sie frei
+    let list = await navigator.mediaDevices.enumerateDevices()
+    list = list.filter(d => d.kind === kind)
+    if (list.length && !list[0].label && kind !== 'audiooutput') {
+      const st = await navigator.mediaDevices.getUserMedia(kind === 'videoinput' ? { video: true } : { audio: true }).catch(() => null)
+      st?.getTracks().forEach(t => t.stop())
+      list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === kind)
+    }
+    return list.map((d, i) => ({ id: d.deviceId, label: d.label || `${kind === 'audioinput' ? 'Mikrofon' : kind === 'audiooutput' ? 'Lautsprecher' : 'Kamera'} ${i + 1}` }))
+  } catch { return [] }
+}
+export async function setDevice(kind, deviceId) {
+  chosenDevices[kind] = deviceId
+  let ok = true
+  for (const r of [room, subRoom]) {
+    if (!r) continue
+    await r.switchActiveDevice(kind, deviceId).catch(() => { ok = false })
+  }
+  emit()
+  return ok
+}
 let micBeforeDeafen = false
 export async function toggleDeafen() {
   const deaf = !state.deafened

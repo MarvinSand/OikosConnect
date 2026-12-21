@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, Headphones, EarOff, Cast } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, ChevronUp, Check, Headphones, EarOff, Cast } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
 import {
-  useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, toggleDeafen, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
+  useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, toggleDeafen, listDevices, setDevice, getChosenDevice, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
   getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants, kickParticipant, requestUnmute, acceptUnmute, dismissUnmuteAsk,
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
@@ -184,6 +184,34 @@ export default function CallRoom() {
   const isHost = connected && isRoomHost(s.meta, user?.id)
   const passage = s.passage
   const passageShown = !!(connected && s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq !== passage.seq)
+  const [devMenu, setDevMenu] = useState(null) // { kind, items }
+  async function openDevMenu(kind) {
+    if (devMenu?.kind === kind) { setDevMenu(null); return }
+    setDevMenu({ kind, items: null })
+    setDevMenu({ kind, items: await listDevices(kind) })
+  }
+  const split = (kind, main) => (
+    <div style={{ position: 'relative', flexShrink: 0 }}>
+      {main}
+      <button aria-label={t('Gerät wählen')} title={t('Gerät wählen')} onClick={() => openDevMenu(kind)} disabled={!connected}
+        style={{ position: 'absolute', right: -4, top: -4, width: 24, height: 24, borderRadius: 12, border: '2px solid #0E151D', cursor: 'pointer', background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+        <ChevronUp size={14} />
+      </button>
+      {devMenu?.kind === kind && (
+        <div style={{ position: 'absolute', bottom: 62, left: '50%', transform: 'translateX(-50%)', width: 280, maxWidth: '86vw', maxHeight: 260, overflowY: 'auto', background: '#1c2733', borderRadius: 12, padding: 6, boxShadow: '0 6px 24px rgba(0,0,0,.5)', zIndex: 20, textAlign: 'left' }}>
+          {!devMenu.items ? <div style={{ padding: 10, fontSize: 13, opacity: .7 }}>…</div>
+            : devMenu.items.length === 0 ? <div style={{ padding: 10, fontSize: 13, opacity: .7 }}>{t('Keine Geräte gefunden')}</div>
+            : devMenu.items.map(d => (
+              <button key={d.id} onClick={async () => { await setDevice(kind, d.id); setDevMenu(null) }}
+                style={{ width: '100%', border: 'none', background: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, fontSize: 13, textAlign: 'left' }}>
+                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.label}</span>
+                {(getChosenDevice(kind) || devMenu.items[0]?.id) === d.id && <Check size={14} />}
+              </button>
+            ))}
+        </div>
+      )}
+    </div>
+  )
   const btn = (on, danger) => ({
     width: 52, height: 52, borderRadius: 26, border: 'none', cursor: 'pointer', color: '#fff', flexShrink: 0,
     background: danger ? '#D64545' : on ? '#3A4A5C' : '#6B7785', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -261,11 +289,10 @@ export default function CallRoom() {
                 const tile = (p, box) => <Tile key={p.identity} p={p} box={box} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
                 if (passageShown) {
                   // Bibelstelle offen: so viele vollständige Reihen wie Platz ist (nie eine halb abgeschnittene), mit Pfeilen/Wischen blättern
-                  const MINH = portrait ? 200 : 140
+                  const T = portrait ? 300 : 230 // Zielhöhe einer Kachel: wenig Platz = wenige, mehr Platz = mehr Reihen (ähnliche Größe)
                   const arrowsW = 88
                   const dims = r => { const th = Math.min((H - gap * (r - 1)) / r, W / A); return { th, tw: th * A } }
-                  let r = 1
-                  while (r < 4 && (H - gap * r) / (r + 1) >= MINH) r++
+                  let r = Math.max(1, Math.min(4, Math.round((H + gap) / (T + gap))))
                   const colsFor = (rows, w) => Math.max(1, Math.floor((w + gap) / (dims(rows).tw + gap)))
                   r = Math.max(1, Math.min(r, Math.ceil(n / colsFor(r, W))))
                   let cols = colsFor(r, W)
@@ -455,9 +482,9 @@ export default function CallRoom() {
       {isLeader && <StudyLeaderControls />}
 
       <div style={{ padding: '12px 16px calc(16px + env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 12 }}>
-        <button aria-label="Mikrofon" onClick={toggleMic} disabled={!connected} style={btn(mic)}>{mic ? <Mic size={22} /> : <MicOff size={22} />}</button>
-        <button aria-label={t('Kopfhörer stumm')} title={s.deafened ? t('Ton wieder einschalten') : t('Alles stummschalten (Kopfhörer)')} onClick={toggleDeafen} disabled={!connected} style={btn(!s.deafened, s.deafened)}>{s.deafened ? <EarOff size={22} /> : <Headphones size={22} />}</button>
-        <button aria-label="Kamera" onClick={toggleCam} disabled={!connected} style={btn(cam)}>{cam ? <Video size={22} /> : <VideoOff size={22} />}</button>
+        {split('audioinput', <button aria-label="Mikrofon" onClick={toggleMic} disabled={!connected} style={btn(mic)}>{mic ? <Mic size={22} /> : <MicOff size={22} />}</button>)}
+        {split('audiooutput', <button aria-label={t('Kopfhörer stumm')} title={s.deafened ? t('Ton wieder einschalten') : t('Alles stummschalten (Kopfhörer)')} onClick={toggleDeafen} disabled={!connected} style={btn(!s.deafened, s.deafened)}>{s.deafened ? <EarOff size={22} /> : <Headphones size={22} />}</button>)}
+        {split('videoinput', <button aria-label="Kamera" onClick={toggleCam} disabled={!connected} style={btn(cam)}>{cam ? <Video size={22} /> : <VideoOff size={22} />}</button>)}
         {cam && <button aria-label="Kamera wechseln" onClick={flipCam} style={btn(true)}><SwitchCamera size={22} /></button>}
         {connected && isRoomHost(s.meta, user?.id) && <button aria-label={t('Gruppenräume')} onClick={() => setShowBreak(v => !v)} style={btn(showBreak)}><LayoutGrid size={22} /></button>}
         <button aria-label="Chat" onClick={() => setShowChat(v => !v)} disabled={!connected} style={btn(showChat)}><MessageCircle size={22} /></button>
