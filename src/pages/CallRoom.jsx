@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
 import {
   useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
+  getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants,
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
 import CallChatPanel from '../components/community/CallChatPanel'
@@ -138,6 +139,7 @@ export default function CallRoom() {
   async function hangUp() { await leaveCall(); navigate(-1) }
 
   const isLeader = connected && isStudyLeader(s.meta, user?.id)
+  const isHost = connected && isRoomHost(s.meta, user?.id)
   const passage = s.passage
   const btn = (on, danger) => ({
     width: 52, height: 52, borderRadius: 26, border: 'none', cursor: 'pointer', color: '#fff', flexShrink: 0,
@@ -196,21 +198,46 @@ export default function CallRoom() {
             </div>
           )}
           {showList && (
-            <div style={{ position: 'absolute', top: 4, right: 12, background: '#1c2733', borderRadius: 12, padding: 12, minWidth: 180, maxHeight: '50%', overflowY: 'auto', boxShadow: '0 6px 24px rgba(0,0,0,.5)' }}>
+            <div style={{ position: 'absolute', top: 4, right: 12, background: '#1c2733', borderRadius: 12, padding: 12, minWidth: 260, maxHeight: '60%', overflowY: 'auto', boxShadow: '0 6px 24px rgba(0,0,0,.5)' }}>
+              {isHost && allParticipants.length > 1 && (
+                <button onClick={() => muteAllParticipants()} style={{ width: '100%', border: 'none', borderRadius: 10, padding: '8px 10px', marginBottom: 6, cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#26323f', color: '#fff' }}><MicOff size={14} /> {t('Alle stummschalten')}</button>
+              )}
               {allParticipants.map(p => {
                 const pLeader = isStudyLeader(s.meta, p.identity)
                 const primary = p.identity === s.meta?.leaderId
+                const pref = getAudioPref(p.identity)
+                const vol = pref.muted ? 0 : Math.round(pref.volume * 100)
                 return (
-                  <div key={p.identity} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontSize: 14 }}>
-                    {p.isMicrophoneEnabled ? <Mic size={14} /> : <MicOff size={14} opacity={.6} />}
-                    <span style={{ flex: 1 }}>{p.name || p.identity}{p.isLocal ? ' (Du)' : ''}{pLeader ? ` · ${t('Leitung')}` : ''}</span>
-                    {isLeader && !primary && (
-                      <button
-                        onClick={() => setStudyLeaders(pLeader ? (s.meta.leaderIds || []).filter(id => id !== p.identity) : [...(s.meta.leaderIds || []), p.identity])}
-                        aria-label={pLeader ? t('Leitung entziehen') : t('Zur Leitung machen')}
-                        title={pLeader ? t('Leitung entziehen') : t('Zur Leitung machen')}
-                        style={{ border: 'none', borderRadius: 999, padding: '4px 8px', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, background: pLeader ? '#3A5F8A' : '#26323f', color: '#fff' }}
-                      ><Crown size={12} /> {pLeader ? t('Entziehen') : t('Leitung')}</button>
+                  <div key={p.identity} style={{ padding: '6px 0', fontSize: 14 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {p.isMicrophoneEnabled ? <Mic size={14} /> : <MicOff size={14} opacity={.6} />}
+                      <span style={{ flex: 1 }}>{p.name || p.identity}{p.isLocal ? ' (Du)' : ''}{pLeader ? ` · ${t('Leitung')}` : ''}</span>
+                      {isHost && !p.isLocal && p.isMicrophoneEnabled && (
+                        <button onClick={() => muteParticipant(p.identity)} aria-label={t('Stummschalten')} title={t('Stummschalten')}
+                          style={{ border: 'none', borderRadius: 999, padding: '4px 8px', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, background: '#26323f', color: '#fff' }}
+                        ><MicOff size={12} /> {t('Stumm')}</button>
+                      )}
+                      {isLeader && !primary && (
+                        <button
+                          onClick={() => setStudyLeaders(pLeader ? (s.meta.leaderIds || []).filter(id => id !== p.identity) : [...(s.meta.leaderIds || []), p.identity])}
+                          aria-label={pLeader ? t('Leitung entziehen') : t('Zur Leitung machen')}
+                          title={pLeader ? t('Leitung entziehen') : t('Zur Leitung machen')}
+                          style={{ border: 'none', borderRadius: 999, padding: '4px 8px', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, background: pLeader ? '#3A5F8A' : '#26323f', color: '#fff' }}
+                        ><Crown size={12} /> {pLeader ? t('Entziehen') : t('Leitung')}</button>
+                      )}
+                    </div>
+                    {!p.isLocal && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, paddingLeft: 22 }}>
+                        <button onClick={() => setParticipantAudio(p.identity, { muted: !pref.muted })}
+                          aria-label={pref.muted ? t('Für mich einschalten') : t('Für mich stummschalten')}
+                          title={pref.muted ? t('Für mich einschalten') : t('Für mich stummschalten')}
+                          style={{ border: 'none', background: 'none', color: pref.muted ? '#e07a7a' : '#fff', cursor: 'pointer', padding: 0, display: 'flex' }}
+                        >{pref.muted || vol === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+                        <input type="range" min={0} max={200} step={5} value={vol} aria-label={t('Lautstärke')}
+                          onChange={e => setParticipantAudio(p.identity, { volume: +e.target.value / 100, muted: false })}
+                          style={{ flex: 1, minWidth: 80 }} />
+                        <span style={{ fontSize: 11, opacity: .7, width: 32, textAlign: 'right' }}>{vol}%</span>
+                      </div>
                     )}
                   </div>
                 )

@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   const userId = await getUserId(req)
   if (!userId) return json({ error: 'unauthorized' }, 401)
 
-  const { roomId, breakout, rooms } = await req.json().catch(() => ({}))
+  const { roomId, breakout, rooms, mute } = await req.json().catch(() => ({}))
 
   // Anwesenheit: wer ist gerade in den Räumen (Vorschau vor dem Beitritt)
   if (Array.isArray(rooms)) {
@@ -72,7 +72,8 @@ Deno.serve(async (req) => {
   if (breakout != null && !/^b[1-9]$/.test(String(breakout))) return json({ error: 'bad_breakout' }, 400)
 
   const db = serviceClient()
-  const { data: room } = await db.from('call_rooms').select('id, community_id, name, kind, visibility').eq('id', roomId).maybeSingle()
+  const { data: room } = await db.from('call_rooms')
+    .select('id, community_id, name, kind, visibility, is_study, leader_id, leader_ids, created_by').eq('id', roomId).maybeSingle()
   if (!room) return json({ error: 'room_not_found' }, 404)
 
   if (room.visibility !== 'public') {
@@ -80,6 +81,36 @@ Deno.serve(async (req) => {
     const { data: member } = await db.from('community_members').select('user_id')
       .eq('community_id', room.community_id).eq('user_id', userId).maybeSingle()
     if (!member) return json({ error: 'not_member' }, 403)
+  }
+
+  // Leitung/Host schaltet andere serverseitig stumm (Mikrofon-Track wird bei LiveKit gemutet).
+  if (mute && typeof mute === 'object') {
+    const isHost = room.created_by === userId || room.leader_id === userId
+      || (room.is_study && Array.isArray(room.leader_ids) && room.leader_ids.includes(userId))
+    if (!isHost) return json({ error: 'forbidden' }, 403)
+    const target = typeof mute.identity === 'string' ? mute.identity : null
+    if (!target && mute.all !== true) return json({ error: 'bad_target' }, 400)
+    const lkRoom = breakout ? `${room.id}~${breakout}` : room.id
+    const host = url.replace(/^wss?:/, 'https:').replace(/\/$/, '')
+    const nowS = Math.floor(Date.now() / 1000)
+    const adm = await signJwt({ iss: apiKey, sub: 'oikos-mute', nbf: nowS - 10, exp: nowS + 60,
+      video: { roomAdmin: true, room: lkRoom } }, apiSecret)
+    const call = (m: string, body: unknown) => fetch(`${host}/twirp/livekit.RoomService/${m}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${adm}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const lr = await call('ListParticipants', { room: lkRoom })
+    if (!lr.ok) return json({ error: 'livekit_failed' }, 502)
+    const parts = ((await lr.json()).participants || []) as { identity: string; tracks?: { sid: string; source?: string | number; muted?: boolean }[] }[]
+    let muted = 0
+    for (const p of parts) {
+      if (p.identity === userId || (!mute.all && p.identity !== target)) continue
+      for (const t of p.tracks || []) {
+        if ((t.source === 'MICROPHONE' || t.source === 2) && !t.muted) {
+          const r = await call('MutePublishedTrack', { room: lkRoom, identity: p.identity, track_sid: t.sid, muted: true })
+          if (r.ok) muted++
+        }
+      }
+    }
+    return json({ ok: true, muted })
   }
 
   const { data: profile } = await db.from('profiles').select('full_name, username, avatar_url').eq('id', userId).maybeSingle()
