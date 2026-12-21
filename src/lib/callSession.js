@@ -16,6 +16,7 @@ const initial = {
   myGroup: null, // Gruppen-ID, in der ich gerade bin (null = Hauptraum)
   passageOpen: true, // Leitung: Bibelstelle für alle ein-/ausblenden
   verseSync: false, // Leitung: ausgewählte Verse für alle mitsenden
+  deafened: false, // Kopfhörer stumm: nichts mehr hören (und Mikro aus)
   unmuteAsk: false, // Leitung bittet, das Mikro einzuschalten
   syncedView: null, // { book, chapter, verses[], off?, seq } von der Leitung
   error: '',
@@ -76,7 +77,7 @@ export const getAudioPref = identity => audioPrefs.get(identity) || { volume: 1,
 
 function applyAudioPref(p) {
   const { volume, muted } = getAudioPref(p.identity)
-  for (const pub of p.audioTrackPublications.values()) pub.track?.setVolume?.(muted ? 0 : volume)
+  for (const pub of p.audioTrackPublications.values()) pub.track?.setVolume?.(state.deafened || muted ? 0 : volume)
 }
 
 // Wirkt nur auf diesem Gerät – der/die andere merkt nichts.
@@ -280,6 +281,18 @@ export async function toggleMic() {
   const ar = subRoom || room
   if (!ar) return
   await ar.localParticipant.setMicrophoneEnabled(!ar.localParticipant.isMicrophoneEnabled).catch(() => {})
+  emit()
+}
+let micBeforeDeafen = false
+export async function toggleDeafen() {
+  const deaf = !state.deafened
+  const ar = subRoom || room
+  emit({ deafened: deaf })
+  for (const r of [room, subRoom]) for (const p of r?.remoteParticipants?.values?.() || []) applyAudioPref(p)
+  if (ar) {
+    if (deaf) { micBeforeDeafen = ar.localParticipant.isMicrophoneEnabled; await ar.localParticipant.setMicrophoneEnabled(false).catch(() => {}) }
+    else if (micBeforeDeafen) await ar.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+  }
   emit()
 }
 export async function toggleCam() {
