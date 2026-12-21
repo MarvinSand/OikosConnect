@@ -90,6 +90,21 @@ export function useChapterText(bibleId, book, chapter) {
     return () => { cancelled = true }
   }, [key, bibleId, book, chapter, retryToken])
 
+  // Fehler → beim Zurückkehren in die App / wieder online automatisch erneut laden
+  const hasError = !!state.error
+  useEffect(() => {
+    if (!hasError) return
+    const retry = () => { if (document.visibilityState !== 'hidden') setRetryToken(t => t + 1) }
+    window.addEventListener('online', retry)
+    document.addEventListener('visibilitychange', retry)
+    const timer = setTimeout(retry, 10000)
+    return () => {
+      window.removeEventListener('online', retry)
+      document.removeEventListener('visibilitychange', retry)
+      clearTimeout(timer)
+    }
+  }, [hasError, retryToken])
+
   // Beim Kapitelwechsel nie kurz den Text des vorherigen Kapitels zeigen –
   // ein gecachtes Kapitel aber sofort (ohne „Lädt…"-Frame bis zum Effekt)
   let current = state

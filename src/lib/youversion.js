@@ -77,11 +77,42 @@ export async function disconnectYouVersion() {
 // ─── Bibeltext (bible-api Proxy) ───
 
 export async function fetchBiblePath(path, { asUser = false } = {}) {
-  const headers = await authHeaders()
-  delete headers['Content-Type']
   const separator = path.includes('?') ? '&' : '?'
   const qs = asUser ? `${separator}asUser=1` : ''
-  const res = await fetch(`${FUNCTIONS_BASE}/bible-api${path}${qs}`, { headers })
-  if (!res.ok) throw new Error(`bible_api_${res.status}`)
-  return res.json()
+  const url = `${FUNCTIONS_BASE}/bible-api${path}${qs}`
+  // Automatisch wiederholen: nach längerer Offenheit/Hintergrund kann das
+  // Token abgelaufen sein (401 → Session erneuern), die Function kalt starten
+  // (5xx/Timeout) oder das Netz kurz weg sein.
+  const delays = [0, 800, 2000]
+  let lastErr = new Error('bible_api_failed')
+  for (let i = 0; i < delays.length; i++) {
+    if (delays[i]) await new Promise(r => setTimeout(r, delays[i]))
+    try {
+      let { data: { session } } = await supabase.auth.getSession()
+      // Token fehlt oder läuft in <60 s ab → vorab erneuern
+      if (session?.expires_at && session.expires_at * 1000 - Date.now() < 60000) {
+        const { data } = await supabase.auth.refreshSession()
+        if (data?.session) session = data.session
+      }
+      if (!session?.access_token) throw new Error('not_authenticated')
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 15000)
+      let res
+      try {
+        res = await fetch(url, { headers: { Authorization: `Bearer ${session.access_token}` }, signal: ctrl.signal })
+      } finally { clearTimeout(timer) }
+      if (res.status === 401) {
+        await supabase.auth.refreshSession()
+        lastErr = new Error('bible_api_401')
+        continue
+      }
+      if (res.status >= 500 || res.status === 429) { lastErr = new Error(`bible_api_${res.status}`); continue }
+      if (!res.ok) throw new Error(`bible_api_${res.status}`)
+      return await res.json()
+    } catch (e) {
+      lastErr = e
+      if (e.message === 'not_authenticated' || /^bible_api_4/.test(e.message)) break
+    }
+  }
+  throw lastErr
 }
