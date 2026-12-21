@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
@@ -24,7 +24,7 @@ function initials(name = '') {
 }
 
 // Audio spielt callSession.js – hier nur das Video.
-function Tile({ p, showVideo, onClick, onMenu, big, fill, pinned }) {
+function Tile({ p, showVideo, onClick, onMenu, big, fill, box, pinned }) {
   const videoRef = useRef(null)
   const camPub = p.getTrackPublication(Track.Source.Camera)
   const micPub = p.getTrackPublication(Track.Source.Microphone)
@@ -41,11 +41,11 @@ function Tile({ p, showVideo, onClick, onMenu, big, fill, pinned }) {
   return (
     <div onClick={onClick} onContextMenu={onMenu ? e => { e.preventDefault(); onMenu() } : undefined} style={{
       position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big || fill ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
-      ...(big || fill ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
+      ...(box ? { width: box.w, height: box.h, flexShrink: 0 } : big || fill ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {camTrack
-        ? <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: big ? 'contain' : 'cover', transform: p.isLocal ? 'scaleX(-1)' : 'none' }} />
+        ? <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'contain', transform: p.isLocal ? 'scaleX(-1)' : 'none' }} />
         : <div style={{ width: big ? 110 : 64, height: big ? 110 : 64, borderRadius: 60, background: '#3A5F8A', color: '#fff', fontWeight: 700, fontSize: big ? 38 : 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(p.name || p.identity)}</div>}
       {onMenu && (
         <button aria-label="Menü" onClick={e => { e.stopPropagation(); onMenu() }}
@@ -81,8 +81,11 @@ export default function CallRoom() {
     return () => ro.disconnect()
   })
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900)
+  const [portrait, setPortrait] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth)
+  const [page, setPage] = useState(0)
+  const swipeX = useRef(null)
   useEffect(() => {
-    const f = () => setWide(window.innerWidth >= 900)
+    const f = () => { setWide(window.innerWidth >= 900); setPortrait(window.innerHeight > window.innerWidth) }
     window.addEventListener('resize', f)
     return () => window.removeEventListener('resize', f)
   }, [])
@@ -180,6 +183,7 @@ export default function CallRoom() {
   const isLeader = connected && isStudyLeader(s.meta, user?.id)
   const isHost = connected && isRoomHost(s.meta, user?.id)
   const passage = s.passage
+  const passageShown = !!(connected && s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq !== passage.seq)
   const btn = (on, danger) => ({
     width: 52, height: 52, borderRadius: 26, border: 'none', cursor: 'pointer', color: '#fff', flexShrink: 0,
     background: danger ? '#D64545' : on ? '#3A4A5C' : '#6B7785', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -236,23 +240,62 @@ export default function CallRoom() {
               </div>
             </div>
           ) : (
-            <div ref={gridRef} style={{ height: '100%', padding: 12, boxSizing: 'border-box' }}>
+            <div ref={gridRef} style={{ height: '100%', padding: 12, boxSizing: 'border-box', position: 'relative' }}>
               {(() => {
-                // Raster so wählen, dass die Kacheln (4:3) den Platz möglichst groß ausfüllen.
+                // Kacheln behalten ihr Seitenverhältnis (16:9 Desktop, 9:16 Handy hochkant) – nichts wird gezoomt/abgeschnitten.
+                const A = portrait ? 9 / 16 : 16 / 9
                 const n = ordered.length || 1
                 const gap = 10
                 const W = Math.max(gridBox.w - 24, 1), H = Math.max(gridBox.h - 24, 1)
-                let best = 1, bestArea = 0
-                for (let c = 1; c <= n; c++) {
-                  const r = Math.ceil(n / c)
-                  const cw = (W - gap * (c - 1)) / c, ch = (H - gap * (r - 1)) / r
-                  const w = Math.min(cw, ch * 4 / 3)
-                  if (w > bestArea) { bestArea = w; best = c }
+                const fit = (cnt, w, h) => {
+                  let best = { c: 1, tw: 0 }
+                  for (let c = 1; c <= cnt; c++) {
+                    const r = Math.ceil(cnt / c)
+                    const cw = (w - gap * (c - 1)) / c, ch = (h - gap * (r - 1)) / r
+                    const tw = Math.min(cw, ch * A)
+                    if (tw > best.tw) best = { c, tw }
+                  }
+                  return { ...best, th: best.tw / A }
                 }
-                const rows = Math.ceil(n / best)
+                const tile = (p, box) => <Tile key={p.identity} p={p} box={box} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
+                if (passageShown) {
+                  // Bibelstelle offen: nur eine Reihe, mit Pfeilen/Wischen blättern (wie Zoom)
+                  const th = Math.min(H, (W - 0) / A)
+                  const tw = th * A
+                  const arrowsW = 88
+                  let per = Math.max(1, Math.floor((W + gap) / (tw + gap)))
+                  let box = { w: tw, h: th }
+                  let paged = n > per
+                  if (paged) {
+                    per = Math.max(1, Math.floor((W - arrowsW + gap) / (tw + gap)))
+                    paged = n > per
+                  }
+                  const pages = Math.ceil(n / per)
+                  const cur = Math.min(page, pages - 1)
+                  const shown = ordered.slice(cur * per, cur * per + per)
+                  const go = d => setPage(Math.max(0, Math.min(pages - 1, cur + d)))
+                  const arrow = (side, d, off) => (
+                    <button aria-label={side} onClick={() => go(d)} disabled={off}
+                      style={{ position: 'absolute', top: '50%', [side]: 6, transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 18, border: 'none', cursor: off ? 'default' : 'pointer', opacity: off ? .3 : 1, background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                      {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                    </button>
+                  )
+                  return (
+                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap, touchAction: 'pan-y' }}
+                      onTouchStart={e => { swipeX.current = e.touches[0].clientX }}
+                      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - (swipeX.current ?? 0); swipeX.current = null; if (paged && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1) }}>
+                      {paged && arrow('left', -1, cur === 0)}
+                      {shown.map(p => tile(p, box))}
+                      {paged && arrow('right', 1, cur >= pages - 1)}
+                      {paged && <div style={{ position: 'absolute', bottom: 2, left: 0, right: 0, textAlign: 'center', fontSize: 11, opacity: .6 }}>{cur + 1} / {pages}</div>}
+                    </div>
+                  )
+                }
+                // Bibelstelle aus: Discord-Raster, Kacheln untereinander
+                const f = fit(n, W, H)
                 return (
-                  <div style={{ height: '100%', display: 'grid', gap, gridTemplateColumns: `repeat(${best}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
-                    {ordered.map(p => <Tile key={p.identity} p={p} fill showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />)}
+                  <div style={{ height: '100%', display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap }}>
+                    {ordered.map(p => tile(p, { w: Math.floor(f.tw), h: Math.floor(f.th) }))}
                   </div>
                 )
               })()}
