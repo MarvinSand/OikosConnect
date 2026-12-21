@@ -322,6 +322,7 @@ export default function ModerationView() {
               { key: 'reports', label: t('Meldungen'), icon: Flag, badge: openCount },
               { key: 'hidden', label: t('Versteckt'), icon: EyeOff },
               { key: 'feedback', label: t('Nachrichten'), icon: MessageSquarePlus },
+              { key: 'push', label: t('Push'), icon: Bell },
               { key: 'admins', label: t('Admins'), icon: Shield },
               { key: 'chat', label: t('Admin-Chat'), icon: MessageSquare },
             ]}
@@ -473,6 +474,8 @@ export default function ModerationView() {
             </div>
           </div>
         )}
+
+        {tab === 'push' && <PushBroadcastPanel />}
 
         {tab === 'chat' && (
           <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 8px)', minHeight: 360 }}>

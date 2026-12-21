@@ -38,6 +38,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [important, setImportant] = useState(false)
+  const [sendPush, setSendPush] = useState(false)
   const [expiry, setExpiry] = useState('7')
   const [options, setOptions] = useState(null) // Events / Gebete zur Auswahl
   const [selected, setSelected] = useState(preset?.refId || null)
@@ -109,6 +110,24 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
     if (error) {
       console.error('[HighlightComposer]', error)
       showToast(t('Fehler beim Speichern'), 'error')
+      return
+    }
+    if (sendPush) {
+      // Push-Titel/-Text/-Ziel passend zur Art des Eintrags
+      const picked = options?.find(o => o.id === selected)
+      const pTitle = step === 'update' ? title.trim() : (picked?.title || preset?.label || '')
+      const pUrl = step === 'event' ? `/worldmap?activity=${selected}` : step === 'prayer' ? `/prayers?focus=${selected}` : '/'
+      const { error: pushErr } = await supabase.rpc('admin_send_push', {
+        p_title: pTitle.slice(0, 80), p_body: body.trim().slice(0, 300) || null, p_url: pUrl,
+      })
+      if (pushErr) {
+        console.error('[HighlightComposer push]', pushErr)
+        showToast(t('Angezeigt, aber Push konnte nicht gesendet werden'), 'error')
+        onCreated?.()
+        return
+      }
+      showToast(t('In „Aktuelles“ angezeigt und Push gesendet ✓'))
+      onCreated?.()
       return
     }
     showToast(t('In „Aktuelles“ angezeigt ✓'))
@@ -245,6 +264,10 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                 </button>
               ))}
             </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+              <input type="checkbox" checked={sendPush} onChange={e => setSendPush(e.target.checked)} style={{ width: 17, height: 17, accentColor: 'var(--color-accent)' }} />
+              {t('Zusätzlich als Push an alle Nutzer senden')}
+            </label>
             <button
               onClick={save}
               disabled={!canSave || saving}
