@@ -136,6 +136,8 @@ export default {
   'Kopfhörer stumm': 'Deafen',
   'Ton wieder einschalten': 'Turn sound back on',
   'Alles stummschalten (Kopfhörer)': 'Mute all sound (headphones)',
+  'Gerät wählen': 'Choose device',
+  'Keine Geräte gefunden': 'No devices found',
   'Stelle für alle': 'Passage for all',
   'Leitung: Bibelstelle für alle ausblenden': 'Host: hide passage for everyone',
   'Leitung: Bibelstelle für alle einblenden': 'Host: show passage for everyone',
