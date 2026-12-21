@@ -113,6 +113,18 @@ Deno.serve(async (req) => {
     } catch (e) { console.error('cache read failed', e) }
   }
 
+  // Circuit-Breaker: YouVersion antwortet bei 429 mit retry-after (300 s). Jeder
+  // weitere Versuch währenddessen verlängert die Sperre -> gar nicht erst anfragen.
+  try {
+    const { data: blk } = await serviceClient()
+      .from('bible_passage_cache').select('body').eq('cache_key', '__blocked__').maybeSingle()
+    const until = blk ? Number(blk.body) : 0
+    if (until > Date.now()) {
+      const wait = Math.ceil((until - Date.now()) / 1000)
+      return withCors(new Response('Rate limit exceeded (cached block)', { status: 429, headers: { 'Retry-After': String(wait) } }))
+    }
+  } catch (e) { console.error('breaker read failed', e) }
+
   const upstreamRes = await fetch(upstream.toString(), { headers })
   const body = await upstreamRes.text()
 
@@ -123,8 +135,17 @@ Deno.serve(async (req) => {
     } catch (e) { console.error('cache write failed', e) }
   }
 
+  if (upstreamRes.status === 429) {
+    const ra = Number(upstreamRes.headers.get('retry-after')) || 300
+    try {
+      await serviceClient().from('bible_passage_cache')
+        .upsert({ cache_key: '__blocked__', body: String(Date.now() + ra * 1000), fetched_at: new Date().toISOString() })
+    } catch (e) { console.error('breaker write failed', e) }
+  }
+
   if (!upstreamRes.ok) {
-    console.error(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 500)}`)
+    const rl = [...upstreamRes.headers.entries()].filter(([k]) => /retry|limit|remaining|reset/i.test(k)).map(([k, v]) => `${k}=${v}`).join(' ')
+    console.error(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 500)} | ${rl}`)
   } else {
     console.log(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 200)}`)
   }
