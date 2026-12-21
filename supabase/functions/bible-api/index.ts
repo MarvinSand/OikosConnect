@@ -33,6 +33,8 @@ import { getUserId, serviceClient } from '../_shared/authUser.ts'
 
 const APP_KEY = Deno.env.get('YOUVERSION_APP_KEY')!
 const UPSTREAM_BASE = 'https://api.youversion.com'
+// Ablauf des Passagen-Caches (7 Tage). Lizenz: Bedingungen von YouVersion zum Zwischenspeichern prüfen.
+const CACHE_TTL_MS = 7 * 24 * 3600 * 1000
 const TOKEN_URL = 'https://api.youversion.com/auth/token'
 
 async function getFreshUserAccessToken(userId: string): Promise<string | null> {
@@ -97,13 +99,34 @@ Deno.serve(async (req) => {
     headers.Authorization = `Bearer ${accessToken}`
   }
 
+  // Server-Cache nur für reine Text-Passagen (kein asUser): schont das
+  // YouVersion-Kontingent (429). Ablauf: CACHE_TTL_MS.
+  const cacheable = !asUser && req.method === 'GET' && /^\/v1\/bibles\/[^/]+\/passages\/[^/]+$/.test(path)
+  const cacheKey = path + '?' + upstream.search.slice(1)
+  if (cacheable) {
+    try {
+      const { data: hit } = await serviceClient()
+        .from('bible_passage_cache').select('body, fetched_at').eq('cache_key', cacheKey).maybeSingle()
+      if (hit && Date.now() - new Date(hit.fetched_at).getTime() < CACHE_TTL_MS) {
+        return withCors(new Response(hit.body, { status: 200, headers: { 'Content-Type': 'application/json', 'X-Cache': 'HIT' } }))
+      }
+    } catch (e) { console.error('cache read failed', e) }
+  }
+
   const upstreamRes = await fetch(upstream.toString(), { headers })
   const body = await upstreamRes.text()
+
+  if (cacheable && upstreamRes.ok) {
+    try {
+      await serviceClient().from('bible_passage_cache')
+        .upsert({ cache_key: cacheKey, body, fetched_at: new Date().toISOString() })
+    } catch (e) { console.error('cache write failed', e) }
+  }
 
   if (!upstreamRes.ok) {
     console.error(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 500)}`)
   } else {
-    console.log(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 2000)}`)
+    console.log(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 200)}`)
   }
 
   return withCors(new Response(body, {
