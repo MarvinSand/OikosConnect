@@ -76,7 +76,18 @@ export async function disconnectYouVersion() {
 
 // ─── Bibeltext (bible-api Proxy) ───
 
-export async function fetchBiblePath(path, { asUser = false } = {}) {
+const inflight = new Map()
+// Gleiche Anfragen, die gleichzeitig laufen, teilen sich einen Abruf
+// (YouVersion begrenzt den App-Key – doppelte Calls verbrauchen das Kontingent).
+export function fetchBiblePath(path, opts = {}) {
+  const key = `${path}|${opts.asUser ? 1 : 0}`
+  if (inflight.has(key)) return inflight.get(key)
+  const p = fetchBiblePathOnce(path, opts).finally(() => inflight.delete(key))
+  inflight.set(key, p)
+  return p
+}
+
+async function fetchBiblePathOnce(path, { asUser = false } = {}) {
   const separator = path.includes('?') ? '&' : '?'
   const qs = asUser ? `${separator}asUser=1` : ''
   const url = `${FUNCTIONS_BASE}/bible-api${path}${qs}`
@@ -106,7 +117,8 @@ export async function fetchBiblePath(path, { asUser = false } = {}) {
         lastErr = new Error('bible_api_401')
         continue
       }
-      if (res.status >= 500 || res.status === 429) { lastErr = new Error(`bible_api_${res.status}`); continue }
+      if (res.status === 429) throw new Error('bible_api_429')
+      if (res.status >= 500) { lastErr = new Error(`bible_api_${res.status}`); continue }
       if (!res.ok) throw new Error(`bible_api_${res.status}`)
       return await res.json()
     } catch (e) {

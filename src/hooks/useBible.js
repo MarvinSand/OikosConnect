@@ -92,12 +92,14 @@ export function useChapterText(bibleId, book, chapter) {
 
   // Fehler → beim Zurückkehren in die App / wieder online automatisch erneut laden
   const hasError = !!state.error
+  const rateLimited = state.error === 'bible_api_429'
   useEffect(() => {
     if (!hasError) return
-    const retry = () => { if (document.visibilityState !== 'hidden') setRetryToken(t => t + 1) }
+    const retry = () => { if (!rateLimited && document.visibilityState !== 'hidden') setRetryToken(t => t + 1) }
     window.addEventListener('online', retry)
     document.addEventListener('visibilitychange', retry)
-    const timer = setTimeout(retry, 10000)
+    // Kontingent erschöpft (429): seltener erneut versuchen, sonst bleibt es erschöpft
+    const timer = setTimeout(() => setRetryToken(t => t + 1), rateLimited ? 60000 : 10000)
     return () => {
       window.removeEventListener('online', retry)
       document.removeEventListener('visibilitychange', retry)
@@ -114,7 +116,7 @@ export function useChapterText(bibleId, book, chapter) {
       ? { html: cachedNow, loading: false, error: null }
       : { html: null, loading: true, error: null }
   }
-  return { ...current, retry: () => setRetryToken(t => t + 1) }
+  return { ...current, rateLimited: current.error === 'bible_api_429', retry: () => setRetryToken(t => t + 1) }
 }
 
 function passageIdFor(book, chapter, verseStart, verseEnd) {
