@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, Headphones, EarOff, Cast } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
 import {
-  useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
+  useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, toggleDeafen, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
   getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants, kickParticipant, requestUnmute, acceptUnmute, dismissUnmuteAsk,
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
@@ -200,9 +200,10 @@ export default function CallRoom() {
           <button aria-label={t('Aktuelle Stelle')} onClick={() => setHiddenSeq(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex' }}><BookOpen size={18} /></button>
         )}
         {s.meta?.isStudy && isLeader && (
-          <button aria-label={s.passageOpen ? t('Stelle für alle ausblenden') : t('Stelle für alle einblenden')} title={s.passageOpen ? t('Stelle für alle ausblenden') : t('Stelle für alle einblenden')}
-            onClick={() => setPassageOpen(!s.passageOpen)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', gap: 4, alignItems: 'center', fontSize: 12 }}>
-            {s.passageOpen ? <Eye size={18} /> : <EyeOff size={18} />}
+          <button onClick={() => setPassageOpen(!s.passageOpen)}
+            title={s.passageOpen ? t('Leitung: Bibelstelle für alle ausblenden') : t('Leitung: Bibelstelle für alle einblenden')}
+            style={{ background: s.passageOpen ? '#3A5F8A' : '#26323f', border: 'none', borderRadius: 999, padding: '5px 10px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 5, alignItems: 'center', fontSize: 12, whiteSpace: 'nowrap' }}>
+            <Cast size={15} /> {t('Stelle für alle')}: {s.passageOpen ? t('An') : t('Aus')}
           </button>
         )}
         <button onClick={toggleSpeakerView} aria-pressed={speakerView}
@@ -259,17 +260,21 @@ export default function CallRoom() {
                 }
                 const tile = (p, box) => <Tile key={p.identity} p={p} box={box} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
                 if (passageShown) {
-                  // Bibelstelle offen: nur eine Reihe, mit Pfeilen/Wischen blättern (wie Zoom)
-                  const th = Math.min(H, (W - 0) / A)
-                  const tw = th * A
+                  // Bibelstelle offen: so viele vollständige Reihen wie Platz ist (nie eine halb abgeschnittene), mit Pfeilen/Wischen blättern
+                  const MINH = portrait ? 200 : 140
                   const arrowsW = 88
-                  let per = Math.max(1, Math.floor((W + gap) / (tw + gap)))
-                  let box = { w: tw, h: th }
-                  let paged = n > per
-                  if (paged) {
-                    per = Math.max(1, Math.floor((W - arrowsW + gap) / (tw + gap)))
-                    paged = n > per
-                  }
+                  const dims = r => { const th = Math.min((H - gap * (r - 1)) / r, W / A); return { th, tw: th * A } }
+                  let r = 1
+                  while (r < 4 && (H - gap * r) / (r + 1) >= MINH) r++
+                  const colsFor = (rows, w) => Math.max(1, Math.floor((w + gap) / (dims(rows).tw + gap)))
+                  r = Math.max(1, Math.min(r, Math.ceil(n / colsFor(r, W))))
+                  let cols = colsFor(r, W)
+                  let paged = n > cols * r
+                  if (paged) cols = colsFor(r, W - arrowsW)
+                  paged = n > cols * r
+                  const per = cols * r
+                  const { th, tw } = dims(r)
+                  const box = { w: Math.floor(tw), h: Math.floor(th) }
                   const pages = Math.ceil(n / per)
                   const cur = Math.min(page, pages - 1)
                   const shown = ordered.slice(cur * per, cur * per + per)
@@ -281,7 +286,7 @@ export default function CallRoom() {
                     </button>
                   )
                   return (
-                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap, touchAction: 'pan-y' }}
+                    <div style={{ height: '100%', display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap, touchAction: 'pan-y', padding: paged ? '0 44px' : 0, boxSizing: 'border-box' }}
                       onTouchStart={e => { swipeX.current = e.touches[0].clientX }}
                       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - (swipeX.current ?? 0); swipeX.current = null; if (paged && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1) }}>
                       {paged && arrow('left', -1, cur === 0)}
@@ -451,6 +456,7 @@ export default function CallRoom() {
 
       <div style={{ padding: '12px 16px calc(16px + env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 12 }}>
         <button aria-label="Mikrofon" onClick={toggleMic} disabled={!connected} style={btn(mic)}>{mic ? <Mic size={22} /> : <MicOff size={22} />}</button>
+        <button aria-label={t('Kopfhörer stumm')} title={s.deafened ? t('Ton wieder einschalten') : t('Alles stummschalten (Kopfhörer)')} onClick={toggleDeafen} disabled={!connected} style={btn(!s.deafened, s.deafened)}>{s.deafened ? <EarOff size={22} /> : <Headphones size={22} />}</button>
         <button aria-label="Kamera" onClick={toggleCam} disabled={!connected} style={btn(cam)}>{cam ? <Video size={22} /> : <VideoOff size={22} />}</button>
         {cam && <button aria-label="Kamera wechseln" onClick={flipCam} style={btn(true)}><SwitchCamera size={22} /></button>}
         {connected && isRoomHost(s.meta, user?.id) && <button aria-label={t('Gruppenräume')} onClick={() => setShowBreak(v => !v)} style={btn(showBreak)}><LayoutGrid size={22} /></button>}
