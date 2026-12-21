@@ -40,7 +40,7 @@ function Tile({ p, showVideo, onClick, onMenu, big, fill, box, pinned }) {
   const muted = !micPub || micPub.isMuted
   return (
     <div onClick={onClick} onContextMenu={onMenu ? e => { e.preventDefault(); onMenu() } : undefined} style={{
-      position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big || fill ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
+      position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big || fill || box ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
       ...(box ? { width: box.w, height: box.h, flexShrink: 0 } : big || fill ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
@@ -275,7 +275,7 @@ export default function CallRoom() {
                 const A = portrait ? 9 / 16 : 16 / 9
                 const n = ordered.length || 1
                 const gap = 10
-                const W = Math.max(gridBox.w - 24, 1), H = Math.max(gridBox.h - 24, 1)
+                const W = Math.max(gridBox.w, 1), H = Math.max(gridBox.h, 1) // contentRect enthält das Padding schon nicht
                 const fit = (cnt, w, h) => {
                   let best = { c: 1, tw: 0 }
                   for (let c = 1; c <= cnt; c++) {
@@ -406,7 +406,7 @@ export default function CallRoom() {
       )}
 
       {connected && s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq !== passage.seq && (
-        <StudyPassagePanel passage={passage} height={passH} onHeight={setPassH} onClose={() => setHiddenSeq(passage.seq)}
+        <StudyPassagePanel passage={passage} height={passH} maxBottom={portrait ? 430 : 350} onHeight={setPassH} onClose={() => setHiddenSeq(passage.seq)}
           onExpand={pos => navigate(buildBibleLink(pos || passage))} />
       )}
 
