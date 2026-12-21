@@ -28,6 +28,8 @@ let passageSeq = 0
 let viewSeq = 0
 const subs = new Set()
 const audioEls = new Map()
+// Nur lokal: Lautstärke (0–2, 1 = 100 %) bzw. Stummschaltung je Teilnehmer.
+const audioPrefs = new Map() // identity -> { volume, muted }
 
 function emit(patch = {}) {
   state = { ...state, ...patch, rev: state.rev + 1 }
@@ -64,12 +66,46 @@ function attachMainAudio() {
       el.style.display = 'none'
       document.body.appendChild(el)
       audioEls.set(key, el)
+      applyAudioPref(p)
     }
   }
 }
 
+export const getAudioPref = identity => audioPrefs.get(identity) || { volume: 1, muted: false }
+
+function applyAudioPref(p) {
+  const { volume, muted } = getAudioPref(p.identity)
+  for (const pub of p.audioTrackPublications.values()) pub.track?.setVolume?.(muted ? 0 : volume)
+}
+
+// Wirkt nur auf diesem Gerät – der/die andere merkt nichts.
+export function setParticipantAudio(identity, patch) {
+  audioPrefs.set(identity, { ...getAudioPref(identity), ...patch })
+  for (const r of [room, subRoom]) {
+    const p = r?.remoteParticipants?.get(identity)
+    if (p) applyAudioPref(p)
+  }
+  emit()
+}
+
+// Leitung/Host: serverseitig stummschalten (Edge Function prüft die Berechtigung).
+export async function muteParticipant(identity) {
+  return invokeMute({ identity })
+}
+export async function muteAllParticipants() {
+  return invokeMute({ all: true })
+}
+async function invokeMute(mute) {
+  if (!state.roomId) return false
+  const { data, error } = await supabase.functions.invoke('livekit-token', {
+    body: { roomId: state.roomId, breakout: state.myGroup || undefined, mute },
+  })
+  return !error && !data?.error
+}
+
 function roomOptions(VideoPresets) {
   return {
+    webAudioMix: true, // Lautstärke > 100 % und Regler auch auf iOS
     adaptiveStream: true,
     dynacast: true,
     videoCaptureDefaults: { resolution: VideoPresets.h360.resolution, facingMode: 'user' },
@@ -91,6 +127,7 @@ function wireMedia(r, RoomEvent, tag) {
       el.style.display = 'none'
       document.body.appendChild(el)
       audioEls.set(`${tag}:${p.identity}:${pub.trackSid}`, el)
+      applyAudioPref(p)
     }
     emit()
   })
@@ -206,6 +243,7 @@ export async function leaveCall() {
   room = null
   subRoom = null
   dropAudio()
+  audioPrefs.clear()
   if (sr) { sr.removeAllListeners(); await sr.disconnect().catch(() => {}) }
   if (r) { r.removeAllListeners(); await r.disconnect().catch(() => {}) }
   emit({ ...initial, rev: state.rev })
