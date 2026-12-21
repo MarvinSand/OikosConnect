@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
 import {
   useCallSession, getCallRoom, joinCall, leaveCall, toggleMic, toggleCam, isStudyLeader, setStudyLeaders, isRoomHost, leaveBreakout, setPassageOpen,
-  getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants,
+  getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants, kickParticipant, requestUnmute, acceptUnmute, dismissUnmuteAsk,
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
 import CallChatPanel from '../components/community/CallChatPanel'
@@ -24,7 +24,7 @@ function initials(name = '') {
 }
 
 // Audio spielt callSession.js – hier nur das Video.
-function Tile({ p, showVideo, onClick, big }) {
+function Tile({ p, showVideo, onClick, onMenu, big, fill, pinned }) {
   const videoRef = useRef(null)
   const camPub = p.getTrackPublication(Track.Source.Camera)
   const micPub = p.getTrackPublication(Track.Source.Microphone)
@@ -39,14 +39,19 @@ function Tile({ p, showVideo, onClick, big }) {
 
   const muted = !micPub || micPub.isMuted
   return (
-    <div onClick={onClick} style={{
-      position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
-      ...(big ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
+    <div onClick={onClick} onContextMenu={onMenu ? e => { e.preventDefault(); onMenu() } : undefined} style={{
+      position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big || fill ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
+      ...(big || fill ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {camTrack
         ? <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: big ? 'contain' : 'cover', transform: p.isLocal ? 'scaleX(-1)' : 'none' }} />
         : <div style={{ width: big ? 110 : 64, height: big ? 110 : 64, borderRadius: 60, background: '#3A5F8A', color: '#fff', fontWeight: 700, fontSize: big ? 38 : 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(p.name || p.identity)}</div>}
+      {onMenu && (
+        <button aria-label="Menü" onClick={e => { e.stopPropagation(); onMenu() }}
+          style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, border: 'none', cursor: 'pointer', background: 'rgba(0,0,0,.45)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MoreVertical size={16} /></button>
+      )}
+      {pinned && <Pin size={14} style={{ position: 'absolute', top: 10, left: 10 }} />}
       <div style={{ position: 'absolute', left: 8, bottom: 8, right: 8, display: 'flex', alignItems: 'center', gap: 6, color: '#fff', fontSize: 12, textShadow: '0 1px 3px rgba(0,0,0,.7)' }}>
         {muted && <MicOff size={14} />}
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name || p.identity}{p.isLocal ? ' (Du)' : ''}</span>
@@ -65,6 +70,22 @@ export default function CallRoom() {
   const [showChat, setShowChat] = useState(false)
   const [showBreak, setShowBreak] = useState(false)
   const [person, setPerson] = useState(null)
+  const [pinned, setPinned] = useState(null) // Discord-Stil: angeklickte Person groß
+  const gridRef = useRef(null)
+  const [gridBox, setGridBox] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setGridBox(prev => (Math.abs(prev.w - e.contentRect.width) < 1 && Math.abs(prev.h - e.contentRect.height) < 1 ? prev : { w: e.contentRect.width, h: e.contentRect.height })))
+    ro.observe(el)
+    return () => ro.disconnect()
+  })
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900)
+  useEffect(() => {
+    const f = () => setWide(window.innerWidth >= 900)
+    window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  }, [])
   const [chatH, setChatH] = useState(0.62)
   const [passH, setPassH] = useState(0.56)
   const [hiddenSeq, setHiddenSeq] = useState(null) // Stelle (seq) vom Nutzer geschlossen
@@ -90,47 +111,43 @@ export default function CallRoom() {
   // Eingeschaltet wird erst groß, wer ≥ 3 s am Stück spricht (Husten o. Ä. zählt nicht);
   // danach kurze Nachlaufzeit gegen Flackern.
   const SPEAK_MS = 3000
+  const GAP_MS = 1000 // kurze Sprechpausen unterbrechen das Dauerreden nicht
   const HOLD_MS = 1500
   const [speakerView, setSpeakerView] = useState(() => { try { return localStorage.getItem('oikos-speaker-view') === '1' } catch { return false } })
   const toggleSpeakerView = () => setSpeakerView(v => { const n = !v; try { localStorage.setItem('oikos-speaker-view', n ? '1' : '0') } catch { /* ignorieren */ } return n })
   const speakerRef = useRef(null)
   const speakAtRef = useRef(0)
-  const speakStartRef = useRef(new Map()) // identity -> Beginn des aktuellen Dauerredens
+  const speakInfoRef = useRef(new Map()) // identity -> { start, last }
   const [, setTick] = useState(0)
   const now = Date.now()
   for (const p of participants) {
-    if (p.isSpeaking) { if (!speakStartRef.current.has(p.identity)) speakStartRef.current.set(p.identity, now) }
-    else speakStartRef.current.delete(p.identity)
+    if (!p.isSpeaking) continue
+    const inf = speakInfoRef.current.get(p.identity)
+    if (!inf || now - inf.last > GAP_MS) speakInfoRef.current.set(p.identity, { start: now, last: now })
+    else inf.last = now
   }
+  // Reihenfolge bleibt stabil (nichts springt), nur wer die Kamera an hat kommt nach vorn.
   const ordered0 = useMemo(() => {
-    if (!speakerView) return [...participants]
-    const score = p => (p.isSpeaking ? 4 : 0) + (p.isCameraEnabled ? 2 : 0) + (p.isLocal ? 1 : 0)
-    return [...participants].sort((a, b) => score(b) - score(a) || (b.lastSpokeAt || 0) - (a.lastSpokeAt || 0))
+    const score = p => (p.isCameraEnabled ? 2 : 0) + (p.isLocal ? 1 : 0)
+    return [...participants].sort((a, b) => score(b) - score(a))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [speakerView, participants.map(p => `${p.identity}:${p.isSpeaking}:${p.isCameraEnabled}`).join('|')])
-  const longTalker = speakerView
-    ? participants.filter(p => p.isSpeaking && now - (speakStartRef.current.get(p.identity) || now) >= SPEAK_MS)
-      .sort((a, b) => (speakStartRef.current.get(a.identity) - speakStartRef.current.get(b.identity)))[0]
-    : null
-  const talking = longTalker && (participants.find(p => p.identity === speakerRef.current && p.isSpeaking && now - speakStartRef.current.get(p.identity) >= SPEAK_MS) || longTalker)
+  }, [participants.map(p => `${p.identity}:${p.isCameraEnabled}`).join('|')])
+  const eligible = speakerView
+    ? participants.filter(p => { const i = speakInfoRef.current.get(p.identity); return i && now - i.last <= GAP_MS && i.last - i.start >= SPEAK_MS - 50 })
+    : []
+  const talking = eligible.find(p => p.identity === speakerRef.current)
+    || eligible.sort((a, b) => speakInfoRef.current.get(a.identity).start - speakInfoRef.current.get(b.identity).start)[0] || null
   if (talking) { speakerRef.current = talking.identity; speakAtRef.current = now }
   const holding = speakerView && !talking && speakerRef.current && now - speakAtRef.current < HOLD_MS
-  const main = speakerView && participants.length > 1 && (talking || holding)
-    ? (participants.find(p => p.identity === speakerRef.current) || talking || null)
+  const pinnedP = pinned ? participants.find(p => p.identity === pinned) : null
+  const main = participants.length > 1
+    ? (pinnedP || (speakerView && (talking || holding) ? (participants.find(p => p.identity === speakerRef.current) || talking || null) : null))
     : null
   useEffect(() => {
     if (!speakerView) return
-    // Neu rendern, sobald jemand die 3 s erreicht bzw. die Nachlaufzeit endet.
-    let rest = Infinity
-    for (const p of participants) {
-      const st = speakStartRef.current.get(p.identity)
-      if (p.isSpeaking && st && Date.now() - st < SPEAK_MS) rest = Math.min(rest, SPEAK_MS - (Date.now() - st))
-    }
-    if (!talking && speakerRef.current) rest = Math.min(rest, HOLD_MS - (Date.now() - speakAtRef.current))
-    if (!Number.isFinite(rest) || rest < 0) return
-    const id = setTimeout(() => setTick(x => x + 1), rest + 50)
-    return () => clearTimeout(id)
-  })
+    const id = setInterval(() => setTick(x => x + 1), 500) // Dauerreden/Nachlauf auswerten
+    return () => clearInterval(id)
+  }, [speakerView])
   const ordered = main ? [main, ...ordered0.filter(p => p.identity !== main.identity)] : ordered0
   const videoIds = new Set(ordered.filter(p => p.isCameraEnabled).slice(0, MAX_VISIBLE_VIDEOS).map(p => p.identity))
 
@@ -185,9 +202,9 @@ export default function CallRoom() {
           </button>
         )}
         <button onClick={toggleSpeakerView} aria-pressed={speakerView}
-          aria-label={t('Sprecheransicht')} title={speakerView ? t('Sprecheransicht aus') : t('Sprecheransicht: Sprecher groß zeigen')}
-          style={{ background: speakerView ? '#3A5F8A' : 'none', border: 'none', borderRadius: 999, padding: '5px 8px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 4, alignItems: 'center', fontSize: 12 }}>
-          <Maximize2 size={16} /> {t('Sprecher')}
+          title={t('Sprecher automatisch groß zeigen, sobald jemand 3 Sekunden am Stück spricht')}
+          style={{ background: speakerView ? '#3A5F8A' : '#26323f', border: 'none', borderRadius: 999, padding: '5px 10px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 5, alignItems: 'center', fontSize: 12, whiteSpace: 'nowrap' }}>
+          <MicVocal size={15} /> {t('Auto-Fokus')}: {speakerView ? t('An') : t('Aus')}
         </button>
         <button onClick={() => setShowList(v => !v)} style={{ background: 'none', border: 'none', color: '#fff', display: 'flex', gap: 4, alignItems: 'center', cursor: 'pointer' }}>
           <Users size={18} /> {allParticipants.length}
@@ -204,30 +221,51 @@ export default function CallRoom() {
       )}
       {connected && (
         <div data-resize-parent style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+          <div style={{ position: 'absolute', inset: 0, right: wide && showChat ? 360 : 0 }}>
           {main ? (
             <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 10, padding: 12 }}>
               <div style={{ flex: 1, minHeight: 0 }}>
-                <Tile p={main} big showVideo={videoIds.has(main.identity)} onClick={main.isLocal ? undefined : () => setPerson(main)} />
+                <Tile p={main} big pinned={pinned === main.identity} showVideo={videoIds.has(main.identity)} onClick={pinned ? () => setPinned(null) : () => setPinned(main.identity)} onMenu={main.isLocal ? undefined : () => setPerson(main)} />
               </div>
               <div style={{ display: 'flex', gap: 8, overflowX: 'auto', flexShrink: 0, paddingBottom: 2 }}>
                 {ordered.slice(1).map(p => (
                   <div key={p.identity} style={{ width: 120, flexShrink: 0 }}>
-                    <Tile p={p} showVideo={videoIds.has(p.identity)} onClick={p.isLocal ? undefined : () => setPerson(p)} />
+                    <Tile p={p} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div style={{ height: '100%', overflowY: 'auto', padding: 12 }}>
-              <div style={{ margin: '0 auto', maxWidth: 1100, display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}>
-                {ordered.map(p => <Tile key={p.identity} p={p} showVideo={videoIds.has(p.identity)} />)}
-              </div>
+            <div ref={gridRef} style={{ height: '100%', padding: 12, boxSizing: 'border-box' }}>
+              {(() => {
+                // Raster so wählen, dass die Kacheln (4:3) den Platz möglichst groß ausfüllen.
+                const n = ordered.length || 1
+                const gap = 10
+                const W = Math.max(gridBox.w - 24, 1), H = Math.max(gridBox.h - 24, 1)
+                let best = 1, bestArea = 0
+                for (let c = 1; c <= n; c++) {
+                  const r = Math.ceil(n / c)
+                  const cw = (W - gap * (c - 1)) / c, ch = (H - gap * (r - 1)) / r
+                  const w = Math.min(cw, ch * 4 / 3)
+                  if (w > bestArea) { bestArea = w; best = c }
+                }
+                const rows = Math.ceil(n / best)
+                return (
+                  <div style={{ height: '100%', display: 'grid', gap, gridTemplateColumns: `repeat(${best}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
+                    {ordered.map(p => <Tile key={p.identity} p={p} fill showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />)}
+                  </div>
+                )
+              })()}
             </div>
           )}
+          </div>
           {showList && (
             <div style={{ position: 'absolute', top: 4, right: 12, background: '#1c2733', borderRadius: 12, padding: 12, minWidth: 260, maxHeight: '60%', overflowY: 'auto', boxShadow: '0 6px 24px rgba(0,0,0,.5)' }}>
               {isHost && allParticipants.length > 1 && (
                 <button onClick={() => muteAllParticipants()} style={{ width: '100%', border: 'none', borderRadius: 10, padding: '8px 10px', marginBottom: 6, cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#26323f', color: '#fff' }}><MicOff size={14} /> {t('Alle stummschalten')}</button>
+              )}
+              {isHost && allParticipants.length > 1 && (
+                <button onClick={() => requestUnmute()} style={{ width: '100%', border: 'none', borderRadius: 10, padding: '8px 10px', marginBottom: 6, cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#26323f', color: '#fff' }}><Mic size={14} /> {t('Alle bitten, Mikro einzuschalten')}</button>
               )}
               {allParticipants.map(p => {
                 const pLeader = isStudyLeader(s.meta, p.identity)
@@ -243,6 +281,11 @@ export default function CallRoom() {
                         <button onClick={() => muteParticipant(p.identity)} aria-label={t('Stummschalten')} title={t('Stummschalten')}
                           style={{ border: 'none', borderRadius: 999, padding: '4px 8px', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, background: '#26323f', color: '#fff' }}
                         ><MicOff size={12} /> {t('Stumm')}</button>
+                      )}
+                      {isHost && !p.isLocal && !p.isMicrophoneEnabled && (
+                        <button onClick={() => requestUnmute([p.identity])} aria-label={t('Bitten, das Mikro einzuschalten')} title={t('Bitten, das Mikro einzuschalten')}
+                          style={{ border: 'none', borderRadius: 999, padding: '4px 8px', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, background: '#26323f', color: '#fff' }}
+                        ><Mic size={12} /> {t('Bitten')}</button>
                       )}
                       {isLeader && !primary && (
                         <button
@@ -272,11 +315,13 @@ export default function CallRoom() {
             </div>
           )}
           {showChat && (
-            <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${Math.round(chatH * 100)}%`, display: 'flex', flexDirection: 'column', background: '#0E151D', borderTop: '1px solid #26323f', borderRadius: chatH > 0.97 ? 0 : '16px 16px 0 0', boxShadow: '0 -8px 24px rgba(0,0,0,.4)' }}>
-              <ResizeHandle onHeight={setChatH} min={0.15} max={1} />
+            <div style={wide
+              ? { position: 'absolute', top: 0, right: 0, bottom: 0, width: 360, display: 'flex', flexDirection: 'column', background: '#0E151D', borderLeft: '1px solid #26323f' }
+              : { position: 'absolute', left: 0, right: 0, bottom: 0, height: `${Math.round(chatH * 100)}%`, display: 'flex', flexDirection: 'column', background: '#0E151D', borderTop: '1px solid #26323f', borderRadius: chatH > 0.97 ? 0 : '16px 16px 0 0', boxShadow: '0 -8px 24px rgba(0,0,0,.4)' }}>
+              {!wide && <ResizeHandle onHeight={setChatH} min={0.15} max={1} />}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px 4px 16px', flexShrink: 0 }}>
                 <span style={{ flex: 1, fontWeight: 600, fontSize: 15 }}>{t('Chat')}</span>
-                <button aria-label={chatH > 0.9 ? t('Verkleinern') : t('Vergrößern')} onClick={() => setChatH(h => h > 0.9 ? 0.62 : 1)} style={{ width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{chatH > 0.9 ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+                {!wide && <button aria-label={chatH > 0.9 ? t('Verkleinern') : t('Vergrößern')} onClick={() => setChatH(h => h > 0.9 ? 0.62 : 1)} style={{ width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{chatH > 0.9 ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>}
                 <button aria-label={t('Schließen')} onClick={() => { setShowChat(false) }} style={{ width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={16} /></button>
               </div>
               <div style={{ flex: 1, minHeight: 0 }}><CallChatPanel roomId={roomId} /></div>
@@ -309,16 +354,55 @@ export default function CallRoom() {
           <button onClick={() => leaveBreakout()} style={{ border: 'none', borderRadius: 999, padding: '4px 10px', cursor: 'pointer', background: '#0E151D', color: '#fff', fontSize: 12 }}>{t('Zurück zum Hauptraum')}</button>
         </div>
       )}
-      {person && (
-        <div onClick={() => setPerson(null)} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: '#1c2733', borderRadius: '16px 16px 0 0', padding: '16px 16px calc(16px + env(safe-area-inset-bottom))' }}>
-            <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>{person.name || person.identity}</div>
-            <button onClick={() => { const id = person.identity; setPerson(null); navigate(`/user/${id}`) }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 12, border: 'none', borderRadius: 12, background: '#26323f', color: '#fff', cursor: 'pointer', fontSize: 15, marginBottom: 8 }}><User size={18} /> {t('Profil anzeigen')}</button>
-            <button onClick={() => messagePerson(person.identity)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 12, border: 'none', borderRadius: 12, background: '#3A5F8A', color: '#fff', cursor: 'pointer', fontSize: 15 }}><Send size={18} /> {t('Nachricht schreiben')}</button>
+      {person && (() => {
+        const pr = getAudioPref(person.identity)
+        const pv = pr.muted ? 0 : Math.round(pr.volume * 100)
+        const row = (extra) => ({ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 12, border: 'none', borderRadius: 12, background: '#26323f', color: '#fff', cursor: 'pointer', fontSize: 15, marginBottom: 8, ...extra })
+        const live = room?.remoteParticipants?.get?.(person.identity) || person
+        const canKick = isHost && person.identity !== s.meta?.leaderId && person.identity !== s.meta?.hostId
+        return (
+          <div onClick={() => setPerson(null)} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+            <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '85%', overflowY: 'auto', background: '#1c2733', borderRadius: '16px 16px 0 0', padding: '16px 16px calc(16px + env(safe-area-inset-bottom))' }}>
+              <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>{person.name || person.identity}</div>
+              <div style={{ ...row({ cursor: 'default' }), flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+                <div style={{ fontSize: 12, opacity: .7 }}>{t('Lautstärke (nur für dich)')}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <button onClick={() => setParticipantAudio(person.identity, { muted: !pr.muted })} aria-label={pr.muted ? t('Für mich einschalten') : t('Für mich stummschalten')}
+                    style={{ border: 'none', background: 'none', color: pr.muted ? '#e07a7a' : '#fff', cursor: 'pointer', padding: 0, display: 'flex' }}>{pv === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}</button>
+                  <input type="range" min={0} max={200} step={5} value={pv} aria-label={t('Lautstärke')} style={{ flex: 1 }}
+                    onChange={e => setParticipantAudio(person.identity, { volume: +e.target.value / 100, muted: false })} />
+                  <span style={{ fontSize: 12, width: 38, textAlign: 'right' }}>{pv}%</span>
+                </div>
+              </div>
+              <button onClick={() => { setPinned(pinned === person.identity ? null : person.identity); setPerson(null) }} style={row()}>
+                {pinned === person.identity ? <PinOff size={18} /> : <Pin size={18} />} {pinned === person.identity ? t('Nicht mehr groß zeigen') : t('Groß zeigen')}
+              </button>
+              <button onClick={() => { const id = person.identity; setPerson(null); navigate(`/user/${id}`) }} style={row()}><User size={18} /> {t('Profil anzeigen')}</button>
+              <button onClick={() => messagePerson(person.identity)} style={row({ background: '#3A5F8A' })}><Send size={18} /> {t('Nachricht schreiben')}</button>
+              {isHost && (
+                <>
+                  <div style={{ fontSize: 12, opacity: .6, margin: '8px 0 6px' }}>{t('Leitung')}</div>
+                  {live.isMicrophoneEnabled
+                    ? <button onClick={() => { muteParticipant(person.identity); setPerson(null) }} style={row()}><MicOff size={18} /> {t('Stummschalten (für alle)')}</button>
+                    : <button onClick={() => { requestUnmute([person.identity]); setPerson(null) }} style={row()}><Mic size={18} /> {t('Bitten, das Mikro einzuschalten')}</button>}
+                  {canKick && (
+                    <button onClick={() => { if (window.confirm(t('Person aus dem Anruf entfernen?'))) { kickParticipant(person.identity); setPerson(null) } }} style={row({ background: '#5a2a2a' })}><UserX size={18} /> {t('Aus dem Anruf entfernen')}</button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
+        )
+      })()}
+      {showBreak && connected && <BreakoutPanel breakout={s.breakout} myGroup={s.myGroup} onClose={() => setShowBreak(false)} />}
+
+      {connected && s.unmuteAsk && (
+        <div style={{ margin: '0 16px 8px', padding: '10px 12px', borderRadius: 12, background: '#3A5F8A', display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+          <span style={{ flex: 1 }}>{t('Die Leitung bittet dich, dein Mikrofon einzuschalten.')}</span>
+          <button onClick={acceptUnmute} style={{ border: 'none', borderRadius: 999, padding: '6px 12px', cursor: 'pointer', background: '#fff', color: '#0E151D', fontWeight: 600 }}>{t('Einschalten')}</button>
+          <button onClick={dismissUnmuteAsk} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', color: '#fff', cursor: 'pointer', display: 'flex' }}><X size={16} /></button>
         </div>
       )}
-      {showBreak && connected && <BreakoutPanel breakout={s.breakout} myGroup={s.myGroup} onClose={() => setShowBreak(false)} />}
 
       {isLeader && <StudyLeaderControls />}
 

@@ -16,6 +16,7 @@ const initial = {
   myGroup: null, // Gruppen-ID, in der ich gerade bin (null = Hauptraum)
   passageOpen: true, // Leitung: Bibelstelle für alle ein-/ausblenden
   verseSync: false, // Leitung: ausgewählte Verse für alle mitsenden
+  unmuteAsk: false, // Leitung bittet, das Mikro einzuschalten
   syncedView: null, // { book, chapter, verses[], off?, seq } von der Leitung
   error: '',
   rev: 0,
@@ -95,12 +96,32 @@ export async function muteParticipant(identity) {
 export async function muteAllParticipants() {
   return invokeMute({ all: true })
 }
-async function invokeMute(mute) {
+async function invokeMute(mute) { return invokeHost({ mute }) }
+async function invokeHost(extra) {
   if (!state.roomId) return false
   const { data, error } = await supabase.functions.invoke('livekit-token', {
-    body: { roomId: state.roomId, breakout: state.myGroup || undefined, mute },
+    body: { roomId: state.roomId, breakout: state.myGroup || undefined, ...extra },
   })
   return !error && !data?.error
+}
+
+// Leitung: Person aus dem Anruf werfen (serverseitig, Edge Function prüft die Berechtigung).
+export const kickParticipant = identity => invokeHost({ kick: { identity } })
+
+// Leitung: Mikro-Freigabe anfragen (Person bestätigt selbst – niemand wird heimlich entstummt).
+export async function requestUnmute(identities = null) {
+  if (!room) return false
+  const opts = { reliable: true, topic: 'host-unmute' }
+  if (identities) opts.destinationIdentities = identities
+  await room.localParticipant.publishData(new TextEncoder().encode('{}'), opts).catch(() => {})
+  return true
+}
+export const dismissUnmuteAsk = () => emit({ unmuteAsk: false })
+export async function acceptUnmute() {
+  const ar = subRoom || room
+  emit({ unmuteAsk: false })
+  if (ar) await ar.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+  emit()
 }
 
 function roomOptions(VideoPresets) {
@@ -175,6 +196,10 @@ export async function joinCall(roomId) {
       }
     })
     r.on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => {
+      if (topic === 'host-unmute') {
+        if (isRoomHost(state.meta, participant?.identity)) emit({ unmuteAsk: true })
+        return
+      }
       if (topic?.startsWith('breakout-')) {
         if (!isRoomHost(state.meta, participant?.identity)) return
         try {
