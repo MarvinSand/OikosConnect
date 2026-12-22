@@ -371,7 +371,7 @@ export default function CallRoom() {
       )}
 
       {panelShown && (
-        <StudyPassagePanel roomId={roomId} passage={passage} sharedVisible={sharedVisible} isLeader={isLeader} follow={s.follow}
+        <StudyPassagePanel roomId={roomId} passage={passage} sharedVisible={sharedVisible} isLeader={isLeader} follow={s.follow} verseSync={s.verseSync} syncedView={s.syncedView}
           height={passH} maxBottom={portrait ? 320 : window.innerHeight < 600 ? 260 : 350} onHeight={setPassH} onClose={() => setBibleOpen(false)}
           onExpand={pos => navigate(buildBibleLink(pos || passage))} />
       )}

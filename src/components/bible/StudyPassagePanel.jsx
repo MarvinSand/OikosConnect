@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
-import { Plus, X, Radio, Eye, EyeOff, Share2, CornerDownRight } from 'lucide-react'
+import { Plus, X, Radio, Eye, EyeOff, Share2, CornerDownRight, Info, Square } from 'lucide-react'
 import BibleReader from './BibleReader'
 import ResizeHandle from '../common/ResizeHandle'
-import { publishPassage, setPassageOpen } from '../../lib/callSession'
+import { publishPassage, setPassageOpen, setVerseSync, setFollow } from '../../lib/callSession'
 import { formatReferenceLabel } from '../../lib/bibleLink'
 import { getLocalReadingPosition, DEFAULT_BIBLE_ID } from '../../hooks/useBible'
 import { useToast } from '../../context/ToastContext'
@@ -26,7 +26,7 @@ function loadTabs(roomId) {
 // Bibel als Fenster im unteren Teil des Raums: derselbe Reader wie im Bibel-Tab, das Meeting bleibt oben.
 // Oben mehrere Tabs (z. B. vorbereitete Stellen). Genau ein Tab ist „Live“ = die Stelle, die die
 // Teilnehmer sehen; eine Statuszeile sagt immer, welche das ist. Höhe per Ziehgriff.
-export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLeader, follow, height, onHeight, maxBottom, onExpand, onClose }) {
+export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLeader, follow, verseSync, syncedView, height, onHeight, maxBottom, onExpand, onClose }) {
   const { t } = useT()
   const { showToast } = useToast()
   const [{ tabs, activeId, liveId }, setS] = useState(() => {
@@ -90,7 +90,12 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
   // Der Reader meldet jede Position (Blättern, Live-Verse …) → Tab-Beschriftung folgt
   const onPosition = useCallback(pos => {
     posRef.current = pos
-    setS(s => ({ ...s, tabs: s.tabs.map(x => (x.id === activeRef.current && (x.book !== pos.book || x.chapter !== pos.chapter) ? { ...x, book: pos.book, chapter: pos.chapter } : x)) }))
+    setS(s => {
+      const cur = s.tabs.find(x => x.id === activeRef.current)
+      if (!cur || (cur.book === pos.book && cur.chapter === pos.chapter)) return s
+      // Wer im Live-Tab weiterblättert, zeigt den Teilnehmern nicht mehr diese Stelle → Markierung weg
+      return { ...s, liveId: s.liveId === cur.id ? null : s.liveId, tabs: s.tabs.map(x => (x.id === cur.id ? { ...x, book: pos.book, chapter: pos.chapter } : x)) }
+    })
   }, [])
 
   function selectTab(id) {
@@ -120,15 +125,25 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
     setS(s => ({ ...s, liveId: active.id }))
     showToast(t('Stelle an alle gesendet'))
   }
-  function jumpToLive() {
-    const tab = tabs.find(x => x.id === liveId) || { id: newId(), book: passage.book, chapter: passage.chapter }
-    if (!tabs.find(x => x.id === tab.id)) { addTab(tab.book, tab.chapter, passage.verseStart ?? null); setS(s => ({ ...s, liveId: activeRef.current })); return }
-    selectTab(tab.id)
+  // Zu einer Stelle der Leitung springen: vorhandenen Tab nehmen, sonst neuen öffnen
+  function jumpTo(tgt, markLive) {
+    const hit = tabs.find(x => x.book === tgt.book && x.chapter === tgt.chapter)
+    if (hit) selectTab(hit.id)
+    else addTab(tgt.book, tgt.chapter, tgt.verseStart ?? null)
+    if (markLive) setS(s => ({ ...s, liveId: activeRef.current }))
   }
 
   const label = x => formatReferenceLabel({ book: x.book, chapter: x.chapter })
   const sharedLabel = passage?.book ? formatReferenceLabel(passage) : ''
-  const activeIsLive = !!liveId && active.id === liveId
+  const [info, setInfo] = useState(false)
+  // „Live teilen“: Teilnehmer sehen immer genau die Ansicht der Leitung (Tab, Kapitel, markierte Verse)
+  const sv = syncedView && !syncedView.off && syncedView.book ? syncedView : null
+  const svLabel = sv ? formatReferenceLabel({ book: sv.book, chapter: sv.chapter }) : ''
+  const leaderLive = !!isLeader && !!verseSync
+  const onSv = !!sv && active.book === sv.book && active.chapter === sv.chapter
+  // Der rote Live-Punkt steht immer an dem Tab, den die Teilnehmer gerade sehen
+  const markId = leaderLive ? active.id : sv ? (onSv ? active.id : (tabs.find(x => x.book === sv.book && x.chapter === sv.chapter)?.id || null)) : liveId
+  const activeIsLive = !!markId && active.id === markId
 
   // Statuszeile: immer klar, was die Teilnehmer gerade sehen
   const bar = (() => {
@@ -136,28 +151,48 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
     const btn = on => ({ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, background: on ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: on ? '#000' : 'var(--color-text)' })
     const dot = <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: '#E5484D', flexShrink: 0, boxShadow: '0 0 0 3px rgba(229,72,77,.25)' }} />
     const txt = (children) => <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--color-text)' }}>{children}</span>
+    const infoBtn = isLeader ? (
+      <button aria-label={t('Was bedeutet das?')} aria-pressed={info} onClick={() => setInfo(v => !v)}
+        style={{ width: 26, height: 26, borderRadius: 13, border: 'none', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: info ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: info ? '#000' : 'var(--color-text)' }}><Info size={15} /></button>
+    ) : null
+    if (leaderLive) return (
+      <div style={{ ...base, background: 'var(--color-accent-light)' }}>
+        {dot}{txt(<><b>{t('Live')}:</b> {t('Alle sehen')} <b>{label(active)}</b></>)}{infoBtn}
+        <button style={btn(false)} onClick={() => setVerseSync(false)}><Square size={12} /> {t('Live beenden')}</button>
+      </div>
+    )
+    if (sv) {
+      const own = <><b>{t('Live')}:</b> {isLeader ? t('Teilnehmer sehen') : t('Leitung zeigt')} <b>{svLabel}</b></>
+      if (isLeader || (onSv && follow !== false)) return <div style={{ ...base, background: 'var(--color-accent-light)' }}>{dot}{txt(own)}{infoBtn}</div>
+      return (
+        <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
+          {dot}{txt(own)}
+          <button style={btn(true)} onClick={() => { setFollow(true); jumpTo(sv) }}><CornerDownRight size={13} /> {t('Zur Stelle der Leitung')}</button>
+        </div>
+      )
+    }
     if (isLeader) {
       if (!sharedVisible && passage?.book) return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
-          <EyeOff size={14} style={{ flexShrink: 0 }} />{txt(t('Teilnehmer sehen gerade keine Bibelstelle'))}
+          <EyeOff size={14} style={{ flexShrink: 0 }} />{txt(t('Teilnehmer sehen gerade keine Bibelstelle'))}{infoBtn}
           <button style={btn(true)} onClick={() => setPassageOpen(true)}><Eye size={13} /> {t('Für alle einblenden')}</button>
         </div>
       )
       if (!passage?.book) return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
-          {txt(t('Noch keine Stelle für die Teilnehmer geteilt'))}
+          {txt(t('Noch keine Stelle für die Teilnehmer geteilt'))}{infoBtn}
           <button style={btn(true)} onClick={share}><Share2 size={13} /> {t('Für alle teilen')}</button>
         </div>
       )
       if (activeIsLive) return (
         <div style={{ ...base, background: 'var(--color-accent-light)' }}>
-          {dot}{txt(<b>{t('Teilnehmer sehen diese Stelle')}</b>)}
+          {dot}{txt(<b>{t('Teilnehmer sehen diese Stelle')}</b>)}{infoBtn}
           <button style={btn(false)} onClick={() => setPassageOpen(false)}><EyeOff size={13} /> {t('Ausblenden')}</button>
         </div>
       )
       return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
-          {dot}{txt(<>{t('Teilnehmer sehen')}: <b>{sharedLabel}</b></>)}
+          {dot}{txt(<>{t('Teilnehmer sehen')}: <b>{sharedLabel}</b></>)}{infoBtn}
           <button style={btn(true)} onClick={share}><Share2 size={13} /> {t('Diese teilen')}: {label(active)}</button>
         </div>
       )
@@ -169,7 +204,7 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
       return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
           {dot}{txt(<>{t('Leitung zeigt')}: <b>{sharedLabel}</b></>)}
-          <button style={btn(true)} onClick={jumpToLive}><CornerDownRight size={13} /> {t('Zur Stelle der Leitung')}</button>
+          <button style={btn(true)} onClick={() => jumpTo(passage, true)}><CornerDownRight size={13} /> {t('Zur Stelle der Leitung')}</button>
         </div>
       )
     }
@@ -196,12 +231,12 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
       <div role="tablist" data-no-swipe-back style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 6px', overflowX: 'auto', flexShrink: 0, scrollbarWidth: 'none' }}>
         {tabs.map(x => {
           const on = x.id === active.id
-          const live = x.id === liveId
+          const live = x.id === markId
           return (
             <div key={x.id} role="tab" aria-selected={on} onClick={() => selectTab(x.id)}
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 6px 5px 10px', borderRadius: 999, flexShrink: 0, cursor: 'pointer', fontSize: 13, fontWeight: on ? 700 : 500, maxWidth: 170,
                 background: on ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)', color: 'var(--color-text)', border: `1.5px solid ${on ? 'var(--color-accent)' : 'transparent'}` }}>
-              {live && <Radio size={12} aria-label={t('Live')} style={{ color: '#E5484D', flexShrink: 0 }} />}
+              {live && <Radio size={13} aria-label={t('Live')} style={{ color: '#E5484D', flexShrink: 0 }} />}
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label(x)}</span>
               {tabs.length > 1
                 ? <button aria-label={t('Tab schließen')} onClick={e => { e.stopPropagation(); closeTab(x.id) }} style={{ border: 'none', background: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: 2, display: 'flex' }}><X size={13} /></button>
@@ -213,6 +248,13 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
           style={{ width: 30, height: 30, borderRadius: 15, border: 'none', flexShrink: 0, cursor: 'pointer', background: 'var(--color-bg-secondary)', color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: tabs.length >= MAX_TABS ? .4 : 1 }}><Plus size={17} /></button>
       </div>
       {bar}
+      {info && isLeader && (
+        <div style={{ flexShrink: 0, padding: '8px 12px', fontSize: 12, lineHeight: 1.45, background: 'var(--color-surface)', color: 'var(--color-text)', borderBottom: '1px solid var(--color-border)' }}>
+          <div><b>{t('Live teilen')}</b> – {t('Die Teilnehmer sehen in Echtzeit genau das, was du offen hast: Tab, Kapitel und markierte Verse. Wechselst du den Tab, wechseln sie mit. Mit „Live beenden“ lesen sie wieder selbst.')}</div>
+          <div style={{ marginTop: 4 }}><b>{t('Diese teilen')}</b> – {t('Schickt einmalig eine Stelle an alle. Danach kannst du in anderen Tabs vorbereiten, ohne dass die Teilnehmer mitwechseln.')}</div>
+          <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 5 }}><Radio size={12} style={{ color: '#E5484D' }} /> {t('Der rote Punkt markiert den Tab, den die Teilnehmer gerade sehen.')}</div>
+        </div>
+      )}
       <div style={{ flex: 1, minHeight: 0 }}>{reader}</div>
       {picking && (
         <Suspense fallback={null}>
