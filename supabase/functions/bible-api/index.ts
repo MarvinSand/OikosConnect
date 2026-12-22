@@ -37,7 +37,7 @@ const UPSTREAM_BASE = 'https://api.youversion.com'
 const CACHE_TTL_MS = 7 * 24 * 3600 * 1000
 const TOKEN_URL = 'https://api.youversion.com/auth/token'
 
-async function getFreshUserAccessToken(userId: string): Promise<string | null> {
+async function getFreshUserAccessToken(userId: string, force = false): Promise<string | null> {
   const db = serviceClient()
   const { data: row } = await db
     .from('user_youversion_tokens')
@@ -46,7 +46,7 @@ async function getFreshUserAccessToken(userId: string): Promise<string | null> {
     .maybeSingle()
   if (!row) return null
 
-  if (new Date(row.expires_at).getTime() > Date.now() + 30_000) {
+  if (!force && new Date(row.expires_at).getTime() > Date.now() + 30_000) {
     return row.access_token
   }
   if (!row.refresh_token) return row.access_token
@@ -74,6 +74,66 @@ async function getFreshUserAccessToken(userId: string): Promise<string | null> {
   return data.access_token
 }
 
+// ─── Schutz des YouVersion-Kontingents ───
+// YouVersion begrenzt den App-Key (429, retry-after 300 s). Jede weitere Anfrage
+// während der Sperre verlängert sie. Deshalb: (1) Cache zuerst (auch abgelaufene
+// Einträge, wenn YouVersion gerade bremst), (2) Circuit-Breaker mit wachsender
+// Wartezeit und nur einer Probe-Anfrage, (3) pro Kapitel nur ein Abruf, auch wenn
+// viele Teilnehmer einer Bibelstudie gleichzeitig dasselbe Kapitel öffnen,
+// (4) Highlight-Sync (persönliches Konto) wird bei 401/403 nicht ständig wiederholt.
+const BREAKER_KEY = '__blocked__'
+const BREAKER_STEPS_S = [300, 600, 1200, 1800] // 5, 10, 20, 30 Min bei wiederholter Sperre
+const PROBE_LOCK_MS = 20_000
+const LOCK_MS = 15_000
+const HL_CACHE_MS = 2 * 60_000 // Highlights je Nutzer + Kapitel
+const HL_DENY_MS = 60 * 60_000 // Highlights-Sync bei 401/403 pausieren
+
+type UpRes = { status: number; body: string; ct: string; ra: number; rl: string }
+const inflightUpstream = new Map<string, Promise<UpRes>>()
+
+type Breaker = { until: number; streak: number }
+async function readBreaker(): Promise<Breaker> {
+  try {
+    const { data } = await serviceClient().from('bible_passage_cache').select('body').eq('cache_key', BREAKER_KEY).maybeSingle()
+    if (!data) return { until: 0, streak: 0 }
+    try {
+      const j = JSON.parse(data.body)
+      if (j && typeof j === 'object') return { until: Number(j.until) || 0, streak: Number(j.streak) || 0 }
+    } catch { /* altes Format: nur Zahl */ }
+    return { until: Number(data.body) || 0, streak: 1 }
+  } catch (e) { console.error('breaker read failed', e); return { until: 0, streak: 0 } }
+}
+async function writeBreaker(b: Breaker) {
+  try {
+    await serviceClient().from('bible_passage_cache')
+      .upsert({ cache_key: BREAKER_KEY, body: JSON.stringify(b), fetched_at: new Date().toISOString() })
+  } catch (e) { console.error('breaker write failed', e) }
+}
+
+async function readCache(key: string, allowStale: boolean): Promise<string | null> {
+  try {
+    const { data: hit } = await serviceClient().from('bible_passage_cache').select('body, fetched_at').eq('cache_key', key).maybeSingle()
+    if (!hit) return null
+    const fresh = Date.now() - new Date(hit.fetched_at).getTime() < CACHE_TTL_MS
+    return fresh || allowStale ? hit.body : null
+  } catch (e) { console.error('cache read failed', e); return null }
+}
+async function writeCache(key: string, body: string) {
+  try {
+    await serviceClient().from('bible_passage_cache').upsert({ cache_key: key, body, fetched_at: new Date().toISOString() })
+  } catch (e) { console.error('cache write failed', e) }
+}
+
+function cachedResponse(body: string, tag: string) {
+  return withCors(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'X-Cache': tag } }))
+}
+
+// Nutzer-Highlights: Pause nach 401/403 (Token ungültig / keine Berechtigung)
+async function highlightsDenied(userId: string): Promise<boolean> {
+  const v = await readCache(`__hl_deny__:${userId}`, true)
+  return !!v && Number(v) > Date.now()
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
@@ -90,68 +150,128 @@ Deno.serve(async (req) => {
 
   const upstream = new URL(UPSTREAM_BASE + path)
   upstream.search = url.searchParams.toString()
+  const query = upstream.search.slice(1)
 
   const headers: Record<string, string> = { 'X-YVP-App-Key': APP_KEY, Accept: 'application/json' }
 
-  if (asUser) {
-    const accessToken = await getFreshUserAccessToken(userId)
-    if (!accessToken) return json({ error: 'not_connected_to_youversion' }, 409)
-    headers.Authorization = `Bearer ${accessToken}`
-  }
+  const isGet = req.method === 'GET'
+  // Server-Cache nur für reine Text-Passagen (kein asUser). Ablauf: CACHE_TTL_MS.
+  const cacheable = !asUser && isGet && /^\/v1\/bibles\/[^/]+\/passages\/[^/]+$/.test(path)
+  const cacheKey = path + '?' + query
+  const isHighlights = asUser && isGet && path === '/v1/highlights'
+  const hlKey = `hl:${userId}:${query}`
 
-  // Server-Cache nur für reine Text-Passagen (kein asUser): schont das
-  // YouVersion-Kontingent (429). Ablauf: CACHE_TTL_MS.
-  const cacheable = !asUser && req.method === 'GET' && /^\/v1\/bibles\/[^/]+\/passages\/[^/]+$/.test(path)
-  const cacheKey = path + '?' + upstream.search.slice(1)
   if (cacheable) {
+    const hit = await readCache(cacheKey, false)
+    if (hit) return cachedResponse(hit, 'HIT')
+  }
+  if (isHighlights) {
+    // Pause nach 401/403 → gar nicht erst bei YouVersion anfragen (leere Antwort, Client bleibt ruhig)
+    if (await highlightsDenied(userId)) return json({ data: [], skipped: 'denied' }, 200)
     try {
-      const { data: hit } = await serviceClient()
-        .from('bible_passage_cache').select('body, fetched_at').eq('cache_key', cacheKey).maybeSingle()
-      if (hit && Date.now() - new Date(hit.fetched_at).getTime() < CACHE_TTL_MS) {
-        return withCors(new Response(hit.body, { status: 200, headers: { 'Content-Type': 'application/json', 'X-Cache': 'HIT' } }))
-      }
-    } catch (e) { console.error('cache read failed', e) }
+      const { data: h } = await serviceClient().from('bible_passage_cache').select('body, fetched_at').eq('cache_key', hlKey).maybeSingle()
+      if (h && Date.now() - new Date(h.fetched_at).getTime() < HL_CACHE_MS) return cachedResponse(h.body, 'HIT')
+    } catch { /* ignorieren */ }
   }
 
-  // Circuit-Breaker: YouVersion antwortet bei 429 mit retry-after (300 s). Jeder
-  // weitere Versuch währenddessen verlängert die Sperre -> gar nicht erst anfragen.
-  try {
-    const { data: blk } = await serviceClient()
-      .from('bible_passage_cache').select('body').eq('cache_key', '__blocked__').maybeSingle()
-    const until = blk ? Number(blk.body) : 0
-    if (until > Date.now()) {
-      const wait = Math.ceil((until - Date.now()) / 1000)
-      return withCors(new Response('Rate limit exceeded (cached block)', { status: 429, headers: { 'Retry-After': String(wait) } }))
+  // Circuit-Breaker: während der Sperre nichts an YouVersion senden. Nach Ablauf darf nur
+  // eine Anfrage als Probe durch (alle anderen warten weiter), sonst verlängert ein Schwall
+  // direkt nach Ablauf die Sperre sofort wieder.
+  const blk = await readBreaker()
+  if (blk.until > Date.now()) {
+    if (cacheable) {
+      const stale = await readCache(cacheKey, true)
+      if (stale) return cachedResponse(stale, 'STALE')
     }
-  } catch (e) { console.error('breaker read failed', e) }
+    const wait = Math.ceil((blk.until - Date.now()) / 1000)
+    return withCors(new Response('Rate limit exceeded (cached block)', { status: 429, headers: { 'Retry-After': String(wait) } }))
+  }
+  if (blk.streak > 0) await writeBreaker({ until: Date.now() + PROBE_LOCK_MS, streak: blk.streak }) // Probe läuft
 
-  const upstreamRes = await fetch(upstream.toString(), { headers })
-  const body = await upstreamRes.text()
-
-  if (cacheable && upstreamRes.ok) {
+  // Mehrere Teilnehmer öffnen gleichzeitig dasselbe Kapitel: nur einer fragt YouVersion,
+  // die anderen warten kurz und lesen aus dem Cache.
+  const lockKey = '__lock__:' + cacheKey
+  let lockOwned = false
+  if (cacheable) {
+    let gotLock = false
     try {
-      await serviceClient().from('bible_passage_cache')
-        .upsert({ cache_key: cacheKey, body, fetched_at: new Date().toISOString() })
-    } catch (e) { console.error('cache write failed', e) }
+      const db = serviceClient()
+      const ins = await db.from('bible_passage_cache').insert({ cache_key: lockKey, body: '1', fetched_at: new Date().toISOString() })
+      if (!ins.error) gotLock = true
+      else {
+        const { data: l } = await db.from('bible_passage_cache').select('fetched_at').eq('cache_key', lockKey).maybeSingle()
+        if (!l || Date.now() - new Date(l.fetched_at).getTime() > LOCK_MS) {
+          await db.from('bible_passage_cache').upsert({ cache_key: lockKey, body: '1', fetched_at: new Date().toISOString() })
+          gotLock = true
+        }
+      }
+    } catch (e) { console.error('lock failed', e); gotLock = true }
+    if (gotLock) { lockOwned = true } else {
+      for (let i = 0; i < 8; i++) {
+        await new Promise(r => setTimeout(r, 700))
+        const hit = await readCache(cacheKey, false)
+        if (hit) return cachedResponse(hit, 'WAIT')
+      }
+    }
   }
 
-  if (upstreamRes.status === 429) {
-    const ra = Number(upstreamRes.headers.get('retry-after')) || 300
-    try {
-      await serviceClient().from('bible_passage_cache')
-        .upsert({ cache_key: '__blocked__', body: String(Date.now() + ra * 1000), fetched_at: new Date().toISOString() })
-    } catch (e) { console.error('breaker write failed', e) }
-  }
+  try {
+    if (asUser) {
+      const accessToken = await getFreshUserAccessToken(userId)
+      if (!accessToken) return json({ error: 'not_connected_to_youversion' }, 409)
+      headers.Authorization = `Bearer ${accessToken}`
+    }
 
-  if (!upstreamRes.ok) {
-    const rl = [...upstreamRes.headers.entries()].filter(([k]) => /retry|limit|remaining|reset/i.test(k)).map(([k, v]) => `${k}=${v}`).join(' ')
-    console.error(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 500)} | ${rl}`)
-  } else {
-    console.log(`upstream ${upstreamRes.status} for ${upstream.toString()}: ${body.slice(0, 200)}`)
-  }
+    const call = (hdrs: Record<string, string>): Promise<UpRes> => fetch(upstream.toString(), { headers: hdrs }).then(async r => ({
+      status: r.status, body: await r.text(), ct: r.headers.get('Content-Type') || 'application/json',
+      ra: Number(r.headers.get('retry-after')) || 0,
+      rl: [...r.headers.entries()].filter(([k]) => /retry|limit|remaining|reset/i.test(k)).map(([k, v]) => `${k}=${v}`).join(' '),
+    }))
 
-  return withCors(new Response(body, {
-    status: upstreamRes.status,
-    headers: { 'Content-Type': upstreamRes.headers.get('Content-Type') || 'application/json' },
-  }))
+    let res: UpRes
+    if (cacheable) {
+      let p = inflightUpstream.get(cacheKey)
+      if (!p) { p = call(headers).finally(() => inflightUpstream.delete(cacheKey)); inflightUpstream.set(cacheKey, p) }
+      res = await p
+    } else {
+      res = await call(headers)
+    }
+
+    // Nutzer-Token abgelehnt: einmal erneuern und wiederholen
+    if (isHighlights && res.status === 401) {
+      const fresh = await getFreshUserAccessToken(userId, true)
+      if (fresh) res = await call({ ...headers, Authorization: `Bearer ${fresh}` })
+    }
+
+    if (res.status === 429) {
+      const streak = Math.min((blk.streak || 0) + 1, BREAKER_STEPS_S.length)
+      const secs = Math.max(res.ra || 0, BREAKER_STEPS_S[streak - 1])
+      await writeBreaker({ until: Date.now() + secs * 1000, streak })
+      if (cacheable) {
+        const stale = await readCache(cacheKey, true)
+        if (stale) return cachedResponse(stale, 'STALE')
+      }
+    } else if (blk.streak > 0) {
+      await writeBreaker({ until: 0, streak: 0 }) // wieder frei
+    }
+
+    if (res.status === 204 || (res.ok && !res.body.trim())) return json({ data: [] }, 200) // leere Antwort (z. B. keine Highlights)
+    if (res.ok) {
+      if (cacheable) await writeCache(cacheKey, res.body)
+      if (isHighlights) await writeCache(hlKey, res.body)
+      console.log(`upstream ${res.status} for ${upstream.toString()}: ${res.body.slice(0, 120)}`)
+    } else {
+      console.error(`upstream ${res.status} for ${upstream.toString()}: ${res.body.slice(0, 300)} | ${res.rl}`)
+      if (isHighlights && (res.status === 401 || res.status === 403)) {
+        await writeCache(`__hl_deny__:${userId}`, String(Date.now() + HL_DENY_MS))
+        return json({ data: [], skipped: res.status === 401 ? 'token' : 'permission' }, 200)
+      }
+    }
+    return withCors(new Response(res.body, {
+      status: res.status,
+      headers: { 'Content-Type': res.ct, ...(res.status === 429 ? { 'Retry-After': String(res.ra || 300) } : {}) },
+    }))
+  } finally {
+    if (lockOwned) { try { await serviceClient().from('bible_passage_cache').delete().eq('cache_key', lockKey) } catch { /* ignorieren */ } }
+  }
 })
