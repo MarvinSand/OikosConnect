@@ -42,7 +42,7 @@ export function planTiles(n, W, H) {
   const minTw = minTileWidth(W)
   let p = bestCount(n, W, H, minTw)
   let paged = p.k < n
-  if (paged) p = bestCount(n, W - PAGER_W, H - PAGER_H, minTw)
+  if (paged) p = bestCount(n, W - (W < 600 ? 0 : PAGER_W), H - PAGER_H, minTw) // Handy: Pfeile liegen über den Kacheln, gewischt wird sowieso
   paged = p.k < n
   const tw = Math.floor(p.tw)
   return { per: p.k, pages: Math.ceil(n / p.k), paged, cols: p.cols, rows: p.rows, tw, th: Math.floor(tw / TILE_ASPECT) }

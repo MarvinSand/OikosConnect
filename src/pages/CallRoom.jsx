@@ -279,7 +279,7 @@ export default function CallRoom() {
               const go = d => setPage(Math.max(0, Math.min(plan.pages - 1, curPage + d)))
               const arrow = (side, d, off) => (
                 <button aria-label={side} onClick={() => go(d)} disabled={off}
-                  style={{ position: 'absolute', top: '50%', [side]: 6, transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 18, border: 'none', cursor: off ? 'default' : 'pointer', opacity: off ? .3 : 1, background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                  style={{ position: 'absolute', top: '50%', [side]: 6, transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 18, border: 'none', cursor: off ? 'default' : 'pointer', opacity: off ? .25 : stageW < 600 ? .85 : 1, background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
                 </button>
               )
@@ -371,8 +371,8 @@ export default function CallRoom() {
       )}
 
       {panelShown && (
-        <StudyPassagePanel roomId={roomId} passage={passage} sharedVisible={sharedVisible} isLeader={isLeader} follow={s.follow}
-          height={passH} maxBottom={portrait ? 430 : 350} onHeight={setPassH} onClose={() => setBibleOpen(false)}
+        <StudyPassagePanel roomId={roomId} passage={passage} sharedVisible={sharedVisible} isLeader={isLeader} follow={s.follow} verseSync={s.verseSync} syncedView={s.syncedView}
+          height={passH} maxBottom={portrait ? 320 : window.innerHeight < 600 ? 260 : 350} onHeight={setPassH} onClose={() => setBibleOpen(false)}
           onExpand={pos => navigate(buildBibleLink(pos || passage))} />
       )}
 

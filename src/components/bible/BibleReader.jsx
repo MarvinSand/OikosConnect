@@ -400,9 +400,9 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             <button
               onClick={() => setVerseSync(!call.verseSync)}
               className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0"
-              style={{ backgroundColor: call.verseSync ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: call.verseSync ? '#fff' : 'var(--color-text-secondary)' }}
-              title={t('Ausgewählte Verse live für alle zeigen')}
-            ><Radio size={12} /> {call.verseSync ? t('Live: an') : t('Live teilen')}</button>
+              style={{ backgroundColor: call.verseSync ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: call.verseSync ? '#000' : 'var(--color-text-secondary)' }}
+              title={t('Teilnehmer sehen live genau deine Ansicht: Kapitel und markierte Verse')}
+            ><Radio size={12} style={{ color: '#E5484D' }} /> {call.verseSync ? t('Live: an') : t('Live teilen')}</button>
           ) : (
             <button
               onClick={() => setFollow(!call.follow)}
