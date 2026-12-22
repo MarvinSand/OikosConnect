@@ -77,11 +77,23 @@ export async function disconnectYouVersion() {
 // ─── Bibeltext (bible-api Proxy) ───
 
 const inflight = new Map()
+
+// YouVersion bremst den App-Key (429, Wartezeit per Retry-After). Währenddessen gar
+// nicht erst anfragen – jede Anfrage verlängert die Sperre.
+let cooldownUntil = 0
+export function bibleCooldownLeftMs() { return Math.max(0, cooldownUntil - Date.now()) }
+function rateLimitError(seconds) {
+  const e = new Error('bible_api_429')
+  e.retryAfter = seconds
+  return e
+}
 // Gleiche Anfragen, die gleichzeitig laufen, teilen sich einen Abruf
 // (YouVersion begrenzt den App-Key – doppelte Calls verbrauchen das Kontingent).
 export function fetchBiblePath(path, opts = {}) {
   const key = `${path}|${opts.asUser ? 1 : 0}`
   if (inflight.has(key)) return inflight.get(key)
+  // Nur persönliche Abrufe (Highlights) lokal stoppen; Passagen fragt der Server aus seinem Cache/Breaker (kostet YouVersion nichts)
+  if (opts.asUser && cooldownUntil > Date.now()) return Promise.reject(rateLimitError(Math.ceil((cooldownUntil - Date.now()) / 1000)))
   const p = fetchBiblePathOnce(path, opts).finally(() => inflight.delete(key))
   inflight.set(key, p)
   return p
@@ -117,13 +129,19 @@ async function fetchBiblePathOnce(path, { asUser = false } = {}) {
         lastErr = new Error('bible_api_401')
         continue
       }
-      if (res.status === 429) throw new Error('bible_api_429')
+      if (res.status === 429) {
+        // Retry-After ist per CORS lesbar (Access-Control-Expose-Headers); sonst 5 Min.
+        const secs = Math.max(30, Number(res.headers.get('Retry-After')) || 300)
+        cooldownUntil = Date.now() + secs * 1000
+        throw rateLimitError(secs)
+      }
       if (res.status >= 500) { lastErr = new Error(`bible_api_${res.status}`); continue }
       if (!res.ok) throw new Error(`bible_api_${res.status}`)
       return await res.json()
     } catch (e) {
       lastErr = e
       if (e.message === 'not_authenticated' || /^bible_api_4/.test(e.message)) break
+      if (e instanceof SyntaxError) break // leere/ungültige Antwort: nicht wiederholen
     }
   }
   throw lastErr
