@@ -200,7 +200,18 @@ export default function CallRoom() {
   const sharedVisible = !!(passage && s.passageOpen !== false)
   // Neue/geteilte Stelle öffnet das Fenster; blendet die Leitung die Stelle aus, schließt es bei den Teilnehmern.
   useEffect(() => { if (connected && isStudy && sharedVisible) setBibleOpen(true) }, [connected, isStudy, sharedVisible, passage?.seq])
-  useEffect(() => { if (!isLeader && s.passageOpen === false) setBibleOpen(false) }, [s.passageOpen, isLeader])
+  // Blendet die Leitung die Stelle aus, fragt es die Teilnehmer: Bibel schließen oder für sich offen lassen
+  const [hideNotice, setHideNotice] = useState(false)
+  const wasOpen = useRef(true)
+  const bibleOpenRef = useRef(false)
+  bibleOpenRef.current = bibleOpen
+  useEffect(() => {
+    const was = wasOpen.current
+    wasOpen.current = s.passageOpen !== false
+    if (isLeader) return
+    if (s.passageOpen === false && was && bibleOpenRef.current) setHideNotice(true)
+    if (s.passageOpen !== false) setHideNotice(false)
+  }, [s.passageOpen, isLeader])
   const panelShown = connected && isStudy && bibleOpen
   const [devMenu, setDevMenu] = useState(null) // { kind, items }
   async function openDevMenu(kind) {
@@ -436,6 +447,19 @@ export default function CallRoom() {
         )
       })()}
       {showBreak && connected && <BreakoutPanel breakout={s.breakout} myGroup={s.myGroup} onClose={() => setShowBreak(false)} />}
+
+      {hideNotice && !isLeader && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <div style={{ width: '100%', maxWidth: 360, borderRadius: 18, background: '#16212c', border: '1px solid #26323f', padding: 20, color: '#fff', boxShadow: '0 12px 40px rgba(0,0,0,.5)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700 }}><BookOpen size={18} /> {t('Keine Bibelstelle mehr geteilt')}</div>
+            <p style={{ margin: '10px 0 16px', fontSize: 14, lineHeight: 1.45, color: '#C9D3DD' }}>{t('Die Leitung teilt keine Bibelstelle mehr. Möchtest du die Bibel schließen oder für dich selbst offen lassen?')}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button onClick={() => { setBibleOpen(false); setHideNotice(false) }} style={{ border: 'none', borderRadius: 12, padding: '11px 14px', cursor: 'pointer', background: '#fff', color: '#0E151D', fontWeight: 700, fontSize: 14 }}>{t('Bibel schließen')}</button>
+              <button onClick={() => setHideNotice(false)} style={{ border: '1px solid #3A4A5C', borderRadius: 12, padding: '11px 14px', cursor: 'pointer', background: 'transparent', color: '#fff', fontWeight: 600, fontSize: 14 }}>{t('Für mich offen lassen')}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {connected && s.unmuteAsk && (
         <div style={{ margin: '0 16px 8px', padding: '10px 12px', borderRadius: 12, background: '#3A5F8A', display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>

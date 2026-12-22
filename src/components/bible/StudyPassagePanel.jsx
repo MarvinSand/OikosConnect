@@ -120,6 +120,11 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
     setS(s => ({ tabs: rest, liveId: s.liveId === id ? null : s.liveId, activeId: next ? next.id : s.activeId }))
     if (next) { activeRef.current = next.id; goTo(next) }
   }
+  // Für alle ausblenden: beendet auch „Live teilen“ (die Teilnehmer bekommen dann die Frage: schließen oder offen lassen)
+  function hideForAll() {
+    if (verseSync) setVerseSync(false)
+    setPassageOpen(false)
+  }
   async function share() {
     await publishPassage({ bibleId: posRef.current.bibleId || DEFAULT_BIBLE_ID, book: active.book, chapter: active.chapter })
     setS(s => ({ ...s, liveId: active.id }))
@@ -147,10 +152,14 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
 
   // Statuszeile: immer klar, was die Teilnehmer gerade sehen
   const bar = (() => {
-    const base = { display: 'flex', alignItems: 'center', gap: 8, padding: '5px 12px', fontSize: 12, flexShrink: 0, minHeight: 34, borderBottom: '1px solid var(--color-border)' }
+    const base = { display: 'flex', alignItems: 'center', flexWrap: isLeader ? 'wrap' : 'nowrap', gap: 8, padding: '5px 12px', fontSize: 12, flexShrink: 0, minHeight: 34, borderBottom: '1px solid var(--color-border)' }
     const btn = on => ({ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, background: on ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: on ? '#000' : 'var(--color-text)' })
     const dot = <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: '#E5484D', flexShrink: 0, boxShadow: '0 0 0 3px rgba(229,72,77,.25)' }} />
-    const txt = (children) => <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--color-text)' }}>{children}</span>
+    const txt = (children) => <span style={{ flex: isLeader ? '1 1 130px' : 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--color-text)' }}>{children}</span>
+    const hideBtn = isLeader ? (
+      <button aria-label={t('Bibel für alle ausblenden')} title={t('Bibel für alle ausblenden')} onClick={hideForAll}
+        style={{ width: 26, height: 26, borderRadius: 13, border: 'none', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}><EyeOff size={15} /></button>
+    ) : null
     const infoBtn = isLeader ? (
       <button aria-label={t('Was bedeutet das?')} aria-pressed={info} onClick={() => setInfo(v => !v)}
         style={{ width: 26, height: 26, borderRadius: 13, border: 'none', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: info ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: info ? '#000' : 'var(--color-text)' }}><Info size={15} /></button>
@@ -163,7 +172,7 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
     )
     if (sv) {
       const own = <><b>{t('Live')}:</b> {isLeader ? t('Teilnehmer sehen') : t('Leitung zeigt')} <b>{svLabel}</b></>
-      if (isLeader || (onSv && follow !== false)) return <div style={{ ...base, background: 'var(--color-accent-light)' }}>{dot}{txt(own)}{infoBtn}</div>
+      if (isLeader || (onSv && follow !== false)) return <div style={{ ...base, background: 'var(--color-accent-light)' }}>{dot}{txt(own)}{infoBtn}{hideBtn}</div>
       return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
           {dot}{txt(own)}
@@ -187,12 +196,12 @@ export default function StudyPassagePanel({ roomId, passage, sharedVisible, isLe
       if (activeIsLive) return (
         <div style={{ ...base, background: 'var(--color-accent-light)' }}>
           {dot}{txt(<b>{t('Teilnehmer sehen diese Stelle')}</b>)}{infoBtn}
-          <button style={btn(false)} onClick={() => setPassageOpen(false)}><EyeOff size={13} /> {t('Ausblenden')}</button>
+          <button style={btn(false)} onClick={hideForAll}><EyeOff size={13} /> {t('Ausblenden')}</button>
         </div>
       )
       return (
         <div style={{ ...base, background: 'var(--color-bg-secondary)' }}>
-          {dot}{txt(<>{t('Teilnehmer sehen')}: <b>{sharedLabel}</b></>)}{infoBtn}
+          {dot}{txt(<>{t('Teilnehmer sehen')}: <b>{sharedLabel}</b></>)}{infoBtn}{hideBtn}
           <button style={btn(true)} onClick={share}><Share2 size={13} /> {t('Diese teilen')}: {label(active)}</button>
         </div>
       )
