@@ -33,8 +33,11 @@ import { getUserId, serviceClient } from '../_shared/authUser.ts'
 
 const APP_KEY = Deno.env.get('YOUVERSION_APP_KEY')!
 const UPSTREAM_BASE = 'https://api.youversion.com'
-// Ablauf des Passagen-Caches (7 Tage). Lizenz: Bedingungen von YouVersion zum Zwischenspeichern prüfen.
-const CACHE_TTL_MS = 7 * 24 * 3600 * 1000
+// Passagen-Cache richtet sich nach dem Cache-Control-Header von YouVersion (max-age, public). Ohne max-age
+// oder mit private/no-store/no-cache wird nicht wiederverwendet (nur kurz zum Bündeln gleichzeitiger Abrufe
+// und als Notnagel bei 429, siehe MAX_STALE_MS). Docs: developers.youversion.com/guides/caching
+const COALESCE_MS = 15_000
+const MAX_STALE_MS = 24 * 3600 * 1000
 const TOKEN_URL = 'https://api.youversion.com/auth/token'
 
 async function getFreshUserAccessToken(userId: string, force = false): Promise<string | null> {
@@ -88,7 +91,16 @@ const LOCK_MS = 15_000
 const HL_CACHE_MS = 2 * 60_000 // Highlights je Nutzer + Kapitel
 const HL_DENY_MS = 60 * 60_000 // Highlights-Sync bei 401/403 pausieren
 
-type UpRes = { status: number; body: string; ct: string; ra: number; rl: string }
+type UpRes = { status: number; body: string; ct: string; ra: number; rl: string; cc: string }
+
+// Lebensdauer laut Cache-Control in ms: >0 = wiederverwendbar, 0 = nicht wiederverwenden, -1 = gar nicht speichern
+function cacheTtlMs(cc: string): number {
+  const c = cc.toLowerCase()
+  if (/\bprivate\b|\bno-store\b/.test(c)) return -1
+  if (/\bno-cache\b/.test(c)) return 0
+  const m = c.match(/(?:^|[ ,])s-maxage=(\d+)/) || c.match(/(?:^|[ ,])max-age=(\d+)/)
+  return m ? Number(m[1]) * 1000 : 0
+}
 const inflightUpstream = new Map<string, Promise<UpRes>>()
 
 type Breaker = { until: number; streak: number }
@@ -110,17 +122,23 @@ async function writeBreaker(b: Breaker) {
   } catch (e) { console.error('breaker write failed', e) }
 }
 
-async function readCache(key: string, allowStale: boolean): Promise<string | null> {
+// fresh: laut Cache-Control noch gültig. allowStale: nur als Notnagel (z. B. YouVersion-Sperre), höchstens MAX_STALE_MS alt.
+// recentMs: Ergebnis eines gerade eben beendeten Abrufs (Bündeln gleichzeitiger Anfragen).
+async function readCache(key: string, allowStale: boolean, recentMs = 0): Promise<string | null> {
   try {
-    const { data: hit } = await serviceClient().from('bible_passage_cache').select('body, fetched_at').eq('cache_key', key).maybeSingle()
+    const { data: hit } = await serviceClient().from('bible_passage_cache').select('body, fetched_at, expires_at').eq('cache_key', key).maybeSingle()
     if (!hit) return null
-    const fresh = Date.now() - new Date(hit.fetched_at).getTime() < CACHE_TTL_MS
-    return fresh || allowStale ? hit.body : null
+    const age = Date.now() - new Date(hit.fetched_at).getTime()
+    if (hit.expires_at && Date.now() < new Date(hit.expires_at).getTime()) return hit.body
+    if (recentMs && age < recentMs) return hit.body
+    return allowStale && age < MAX_STALE_MS ? hit.body : null
   } catch (e) { console.error('cache read failed', e); return null }
 }
-async function writeCache(key: string, body: string) {
+async function writeCache(key: string, body: string, ttlMs = 0) {
   try {
-    await serviceClient().from('bible_passage_cache').upsert({ cache_key: key, body, fetched_at: new Date().toISOString() })
+    if (ttlMs < 0) return
+    await serviceClient().from('bible_passage_cache')
+      .upsert({ cache_key: key, body, fetched_at: new Date().toISOString(), expires_at: new Date(Date.now() + ttlMs).toISOString() })
   } catch (e) { console.error('cache write failed', e) }
 }
 
@@ -155,7 +173,7 @@ Deno.serve(async (req) => {
   const headers: Record<string, string> = { 'X-YVP-App-Key': APP_KEY, Accept: 'application/json' }
 
   const isGet = req.method === 'GET'
-  // Server-Cache nur für reine Text-Passagen (kein asUser). Ablauf: CACHE_TTL_MS.
+  // Server-Cache nur für reine Text-Passagen (kein asUser). Ablauf laut Cache-Control (cacheTtlMs).
   const cacheable = !asUser && isGet && /^\/v1\/bibles\/[^/]+\/passages\/[^/]+$/.test(path)
   const cacheKey = path + '?' + query
   const isHighlights = asUser && isGet && path === '/v1/highlights'
@@ -209,7 +227,7 @@ Deno.serve(async (req) => {
     if (gotLock) { lockOwned = true } else {
       for (let i = 0; i < 8; i++) {
         await new Promise(r => setTimeout(r, 700))
-        const hit = await readCache(cacheKey, false)
+        const hit = await readCache(cacheKey, false, COALESCE_MS)
         if (hit) return cachedResponse(hit, 'WAIT')
       }
     }
@@ -225,6 +243,7 @@ Deno.serve(async (req) => {
     const call = (hdrs: Record<string, string>): Promise<UpRes> => fetch(upstream.toString(), { headers: hdrs }).then(async r => ({
       status: r.status, body: await r.text(), ct: r.headers.get('Content-Type') || 'application/json',
       ra: Number(r.headers.get('retry-after')) || 0,
+      cc: r.headers.get('cache-control') || '',
       rl: [...r.headers.entries()].filter(([k]) => /retry|limit|remaining|reset/i.test(k)).map(([k, v]) => `${k}=${v}`).join(' '),
     }))
 
@@ -257,13 +276,13 @@ Deno.serve(async (req) => {
 
     if (res.status === 204 || (res.ok && !res.body.trim())) return json({ data: [] }, 200) // leere Antwort (z. B. keine Highlights)
     if (res.ok) {
-      if (cacheable) await writeCache(cacheKey, res.body)
-      if (isHighlights) await writeCache(hlKey, res.body)
-      console.log(`upstream ${res.status} for ${upstream.toString()}: ${res.body.slice(0, 120)}`)
+      if (cacheable) await writeCache(cacheKey, res.body, cacheTtlMs(res.cc))
+      if (isHighlights) await writeCache(hlKey, res.body, HL_CACHE_MS)
+      console.log(`upstream ${res.status} for ${upstream.toString()} cc=[${res.cc}]: ${res.body.slice(0, 80)}`)
     } else {
       console.error(`upstream ${res.status} for ${upstream.toString()}: ${res.body.slice(0, 300)} | ${res.rl}`)
       if (isHighlights && (res.status === 401 || res.status === 403)) {
-        await writeCache(`__hl_deny__:${userId}`, String(Date.now() + HL_DENY_MS))
+        await writeCache(`__hl_deny__:${userId}`, String(Date.now() + HL_DENY_MS), HL_DENY_MS)
         return json({ data: [], skipped: res.status === 401 ? 'token' : 'permission' }, 200)
       }
     }
