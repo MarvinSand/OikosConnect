@@ -31,7 +31,7 @@ const NOOP = () => {}
 
 // `embedded`: Reader als Fenster im Raum (CallRoom) – ohne URL-Sync, Position kommt über `initial`
 // ({ book, chapter, verseStart?, verseEnd?, seq }); `onExpand`/`onClose` für die Fenster-Knöpfe.
-export default function BibleReader({ embedded = false, initial = null, onExpand, onClose }) {
+export default function BibleReader({ embedded = false, initial = null, onExpand, onClose, onPosition }) {
   const navigate = useNavigate()
   const { t } = useT()
   const { user } = useAuth()
@@ -169,6 +169,9 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     return () => clearTimeout(timeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [html, pendingVerses])
+
+  // Fenster im Raum: aktuelle Position melden (Tab-Beschriftung, „Diese Stelle teilen“)
+  useEffect(() => { if (embedded) onPosition?.({ book, chapter, bibleId }) }, [embedded, book, chapter, bibleId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fenster im Raum: neue Stelle der Leitung → dorthin springen (eigene Übersetzung bleibt)
   useEffect(() => {
@@ -396,14 +399,14 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           {inStudy && (isLeader ? (
             <button
               onClick={() => setVerseSync(!call.verseSync)}
-              className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
+              className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0"
               style={{ backgroundColor: call.verseSync ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: call.verseSync ? '#fff' : 'var(--color-text-secondary)' }}
               title={t('Ausgewählte Verse live für alle zeigen')}
             ><Radio size={12} /> {call.verseSync ? t('Live: an') : t('Live teilen')}</button>
           ) : (
             <button
               onClick={() => setFollow(!call.follow)}
-              className="px-2 py-1 rounded-full text-xs font-medium"
+              className="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0"
               style={{ backgroundColor: call.follow ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
             >{call.follow ? t('Folgen: an') : t('Folgen: aus')}</button>
           ))}

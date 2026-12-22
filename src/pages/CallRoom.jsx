@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Track } from 'livekit-client'
-import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, Eye, EyeOff, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, ChevronUp, Check, Headphones, EarOff, Cast } from 'lucide-react'
+import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, ChevronUp, Check, Headphones, EarOff } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { useT } from '../i18n'
@@ -11,20 +11,20 @@ import {
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
 import CallChatPanel from '../components/community/CallChatPanel'
-import StudyLeaderControls from '../components/bible/StudyLeaderControls'
 import ResizeHandle from '../components/common/ResizeHandle'
 import BreakoutPanel, { GROUP_COLORS } from '../components/community/BreakoutPanel'
 import StudyPassagePanel from '../components/bible/StudyPassagePanel'
+import { planTiles, TILE_ASPECT, TILE_GAP, PAGER_W } from '../lib/callLayout'
 
 // Max. gleichzeitig abonnierte Videos (Rest: nur Audio + Namenskachel).
-const MAX_VISIBLE_VIDEOS = 6
+const MAX_VISIBLE_VIDEOS = 12
 
 function initials(name = '') {
   return (name.trim().split(/\s+/).map(w => [...w][0]).slice(0, 2).join('') || '?').toUpperCase()
 }
 
-// Audio spielt callSession.js – hier nur das Video.
-function Tile({ p, showVideo, onClick, onMenu, big, fill, box, pinned }) {
+// Audio spielt callSession.js – hier nur das Video. Kacheln sind immer 16:9 (`box`), das Video wird nie beschnitten.
+function Tile({ p, showVideo, onClick, onMenu, box, pinned }) {
   const videoRef = useRef(null)
   const camPub = p.getTrackPublication(Track.Source.Camera)
   const micPub = p.getTrackPublication(Track.Source.Microphone)
@@ -38,21 +38,22 @@ function Tile({ p, showVideo, onClick, onMenu, big, fill, box, pinned }) {
   }, [camTrack])
 
   const muted = !micPub || micPub.isMuted
+  const ds = Math.max(36, Math.min(120, Math.round(box.h * 0.42))) // Avatar wächst mit der Kachel
   return (
-    <div onClick={onClick} onContextMenu={onMenu ? e => { e.preventDefault(); onMenu() } : undefined} style={{
-      position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', minHeight: big || fill || box ? 0 : 120, cursor: onClick ? 'pointer' : 'default',
-      ...(box ? { width: box.w, height: box.h, flexShrink: 0 } : big || fill ? { width: '100%', height: '100%' } : { aspectRatio: '4 / 3' }), outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none',
+    <div data-tile={p.identity} onClick={onClick} onContextMenu={onMenu ? e => { e.preventDefault(); onMenu() } : undefined} style={{
+      position: 'relative', borderRadius: 14, overflow: 'hidden', background: '#243245', border: '1px solid #3a4b60', cursor: onClick ? 'pointer' : 'default',
+      width: box.w, height: box.h, flexShrink: 0, boxSizing: 'border-box', outline: p.isSpeaking ? '3px solid #6FA8DC' : 'none', outlineOffset: -3,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {camTrack
         ? <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'contain', transform: p.isLocal ? 'scaleX(-1)' : 'none' }} />
-        : <div style={{ width: big ? 110 : 64, height: big ? 110 : 64, borderRadius: 60, background: '#3A5F8A', color: '#fff', fontWeight: 700, fontSize: big ? 38 : 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(p.name || p.identity)}</div>}
+        : <div style={{ width: ds, height: ds, borderRadius: ds, background: '#3A5F8A', color: '#fff', fontWeight: 700, fontSize: Math.round(ds * 0.36), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{initials(p.name || p.identity)}</div>}
       {onMenu && (
         <button aria-label="Menü" onClick={e => { e.stopPropagation(); onMenu() }}
           style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, border: 'none', cursor: 'pointer', background: 'rgba(0,0,0,.45)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MoreVertical size={16} /></button>
       )}
       {pinned && <Pin size={14} style={{ position: 'absolute', top: 10, left: 10 }} />}
-      <div style={{ position: 'absolute', left: 8, bottom: 8, right: 8, display: 'flex', alignItems: 'center', gap: 6, color: '#fff', fontSize: 12, textShadow: '0 1px 3px rgba(0,0,0,.7)' }}>
+      <div style={{ position: 'absolute', left: 8, bottom: 8, right: 8, display: 'flex', alignItems: 'center', gap: 6, color: '#fff', fontSize: box.w < 170 ? 11 : 12, textShadow: '0 1px 3px rgba(0,0,0,.7)' }}>
         {muted && <MicOff size={14} />}
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name || p.identity}{p.isLocal ? ' (Du)' : ''}</span>
       </div>
@@ -71,27 +72,28 @@ export default function CallRoom() {
   const [showBreak, setShowBreak] = useState(false)
   const [person, setPerson] = useState(null)
   const [pinned, setPinned] = useState(null) // Discord-Stil: angeklickte Person groß
-  const gridRef = useRef(null)
+  const [gridEl, setGridEl] = useState(null)
   const [gridBox, setGridBox] = useState({ w: 0, h: 0 })
   useEffect(() => {
-    const el = gridRef.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setGridBox(prev => (Math.abs(prev.w - e.contentRect.width) < 1 && Math.abs(prev.h - e.contentRect.height) < 1 ? prev : { w: e.contentRect.width, h: e.contentRect.height })))
-    ro.observe(el)
+    if (!gridEl) return
+    const upd = r => setGridBox(prev => (Math.abs(prev.w - r.width) < 1 && Math.abs(prev.h - r.height) < 1 ? prev : { w: r.width, h: r.height }))
+    const ro = new ResizeObserver(([e]) => upd(e.contentRect)) // contentRect = ohne Padding
+    ro.observe(gridEl)
     return () => ro.disconnect()
-  })
+  }, [gridEl])
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900)
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 420)
   const [portrait, setPortrait] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth)
   const [page, setPage] = useState(0)
   const swipeX = useRef(null)
   useEffect(() => {
-    const f = () => { setWide(window.innerWidth >= 900); setPortrait(window.innerHeight > window.innerWidth) }
+    const f = () => { setWide(window.innerWidth >= 900); setNarrow(window.innerWidth < 420); setPortrait(window.innerHeight > window.innerWidth) }
     window.addEventListener('resize', f)
     return () => window.removeEventListener('resize', f)
   }, [])
   const [chatH, setChatH] = useState(0.62)
   const [passH, setPassH] = useState(0.56)
-  const [hiddenSeq, setHiddenSeq] = useState(null) // Stelle (seq) vom Nutzer geschlossen
+  const [bibleOpen, setBibleOpen] = useState(false) // Bibel-Fenster unten (Tabs)
   const startedRef = useRef(false)
 
   useEffect(() => { joinCall(roomId) }, [roomId])
@@ -152,7 +154,18 @@ export default function CallRoom() {
     return () => clearInterval(id)
   }, [speakerView])
   const ordered = main ? [main, ...ordered0.filter(p => p.identity !== main.identity)] : ordered0
-  const videoIds = new Set(ordered.filter(p => p.isCameraEnabled).slice(0, MAX_VISIBLE_VIDEOS).map(p => p.identity))
+  // Kachel-Plan: immer 16:9. Viel Platz (Bibel klein) = viele Personen, wenig Platz (Bibel groß) = weniger,
+  // dafür klar erkennbar; der Rest per Blättern. Nur sichtbare Kacheln bekommen Video.
+  const stageW = Math.max(gridBox.w, 1), stageH = Math.max(gridBox.h, 1)
+  const plan = planTiles(ordered.length, stageW, stageH)
+  const curPage = Math.min(page, plan.pages - 1)
+  const thumbW = stageW < 600 ? 112 : 150
+  const thumb = { w: thumbW, h: Math.floor(thumbW / TILE_ASPECT) }
+  const mainH = Math.max(stageH - thumb.h - TILE_GAP - 4, 60)
+  const mainW = Math.min(stageW, Math.floor(mainH * TILE_ASPECT))
+  const mainBox = { w: mainW, h: Math.floor(mainW / TILE_ASPECT) }
+  const shown = main ? ordered : ordered.slice(curPage * plan.per, curPage * plan.per + plan.per)
+  const videoIds = new Set(shown.filter(p => p.isCameraEnabled).slice(0, MAX_VISIBLE_VIDEOS).map(p => p.identity))
 
   useEffect(() => {
     // Außerhalb des Limits Video abbestellen (spart Bandbreite/CPU), Audio bleibt.
@@ -183,7 +196,12 @@ export default function CallRoom() {
   const isLeader = connected && isStudyLeader(s.meta, user?.id)
   const isHost = connected && isRoomHost(s.meta, user?.id)
   const passage = s.passage
-  const passageShown = !!(connected && s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq !== passage.seq)
+  const isStudy = !!s.meta?.isStudy
+  const sharedVisible = !!(passage && s.passageOpen !== false)
+  // Neue/geteilte Stelle öffnet das Fenster; blendet die Leitung die Stelle aus, schließt es bei den Teilnehmern.
+  useEffect(() => { if (connected && isStudy && sharedVisible) setBibleOpen(true) }, [connected, isStudy, sharedVisible, passage?.seq])
+  useEffect(() => { if (!isLeader && s.passageOpen === false) setBibleOpen(false) }, [s.passageOpen, isLeader])
+  const panelShown = connected && isStudy && bibleOpen
   const [devMenu, setDevMenu] = useState(null) // { kind, items }
   async function openDevMenu(kind) {
     if (devMenu?.kind === kind) { setDevMenu(null); return }
@@ -213,7 +231,7 @@ export default function CallRoom() {
     </div>
   )
   const btn = (on, danger) => ({
-    width: 52, height: 52, borderRadius: 26, border: 'none', cursor: 'pointer', color: '#fff', flexShrink: 0,
+    width: narrow ? 40 : wide ? 52 : 46, height: narrow ? 40 : wide ? 52 : 46, borderRadius: 26, border: 'none', cursor: 'pointer', color: '#fff', flexShrink: 0,
     background: danger ? '#D64545' : on ? '#3A4A5C' : '#6B7785', display: 'flex', alignItems: 'center', justifyContent: 'center',
   })
 
@@ -224,16 +242,6 @@ export default function CallRoom() {
     }}>
       <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 16, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.meta?.name || t('Raum')}</span>
-        {s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq === passage.seq && (
-          <button aria-label={t('Aktuelle Stelle')} onClick={() => setHiddenSeq(null)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex' }}><BookOpen size={18} /></button>
-        )}
-        {s.meta?.isStudy && isLeader && (
-          <button onClick={() => setPassageOpen(!s.passageOpen)}
-            title={s.passageOpen ? t('Leitung: Bibelstelle für alle ausblenden') : t('Leitung: Bibelstelle für alle einblenden')}
-            style={{ background: s.passageOpen ? '#3A5F8A' : '#26323f', border: 'none', borderRadius: 999, padding: '5px 10px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 5, alignItems: 'center', fontSize: 12, whiteSpace: 'nowrap' }}>
-            <Cast size={15} /> {t('Stelle für alle')}: {s.passageOpen ? t('An') : t('Aus')}
-          </button>
-        )}
         <button onClick={toggleSpeakerView} aria-pressed={speakerView}
           title={t('Sprecher automatisch groß zeigen, sobald jemand 3 Sekunden am Stück spricht')}
           style={{ background: speakerView ? '#3A5F8A' : '#26323f', border: 'none', borderRadius: 999, padding: '5px 10px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 5, alignItems: 'center', fontSize: 12, whiteSpace: 'nowrap' }}>
@@ -255,84 +263,41 @@ export default function CallRoom() {
       {connected && (
         <div data-resize-parent style={{ flex: 1, minHeight: 0, position: 'relative' }}>
           <div style={{ position: 'absolute', inset: 0, right: wide && showChat ? 360 : 0 }}>
-          {main ? (
-            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 10, padding: 12 }}>
-              <div style={{ flex: 1, minHeight: 0 }}>
-                <Tile p={main} big pinned={pinned === main.identity} showVideo={videoIds.has(main.identity)} onClick={pinned ? () => setPinned(null) : () => setPinned(main.identity)} onMenu={main.isLocal ? undefined : () => setPerson(main)} />
+          <div ref={setGridEl} style={{ height: '100%', padding: 12, boxSizing: 'border-box', position: 'relative' }}>
+            {main ? (
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: TILE_GAP }}>
+                <div style={{ flex: 1, minHeight: 0, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Tile p={main} box={mainBox} pinned={pinned === main.identity} showVideo={videoIds.has(main.identity)} onClick={pinned ? () => setPinned(null) : () => setPinned(main.identity)} onMenu={main.isLocal ? undefined : () => setPerson(main)} />
+                </div>
+                <div style={{ display: 'flex', gap: 8, overflowX: 'auto', flexShrink: 0, maxWidth: '100%', paddingBottom: 2 }}>
+                  {ordered.slice(1).map(p => (
+                    <Tile key={p.identity} p={p} box={thumb} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
+                  ))}
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', flexShrink: 0, paddingBottom: 2 }}>
-                {ordered.slice(1).map(p => (
-                  <div key={p.identity} style={{ width: 120, flexShrink: 0 }}>
-                    <Tile p={p} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
+            ) : (() => {
+              const go = d => setPage(Math.max(0, Math.min(plan.pages - 1, curPage + d)))
+              const arrow = (side, d, off) => (
+                <button aria-label={side} onClick={() => go(d)} disabled={off}
+                  style={{ position: 'absolute', top: '50%', [side]: 6, transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 18, border: 'none', cursor: off ? 'default' : 'pointer', opacity: off ? .3 : 1, background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+                  {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                </button>
+              )
+              const gridW = plan.cols * plan.tw + (plan.cols - 1) * TILE_GAP
+              return (
+                <div data-stage style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'pan-y', boxSizing: 'border-box', paddingBottom: plan.paged ? 20 : 0 }}
+                  onTouchStart={e => { swipeX.current = e.touches[0].clientX }}
+                  onTouchEnd={e => { const dx = e.changedTouches[0].clientX - (swipeX.current ?? 0); swipeX.current = null; if (plan.paged && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1) }}>
+                  {plan.paged && arrow('left', -1, curPage === 0)}
+                  <div style={{ width: gridW, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: TILE_GAP }}>
+                    {shown.map(p => <Tile key={p.identity} p={p} box={{ w: plan.tw, h: plan.th }} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />)}
                   </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div ref={gridRef} style={{ height: '100%', padding: 12, boxSizing: 'border-box', position: 'relative' }}>
-              {(() => {
-                // Kacheln behalten ihr Seitenverhältnis (16:9 Desktop, 9:16 Handy hochkant) – nichts wird gezoomt/abgeschnitten.
-                const A = portrait ? 9 / 16 : 16 / 9
-                const n = ordered.length || 1
-                const gap = 10
-                const W = Math.max(gridBox.w, 1), H = Math.max(gridBox.h, 1) // contentRect enthält das Padding schon nicht
-                const fit = (cnt, w, h) => {
-                  let best = { c: 1, tw: 0 }
-                  for (let c = 1; c <= cnt; c++) {
-                    const r = Math.ceil(cnt / c)
-                    const cw = (w - gap * (c - 1)) / c, ch = (h - gap * (r - 1)) / r
-                    const tw = Math.min(cw, ch * A)
-                    if (tw > best.tw) best = { c, tw }
-                  }
-                  return { ...best, th: best.tw / A }
-                }
-                const tile = (p, box) => <Tile key={p.identity} p={p} box={box} showVideo={videoIds.has(p.identity)} onClick={() => setPinned(p.identity)} onMenu={p.isLocal ? undefined : () => setPerson(p)} />
-                if (passageShown) {
-                  // Bibelstelle offen: so viele vollständige Reihen wie Platz ist (nie eine halb abgeschnittene), mit Pfeilen/Wischen blättern
-                  const T = portrait ? 300 : 230 // Zielhöhe einer Kachel: wenig Platz = wenige, mehr Platz = mehr Reihen (ähnliche Größe)
-                  const arrowsW = 88
-                  const dims = r => { const th = Math.min((H - gap * (r - 1)) / r, W / A); return { th, tw: th * A } }
-                  let r = Math.max(1, Math.min(4, Math.round((H + gap) / (T + gap))))
-                  const colsFor = (rows, w) => Math.max(1, Math.floor((w + gap) / (dims(rows).tw + gap)))
-                  r = Math.max(1, Math.min(r, Math.ceil(n / colsFor(r, W))))
-                  let cols = colsFor(r, W)
-                  let paged = n > cols * r
-                  if (paged) cols = colsFor(r, W - arrowsW)
-                  paged = n > cols * r
-                  const per = cols * r
-                  const { th, tw } = dims(r)
-                  const box = { w: Math.floor(tw), h: Math.floor(th) }
-                  const pages = Math.ceil(n / per)
-                  const cur = Math.min(page, pages - 1)
-                  const shown = ordered.slice(cur * per, cur * per + per)
-                  const go = d => setPage(Math.max(0, Math.min(pages - 1, cur + d)))
-                  const arrow = (side, d, off) => (
-                    <button aria-label={side} onClick={() => go(d)} disabled={off}
-                      style={{ position: 'absolute', top: '50%', [side]: 6, transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 18, border: 'none', cursor: off ? 'default' : 'pointer', opacity: off ? .3 : 1, background: '#26323f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
-                      {d < 0 ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-                    </button>
-                  )
-                  return (
-                    <div style={{ height: '100%', display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap, touchAction: 'pan-y', padding: paged ? '0 44px' : 0, boxSizing: 'border-box' }}
-                      onTouchStart={e => { swipeX.current = e.touches[0].clientX }}
-                      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - (swipeX.current ?? 0); swipeX.current = null; if (paged && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1) }}>
-                      {paged && arrow('left', -1, cur === 0)}
-                      {shown.map(p => tile(p, box))}
-                      {paged && arrow('right', 1, cur >= pages - 1)}
-                      {paged && <div style={{ position: 'absolute', bottom: 2, left: 0, right: 0, textAlign: 'center', fontSize: 11, opacity: .6 }}>{cur + 1} / {pages}</div>}
-                    </div>
-                  )
-                }
-                // Bibelstelle aus: Discord-Raster, Kacheln untereinander
-                const f = fit(n, W, H)
-                return (
-                  <div style={{ height: '100%', display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap }}>
-                    {ordered.map(p => tile(p, { w: Math.floor(f.tw), h: Math.floor(f.th) }))}
-                  </div>
-                )
-              })()}
-            </div>
-          )}
+                  {plan.paged && arrow('right', 1, curPage >= plan.pages - 1)}
+                  {plan.paged && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, textAlign: 'center', fontSize: 11, opacity: .65 }}>{curPage + 1} / {plan.pages} · {ordered.length} {t('Personen')}</div>}
+                </div>
+              )
+            })()}
+          </div>
           </div>
           {showList && (
             <div style={{ position: 'absolute', top: 4, right: 12, background: '#1c2733', borderRadius: 12, padding: 12, minWidth: 260, maxHeight: '60%', overflowY: 'auto', boxShadow: '0 6px 24px rgba(0,0,0,.5)' }}>
@@ -390,9 +355,9 @@ export default function CallRoom() {
             </div>
           )}
           {showChat && (
-            <div style={wide
+            <div data-resize-panel style={wide
               ? { position: 'absolute', top: 0, right: 0, bottom: 0, width: 360, display: 'flex', flexDirection: 'column', background: '#0E151D', borderLeft: '1px solid #26323f' }
-              : { position: 'absolute', left: 0, right: 0, bottom: 0, height: `${Math.round(chatH * 100)}%`, display: 'flex', flexDirection: 'column', background: '#0E151D', borderTop: '1px solid #26323f', borderRadius: chatH > 0.97 ? 0 : '16px 16px 0 0', boxShadow: '0 -8px 24px rgba(0,0,0,.4)' }}>
+              : { position: 'absolute', left: 0, right: 0, bottom: 0, height: `${(chatH * 100).toFixed(2)}%`, display: 'flex', flexDirection: 'column', background: '#0E151D', borderTop: '1px solid #26323f', borderRadius: chatH > 0.97 ? 0 : '16px 16px 0 0', boxShadow: '0 -8px 24px rgba(0,0,0,.4)' }}>
               {!wide && <ResizeHandle onHeight={setChatH} min={0.15} max={1} />}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px 4px 16px', flexShrink: 0 }}>
                 <span style={{ flex: 1, fontWeight: 600, fontSize: 15 }}>{t('Chat')}</span>
@@ -405,8 +370,9 @@ export default function CallRoom() {
         </div>
       )}
 
-      {connected && s.meta?.isStudy && passage && s.passageOpen !== false && hiddenSeq !== passage.seq && (
-        <StudyPassagePanel passage={passage} height={passH} maxBottom={portrait ? 430 : 350} onHeight={setPassH} onClose={() => setHiddenSeq(passage.seq)}
+      {panelShown && (
+        <StudyPassagePanel roomId={roomId} passage={passage} sharedVisible={sharedVisible} isLeader={isLeader} follow={s.follow}
+          height={passH} maxBottom={portrait ? 430 : 350} onHeight={setPassH} onClose={() => setBibleOpen(false)}
           onExpand={pos => navigate(buildBibleLink(pos || passage))} />
       )}
 
@@ -479,14 +445,13 @@ export default function CallRoom() {
         </div>
       )}
 
-      {isLeader && <StudyLeaderControls />}
-
-      <div style={{ padding: '12px 16px calc(16px + env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 12 }}>
+      <div style={{ padding: '10px 12px calc(14px + env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: wide ? 12 : narrow ? 6 : 8, flexShrink: 0 }}>
         {split('audioinput', <button aria-label="Mikrofon" onClick={toggleMic} disabled={!connected} style={btn(mic)}>{mic ? <Mic size={22} /> : <MicOff size={22} />}</button>)}
         {split('audiooutput', <button aria-label={t('Kopfhörer stumm')} title={s.deafened ? t('Ton wieder einschalten') : t('Alles stummschalten (Kopfhörer)')} onClick={toggleDeafen} disabled={!connected} style={btn(!s.deafened, s.deafened)}>{s.deafened ? <EarOff size={22} /> : <Headphones size={22} />}</button>)}
         {split('videoinput', <button aria-label="Kamera" onClick={toggleCam} disabled={!connected} style={btn(cam)}>{cam ? <Video size={22} /> : <VideoOff size={22} />}</button>)}
         {cam && <button aria-label="Kamera wechseln" onClick={flipCam} style={btn(true)}><SwitchCamera size={22} /></button>}
         {connected && isRoomHost(s.meta, user?.id) && <button aria-label={t('Gruppenräume')} onClick={() => setShowBreak(v => !v)} style={btn(showBreak)}><LayoutGrid size={22} /></button>}
+        {connected && isStudy && <button aria-label={t('Bibel')} title={t('Bibel öffnen/schließen')} onClick={() => setBibleOpen(v => !v)} style={btn(bibleOpen)}><BookOpen size={22} /></button>}
         <button aria-label="Chat" onClick={() => setShowChat(v => !v)} disabled={!connected} style={btn(showChat)}><MessageCircle size={22} /></button>
         <button aria-label="Auflegen" onClick={hangUp} style={btn(true, true)}><PhoneOff size={22} /></button>
       </div>
