@@ -7,7 +7,7 @@ export default {
   'Bibel': 'Bible',
   'Meine Verse': 'My verses',
   'Lädt…': 'Loading…',
-  'Der Bibel-Dienst ist gerade ausgelastet. Der Text wird automatisch erneut geladen.': 'The Bible service is busy right now. The text will reload automatically.',
+  'Der Bibeltext macht gerade eine kurze Pause: Unser Bibel-Anbieter (YouVersion) bremst im Moment die Abrufe. Wir laden ihn in ein paar Minuten automatisch neu. Bereits geöffnete Kapitel bleiben verfügbar.': 'The Bible text is taking a short break: our Bible provider (YouVersion) is limiting requests right now. We will reload it automatically in a few minutes. Chapters you already opened stay available.',
   'Der Bibeltext konnte gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.': 'The Bible text could not be loaded right now. Please check your internet connection.',
   'Erneut versuchen': 'Try again',
   'Kein Text gefunden.': 'No text found.',
