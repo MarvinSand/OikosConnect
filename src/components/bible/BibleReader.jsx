@@ -97,7 +97,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
   const { favorites: favoriteVersionIds, toggleFavorite: toggleFavoriteVersion } = useFavoriteBibleVersions()
   const versionMetaOf = useVersionMeta([bibleId])
   const yv = useYouVersionAccount()
-  const { highlights, notes, bookmarks, addHighlight, removeHighlight, addNote, removeNote, toggleBookmark } = useBibleMarkers(bibleId, book, chapter, { youversionConnected: !!yv.connected })
+  const { highlights, notes, bookmarks, addHighlight, removeHighlight, addNote, removeNote, toggleBookmark } = useBibleMarkers(bibleId, book, chapter, { youversionConnected: !!yv.connected && !embedded }) // im Bibelstudium-Fenster kein YouVersion-Highlight-Sync: bei vielen Teilnehmern wäre das 1 Abruf pro Person und Kapitelwechsel
   const { colors: savedColors, isSaved: isColorSaved, toggleColor: toggleSaveColor } = useSavedBibleColors()
   const { colors: recentColors, reload: reloadRecentColors } = useRecentBibleColors()
   const { myCommunities } = useCommunities()
