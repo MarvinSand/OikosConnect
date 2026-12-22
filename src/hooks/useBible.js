@@ -521,11 +521,29 @@ export function useRecentBibleColors(limit = 6) {
 
 // ─── Lokale Marker (eigene + aus YouVersion synchronisierte) ───
 
-// Highlight-Sync mit YouVersion: pro Kapitel höchstens alle 10 Min. (jeder Abruf kostet Kontingent)
-const HL_SYNC_EVERY_MS = 10 * 60 * 1000
+// Highlight-Sync mit YouVersion: jeder Abruf gilt für genau einen Nutzer und kostet Kontingent (nicht teilbar).
+// Normal höchstens alle 10 Min. je Kapitel; im Live-Bibelstudium (`spread`) einmal pro Tag und Kapitel
+// (die Markierungen liegen danach in der eigenen Datenbank) und zufällig über 20 s verteilt, damit
+// 50+ Teilnehmer nach einem Kapitelwechsel nicht im selben Moment anfragen.
+const HL_SYNC_KEY = 'oikos_yv_hl_sync_v1'
 const hlSyncedAt = new Map()
+let hlSyncLoaded = false
+function hlLoad() {
+  if (hlSyncLoaded) return
+  hlSyncLoaded = true
+  try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(HL_SYNC_KEY) || '{}'))) hlSyncedAt.set(k, v) } catch { /* ignorieren */ }
+}
+function hlMark(key) {
+  hlSyncedAt.set(key, Date.now())
+  try {
+    const dayAgo = Date.now() - 24 * 3600 * 1000
+    const o = {}
+    for (const [k, v] of hlSyncedAt) if (v > dayAgo) o[k] = v
+    localStorage.setItem(HL_SYNC_KEY, JSON.stringify(o))
+  } catch { /* ignorieren */ }
+}
 
-export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = false } = {}) {
+export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = false, spread = false } = {}) {
   const { user } = useAuth()
   const [highlights, setHighlights] = useState([])
   const [notes, setNotes] = useState([])
@@ -570,8 +588,11 @@ export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = 
     // fehlschlagender Round-Trip pro Kapitel); Fehler -> einfach überspringen.
     if (!youversionConnected) return
     const syncKey = `${user.id}:${bibleId}:${book}.${chapter}`
-    if (Date.now() - (hlSyncedAt.get(syncKey) || 0) < HL_SYNC_EVERY_MS || bibleCooldownLeftMs() > 0) return
-    hlSyncedAt.set(syncKey, Date.now())
+    hlLoad()
+    const every = spread ? 24 * 3600 * 1000 : 10 * 60 * 1000
+    if (Date.now() - (hlSyncedAt.get(syncKey) || 0) < every || bibleCooldownLeftMs() > 0) return
+    hlMark(syncKey)
+    if (spread) await new Promise(r => setTimeout(r, Math.random() * 20000))
     try {
       const data = await fetchBiblePath(`/v1/highlights?bible_id=${bibleId}&passage_id=${book}.${chapter}`, { asUser: true })
       const items = data?.data ?? []
