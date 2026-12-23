@@ -436,6 +436,8 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
         <ShareEntitySheet
           heading={t('Event teilen')}
           title={activity.title}
+          emoji={activity.activity_emoji || '📅'}
+          subtitle={timeRange || undefined}
           text={`${activity.activity_emoji || '📅'} ${activity.title}${timeRange ? ` – ${timeRange}` : ''}`}
           url={eventUrl(activity.id)}
           onClose={() => setSharing(false)}

@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { X, Copy, Share2, Download } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
+import ShareSheet from './ShareSheet'
 import { useT } from '../../i18n'
 
 // QR-Code zum Teilen von Profil oder Community. Der Code liegt immer auf
@@ -10,17 +11,14 @@ export default function QrShareSheet({ title, subtitle, url, onClose }) {
   const { t } = useT()
   const { showToast } = useToast()
   const boxRef = useRef(null)
+  const [sharing, setSharing] = useState(false)
 
   async function copy() {
     try { await navigator.clipboard.writeText(url); showToast(t('Link kopiert ✓')) }
     catch { showToast(url, 'info') }
   }
 
-  async function share() {
-    if (navigator.share) {
-      try { await navigator.share({ title, url }) } catch { /* abgebrochen */ }
-    } else copy()
-  }
+  const share = () => setSharing(true)
 
   function download() {
     const svg = boxRef.current?.querySelector('svg')
@@ -65,6 +63,15 @@ export default function QrShareSheet({ title, subtitle, url, onClose }) {
           <button onClick={download} style={btn}><Download size={15} /> {t('Bild')}</button>
         </div>
       </div>
+      {sharing && (
+        <ShareSheet
+          heading={t('Community teilen')}
+          preview={{ title, subtitle, emoji: '🏠' }}
+          url={url}
+          text={title}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </div>
   )
 }

@@ -1,5 +1,9 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Dauerregel: Teilen immer über das gemeinsame Teilen-Fenster (Dez. 2026)
+
+- **Überall, wo etwas geteilt wird, öffnet zuerst `components/common/ShareSheet.jsx`** (Bottom-Sheet wie bei Instagram): An Geschwister senden (DM) · In Community teilen (Community-Chat) · Als Feed-Beitrag teilen · Link/Text kopieren · Mit anderen Apps teilen (System-Teilen, nur wo `navigator.share` existiert). Props: `heading`, `preview {title, subtitle, emoji|image}`, `url`, `text`, `message` (Chat-Felder, Standard Text + Link), `feed` (`false` = ohne Feed-Option, sonst Vorbelegung `{body, category, verse}`), `onShared`. Kein direktes `navigator.share`/`shareExternal` mehr aufrufen, keine eigenen Teilen-Sheets bauen – nur dünne Wrapper (`feed/ShareSheet` für Posts/Kommentare, `worldmap/ShareEntitySheet` für Events/Gemeinden, `bible/StudyShareSheet`, `profile/CreedShareSheet`). Eingebaut bei: Posts, Kommentare, Events, Gemeinden, Gebete (Menü „Teilen“), Bibelstellen (`VerseSheet`/`BibleReader`), Bibelstudium (Liste + `StudyDetail`), Bekenntnisse (`CreedRow`), QR-Sheets (Profil/Community). `ForwardSheet` hat `mode` (`friends`/`communities`/`both`) + `onBack`. ShareSheet fängt Klicks per `stopPropagation` ab (React-Events laufen durch Portale in umgebende Karten).
+
 ## Dauerregel: Bilder immer komprimieren
 
 **Jeder Bild-Upload** (Avatar, Feed, Chat, Community, Events, Karten-Hintergrund, alles Neue) läuft vor `storage.upload` durch `compressImage()` aus `src/lib/image.js` (Richtwerte: Avatare/Community-Logo 400 px, alles andere max. 1080 px, Qualität 0,6–0,8, WebP/JPEG). Nie Originaldateien hochladen – Speicher/DB sollen klein und die App schnell bleiben. Bei neuen Upload-Stellen immer mitprüfen (`grep -rn "\.upload(" src`). Stand Nov. 2026: alle 7 Upload-Stellen komprimieren.

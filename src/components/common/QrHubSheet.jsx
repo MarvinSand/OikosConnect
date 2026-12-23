@@ -6,6 +6,7 @@ import SwipePager from '../layout/SwipePager'
 import SegmentedTabs from '../layout/SegmentedTabs'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
+import ShareSheet from './ShareSheet'
 import { useQrScanner } from '../../hooks/useQrScanner'
 import { supabase } from '../../lib/supabase'
 import { profileLink } from '../../lib/qrLinks'
@@ -22,15 +23,13 @@ function MyCodePane({ user, profile }) {
   const { showToast } = useToast()
   const url = profileLink(user.id)
   const name = profile?.full_name || profile?.username || ''
+  const [sharing, setSharing] = useState(false)
 
   async function copy() {
     try { await navigator.clipboard.writeText(url); showToast(t('Link kopiert ✓')) }
     catch { showToast(url, 'info') }
   }
-  async function share() {
-    if (navigator.share) { try { await navigator.share({ title: name || 'Oikos Connect', url }) } catch { /* abgebrochen */ } }
-    else copy()
-  }
+  const share = () => setSharing(true)
   const btn = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }
 
   return (
@@ -52,6 +51,15 @@ function MyCodePane({ user, profile }) {
         <button onClick={copy} style={btn}><Copy size={15} /> {t('Link')}</button>
         <button onClick={share} style={btn}><Share2 size={15} /> {t('Teilen')}</button>
       </div>
+      {sharing && (
+        <ShareSheet
+          heading={t('Profil teilen')}
+          preview={{ title: name || 'Oikos Connect', subtitle: profile?.username ? `@${profile.username}` : undefined, image: profile?.avatar_url, emoji: '👤' }}
+          url={url}
+          text={name || 'Oikos Connect'}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </div>
   )
 }
