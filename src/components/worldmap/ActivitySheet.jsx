@@ -146,8 +146,10 @@ function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, a
   )
 }
 
-export default function ActivitySheet({ activity, currentUserId, onClose, onJoin, onJoinChat, onLeave, onDelete, onEdit, onSetAdmin }) {
+export default function ActivitySheet({ activity, currentUserId, onClose, onJoin, onJoinChat, onLeave, onDelete, onEdit, onSetAdmin, onFocusLocation }) {
   const { t } = useT()
+  // Standort antippbar: nur mit Koordinaten und wenn eine Karte dahinter liegt
+  const canFocus = !!onFocusLocation && activity.latitude != null && activity.longitude != null
   const navigate = useNavigate()
   const { showToast } = useToast()
   const [joining, setJoining] = useState(false)
@@ -344,9 +346,12 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
               </div>
             )}
             {activity.location_name && (
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <MapPin size={15} color={C.textSec} style={{ flexShrink: 0 }} />
-                <p style={{ fontSize: 13, color: C.textSec, margin: 0 }}>
+              <div
+                onClick={canFocus ? () => onFocusLocation(activity) : undefined}
+                role={canFocus ? 'button' : undefined}
+                style={{ display: 'flex', gap: 10, alignItems: 'center', cursor: canFocus ? 'pointer' : 'default' }}>
+                <MapPin size={15} color={canFocus ? C.accentDark : C.textSec} style={{ flexShrink: 0 }} />
+                <p style={{ fontSize: 13, color: canFocus ? C.accentDark : C.textSec, fontWeight: canFocus ? 600 : 400, margin: 0 }}>
                   {activity.location_name}
                 </p>
               </div>

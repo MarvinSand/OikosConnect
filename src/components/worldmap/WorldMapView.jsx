@@ -602,6 +602,11 @@ export default function WorldMapView({ onNavigateToProfile }) {
       {selectedActivity && (
         <ActivitySheet
           activity={selectedActivity}
+          onFocusLocation={(a) => {
+            openedFromListRef.current = false
+            setSelectedActivity(null)
+            if (map) { map.panTo({ lat: a.latitude, lng: a.longitude }); map.setZoom(17) }
+          }}
           currentUserId={user?.id}
           onClose={() => {
             setSelectedActivity(null)
