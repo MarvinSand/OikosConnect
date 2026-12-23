@@ -163,11 +163,14 @@ Deno.serve(async (req) => {
 
   // Der Funktionsname selbst ist Teil des Pfads (/functions/v1/bible-api/...)
   const path = url.pathname.replace(/^\/(functions\/v1\/)?bible-api/, '') || '/'
+  // Nur die Bibel-Endpunkte weiterreichen: Der App-Key (und ggf. das Nutzer-Token) darf nie an einen anderen Host gehen
+  if (!/^\/v1\/[\w./%~-]+$/.test(path) || path.includes('..') || /%2e|%2f|%5c/i.test(path)) return json({ error: 'invalid_path' }, 400)
   const asUser = url.searchParams.get('asUser') === '1'
   url.searchParams.delete('asUser')
 
   const upstream = new URL(UPSTREAM_BASE + path)
   upstream.search = url.searchParams.toString()
+  if (upstream.origin !== UPSTREAM_BASE) return json({ error: 'invalid_path' }, 400)
   const query = upstream.search.slice(1)
 
   const headers: Record<string, string> = { 'X-YVP-App-Key': APP_KEY, Accept: 'application/json' }

@@ -13,7 +13,7 @@ import FeedCardFrame from '../components/feed/FeedCardFrame'
 import PostEngagementBar from '../components/feed/PostEngagementBar'
 import ShareSheet from '../components/feed/ShareSheet'
 import SavePostSheet from '../components/feed/SavePostSheet'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 
 function timeAgo(iso) {
   const d = new Date(iso)
@@ -24,7 +24,7 @@ function timeAgo(iso) {
   if (h < 24) return tr('vor {n} Std.', { n: h })
   const days = Math.floor(h / 24)
   if (days === 1) return tr('gestern')
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: '2-digit', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(getLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
 function UserAvatar({ profile, size = 36 }) {

@@ -30,7 +30,8 @@ import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/image'
 import ModerationSheet from '../components/common/ModerationSheet'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
+import { newInviteCode } from '../lib/inviteCode'
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 import CommunityLocationsEditor from '../components/community/CommunityLocationsEditor'
 import SheetHandle from '../components/common/SheetHandle'
@@ -69,7 +70,7 @@ function timeAgo(iso) {
   if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
   const diffH = Math.floor(diffMin / 60)
   if (diffH < 24) return tr('vor {n} Std.', { n: diffH })
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
 }
 
 // ─── Avatar ───────────────────────────────────────────────────
@@ -183,9 +184,9 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
   const date = occ?.start || new Date(event.starts_at)
   const recurLabel = formatRecurrenceLabel(event)
   const dayNum = date.getDate()
-  const monthStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { month: 'short' })
-  const weekdayStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { weekday: 'long' })
-  const timeStr = date.toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' })
+  const monthStr = date.toLocaleDateString(getLocale(), { month: 'short' })
+  const weekdayStr = date.toLocaleDateString(getLocale(), { weekday: 'long' })
+  const timeStr = date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })
   const isPast = event.recurrence_freq ? !occ : date < new Date()
   const isOwn = event.created_by === currentUserId
 
@@ -355,7 +356,7 @@ function AddPrayerSheet({ onClose, onSubmit }) {
 // Mitglieder sehen den Stand. Status kommt live aus community_join_requests.
 function formatDateTime(iso) {
   if (!iso) return ''
-  return new Date(iso).toLocaleString(getLang() === 'en' ? 'en-US' : 'de-DE', {
+  return new Date(iso).toLocaleString(getLocale(), {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   })
 }
@@ -761,7 +762,7 @@ function SettingsSheet({
   }
 
   async function generateNewCode() {
-    const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase()
+    const invite_code = newInviteCode()
     await onUpdate({ invite_code })
     showToast(t('Code erneuert ✓'))
   }
@@ -950,7 +951,7 @@ function SettingsSheet({
                 <p className="font-sans text-[11px] font-bold text-dark-muted uppercase tracking-widest mb-3 flex items-center gap-1.5">
                   <Shield size={12} />{' '}{t('Einladungscode')}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-[24px] font-bold text-dark tracking-[0.2em]">{community.invite_code}</span>
+                  <span className="font-serif text-[20px] font-bold text-dark tracking-[0.12em]">{community.invite_code}</span>
                   <div className="flex gap-2">
                     <button onClick={generateNewCode} className="p-2 border border-warm-3 rounded-lg text-dark-muted hover:bg-black/5" title={t('Code erneuern')}>
                       <RefreshCw size={16} />

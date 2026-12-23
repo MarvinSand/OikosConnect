@@ -1,5 +1,5 @@
 
-import { getLang, tr } from '../../i18n'
+import { getLang, tr, getLocale } from '../../i18n'
 
 // ─── ProgressBar ──────────────────────────────────────────────
 // Wiederverwendbarer Fortschrittsbalken für Gebetsziele u.a.
@@ -10,7 +10,7 @@ import { getLang, tr } from '../../i18n'
 function formatAmount(n, unitLabel) {
   if (unitLabel === 'Std' && n > 0 && n < 1) return tr('{n} Min', { n: Math.round(n * 60) })
   const rounded = Number.isInteger(n) ? n : Math.round(n * 10) / 10
-  return `${rounded.toLocaleString((getLang() === 'en' ? 'en-US' : 'de-DE'))}${unitLabel ? ` ${tr(unitLabel)}` : ''}`
+  return `${rounded.toLocaleString(getLocale())}${unitLabel ? ` ${tr(unitLabel)}` : ''}`
 }
 
 export default function ProgressBar({ value = 0, target = 1, color = 'var(--color-accent)', height = 10, showLabel = true, unitLabel = '' }) {

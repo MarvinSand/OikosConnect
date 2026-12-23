@@ -13,7 +13,7 @@ import { useToast } from '../context/ToastContext'
 import { useNotificationPrefs } from '../hooks/useNotificationPrefs'
 import { useProfileTabs } from '../hooks/useProfileTabs'
 import { countryToFlag, COUNTRIES } from '../lib/countries'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import { NOTIFICATION_PREF_FIELDS } from '../lib/notificationPrefFields'
 import { Avatar, MapsTab, PostsTab, RepostsTab, PrayersTab } from '../components/profile/ProfileTabs'
 import BodyPortal from '../components/common/BodyPortal'
@@ -67,7 +67,7 @@ function formatBirthdayDisplay(dateStr) {
   if (!dateStr) return ''
   const [, month, day] = dateStr.split('-')
   const d = new Date(2000, parseInt(month) - 1, parseInt(day))
-  return d.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'long' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })
 }
 
 // ─── UserProfile (Main) ──────────────────────────────────────

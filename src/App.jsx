@@ -285,7 +285,7 @@ function useNativePushRegistration() {
     let cleanup = () => {}
     let cancelled = false
 
-    registerForPush(user.id, { onOpen: (url) => navigate(url), showToast })
+    registerForPush(user.id, { onOpen: (url) => /^\/(?![/\\])/.test(url) && navigate(url), showToast })
       .then(fn => { if (cancelled) fn(); else cleanup = fn })
 
     return () => { cancelled = true; cleanup() }

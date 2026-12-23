@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { X, Calendar, MapPin, Shield } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 import LinkifiedText from '../common/LinkifiedText'
 import SheetHandle from '../common/SheetHandle'
 
@@ -41,7 +41,7 @@ export default function ActivityChatInfoSheet({ activityId, onClose }) {
     return () => { alive = false }
   }, [activityId])
 
-  const locale = getLang() === 'en' ? 'en-US' : 'de-DE'
+  const locale = getLocale()
   const when = act?.starts_at
     ? new Date(act.starts_at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : null

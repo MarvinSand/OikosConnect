@@ -1,5 +1,5 @@
 import { usePersonPrayerTimeline } from '../../hooks/usePrayerLogs'
-import { useT, tr, getLang } from '../../i18n'
+import { useT, tr, getLang, getLocale } from '../../i18n'
 
 function formatDayLabel(dateStr) {
   const today = new Date().toISOString().split('T')[0]
@@ -57,7 +57,7 @@ export default function PrayerTimeline({ personId, personName }) {
                         : (log.user_id === userId ? t('Du hast für ein Anliegen gebetet') : t('Jemand hat für ein Anliegen gebetet'))}
                     </span>
                     <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', marginLeft: 'auto', flexShrink: 0 }}>
-                      {new Date(log.created_at).toLocaleTimeString(lang === 'en' ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(log.created_at).toLocaleTimeString(getLocale(lang), { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
                 ))}

@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { useToast } from '../context/ToastContext'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
@@ -357,7 +357,7 @@ export default function ModerationView() {
                 {g.reports.map(r => r.reason).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}
               </div>
               <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
-                {new Date(g.reports[0].created_at).toLocaleString((getLang() === 'en' ? 'en-US' : 'de-DE'))}
+                {new Date(g.reports[0].created_at).toLocaleString(getLocale())}
               </div>
             </button>
           ))
@@ -381,7 +381,7 @@ export default function ModerationView() {
                     </div>
                     <p style={{ fontSize: 14, color: 'var(--color-text)', margin: '6px 0', lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden', whiteSpace: 'pre-wrap' }}>{item.text || '—'}</p>
                     <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 10 }}>
-                      {t('Versteckt am {time}', { time: new Date(item.at).toLocaleString(getLang() === 'en' ? 'en-US' : 'de-DE') })}
+                      {t('Versteckt am {time}', { time: new Date(item.at).toLocaleString(getLocale()) })}
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button

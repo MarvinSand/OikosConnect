@@ -9,7 +9,7 @@ import { isNativeApp } from '../lib/platform'
 import { nextOccurrenceRange, formatRecurrenceLabel, isRecurring } from '../lib/recurrence'
 import EventImageGallery from '../components/worldmap/EventImageGallery'
 import LinkifiedText from '../components/common/LinkifiedText'
-import { useT, getLang } from '../i18n'
+import { useT, getLang, getLocale } from '../i18n'
 
 // Ziel der Teilen-Links /event/:id und /gemeinde/:id.
 // Eingeloggt: direkt auf die Weltkarte (öffnet dort das Sheet). Ohne Login: öffentliche
@@ -31,7 +31,7 @@ export default function SharePreview({ kind }) {
 
   if (user) return <Navigate to={target} replace />
 
-  const locale = getLang() === 'en' ? 'en-US' : 'de-DE'
+  const locale = getLocale()
   const fmt = (a, b) => {
     if (!a) return null
     const s = new Date(a)

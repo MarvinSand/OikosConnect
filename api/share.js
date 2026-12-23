@@ -42,7 +42,10 @@ export default async function handler(req, res) {
       ['twitter:card', image ? 'summary_large_image' : 'summary'], ['twitter:title', title], ['twitter:description', desc],
       ...(image ? [['twitter:image', image]] : []),
     ].map(([k, v]) => `<meta property="${k}" name="${k}" content="${esc(v)}">`).join('\n')
-    html = html.replace(/<title>.*?<\/title>/s, `<title>${esc(title)} – Oikos Connect</title>`).replace('</head>', `${tags}\n</head>`)
+    html = html
+      // Ersetzungs-Funktionen statt Strings: sonst würden $&, $` und $' aus Nutzertexten als Muster ausgewertet
+      .replace(/<title>.*?<\/title>/s, () => `<title>${esc(title)} – Oikos Connect</title>`)
+      .replace('</head>', () => `${tags}\n</head>`)
   } catch { /* Fallback: unveränderte App */ }
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')

@@ -7,15 +7,16 @@ import { openHighlightComposer } from '../../lib/highlightComposer'
 import ShareEntitySheet from './ShareEntitySheet'
 import { eventUrl } from '../../lib/shareLinks'
 import { useToast } from '../../context/ToastContext'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 
-const locale = () => (getLang() === 'en' ? 'en-US' : 'de-DE')
+const locale = () => getLocale()
 import CustomDatesEditor, { datesToIso, hasInvalidSlot } from './CustomDatesEditor'
 import EventImagesEditor from './EventImagesEditor'
 import EventImageGallery from './EventImageGallery'
 import EventAvatarPicker from './EventAvatarPicker'
 import DescriptionField from './DescriptionField'
 import LinkifiedText from '../common/LinkifiedText'
+import Translatable from '../common/Translatable'
 import { customSlots, nextOccurrenceRange, formatRecurrenceLabel, isRecurring, RECURRENCE_FREQ_OPTIONS, WEEKDAY_OPTIONS, intervalUnitLabel } from '../../lib/recurrence'
 import SheetHandle from '../common/SheetHandle'
 
@@ -292,9 +293,15 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
 
           {/* Beschreibung – direkt unter Name + Sichtbarkeit */}
           {activity.description && (
-            <p style={{ fontSize: 13.5, color: C.text, lineHeight: 1.6, margin: '0 0 14px' }}>
-              <LinkifiedText text={activity.description} linkColor={C.accentDark} />
-            </p>
+            <div style={{ margin: '0 0 14px' }}>
+              <Translatable text={activity.description}>
+                {shown => (
+                  <p style={{ fontSize: 13.5, color: C.text, lineHeight: 1.6, margin: 0 }}>
+                    <LinkifiedText text={shown} linkColor={C.accentDark} />
+                  </p>
+                )}
+              </Translatable>
+            </div>
           )}
           {Array.isArray(activity.image_urls) && activity.image_urls.length > 0 && (
             <EventImageGallery urls={activity.image_urls} C={C} />

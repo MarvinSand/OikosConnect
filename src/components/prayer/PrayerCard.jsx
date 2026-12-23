@@ -15,6 +15,7 @@ import { useToast } from '../../context/ToastContext'
 import { summarizeLogs } from '../../hooks/usePrayerEngagement'
 import BibleReferenceChip from '../bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks, textHasVerseLabel } from '../bible/VerseInlineText'
+import Translatable from '../common/Translatable'
 import ModerationSheet from '../common/ModerationSheet'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../common/AnchoredMenu'
 import AdminContentMenuItems from '../moderation/AdminContentMenuItems'
@@ -363,9 +364,13 @@ export default function PrayerCard({
         {/* Beschreibung */}
         {desc && (
           <div style={{ marginBottom: 4 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
-              <VerseInlineText text={expanded ? desc : shortDesc} attachments={prayer.bibleVerses} />
-            </p>
+            <Translatable text={desc}>
+              {shown => (
+                <p style={{ fontFamily: 'Lora, serif', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
+                  <VerseInlineText text={shown === desc ? (expanded ? desc : shortDesc) : (expanded || shown.length <= 120 ? shown : shown.slice(0, 120) + '…')} attachments={prayer.bibleVerses} />
+                </p>
+              )}
+            </Translatable>
             {desc.length > 120 && (
               <button onClick={() => setExpanded(v => !v)} style={linkBtn}>
                 {expanded ? t('Weniger anzeigen') : t('Mehr anzeigen')}

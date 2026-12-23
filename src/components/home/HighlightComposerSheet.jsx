@@ -4,7 +4,7 @@ import { X, ChevronLeft, Megaphone, CalendarDays, HandHeart, Check } from 'lucid
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 import { isRecurring, nextOccurrence } from '../../lib/recurrence'
 import SheetHandle from '../common/SheetHandle'
 
@@ -66,7 +66,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
             const when = isRecurring(a) ? nextOccurrence(a) : (a.starts_at ? new Date(a.starts_at) : null)
             return {
               id: a.id, emoji: a.activity_emoji || '📅', title: a.title,
-              sub: [when ? when.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'short' }) : null, a.location_name].filter(Boolean).join(' · '),
+              sub: [when ? when.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' }) : null, a.location_name].filter(Boolean).join(' · '),
             }
           })
       } else {

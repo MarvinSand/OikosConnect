@@ -59,7 +59,8 @@ async function sha256Base64Url(input: string) {
 
 function decodeIdToken(idToken: string): Record<string, any> | null {
   try {
-    return JSON.parse(atob(idToken.split('.')[1]))
+    const b64 = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))))
   } catch {
     return null
   }
@@ -190,7 +191,9 @@ Deno.serve(async (req) => {
     if (idPayload?.nonce && idPayload.nonce !== stateRow.nonce) {
       return json({ error: 'nonce_mismatch' }, 400)
     }
-    const yvpId: string = tokenData.yvp_id ?? idPayload?.sub ?? 'unknown'
+    const yvpId: string | undefined = tokenData.yvp_id ?? idPayload?.sub
+    // Ohne eindeutige Identität nie ein Konto suchen/verknüpfen
+    if (!yvpId) return json({ error: 'no_identity_from_youversion' }, 400)
     const expiresAt = new Date(Date.now() + (tokenData.expires_in ?? 3600) * 1000).toISOString()
 
     async function saveTokensAndLinkProfile(targetUserId: string) {
@@ -227,14 +230,23 @@ Deno.serve(async (req) => {
 
     let targetUserId: string | null = null
 
-    const { data: existingProfile } = await db
-      .from('profiles')
-      .select('id')
-      .eq('youversion_yvp_id', yvpId)
+    // Verknüpfung nur aus user_youversion_tokens lesen (schreibt ausschließlich diese Function) –
+    // profiles.youversion_yvp_id war vom Nutzer selbst beschreibbar.
+    const { data: existingLink } = await db
+      .from('user_youversion_tokens')
+      .select('user_id')
+      .eq('yvp_id', yvpId)
+      .order('updated_at', { ascending: false })
+      .limit(1)
       .maybeSingle()
-    if (existingProfile) targetUserId = existingProfile.id
+    if (existingLink) targetUserId = existingLink.user_id
 
     if (!targetUserId) {
+      // Unbestätigte YouVersion-Adresse darf kein bestehendes Konto übernehmen
+      if (idPayload?.email_verified === false || idPayload?.email_verified === 'false') {
+        return json({ error: 'email_not_verified' }, 403)
+      }
+      if (idPayload?.email_verified === undefined) console.warn('id_token ohne email_verified')
       const existingAuthUser = await findAuthUserByEmail(db, email)
       if (existingAuthUser) targetUserId = existingAuthUser.id
     }
@@ -253,15 +265,19 @@ Deno.serve(async (req) => {
 
     await saveTokensAndLinkProfile(targetUserId)
 
+    // Login-Link für das gefundene Konto – dessen Adresse kann von der YouVersion-Adresse abweichen
+    const { data: target } = await db.auth.admin.getUserById(targetUserId)
+    const loginEmail = target?.user?.email
+    if (!loginEmail) return json({ error: 'signin_link_failed' }, 500)
     const { data: linkData, error: linkError } = await db.auth.admin.generateLink({
       type: 'magiclink',
-      email,
+      email: loginEmail,
     })
     if (linkError || !linkData?.properties?.hashed_token) {
       return json({ error: 'signin_link_failed', detail: linkError?.message }, 500)
     }
 
-    return json({ email, tokenHash: linkData.properties.hashed_token })
+    return json({ email: loginEmail, tokenHash: linkData.properties.hashed_token })
   }
 
   if (body.action === 'disconnect') {

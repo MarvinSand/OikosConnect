@@ -7,6 +7,11 @@
 // (Dokument + Nutzer + Schreibrecht + Ablauf) geschützt, /session prüft das Nutzer-JWT selbst.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
+// Der Speicherpfad muss zum Dokument gehören (<community|raum>/<dokument-id>/<datei>). Laden/Speichern läuft über
+// die Service-Role – ohne diese Prüfung ließe sich über einen fremden Pfad jede Datei im Bucket öffnen.
+const pathOk = (d: { storage_path?: string | null; community_id?: string | null; call_room_id?: string | null } | null, id: string) =>
+  !!d?.storage_path && d.storage_path.startsWith(`${d.community_id ?? d.call_room_id}/${id}/`) && !d.storage_path.includes('..')
+
 const OFFICE = 'https://office.oikosconnect.net'
 const SB_URL = Deno.env.get('SUPABASE_URL')!
 const SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -70,12 +75,13 @@ Deno.serve(async (req) => {
       const [{ data: canRead }, { data: canEdit }, { data: doc }, disc] = await Promise.all([
         sb.rpc('can_read_document', { p_doc: documentId }),
         sb.rpc('can_edit_document', { p_doc: documentId }),
-        admin.from('community_documents').select('storage_path, kind').eq('id', documentId).single(),
+        admin.from('community_documents').select('storage_path, kind, community_id, call_room_id').eq('id', documentId).single(),
         discovery(),
       ])
       if (!canRead) return json({ error: 'forbidden' }, 403)
-      if (!doc?.storage_path || doc.kind !== 'file') return json({ error: 'not_a_file' }, 400)
-      const ext = doc.storage_path.split('.').pop()!.toLowerCase()
+      if (!doc || doc.kind !== 'file' || !pathOk(doc, documentId)) return json({ error: 'not_a_file' }, 400)
+      const ext = doc.storage_path!.split('.').pop()!.toLowerCase()
+      if (!/^[a-z0-9]{1,8}$/.test(ext)) return json({ error: 'unsupported' }, 415)
       const action = canEdit ? 'edit' : 'view'
       const find = (a: string) => disc.match(new RegExp(`<action[^>]*\\bext="${ext}"[^>]*\\bname="${a}"[^>]*\\burlsrc="([^"]+)"`))?.[1]
       const urlsrc = find(action) || find('view')
@@ -91,8 +97,8 @@ Deno.serve(async (req) => {
     if (!m) return json({ error: 'not_found' }, 404)
     const p = await verify(url.searchParams.get('access_token'))
     if (!p || p.d !== m[1]) return json({ error: 'unauthorized' }, 401)
-    const { data: doc } = await admin.from('community_documents').select('storage_path, size_bytes, updated_at, created_by, kind').eq('id', p.d).single()
-    if (!doc?.storage_path || doc.kind !== 'file') return json({ error: 'not_found' }, 404)
+    const { data: doc } = await admin.from('community_documents').select('storage_path, size_bytes, updated_at, created_by, kind, community_id, call_room_id').eq('id', p.d).single()
+    if (!doc || doc.kind !== 'file' || !pathOk(doc, p.d)) return json({ error: 'not_found' }, 404)
 
     if (!m[2] && req.method === 'GET') {
       const { data: prof } = await admin.from('profiles').select('full_name, username').eq('id', p.u).maybeSingle()
@@ -120,6 +126,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'not_found' }, 404)
   } catch (e) {
-    return json({ error: String(e) }, 500)
+    console.error('office-wopi', e)
+    return json({ error: 'internal' }, 500)
   }
 })

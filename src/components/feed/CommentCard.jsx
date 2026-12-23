@@ -1,3 +1,4 @@
+import Translatable from '../common/Translatable'
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Trash2 } from 'lucide-react'
@@ -12,7 +13,7 @@ import ModerationHiddenNotice from '../moderation/ModerationHiddenNotice'
 import { useModerationDeleted } from '../../lib/moderationState'
 import { useBlocks } from '../../hooks/useBlocks'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
-import { useT, tr, getLang } from '../../i18n'
+import { useT, tr, getLang, getLocale } from '../../i18n'
 
 function timeAgo(iso) {
   const d = new Date(iso)
@@ -24,7 +25,7 @@ function timeAgo(iso) {
   const days = Math.floor(h / 24)
   if (days === 1) return tr('gestern')
   if (days < 7) return tr('vor {n} Tagen', { n: days })
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
 }
 
 function CommentAvatar({ profile, size = 36 }) {
@@ -142,9 +143,13 @@ export default function CommentCard({ comment, currentUserId, onLike, onRepost, 
 
       {/* Content */}
       <div onClick={() => onClick?.(comment)} style={{ padding: `0 16px 10px ${CONTENT_INSET}px`, cursor: 'pointer' }}>
+        <Translatable text={comment.body}>
+          {shown => (
         <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
-          {comment.body}
+          {shown}
         </p>
+          )}
+        </Translatable>
       </div>
 
       {/* Engagement */}

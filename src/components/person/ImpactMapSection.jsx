@@ -3,7 +3,7 @@ import { Check, Globe, Lock, ChevronDown, ChevronUp } from 'lucide-react'
 import { useImpactMap, STAGES } from '../../hooks/useImpactMap'
 import { useToast } from '../../context/ToastContext'
 import Confetti from '../ui/Confetti'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 
 // Die Leitfragen stehen als Funktionen in useImpactMap.js (deutsch) – hier übersetzbar nachgebaut.
 function stageQuestion(t, num, name, fallback) {
@@ -146,7 +146,7 @@ function CompletedStageRow({ stage, entry, isOwner, onSaveNote }) {
   const [editNote, setEditNote] = useState(entry?.note || '')
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
-  const date = entry?.completed_at ? new Date(entry.completed_at).toLocaleDateString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'short' }) : ''
+  const date = entry?.completed_at ? new Date(entry.completed_at).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' }) : ''
 
   async function handleSaveNote() {
     setSaving(true)

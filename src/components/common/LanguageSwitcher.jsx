@@ -1,7 +1,7 @@
 import { Languages } from 'lucide-react'
 import { LANGUAGES, useT } from '../../i18n'
 
-// Sprachwahl Deutsch / Englisch (Einstellungen). Die Wahl gilt sofort für die
+// Sprachwahl (Einstellungen). Die Wahl gilt sofort für die
 // ganze App und wird auf dem Gerät gespeichert (localStorage, siehe i18n).
 export default function LanguageSwitcher() {
   const { t, lang, setLang } = useT()
@@ -24,29 +24,19 @@ export default function LanguageSwitcher() {
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{t('Sprache der App')}</p>
-        <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>{t('Deutsch oder Englisch')}</p>
+        <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>{t('Auch für den Übersetzen-Knopf unter Beiträgen')}</p>
       </div>
-      <div role="radiogroup" aria-label={t('Sprache')} style={{ display: 'flex', borderRadius: 10, padding: 3, backgroundColor: 'var(--color-bg-secondary)', flexShrink: 0 }}>
-        {LANGUAGES.map(l => {
-          const active = lang === l.code
-          return (
-            <button
-              key={l.code}
-              role="radio"
-              aria-checked={active}
-              onClick={() => setLang(l.code)}
-              style={{
-                border: 'none', cursor: 'pointer', padding: '6px 12px', borderRadius: 8,
-                fontSize: 13, fontWeight: active ? 700 : 500,
-                backgroundColor: active ? 'var(--color-accent)' : 'transparent',
-                color: active ? '#fff' : 'var(--color-text-secondary)',
-              }}
-            >
-              {l.code.toUpperCase()}
-            </button>
-          )
-        })}
-      </div>
+      <select
+        value={lang}
+        onChange={e => setLang(e.target.value)}
+        aria-label={t('Sprache')}
+        style={{
+          flexShrink: 0, maxWidth: 150, padding: '8px 10px', borderRadius: 10, fontSize: 13, fontWeight: 600,
+          border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)',
+        }}
+      >
+        {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
+      </select>
     </div>
   )
 }

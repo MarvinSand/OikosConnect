@@ -4,11 +4,11 @@ import { ArrowLeft } from 'lucide-react'
 import { useAnsweredPrayers } from '../hooks/useAnsweredPrayers'
 import PrayerCardList from '../components/prayer/PrayerCardList'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
-import { useT, getLang } from '../i18n'
+import { useT, getLang, getLocale } from '../i18n'
 
 function formatAnsweredDate(dateStr) {
   if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(dateStr).toLocaleDateString(getLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────

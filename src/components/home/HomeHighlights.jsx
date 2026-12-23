@@ -6,14 +6,14 @@ import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import { useHomeHighlights } from '../../hooks/useHomeHighlights'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 import { isRecurring, nextOccurrence } from '../../lib/recurrence'
 import HighlightComposerSheet from './HighlightComposerSheet'
 import ZoomImage from '../common/ZoomImage'
 
 function fmtDate(iso) {
   if (!iso) return ''
-  return new Date(iso).toLocaleString(getLang() === 'en' ? 'en-US' : 'de-DE', {
+  return new Date(iso).toLocaleString(getLocale(), {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   })
 }

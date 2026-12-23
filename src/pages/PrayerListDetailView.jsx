@@ -12,7 +12,7 @@ import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import PrayerCardList from '../components/prayer/PrayerCardList'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import Confetti from '../components/ui/Confetti'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import SheetHandle from '../components/common/SheetHandle'
 
 // ─── Ampel ───────────────────────────────────────────────────
@@ -390,7 +390,7 @@ function UpdateSheet({ item, onClose, onSave }) {
                       {u.content}
                     </p>
                     <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>
-                      {new Date(u.created_at).toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'long' })}
+                      {new Date(u.created_at).toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })}
                     </p>
                   </div>
                 </div>

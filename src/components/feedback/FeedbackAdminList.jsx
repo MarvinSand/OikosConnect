@@ -3,7 +3,7 @@ import { CheckCircle2, Trash2, RotateCcw, Mail, Inbox } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
-import { useT, getLang } from '../../i18n'
+import { useT, getLang, getLocale } from '../../i18n'
 import FeedbackThread from './FeedbackThread'
 import { FEEDBACK_BUCKET, FEEDBACK_CATEGORIES } from './FeedbackSheet'
 
@@ -67,7 +67,7 @@ export default function FeedbackAdminList() {
 
   const pill = (active) => ({ border: 'none', cursor: 'pointer', padding: '6px 13px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap', background: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: active ? '#000' : 'var(--color-text-secondary)' })
   const btn = { display: 'flex', alignItems: 'center', gap: 5, border: 'none', cursor: 'pointer', padding: '7px 12px', borderRadius: 10, fontSize: 12.5, fontWeight: 600, background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }
-  const locale = getLang() === 'en' ? 'en-US' : 'de-DE'
+  const locale = getLocale()
 
   return (
     <div>
