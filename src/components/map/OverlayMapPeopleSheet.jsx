@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const BADGE_COLORS = {
   'Freund/in':    { bg: '#E8F4E8', color: 'var(--color-warm-1)' },
@@ -98,7 +99,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
       }}>
         {/* Handle */}
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px', flexShrink: 0 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)' }} />
+          <SheetHandle onClose={onClose} margin="0" />
         </div>
 
         {/* Kopfzeile */}

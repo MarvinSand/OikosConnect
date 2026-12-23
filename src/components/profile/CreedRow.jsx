@@ -78,7 +78,7 @@ export function CreedRow({
             className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: 'var(--color-bg)', border: '1.5px solid var(--color-accent)' }}
           >
-            <Check size={14} style={{ color: 'var(--color-accent)' }} />
+            <Check size={14} style={{ color: 'var(--color-accent-dark)' }} />
           </button>
           <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--color-text-tertiary)', minWidth: 14, textAlign: 'center' }}>
             {confessionCount}
@@ -124,13 +124,13 @@ export function CreedRow({
           {!lines && <p style={{ fontSize: 13, color: 'var(--color-text-tertiary)' }}>{t('Lädt…')}</p>}
           {lines?.map(line => (
             line.bible_reference === null && line.body.startsWith('§ ') ? (
-              <p key={line.id} className="mt-3 mb-1 first:mt-0" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--color-accent)' }}>
+              <p key={line.id} className="mt-3 mb-1 first:mt-0" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--color-accent-dark)' }}>
                 {line.body.replace(/^§\s*/, '')}
               </p>
             ) : line.bible_reference ? (
               <button key={line.id} onClick={() => onOpenLine(line)} className="block w-full text-left py-1">
                 <span style={{ fontSize: 14, color: 'var(--color-text)', lineHeight: 1.6 }}>{line.body} </span>
-                <span style={{ fontSize: 11.5, color: 'var(--color-accent)', fontWeight: 600 }}>{line.bible_reference}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--color-accent-dark)', fontWeight: 600 }}>{line.bible_reference}</span>
               </button>
             ) : (
               <p key={line.id} className="py-1" style={{ fontSize: 14, color: 'var(--color-text)', lineHeight: 1.6 }}>{line.body}</p>
@@ -140,7 +140,7 @@ export function CreedRow({
         <button
           onClick={() => setCommentsOpen(v => !v)}
           className="flex items-center gap-1.5 px-4 pb-3"
-          style={{ fontSize: 12, fontWeight: 600, color: commentsOpen ? 'var(--color-accent)' : 'var(--color-text-tertiary)' }}
+          style={{ fontSize: 12, fontWeight: 600, color: commentsOpen ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)' }}
         >
           <MessageCircle size={14} />
           {commentCount > 0 ? (commentCount === 1 ? t('1 Kommentar') : t('{n} Kommentare', { n: commentCount })) : t('Kommentieren')}

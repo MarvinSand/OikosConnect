@@ -257,7 +257,7 @@ export default function ImpactMapSection({ personId, isOwner, personName, impact
           <StepIndicator stageStatuses={stageStatuses} currentStage={currentStage} />
 
           {isAllDone && (
-            <div style={{ textAlign: 'center', padding: '12px 0', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-accent)', fontStyle: 'italic' }}>
+            <div style={{ textAlign: 'center', padding: '12px 0', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-accent-dark)', fontStyle: 'italic' }}>
               {t('🌿 Alle Stufen für {name} abgeschlossen!', { name: personName })}
             </div>
           )}

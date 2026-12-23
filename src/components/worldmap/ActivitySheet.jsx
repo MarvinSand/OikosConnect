@@ -18,6 +18,7 @@ import DescriptionField from './DescriptionField'
 import LinkifiedText from '../common/LinkifiedText'
 import Translatable from '../common/Translatable'
 import { customSlots, nextOccurrenceRange, formatRecurrenceLabel, isRecurring, RECURRENCE_FREQ_OPTIONS, WEEKDAY_OPTIONS, intervalUnitLabel } from '../../lib/recurrence'
+import SheetHandle from '../common/SheetHandle'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -90,12 +91,12 @@ function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, a
     <div style={{ position: 'fixed', inset: 0, zIndex: 10001 }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
       <div style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0,
+        position: 'absolute', bottom: 0, left: 0, right: 0, maxWidth: 560, margin: '0 auto',
         background: C.bg, borderRadius: '20px 20px 0 0',
         padding: '20px 20px 60px', maxHeight: '70%', overflowY: 'auto',
         animation: 'worldSheetUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: 0 }}>
             {t('Beigetreten ({n})', { n: participants.length })}
@@ -228,7 +229,7 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }}>
         <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
         <div style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0,
+          position: 'absolute', bottom: 0, left: 0, right: 0, maxWidth: 560, margin: '0 auto',
           background: C.bg,
           borderRadius: '20px 20px 0 0',
           padding: '20px 20px 52px',
@@ -236,8 +237,39 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
           overflowY: 'auto',
           animation: 'worldSheetUp 0.25s ease-out',
         }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 16px' }} />
+          <SheetHandle onClose={onClose} margin="0 auto 16px" />
 
+          {/* Aktionen in eigener Zeile – neben dem Titel quetschten bis zu fünf Symbole ihn zusammen */}
+          <div style={{ display: 'flex', gap: 4, alignItems: 'center', justifyContent: 'flex-end', margin: '-6px -8px 6px 0' }}>
+            {isAppAdmin && activity.is_public !== false && (
+              <button
+                onClick={() => openHighlightComposer({ kind: 'event', refId: activity.id, label: activity.title })}
+                aria-label={t('In Aktuelles anzeigen (Moderation)')}
+                title={t('In Aktuelles anzeigen (Moderation)')}
+                style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}
+              >
+                <Megaphone size={18} />
+              </button>
+            )}
+            {activity.is_public !== false && (activity.visibility_mode || 'public') === 'public' && (
+              <button onClick={() => setSharing(true)} aria-label={t('Teilen')} title={t('Teilen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}>
+                <Share2 size={18} />
+              </button>
+            )}
+            {canEdit && onEdit && (
+              <button onClick={() => setEditing(true)} aria-label={t('Event bearbeiten')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}>
+                <Pencil size={18} />
+              </button>
+            )}
+            {isOwner && (
+              <button onClick={handleDelete} aria-label={t('Löschen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.error, padding: 6, display: 'flex', borderRadius: 8 }}>
+                <Trash2 size={18} />
+              </button>
+            )}
+            <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.textTer, padding: 6, display: 'flex' }}>
+              <X size={20} />
+            </button>
+          </div>
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 18 }}>
             <div style={{
@@ -256,36 +288,6 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
               <p style={{ fontSize: 12, color: C.accentDark, margin: '3px 0 0', fontWeight: 600 }}>
                 {t(VIS_LABEL[activity.visibility_mode] || '🌐 Öffentlich')}
               </p>
-            </div>
-            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-              {isAppAdmin && activity.is_public !== false && (
-                <button
-                  onClick={() => openHighlightComposer({ kind: 'event', refId: activity.id, label: activity.title })}
-                  aria-label={t('In Aktuelles anzeigen (Moderation)')}
-                  title={t('In Aktuelles anzeigen (Moderation)')}
-                  style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}
-                >
-                  <Megaphone size={18} />
-                </button>
-              )}
-              {activity.is_public !== false && (activity.visibility_mode || 'public') === 'public' && (
-                <button onClick={() => setSharing(true)} aria-label={t('Teilen')} title={t('Teilen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}>
-                  <Share2 size={18} />
-                </button>
-              )}
-              {canEdit && onEdit && (
-                <button onClick={() => setEditing(true)} aria-label={t('Event bearbeiten')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accentDark, padding: 6, display: 'flex', borderRadius: 8 }}>
-                  <Pencil size={18} />
-                </button>
-              )}
-              {isOwner && (
-                <button onClick={handleDelete} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.error, padding: 6, display: 'flex', borderRadius: 8 }}>
-                  <Trash2 size={18} />
-                </button>
-              )}
-              <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.textTer, padding: 6, display: 'flex' }}>
-                <X size={20} />
-              </button>
             </div>
           </div>
 
@@ -564,12 +566,12 @@ function EditActivityPanel({ activity, onSave, onCancel }) {
     <div style={{ position: 'fixed', inset: 0, zIndex: 10001 }}>
       <div onClick={onCancel} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
       <div style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0,
+        position: 'absolute', bottom: 0, left: 0, right: 0, maxWidth: 560, margin: '0 auto',
         background: C.bg, borderRadius: '20px 20px 0 0',
         padding: '20px 20px calc(28px + env(safe-area-inset-bottom, 0px))',
         maxHeight: '88%', overflowY: 'auto', animation: 'worldSheetUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onCancel} margin="0 auto 16px" />
         <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: '0 0 16px' }}>{t('Event bearbeiten')}</p>
 
         <div style={{ marginBottom: 14 }}>

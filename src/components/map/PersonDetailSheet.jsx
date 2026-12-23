@@ -11,6 +11,7 @@ import ImpactMapSection from '../person/ImpactMapSection'
 import StoryLineSection from '../person/StoryLineSection'
 import LinkedProfilePreview from './LinkedProfilePreview'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const RELATIONSHIP_TYPES = ['Freund/in', 'Kollege/in', 'Familie', 'Nachbar/in', 'Bekannte/r', 'Sonstige/r']
 
@@ -1117,7 +1118,7 @@ export default function PersonDetailSheet({
       <div onClick={onClose} style={backdrop} />
       <div style={sheet}>
         {/* Handle */}
-        <div style={handle} />
+        <SheetHandle onClose={onClose} margin="0 auto 18px" />
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: editMode ? 16 : 20 }}>
@@ -1349,7 +1350,6 @@ const sheet = {
   boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
   animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
 }
-const handle = { width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }
 const iconBtn = { border: 'none', background: 'none', cursor: 'pointer', padding: 6, borderRadius: 8 }
 const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const inp = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }

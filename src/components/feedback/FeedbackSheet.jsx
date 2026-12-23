@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import { compressImage } from '../../lib/image'
 import FeedbackThread from './FeedbackThread'
+import SheetHandle from '../common/SheetHandle'
 
 export const FEEDBACK_BUCKET = 'feedback-images'
 const MAX_IMAGES = 4
@@ -109,9 +110,9 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
         position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, background: 'var(--color-bg)',
         borderRadius: '20px 20px 0 0', padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))',
-        maxHeight: '90%', overflowY: 'auto', animation: 'worldSheetUp 0.25s ease-out',
+        maxHeight: '90%', overflowY: 'auto', animation: 'sheetSlideUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--color-border)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
           <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{contact ? t('Kontakt & Hilfe') : t('Feedback senden')}</h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, display: 'flex' }}><X size={18} /></button>

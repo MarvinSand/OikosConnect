@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
 import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 function Avatar({ profile, size = 36 }) {
   const name = profile?.full_name || profile?.username || '?'
@@ -122,7 +123,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '85vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           {onBack && (
             <button onClick={onBack} aria-label={t('Zurück')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, marginLeft: -6, display: 'flex' }}>

@@ -153,7 +153,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
           const p = previews[tab.key]
           const badge = tab.key === 'chat' ? info.unread : tab.badge
           return (
-            <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 104, minWidth: 0 }} className={tab.key === 'chat' ? 'tile-wide' : undefined}>
+            <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: tab.key === 'chat' ? 0 : 104, minWidth: 0 }} className={tab.key === 'chat' ? 'tile-wide' : undefined}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
                 <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{tab.label}</span>

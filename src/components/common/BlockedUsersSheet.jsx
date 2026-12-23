@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useBlocks } from '../../hooks/useBlocks'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from './SheetHandle'
 
 // Liste der blockierten Personen mit „Aufheben" (Einstellungen → Blockierte Nutzer)
 export default function BlockedUsersSheet({ onClose }) {
@@ -35,6 +36,7 @@ export default function BlockedUsersSheet({ onClose }) {
           padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))', maxHeight: '80dvh', overflowY: 'auto',
         }}
       >
+        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <p style={{ margin: 0, fontWeight: 700, fontSize: 16, color: 'var(--color-text)' }}>{t('Blockierte Nutzer')}</p>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', display: 'flex' }}>

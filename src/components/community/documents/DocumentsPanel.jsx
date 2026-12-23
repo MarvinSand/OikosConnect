@@ -11,6 +11,7 @@ import { useT } from '../../../i18n'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../../common/AnchoredMenu'
 import DocumentAccessSheet from './DocumentAccessSheet'
 import DocumentInfoSheet from './DocumentInfoSheet'
+import SheetHandle from '../../common/SheetHandle'
 const DocumentEditor = lazy(() => import('./DocumentEditor'))
 const OfficeEditor = lazy(() => import('./OfficeEditor'))
 const OFFICE_EXT = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/i
@@ -237,6 +238,7 @@ export default function DocumentsPanel({ community, room = null, members, isAdmi
         <BodyPortal><div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div onClick={() => setNewSheet(false)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }} />
           <div style={{ position: 'relative', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-bg)', borderRadius: '22px 22px 0 0', padding: '16px 16px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+            <SheetHandle onClose={() => setNewSheet(false)} margin="-4px auto 12px" />
             <div style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: '2px 4px 12px' }}>{t('Neu erstellen')}</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {[

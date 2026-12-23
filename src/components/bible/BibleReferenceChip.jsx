@@ -84,7 +84,7 @@ export default function BibleReferenceChip({ attachment, variant = 'block', show
           cursor: to ? 'pointer' : 'default',
         }}
       >
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-accent)', margin: 0 }}>
+        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-accent-dark)', margin: 0 }}>
           📖 {attachment.referenceLabel}
         </p>
         {showVerse && attachment.verseText && (

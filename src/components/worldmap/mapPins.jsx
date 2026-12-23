@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer'
 import { haversine } from '../../hooks/useWorldMap'
 import { useT } from '../../i18n'
+import { detachMarkers } from '../../lib/mapMarkers'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -268,8 +269,8 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
 
   useEffect(() => {
     if (!map || !boundsReady || !window.google?.maps?.marker?.AdvancedMarkerElement) {
-      if (clustererRef.current) { clustererRef.current.clearMarkers(); clustererRef.current = null }
-      allMarkersRef.current.forEach(m => { m.map = null })
+      detachMarkers(allMarkersRef.current, clustererRef.current)
+      clustererRef.current = null
       allMarkersRef.current = []
       return
     }
@@ -365,8 +366,7 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     clustererRef.current = clusterer
 
     return () => {
-      clusterer.clearMarkers()
-      allMarkers.forEach(m => { m.map = null })
+      detachMarkers(allMarkers, clusterer)
       clustererRef.current = null
       allMarkersRef.current = []
     }

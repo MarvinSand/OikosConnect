@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import MediaPlayer from '../components/common/MediaPlayer'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Send, BookOpen, HandHeart, HelpCircle, MessageSquare, MoreHorizontal } from 'lucide-react'
+import { Send, BookOpen, HandHeart, HelpCircle, MessageSquare, MoreHorizontal } from 'lucide-react'
+import PageHeader from '../components/layout/PageHeader'
 import ModerationSheet from '../components/common/ModerationSheet'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -22,7 +23,7 @@ import ZoomImage from '../components/common/ZoomImage'
 // ─── Helpers ─────────────────────────────────────────────────
 const TYPE_CONFIG = {
   text:      { icon: MessageSquare, get label() { return tr('Gedanke') },    color: 'var(--color-warm-1)' },
-  bible:     { icon: BookOpen,      get label() { return tr('Bibelstelle') }, color: 'var(--color-accent)' },
+  bible:     { icon: BookOpen,      get label() { return tr('Bibelstelle') }, color: 'var(--color-accent-dark)' },
   testimony: { icon: HandHeart,     get label() { return tr('Zeugnis') },    color: 'var(--color-warm-1)' },
   question:  { icon: HelpCircle,    get label() { return tr('Frage') },      color: '#3B82F6' },
   photo:     { icon: MessageSquare, get label() { return tr('Foto') },       color: 'var(--color-warm-1)' },
@@ -229,15 +230,8 @@ export default function FeedPostView() {
   const topComments = comments.filter(c => !c.parent_id)
 
   return (
-    <div className="min-h-screen bg-bg pb-32">
-      {/* Back button */}
-      <div style={{ padding: '48px 16px 12px', backgroundColor: 'var(--color-bg)', borderBottom: '1px solid var(--color-warm-3)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <button
-          onClick={() => navigate(-1)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-warm-1)', fontWeight: 600, padding: 0 }}
-        >
-          <ArrowLeft size={18} />{' '}{t('Zurück')}</button>
-      </div>
+    <div className="min-h-full bg-bg pb-32 page-col">
+      <PageHeader title={t('Beitrag')} />
 
       <div>
         {/* ── Original post (full) – fokussiert, daher über die volle Breite ── */}
@@ -362,7 +356,8 @@ export default function FeedPostView() {
       </div>
 
       {/* ── Sticky comment input ── */}
-      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-warm-3)', padding: '10px 16px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))', zIndex: 20 }}>
+      {/* .chat-input-bar: sitzt über der Bottom-Nav (lag sonst dahinter) und über der Tastatur */}
+      <div className="chat-input-bar" style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-warm-3)', padding: '10px 16px' }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <textarea
             ref={draftRef}

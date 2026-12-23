@@ -63,7 +63,7 @@ export default function WelcomeBanner() {
               width: 34, height: 34, borderRadius: 10, flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'var(--color-bg)', border: '1px solid var(--color-border)',
-              color: 'var(--color-accent)',
+              color: 'var(--color-accent-dark)',
             }}>
               <Icon size={17} strokeWidth={2.2} />
             </div>
@@ -87,7 +87,7 @@ export default function WelcomeBanner() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             width: '100%', marginTop: 12, padding: '8px 0', borderRadius: 10,
             border: 'none', background: 'none', cursor: 'pointer',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent)',
+            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
           }}
         >
           {expanded ? <>{t('Weniger anzeigen')}{' '}<ChevronUp size={15} /></> : <>{t('Alle Funktionen anzeigen')}{' '}<ChevronDown size={15} /></>}

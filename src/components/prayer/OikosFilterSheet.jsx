@@ -3,6 +3,7 @@ import { X, Search } from 'lucide-react'
 import { hashString, getInitials } from '../../lib/communityTheme'
 import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Deterministische Akzentfarbe je Besitzer-ID – gleiche Idee wie
 // communityCover(), nur als flache Farbe statt Verlauf (für kleine Badges).
@@ -89,7 +90,7 @@ export default function OikosFilterSheet({ source, onClose }) {
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '90vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-border)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Oikos-Gebete auswählen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: 4 }}>

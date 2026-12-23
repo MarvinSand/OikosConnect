@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useBlocks } from '../../hooks/useBlocks'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from './SheetHandle'
 
 // Melden + Blockieren für fremde Inhalte (App-Store-Richtlinie 1.2: Apps mit
 // nutzergenerierten Inhalten müssen beides anbieten). Meldungen landen in
@@ -97,6 +98,7 @@ export default function ModerationSheet({ contentType, contentId, authorId, auth
           maxHeight: 'min(85dvh, calc(100dvh - var(--keyboard-inset, 0px)))', overflowY: 'auto',
         }}
       >
+        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {step !== 'menu' && (

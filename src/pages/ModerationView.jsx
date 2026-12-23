@@ -12,6 +12,7 @@ import { useT, tr, getLang, getLocale } from '../i18n'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
+import SheetHandle from '../components/common/SheetHandle'
 
 const ACTION_BTNS = [
   { key: 'dismiss', get label() { return tr('Verwerfen') }, icon: XCircle, status: 'dismissed', action: 'dismissed' },
@@ -524,7 +525,7 @@ export default function ModerationView() {
             {modConvId && (
               <button
                 onClick={() => navigate(`/chat/${modConvId}`)}
-                style={{ marginTop: 8, border: 'none', background: 'none', color: 'var(--color-accent)', cursor: 'pointer', fontSize: 12 }}
+                style={{ marginTop: 8, border: 'none', background: 'none', color: 'var(--color-accent-dark)', cursor: 'pointer', fontSize: 12 }}
               >{t('Im vollen Chat öffnen →')}</button>
             )}
           </div>
@@ -544,6 +545,7 @@ export default function ModerationView() {
               paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
             }}
           >
+            <SheetHandle onClose={() => { if (!busy) setPreview(null) }} margin="-4px auto 12px" />
             <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{t('Meldung prüfen')}</div>
             <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 10 }}>
               {preview.group.content_type} · {preview.group.content_id.slice(0, 8)}…

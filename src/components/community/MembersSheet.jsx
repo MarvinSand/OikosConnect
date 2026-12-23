@@ -1,14 +1,15 @@
-import { useState, useRef, lazy, Suspense } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { X, Map as MapIcon } from 'lucide-react'
 import { useFriendships } from '../../hooks/useFriendships'
 import { useToast } from '../../context/ToastContext'
 import { getInitials } from '../../lib/communityTheme'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 // Google Maps erst laden, wenn jemand die Karte einblendet
 const MembersMap = lazy(() => import('./MembersMap'))
 
 // Mitglieder-Bottom-Sheet: startet über der unteren Hälfte, fährt beim Scrollen
-// auf Vollbild. Pro Mitglied „Verbinden" (Freundschaftsanfrage).
+// oder Hochziehen auf Vollbild, folgt beim Runterziehen dem Finger. Pro Mitglied „Verbinden" (Freundschaftsanfrage).
 export default function MembersSheet({ members, currentUserId, onClose, onSelectMember }) {
   const { t } = useT()
   const { getFriendshipStatus, sendRequest } = useFriendships()
@@ -16,7 +17,6 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
   const [detent, setDetent] = useState('half') // 'half' | 'full'
   const [sending, setSending] = useState(null)
   const [showMap, setShowMap] = useState(false)
-  const dragStart = useRef(null)
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   function onListScroll(e) {
@@ -37,16 +37,6 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
     finally { setSending(null) }
   }
 
-  function onHandleDown(e) { dragStart.current = e.touches?.[0]?.clientY ?? e.clientY }
-  function onHandleUp(e) {
-    if (dragStart.current == null) return
-    const y = e.changedTouches?.[0]?.clientY ?? e.clientY
-    const dy = y - dragStart.current
-    dragStart.current = null
-    if (dy < -40) setDetent('full')
-    else if (dy > 40) { if (detent === 'full') setDetent('half'); else onClose() }
-  }
-
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
@@ -60,12 +50,8 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
         paddingTop: detent === 'full' ? 'env(safe-area-inset-top, 0px)' : 0,
       }}>
         {/* Handle + Kopf */}
-        <div
-          onMouseDown={onHandleDown} onMouseUp={onHandleUp}
-          onTouchStart={onHandleDown} onTouchEnd={onHandleUp}
-          style={{ flexShrink: 0, cursor: 'grab', paddingTop: 8 }}
-        >
-          <div style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 10px' }} />
+        <div data-sheet-drag style={{ flexShrink: 0, paddingTop: 10, touchAction: 'none' }}>
+          <SheetHandle onClose={onClose} onExpand={detent === 'half' ? () => setDetent('full') : undefined} margin="0 auto 10px" />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px 10px', borderBottom: '1px solid var(--color-border)' }}>
             <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder — {length}', { length: members.length })}
             </p>
@@ -131,7 +117,7 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
                 )}
                 {status === 'sent' && <span style={badgeStyle}>{t('Angefragt')}</span>}
                 {status === 'received' && <span style={badgeStyle}>{t('Anfrage erhalten')}</span>}
-                {status === 'friends' && <span style={{ ...badgeStyle, color: 'var(--color-accent)', fontStyle: 'normal', fontWeight: 700 }}>{t('Verbunden ✓')}</span>}
+                {status === 'friends' && <span style={{ ...badgeStyle, color: 'var(--color-accent-dark)', fontStyle: 'normal', fontWeight: 700 }}>{t('Verbunden ✓')}</span>}
               </div>
             )
           })}

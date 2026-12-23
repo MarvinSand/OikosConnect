@@ -224,7 +224,7 @@ function FriendRow({ profile, onProfile, onMessage, onRemove }) {
         aria-label={t('Nachricht schreiben')}
         style={{
           border: 'none', background: 'none', cursor: 'pointer',
-          padding: 6, color: 'var(--color-accent)',
+          padding: 6, color: 'var(--color-accent-dark)',
           display: 'flex', alignItems: 'center',
         }}
       >

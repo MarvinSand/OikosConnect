@@ -33,7 +33,7 @@ export default function VersionPicker({ currentId, favorites, onToggleFavorite, 
         <button
           onClick={() => onSelect(v.id)}
           className="flex-1 text-left"
-          style={{ color: String(v.id) === String(currentId) ? 'var(--color-accent)' : 'var(--color-text)' }}
+          style={{ color: String(v.id) === String(currentId) ? 'var(--color-accent-dark)' : 'var(--color-text)' }}
         >
           <div style={{ fontWeight: 600, fontSize: 14 }}>{v.localized_title || v.title}</div>
           <div style={{ fontSize: 12, ...tertiary }}>{v.localized_abbreviation || v.abbreviation}</div>
@@ -141,7 +141,7 @@ export default function VersionPicker({ currentId, favorites, onToggleFavorite, 
         <button
           onClick={() => { setSearch(''); setStep('language') }}
           className="w-full flex items-center gap-2 py-3 mt-3 font-semibold text-sm"
-          style={{ color: 'var(--color-accent)' }}
+          style={{ color: 'var(--color-accent-dark)' }}
         >
           <Plus size={16} /> {t('Weitere Übersetzungen suchen')}
         </button>

@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const REASONS = ['Anstößiger Inhalt', 'Spam', 'Falsche Lehre', 'Sonstiges']
 
@@ -50,6 +51,7 @@ export default function ReportSheet({ contentType, contentId, onClose }) {
           maxHeight: 'min(85dvh, calc(100dvh - var(--keyboard-inset, 0px)))', overflowY: 'auto',
         }}
       >
+        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
         <div className="flex items-center justify-between mb-4">
           <p className="font-bold" style={{ color: 'var(--color-text)' }}>{t('Inhalt melden')}</p>
           <button onClick={onClose}><X size={18} style={{ color: 'var(--color-text-tertiary)' }} /></button>

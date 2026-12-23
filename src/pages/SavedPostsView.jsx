@@ -43,7 +43,7 @@ export default function SavedPostsView() {
                     flexShrink: 0, padding: '6px 14px', borderRadius: 20,
                     border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                     backgroundColor: active ? 'rgba(90,200,250,0.12)' : 'var(--color-bg-secondary)',
-                    color: active ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                    color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                     fontFamily: 'Lora, serif', fontSize: 12, fontWeight: active ? 700 : 500,
                     cursor: 'pointer', whiteSpace: 'nowrap',
                   }}

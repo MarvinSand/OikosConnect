@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import MemberAvatarStack from '../community/MemberAvatarStack'
 import { getInitials } from '../../lib/communityTheme'
 import { useT } from '../../i18n'
+import SheetHandle from './SheetHandle'
 
 // Gemeinde-Eingabe mit Dropdown der bereits eingetragenen Gemeinden
 // (phase91: get_churches). Freitext bleibt möglich – eine neue Gemeinde
@@ -102,6 +103,7 @@ export default function ChurchPicker({ value, onChange, inputStyle }) {
               padding: '16px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
             }}
           >
+            <SheetHandle onClose={() => setMembersOf(null)} margin="-4px auto 10px" />
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
               <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text-primary)' }}>{membersOf.name}</h3>
               <button type="button" onClick={() => setMembersOf(null)} aria-label={t('Schließen')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)' }}>

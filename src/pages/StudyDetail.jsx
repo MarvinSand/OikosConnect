@@ -111,7 +111,7 @@ export default function StudyDetail() {
 
   const tabs = [
     { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
-    { key: 'chat', label: t('Chat'), icon: MessageCircle, badge: chatInfo.unread },
+    { key: 'chat', label: t('Chat'), icon: MessageCircle, badge: tab === 'chat' ? 0 : chatInfo.unread },
     { key: 'challenges', label: t('Challenges'), icon: Flag },
     { key: 'docs', label: t('Dokumente'), icon: FolderOpen },
     { key: 'meetings', label: t('Meetings'), icon: ScrollText },
@@ -165,7 +165,7 @@ export default function StudyDetail() {
                   )}
                   {room.description && <div style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginTop: 6 }}>{room.description}</div>}
                   <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '12px 0 4px' }}>{t('Nächster Termin')}</h4>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#5BC0F8', fontWeight: 700, fontSize: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-accent-dark)', fontWeight: 700, fontSize: 14 }}>
                     <CalendarDays size={16} /> {next ? formatStudyDate(next, lang) : t('Kein fester Termin')}
                   </div>
                   {formatRecurrenceLabel(room) && <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 2 }}>{formatRecurrenceLabel(room)}</div>}
@@ -194,7 +194,7 @@ export default function StudyDetail() {
 
                 <div className="tile-grid">
                   {tiles.map(({ key, Icon, label, text, badge, strong, wide }) => (
-                    <button key={key} onClick={() => setTab(key)} className={wide ? 'tile-wide' : undefined} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 104, minWidth: 0 }}>
+                    <button key={key} onClick={() => setTab(key)} className={wide ? 'tile-wide' : undefined} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: wide ? 0 : 104, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
                         <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{label}</span>

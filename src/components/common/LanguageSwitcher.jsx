@@ -18,7 +18,7 @@ export default function LanguageSwitcher() {
         width: 38, height: 38, borderRadius: 10, flexShrink: 0,
         backgroundColor: 'var(--color-bg-secondary)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--color-accent)',
+        color: 'var(--color-accent-dark)',
       }}>
         <Languages size={19} />
       </div>

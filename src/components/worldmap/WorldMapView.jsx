@@ -21,6 +21,7 @@ import ClusterListSheet from './ClusterListSheet'
 import MapDrawer, { DRAWER_PEEK } from './MapDrawer'
 import { ensureRegionGroups, assistRegionBackfill } from '../../lib/regionGroups'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
+import SheetHandle from '../common/SheetHandle'
 
 // ─── Palette (Phase 27: schwarz/weiß + babyblauer Akzent) ──
 const C = {
@@ -44,7 +45,8 @@ function PrivacyBanner({ onClose, hasLocation, onSetLocation }) {
   const { t } = useT()
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 600, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'flex-end' }}>
-      <div style={{ width: '100%', background: C.bg, borderRadius: '20px 20px 0 0', paddingTop: 28, paddingLeft: 20, paddingRight: 20, paddingBottom: 'max(28px, calc(84px + env(safe-area-inset-bottom, 0px)))', boxShadow: '0 -4px 24px rgba(0,0,0,0.12)' }}>
+      <div style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: C.bg, borderRadius: '20px 20px 0 0', paddingTop: 12, paddingLeft: 20, paddingRight: 20, paddingBottom: 'max(28px, calc(84px + env(safe-area-inset-bottom, 0px)))', boxShadow: '0 -4px 24px rgba(0,0,0,0.12)' }}>
+        <SheetHandle onClose={onClose} />
         <div style={{ fontSize: 42, textAlign: 'center', marginBottom: 12 }}>🌍</div>
         <h3 style={{ fontSize: 18, fontWeight: 700, color: C.text, textAlign: 'center', marginBottom: 8 }}>
           {t('Willkommen auf der Weltkarte')}
@@ -210,8 +212,8 @@ export default function WorldMapView({ onNavigateToProfile }) {
   function handleMapLoad(mapInstance) {
     setMap(mapInstance)
     const container = mapInstance.getDiv()
-    const w = container.offsetWidth || window.innerWidth
-    const h = container.offsetHeight || window.innerHeight
+    const w = container?.offsetWidth || window.innerWidth
+    const h = container?.offsetHeight || window.innerHeight
     const minZ = Math.max(
       Math.ceil(Math.log2(w / 256)),
       Math.ceil(Math.log2(h / 256)),
@@ -412,6 +414,10 @@ export default function WorldMapView({ onNavigateToProfile }) {
     )
   }
 
+  // Weit aufgezogener Drawer: über ihm passen nicht mehr zwei Knöpfe unter das
+  // Zahnrad (sie lägen übereinander) → nebeneinander statt untereinander.
+  const stackTight = drawerLift > window.innerHeight - 320
+
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: C.bgSec, overflow: 'hidden' }}>
       <style>{`
@@ -480,7 +486,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
         <div style={{
           position: 'absolute', right: 12,
           bottom: `calc(var(--bottom-nav-h, 64px) + ${drawerLift}px + 14px)`,
-          zIndex: 500, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14,
+          zIndex: 500, display: 'flex', flexDirection: stackTight ? 'row' : 'column', alignItems: 'center', gap: 14,
         }}>
           {myProfile?.latitude && (
             <button

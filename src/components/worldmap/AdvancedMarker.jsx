@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
+import { detachMarkers } from '../../lib/mapMarkers'
 
 // Thin React wrapper around google.maps.marker.AdvancedMarkerElement.
 // Renders `children` as HTML inside the marker's `content` element.
@@ -47,7 +48,7 @@ export default function AdvancedMarker({ map, position, onClick, zIndex, onReady
 
     return () => {
       listener.remove()
-      marker.map = null
+      detachMarkers([marker])
       // Defer unmount to avoid React warning about unmounting during render
       const root = rootRef.current
       if (root) setTimeout(() => root.unmount(), 0)

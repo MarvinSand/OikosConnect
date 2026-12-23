@@ -2,6 +2,7 @@ import { X, RotateCw, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useStationPassage } from '../../hooks/useStationPassage'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Bottom-Sheet für eine einzelne Bibelstelle, angetippt aus einer Zeile
 // (Bekenntnis, Bibliothek). Nutzt denselben Cache-Hook wie die
@@ -28,6 +29,7 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId, onC
           padding: '16px 20px calc(28px + env(safe-area-inset-bottom, 0px))', maxHeight: '75vh', overflowY: 'auto',
         }}
       >
+        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
         <div className="flex items-center justify-between mb-3">
           <p className="font-bold" style={{ color: 'var(--color-text)' }}>{label}</p>
           <button onClick={onClose}><X size={18} style={{ color: 'var(--color-text-tertiary)' }} /></button>
@@ -38,7 +40,7 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId, onC
         {parsed && error && (
           <div className="flex items-center justify-between gap-3 rounded-xl p-3" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
             <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>{t('Text konnte nicht geladen werden.')}</span>
-            <button onClick={retry} className="flex items-center gap-1 text-sm font-medium flex-shrink-0" style={{ color: 'var(--color-accent)' }}>
+            <button onClick={retry} className="flex items-center gap-1 text-sm font-medium flex-shrink-0" style={{ color: 'var(--color-accent-dark)' }}>
               <RotateCw size={14} />{' '}{t('Erneut')}</button>
           </div>
         )}
@@ -50,7 +52,7 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId, onC
           <button
             onClick={openContext}
             className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl font-medium mt-4"
-            style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent)' }}
+            style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent-dark)' }}
           >
             <BookOpen size={15} />{' '}{t('Kontext ansehen')}</button>
         )}

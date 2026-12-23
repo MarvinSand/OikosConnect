@@ -6,6 +6,7 @@ import {
   mediaSupported, getStream, createRecorder, limitFor, fmtDuration, probeDuration,
   compressVideoFile, MAX_VIDEO_SEC, MAX_MEDIA_BYTES,
 } from '../../lib/media'
+import SheetHandle from './SheetHandle'
 
 // Aufnahme-Sheet für Audio (max. 3 Min.) und Video (max. 1 Min., 720p/~1 Mbit/s).
 // onDone({ blob, kind, duration }) → Aufrufer lädt hoch. `kinds` begrenzt die Auswahl.
@@ -104,6 +105,7 @@ export default function MediaRecorderSheet({ onClose, onDone, initialKind = 'aud
       <div onClick={e => { if (e.target === e.currentTarget && state !== 'recording' && !busy) onClose() }}
         style={{ position: 'fixed', inset: 0, zIndex: 300, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
         <div style={{ width: '100%', maxWidth: 448, backgroundColor: 'var(--color-bg)', borderRadius: '20px 20px 0 0', padding: '16px 16px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+          <SheetHandle onClose={() => { if (state !== 'recording' && !busy) onClose() }} margin="-4px auto 12px" />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div style={{ display: 'flex', gap: 6 }}>
               {[['audio', Mic, t('Audio')], ['video', Video, t('Video')]].map(([k, Icon, label]) => (

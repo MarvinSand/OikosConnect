@@ -205,8 +205,8 @@ export function MapsTab({ maps, onOpen, onSettings, onCreateMap }) {
               minHeight: 120,
             }}
           >
-            <span style={{ fontSize: 24, color: 'var(--color-accent)' }}>+</span>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--color-accent)' }}>
+            <span style={{ fontSize: 24, color: 'var(--color-accent-dark)' }}>+</span>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)' }}>
               {t('Neue Map')}
             </p>
           </button>

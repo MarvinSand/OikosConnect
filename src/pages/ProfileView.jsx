@@ -95,7 +95,7 @@ function InlineMapPreview({ ownerId, mapId, onClose, onFullscreen }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--color-accent)',
+          color: 'var(--color-accent-dark)',
         }}
       >
         <Maximize2 size={18} />
@@ -421,7 +421,7 @@ export default function ProfileView() {
                 border: 'none',
                 background: 'none',
                 cursor: 'pointer',
-                color: isActive ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                color: isActive ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)',
                 borderBottom: isActive ? '2px solid var(--color-accent)' : '2px solid transparent',
                 marginBottom: -1,
                 display: 'flex',

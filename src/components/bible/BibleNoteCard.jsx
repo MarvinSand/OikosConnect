@@ -104,7 +104,7 @@ export default function BibleNoteCard({ note, onRemove }) {
         <button onClick={toggleLike} className="flex items-center gap-1" style={{ fontSize: 12, fontWeight: 600, color: liked ? '#E0245E' : 'var(--color-text-tertiary)' }}>
           <Heart size={15} fill={liked ? '#E0245E' : 'none'} /> {likes.length > 0 && likes.length}
         </button>
-        <button onClick={() => setOpen(v => !v)} className="flex items-center gap-1" style={{ fontSize: 12, fontWeight: 600, color: open ? 'var(--color-accent)' : 'var(--color-text-tertiary)' }}>
+        <button onClick={() => setOpen(v => !v)} className="flex items-center gap-1" style={{ fontSize: 12, fontWeight: 600, color: open ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)' }}>
           <MessageCircle size={15} /> {comments.length > 0 && comments.length}
         </button>
       </div>

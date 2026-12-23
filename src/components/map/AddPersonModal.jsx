@@ -48,7 +48,7 @@ export default function AddPersonModal({ onClose, onAdd, people = [], places = [
         </div>
 
         {addedCount > 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-accent)', fontStyle: 'italic', marginBottom: 12 }}>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-accent-dark)', fontStyle: 'italic', marginBottom: 12 }}>
             {addedCount === 1 ? t('✓ 1 Person hinzugefügt') : t('✓ {n} Personen hinzugefügt', { n: addedCount })}
           </p>
         )}

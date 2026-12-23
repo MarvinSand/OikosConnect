@@ -391,7 +391,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             <span className="truncate">{`${bookInfo?.name || book} ${chapter}`}</span> <ChevronDown size={14} className="flex-shrink-0" />
           </button>
           <button onClick={goNextChapter} style={{ color: 'var(--color-text-secondary)' }}><ChevronRight size={18} /></button>
-          <button onClick={() => setShowVersionPicker(true)} className="flex items-center gap-0.5 text-xs font-medium px-1" style={{ color: 'var(--color-accent)' }}>
+          <button onClick={() => setShowVersionPicker(true)} className="flex items-center gap-0.5 text-xs font-medium px-1" style={{ color: 'var(--color-accent-dark)' }}>
             {currentVersion?.localized_abbreviation || currentVersion?.abbreviation || '…'} <ChevronDown size={11} />
           </button>
           <span className="flex-1" />
@@ -417,7 +417,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
       <div className="sticky z-20 px-4 pt-4 pb-3" style={{ top: 56, backgroundColor: 'var(--color-bg)', borderBottom: '1px solid var(--color-border)' }}>
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-lg font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-            <BookMarked size={20} style={{ color: 'var(--color-accent)' }} /> {t('Bibel')}
+            <BookMarked size={20} style={{ color: 'var(--color-accent-dark)' }} /> {t('Bibel')}
           </h1>
           <YouVersionBadge yv={yv} />
         </div>
@@ -445,7 +445,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           <button
             onClick={() => setShowVersionPicker(true)}
             className="flex items-center gap-1 text-xs font-medium"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-accent-dark)' }}
           >
             {currentVersion?.localized_abbreviation || currentVersion?.abbreviation || '…'} <ChevronDown size={12} />
           </button>
@@ -453,7 +453,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             onClick={() => setShowSaved(true)}
             className="p-1.5 rounded-lg"
             aria-label={t('Meine Verse')}
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-accent-dark)' }}
           >
             <Bookmark size={18} />
           </button>
@@ -644,7 +644,7 @@ function YouVersionBadge({ yv }) {
     return (
       <span
         className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium"
-        style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent)' }}
+        style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent-dark)' }}
         title={t('Highlights aus der YouVersion-App werden beim Öffnen eines Kapitels automatisch übernommen')}
       >
         <BookMarked size={12} /> YouVersion ✓

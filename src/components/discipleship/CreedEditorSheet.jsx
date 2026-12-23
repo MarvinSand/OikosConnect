@@ -9,6 +9,7 @@ import BibleReferenceChip from '../bible/BibleReferenceChip'
 import VersePickerSheet from '../bible/VersePickerSheet'
 import SiblingPicker from '../prayer/SiblingPicker'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Sichtbarkeit wie beim Feed-Post-Composer (FeedPostSheet.jsx): öffentlich /
 // privat / Community / meine Geschwister / ausgewählte Geschwister.
@@ -119,6 +120,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
           padding: '16px 20px calc(28px + env(safe-area-inset-bottom, 0px))', maxHeight: '90vh', overflowY: 'auto',
         }}
       >
+        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
         <div className="flex items-center justify-between mb-4">
           <p className="font-bold" style={{ color: 'var(--color-text)' }}>{initial?.id ? t('Bekenntnis bearbeiten') : t('Neues Bekenntnis')}</p>
           <button onClick={onClose}><X size={18} style={{ color: 'var(--color-text-tertiary)' }} /></button>
@@ -166,7 +168,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
           ))}
         </div>
 
-        <button onClick={addLine} className="flex items-center gap-1.5 text-sm font-medium mb-4" style={{ color: 'var(--color-accent)' }}>
+        <button onClick={addLine} className="flex items-center gap-1.5 text-sm font-medium mb-4" style={{ color: 'var(--color-accent-dark)' }}>
           <Plus size={15} />{' '}{t('Zeile hinzufügen')}</button>
 
         <p className="text-xs font-bold uppercase mb-2" style={{ color: 'var(--color-text-tertiary)', letterSpacing: '0.4px' }}>{t('Wer soll es sehen?')}</p>
@@ -177,7 +179,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
             return (
               <button key={o.key} onClick={() => setVisibility(o.key)} style={row(active)}>
                 <Icon size={17} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
-                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: active ? 'var(--color-accent)' : 'var(--color-text)' }}>{o.label}</span>
+                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
               </button>
             )
           })}

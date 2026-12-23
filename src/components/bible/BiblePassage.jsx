@@ -16,7 +16,7 @@ export default function BiblePassage({ book, chapter, verseStart, verseEnd, refe
       className="rounded-2xl p-4"
       style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
     >
-      <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>
+      <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-accent-dark)' }}>
         📖 {referenceLabel}
       </p>
 

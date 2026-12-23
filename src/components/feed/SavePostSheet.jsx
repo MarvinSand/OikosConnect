@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useBookmarkCollections } from '../../hooks/useBookmarkCollections'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Sheet zum Speichern eines Posts oder Kommentars – wie bei Instagram: ohne
 // Kategorie speichern, in eine bestehende Sammlung ablegen oder eine neue
@@ -61,7 +62,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
         padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '75vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{commentId ? t('Kommentar speichern') : t('Post speichern')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>

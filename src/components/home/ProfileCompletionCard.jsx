@@ -35,7 +35,7 @@ export default function ProfileCompletionCard() {
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Profil vervollständigen')}</p>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 800, color: 'var(--color-accent)', margin: 0 }}>
+        <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 800, color: 'var(--color-accent-dark)', margin: 0 }}>
           {percent}%
         </p>
       </div>
@@ -98,7 +98,7 @@ export default function ProfileCompletionCard() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             width: '100%', marginTop: 12, padding: '8px 0', borderRadius: 10,
             border: 'none', background: 'none', cursor: 'pointer',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent)',
+            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
           }}
         >
           {expanded ? <>{t('Weniger anzeigen')}{' '}<ChevronUp size={15} /></> : <>{t('Alle Schritte anzeigen')}{' '}<ChevronDown size={15} /></>}

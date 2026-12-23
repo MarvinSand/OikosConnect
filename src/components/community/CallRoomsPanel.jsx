@@ -51,7 +51,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
           <button style={chip(kind === 'video')} onClick={() => setKind('video')}>{t('Video')}</button>
           <button style={chip(kind === 'audio')} onClick={() => setKind('audio')}>{t('Nur Audio')}</button>
           <button onClick={create} disabled={!name.trim() || busy}
-            style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', padding: '8px 14px', borderRadius: 12, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', opacity: name.trim() ? 1 : .5 }}>
+            style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: '#fff', opacity: name.trim() ? 1 : .5 }}>
             <Plus size={16} /> {t('Erstellen')}
           </button>
         </div>
@@ -59,14 +59,14 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
       {rooms.length === 0 && <div style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: 24 }}>{t('Noch keine Räume')}</div>}
       {rooms.map(r => (
         <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, padding: 12 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 12, background: '#3A5F8A', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {r.kind === 'audio' ? <Mic size={20} /> : <Video size={20} />}
           </div>
           <div style={{ flex: 1, color: 'var(--color-text)', fontWeight: 600 }}>{r.name}</div>
           {(isAdmin || r.created_by === user?.id) && (
             <button aria-label={t('Löschen')} onClick={() => remove(r.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}><Trash2 size={18} /></button>
           )}
-          <button onClick={() => navigate(`/call/${r.id}`)} style={{ padding: '8px 14px', borderRadius: 12, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff' }}>{t('Beitreten')}</button>
+          <button onClick={() => navigate(`/call/${r.id}`)} style={{ padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: '#fff' }}>{t('Beitreten')}</button>
         </div>
       ))}
     </div>

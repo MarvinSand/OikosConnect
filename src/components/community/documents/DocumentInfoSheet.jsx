@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import { useT } from '../../../i18n'
 import BodyPortal from '../../common/BodyPortal'
+import SheetHandle from '../../common/SheetHandle'
 
 const LABEL = { created: 'hat das Dokument erstellt', edited: 'hat den Inhalt bearbeitet', renamed: 'hat umbenannt', moved: 'hat in einen anderen Ordner verschoben', visibility: 'hat die Freigabe geändert' }
 
@@ -42,6 +43,7 @@ export default function DocumentInfoSheet({ doc, onClose }) {
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.45)', zIndex: 80 }} />
       <div style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 0, width: '100%', maxWidth: 480, maxHeight: '85dvh', zIndex: 81,
         backgroundColor: 'var(--color-bg)', borderRadius: '20px 20px 0 0', display: 'flex', flexDirection: 'column', boxShadow: '0 -8px 30px rgba(0,0,0,0.3)' }}>
+          <SheetHandle onClose={onClose} margin="10px auto 0" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 18px 8px' }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Details & Verlauf')}</div>

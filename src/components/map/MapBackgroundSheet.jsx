@@ -5,6 +5,7 @@ import { compressImage } from '../../lib/image'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Hintergrund einer Oikos Map: Farbe (bg_color) oder Foto (bg_image_url).
 // Das Foto wird stark verkleinert (max. 1080 px, WebP ~60 %), damit das
@@ -198,7 +199,7 @@ export default function MapBackgroundSheet({ map, updateMap, onClose }) {
         boxShadow: '0 -4px 24px rgba(0,0,0,0.18)',
         animation: 'sheetSlideUp 0.3s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
             {t('Hintergrund')}

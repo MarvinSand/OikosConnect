@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { usePublicMap } from '../../hooks/usePublicMap'
 import MapCanvas from './MapCanvas'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Zeigt die echte Map einer verlinkten Person unverändert (keine
 // Koordinaten-Übersetzung, keine gemeinsame Kollisionsauflösung mit der
@@ -74,7 +75,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
       }}>
         {/* Handle */}
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px', flexShrink: 0 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)' }} />
+          <SheetHandle onClose={onClose} margin="0" />
         </div>
 
         {/* Header */}
@@ -124,7 +125,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
         )}
 
         {/* Karte */}
-        <div style={{ flex: 1, minHeight: 0, position: 'relative', borderTop: '1px solid var(--color-warm-3)' }}>
+        <div data-no-sheet-drag style={{ flex: 1, minHeight: 0, position: 'relative', borderTop: '1px solid var(--color-warm-3)' }}>
           {showEmpty ? (
             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
               <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>

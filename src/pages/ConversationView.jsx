@@ -5,7 +5,6 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft, FileText, Download } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import BodyPortal from '../components/common/BodyPortal'
-import { useSheetDismiss } from '../hooks/useSheetDismiss'
 const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/ActivityChatInfoSheet'))
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -18,6 +17,7 @@ import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang, getLocale } from '../i18n'
 import { buildBibleLink } from '../lib/bibleLink'
 import { parseReferenceQuery } from '../lib/bibleBooks'
+import SheetHandle from '../components/common/SheetHandle'
 
 // ─── Helpers ─────────────────────────────────────────────────
 function formatDaySeparator(isoString) {
@@ -422,7 +422,6 @@ function SenderProfileSheet({ profile, userId, onClose }) {
   const { t } = useT()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
   const [busy, setBusy] = useState(false)
   const name = profile?.full_name || profile?.username || tr('Geschwister')
   const identityLabel = profile?.is_christian === false
@@ -443,8 +442,8 @@ function SenderProfileSheet({ profile, userId, onClose }) {
   return (
     <BodyPortal>
       <div onClick={onClose} className="fixed inset-0 bg-black/30 z-[70]" />
-      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 shadow-glass animate-[sheetSlideUp_0.25s_ease-out]" style={{ paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))' }}>
-        <div className="w-10 h-1.5 bg-warm-3 rounded-full mx-auto mb-5" />
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 shadow-glass animate-[sheetSlideUp_0.25s_ease-out]" style={{ paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))' }}>
+        <SheetHandle onClose={onClose} margin="0 auto 20px" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
           <Avatar name={name} size={60} isChristian={profile?.is_christian} avatarUrl={profile?.avatar_url} />
           <div style={{ minWidth: 0 }}>
@@ -825,7 +824,7 @@ function PinnedBar({ pinned, onJump, onUnpin, canUnpin }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{
           margin: 0, fontFamily: 'Lora, serif',
-          fontSize: 11, fontWeight: 700, color: 'var(--color-accent)',
+          fontSize: 11, fontWeight: 700, color: 'var(--color-accent-dark)',
         }}>{t('Angeheftete Nachricht')}{pinned.length > 1 ? ` ${Math.min(idx, pinned.length - 1) + 1}/${pinned.length}` : ''}
         </p>
         <p style={{
@@ -923,7 +922,7 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
         display: 'flex',
         flexDirection: 'column',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12 }}>{t('Gebetsanliegen teilen')}</h3>
         <div style={{ overflowY: 'auto', flex: 1 }}>
           {loading && (
@@ -1018,7 +1017,7 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
         zIndex: 110, padding: '16px 16px 0',
         maxHeight: '80vh', display: 'flex', flexDirection: 'column',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <h3 style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 12px' }}>{t('Weiterleiten an…')}</h3>
         <input
           value={query}
@@ -1141,7 +1140,7 @@ function ReplyComposerPreview({ msg, onCancel }) {
     }}>
       <CornerUpLeft size={16} color="var(--color-accent)" />
       <div style={{ flex: 1, minWidth: 0, borderLeft: '2px solid var(--color-accent)', paddingLeft: 8 }}>
-        <p style={{ margin: 0, fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-accent)' }}>{t('Antwort an {senderName}', { senderName })}
+        <p style={{ margin: 0, fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-accent-dark)' }}>{t('Antwort an {senderName}', { senderName })}
         </p>
         <p style={{ margin: '1px 0 0', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {previewText(msg)}
@@ -1402,7 +1401,7 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
             aria-label="Emoji"
             style={{
               width: 36, height: 36, margin: '2px 0', borderRadius: '50%', border: 'none', background: 'transparent',
-              color: showEmoji ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+              color: showEmoji ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             }}
           >
@@ -2022,7 +2021,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
               boxShadow: '0 -8px 32px rgba(0,0,0,0.25)',
             }}
           >
-            <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 14px' }} />
+            <SheetHandle onClose={() => { if (!photoSending) { URL.revokeObjectURL(photoDraft.url); setPhotoDraft(null) } }} />
             <img src={photoDraft.url} alt={t('Vorschau')} style={{ width: '100%', maxHeight: '46vh', objectFit: 'contain', borderRadius: 14, backgroundColor: 'var(--color-bg-secondary)' }} />
 
             {/* Einmal ansehen Toggle (nur im 1:1-Chat) */}

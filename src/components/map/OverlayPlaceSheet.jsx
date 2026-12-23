@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const TYPE_INFO = {
   sport:  { emoji: '🏋️', label: 'Sport' },
@@ -42,7 +43,7 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
         animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px', flexShrink: 0 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)' }} />
+          <SheetHandle onClose={onClose} margin="0" />
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))' }}>

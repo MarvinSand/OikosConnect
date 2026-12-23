@@ -40,6 +40,7 @@
     --color-warm-1:         #000000;
     --color-warm-2:         #6E6E73;
     --color-warm-3:         #E5E5EA;
+    --color-sheet-handle:   #C7C7CC;
     --color-warm-4:         #F5F5F7;
     --color-text-muted:     #6E6E73;
     --color-text-light:     #AEAEB2;
@@ -68,7 +69,7 @@
     --color-bubble-other-border:   #E5E5EA;
 
     /* Warm wash behind chat / community headers */
-    --color-header-wash:           #F7F3EC;
+    --color-header-wash:           #F5F5F7;
 
     /* Oikos-Karte: Standardfarben der Linien (Dark Mode hebt sie an, sonst
        verschwinden sie auf Schwarz) */
@@ -103,6 +104,7 @@
     --color-warm-1:         #FFFFFF;
     --color-warm-2:         #AEAEB2;
     --color-warm-3:         #2C2C2E;
+    --color-sheet-handle:   #545458;
     --color-warm-4:         #1C1C1E;
     --color-text-muted:     #AEAEB2;
     --color-text-light:     #6E6E73;
