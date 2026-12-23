@@ -38,6 +38,8 @@ alter table public.call_room_reminders_sent enable row level security; -- keine 
 -- ─── 2. Einstellung: Minuten vor Beginn (0 = keine Erinnerung) ─
 alter table public.profiles
   add column if not exists study_reminder_minutes smallint not null default 10;
+-- Seit phase145 gelten Spaltenrechte auf profiles: neue Spalten einzeln freigeben
+grant select (study_reminder_minutes) on public.profiles to authenticated;
 alter table public.profiles drop constraint if exists profiles_study_reminder_minutes_check;
 alter table public.profiles add constraint profiles_study_reminder_minutes_check
   check (study_reminder_minutes in (0, 5, 10, 15, 30, 60));
