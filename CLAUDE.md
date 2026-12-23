@@ -8,6 +8,12 @@
 
 **Jeder Bild-Upload** (Avatar, Feed, Chat, Community, Events, Karten-Hintergrund, alles Neue) läuft vor `storage.upload` durch `compressImage()` aus `src/lib/image.js` (Richtwerte: Avatare/Community-Logo 400 px, alles andere max. 1080 px, Qualität 0,6–0,8, WebP/JPEG). Nie Originaldateien hochladen – Speicher/DB sollen klein und die App schnell bleiben. Bei neuen Upload-Stellen immer mitprüfen (`grep -rn "\.upload(" src`). Stand Nov. 2026: alle 7 Upload-Stellen komprimieren.
 
+## Pop-ups bei geöffneter App (Dez. 2026)
+
+- `components/common/InAppNotices.jsx` (in `GlobalHosts`, Store `lib/inAppNotices.js`): jede neue Zeile in `notifications` (= alles, was Push auslöst) erscheint per Realtime als Pop-up, auf dem Handy oben, ab 768 px rechts oben; Tipp → `resolveDestination()` (`lib/notificationTarget.js`, geteilt mit der NotificationsPage) + als gelesen (`markNotificationRead`). Mehrere Nachrichten eines Chats = ein Pop-up mit Zähler, max. 3 gleichzeitig, 6 s (pausiert bei Hover und im Hintergrund-Tab). Kein Pop-up für abgeschaltete Push-Typen (`push_disabled_types`), im gerade offenen Chat und auf `/notifications`. Neue Benachrichtigungstypen erscheinen automatisch.
+- **Raum-Chat (Live-Bibelstudium/Anruf):** `call_room_messages` des laufenden Raums → Pop-up „im Raum-Chat“, auch wenn man gerade woanders in der App ist; Tipp öffnet den Chat. Offen/ungelesen liegt in `lib/callChat.js` (Zähler am Chat-Knopf in `CallRoom`).
+- **Native App:** `presentationOptions` ohne `alert` → iOS zeigt im Vordergrund kein eigenes Banner mehr (sonst doppelt); `pushNotificationReceived` speist dasselbe Pop-up, Dubletten filtert die `notification_id`. Greift erst mit neuem Store-Build. Keine Migration nötig.
+
 ## Oikos Map: Name & Farbe der Mitte (Nov. 2026, phase109)
 
 - `oikos_maps.center_name` (≤ 40 Zeichen) und `center_color` (`#RRGGBB`) – beides optional, Standard = Nutzername + `--color-warm-1`. Einstellbar in den Map-Einstellungen (`CenterControls` in `MapSettingsSheet.jsx`, speichert sofort, auch bei der Systemkarte erlaubt: `updateMap` zählt die Felder wie den Hintergrund). `MapCanvas` bekommt `centerName`/`centerColor` (Name bricht auf bis zu 3 Zeilen um, Schriftfarbe automatisch per `isDark`); gesetzt in `MapView`, `PublicMapView`, `MapPreviewSheet` (`usePublicMap` lädt die Spalten mit). `phase109` ist live eingespielt.
@@ -87,7 +93,7 @@
 
 - Befund live: Backend ok (Trigger `on_notification_push_dispatch`, Vault-Secret, `send-push` + APNs-Key, Test mit Fake-Token → Apple antwortet `BadDeviceToken`, also gültige Auth), aber nur 1 von 20 Konten hatte ein Token → Registrierung am Gerät war die Lücke (App-Store-1.0-Builds ohne AppDelegate-Weiterleitung des Tokens).
 - `nativePush.js` registriert bei **jedem Start und jedem Zurückkehren in die App** (`appStateChange`) neu (Upsert) → nach einem Update/nachträglich erteilter Erlaubnis kommt das Token ohne Neuanmeldung. Ablehnungs-Hinweis nur einmal pro Gerät.
-- `capacitor.config.json` → `PushNotifications.presentationOptions` (sonst zeigt iOS Pushes im Vordergrund nicht an). `send-push` löscht Tokens nur bei 410 bzw. 400 `BadDeviceToken`/`Unregistered` (vorher bei jedem 400 – ein Konfigurationsfehler hätte alle Tokens vernichtet).
+- `capacitor.config.json` → `PushNotifications.presentationOptions` (seit Dez. 2026 nur `badge`/`sound`: im Vordergrund übernimmt das In-App-Pop-up). `send-push` löscht Tokens nur bei 410 bzw. 400 `BadDeviceToken`/`Unregistered` (vorher bei jedem 400 – ein Konfigurationsfehler hätte alle Tokens vernichtet).
 - Nach dem Release prüfen: `select count(*) from device_tokens` (soll Richtung Nutzerzahl wachsen). Edge Function `send-push` neu deployen.
 
 ## Community-Vorschau für Nicht-Mitglieder (Nov. 2026, phase97)

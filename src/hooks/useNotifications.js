@@ -16,6 +16,18 @@ function updateCache(userId, rows) {
 }
 let inFlight = null
 
+// „Gelesen“ von außerhalb des Hooks (Tipp auf ein In-App-Pop-up): Datenbank,
+// Cache und alle gerade gemounteten Instanzen (Glocken-Zähler) aktualisieren.
+const readListeners = new Set()
+export async function markNotificationRead(userId, id) {
+  if (!userId || !id) return
+  if (cache.userId === userId && cache.rows) {
+    updateCache(userId, cache.rows.map(n => n.id === id ? { ...n, is_read: true } : n))
+  }
+  readListeners.forEach(f => f(id))
+  await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+}
+
 // Aufräumen alter gelesener Benachrichtigungen: höchstens einmal pro Session
 // und im Leerlauf, damit es nie mit dem ersten Bildschirmaufbau konkurriert.
 let pruned = false
@@ -130,6 +142,18 @@ export function useNotifications() {
       }
     )
   }, [userId, load])
+
+  const rowsRef = useRef(notifications)
+  rowsRef.current = notifications
+  useEffect(() => {
+    const onRead = (id) => {
+      if (!rowsRef.current.some(n => n.id === id && !n.is_read)) return
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n))
+      setUnreadCount(c => Math.max(0, c - 1))
+    }
+    readListeners.add(onRead)
+    return () => { readListeners.delete(onRead) }
+  }, [])
 
   const markAllRead = useCallback(async () => {
     // Ohne diese Prüfung warf der Aufruf beim Mount der NotificationsPage
