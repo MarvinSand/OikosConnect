@@ -45,7 +45,7 @@ export default function VisibilityPicker({
           return (
             <button key={o.key} type="button" onClick={() => onChange(o.key)} style={row(active)}>
               <Icon size={16} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
-              <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent)' : 'var(--color-text)' }}>{o.label}</span>
+              <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
             </button>
           )
         })}

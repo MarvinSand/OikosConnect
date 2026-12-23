@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Trash2, Search, Plus, MapPin, Check, Wand2 } from 'lucide-react'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const PLACE_TYPES = [
   { type: 'sport',  emoji: '🏋️', label: 'Sport' },
@@ -137,7 +138,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
         animation: 'sheetSlideUp 0.3s ease-out',
       }}>
         {/* Handle */}
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '12px auto 0' }} />
+        <SheetHandle onClose={onClose} margin="12px auto 0" />
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px 12px', borderBottom: '1px solid var(--color-warm-3)' }}>
@@ -430,7 +431,7 @@ export function AddPlaceSheet({ onClose, onCreate }) {
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.4)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '24px 24px 0 0', zIndex: 50, padding: '16px 20px', paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Ort hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

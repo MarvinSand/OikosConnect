@@ -19,6 +19,7 @@ import { Avatar, MapsTab, PostsTab, RepostsTab, PrayersTab } from '../components
 import BodyPortal from '../components/common/BodyPortal'
 import MutualAvatars from '../components/common/MutualAvatars'
 import ProfileListOverlay from '../components/feed/ProfileListOverlay'
+import SheetHandle from '../components/common/SheetHandle'
 
 // Für alle eingeloggten Nutzer lesbare Profilspalten (private Felder wie
 // Adresse, Koordinaten, Geburtstag, YouVersion-E-Mail sind ausgenommen).
@@ -335,7 +336,7 @@ export default function UserProfile() {
             onClick={() => setShowNotifPrefs(true)}
             aria-label={t('Benachrichtigungen')}
             title={t('Benachrichtigungen')}
-            style={{ ...iconBtnStyle, position: 'relative', color: hasNotifPrefs ? 'var(--color-accent)' : 'var(--color-text)' }}
+            style={{ ...iconBtnStyle, position: 'relative', color: hasNotifPrefs ? 'var(--color-accent-dark)' : 'var(--color-text)' }}
           >
             <Bell size={20} />
             {hasNotifPrefs && (
@@ -367,7 +368,7 @@ export default function UserProfile() {
             onClick={async () => {
               try { await unblock(targetId); showToast(t('Blockierung aufgehoben')) } catch { showToast(t('Aufheben fehlgeschlagen'), 'error') }
             }}
-            style={{ border: 'none', background: 'none', color: 'var(--color-accent)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+            style={{ border: 'none', background: 'none', color: 'var(--color-accent-dark)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
           >
             {t('Aufheben')}
           </button>
@@ -588,7 +589,7 @@ export default function UserProfile() {
                 border: 'none',
                 background: 'none',
                 cursor: 'pointer',
-                color: isActive ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                color: isActive ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)',
                 borderBottom: isActive ? '2px solid var(--color-accent)' : '2px solid transparent',
                 marginBottom: -1,
                 display: 'flex',
@@ -671,7 +672,7 @@ export default function UserProfile() {
         <>
           <div onClick={() => setShowNotifPrefs(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.35)', zIndex: 40 }} />
           <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-bg)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))' }}>
-            <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-border)', margin: '0 auto 18px' }} />
+            <SheetHandle onClose={() => setShowNotifPrefs(false)} margin="0 auto 18px" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
               <Bell size={18} color="var(--color-accent)" />
               <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>

@@ -7,6 +7,7 @@ import ImpactMapSection from '../person/ImpactMapSection'
 import StoryLineSection from '../person/StoryLineSection'
 import LinkedProfilePreview from './LinkedProfilePreview'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const BADGE_COLORS = {
   'Freund/in':    { bg: '#E8F4E8', color: 'var(--color-warm-1)' },
@@ -148,7 +149,7 @@ export default function OverlayPersonSheet({
       }}>
         {/* Handle */}
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px', flexShrink: 0 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)' }} />
+          <SheetHandle onClose={onClose} margin="0" />
         </div>
 
         {/* Scrollable content */}

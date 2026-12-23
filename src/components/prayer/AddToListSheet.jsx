@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { listColumn } from '../../lib/prayerModel'
 import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 function isLightColor(hex) {
   if (!hex || hex[0] !== '#') return true
@@ -84,7 +85,7 @@ export default function AddToListSheet({ prayer, onClose }) {
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '85vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zu Liste hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>

@@ -15,6 +15,7 @@ import ResizeHandle from '../components/common/ResizeHandle'
 import BreakoutPanel, { GROUP_COLORS } from '../components/community/BreakoutPanel'
 import StudyPassagePanel from '../components/bible/StudyPassagePanel'
 import { planTiles, TILE_ASPECT, TILE_GAP, PAGER_W } from '../lib/callLayout'
+import SheetHandle from '../components/common/SheetHandle'
 
 // Max. gleichzeitig abonnierte Videos (Rest: nur Audio + Namenskachel).
 const MAX_VISIBLE_VIDEOS = 12
@@ -415,6 +416,7 @@ export default function CallRoom() {
         return (
           <div onClick={() => setPerson(null)} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
             <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '85%', overflowY: 'auto', background: '#1c2733', borderRadius: '16px 16px 0 0', padding: '16px 16px calc(16px + env(safe-area-inset-bottom))' }}>
+              <SheetHandle onClose={() => setPerson(null)} margin="-4px auto 12px" color="rgba(255,255,255,0.3)" />
               <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>{person.name || person.identity}</div>
               <div style={{ ...row({ cursor: 'default' }), flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                 <div style={{ fontSize: 12, opacity: .7 }}>{t('Lautstärke (nur für dich)')}</div>

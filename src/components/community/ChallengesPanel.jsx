@@ -6,6 +6,7 @@ import { useT } from '../../i18n'
 import { useToast } from '../../context/ToastContext'
 import { getInitials } from '../../lib/communityTheme'
 import BodyPortal from '../common/BodyPortal'
+import SheetHandle from '../common/SheetHandle'
 
 const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }
 const inputStyle = {
@@ -49,6 +50,7 @@ function ChallengeForm({ initial, members, isAdmin, userId, onSave, onClose }) {
     <BodyPortal>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
         <div onClick={e => e.stopPropagation()} style={{ ...card, borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', maxHeight: '90dvh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <SheetHandle onClose={onClose} margin="0 auto 4px" />
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <h3 style={{ flex: 1, margin: 0, fontFamily: 'Lora, serif', fontSize: 17, color: 'var(--color-text)' }}>{initial ? t('Challenge bearbeiten') : t('Neue Challenge')}</h3>
             <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)' }}><X size={20} /></button>
@@ -124,6 +126,7 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
     <BodyPortal>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 120, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
         <div onClick={e => e.stopPropagation()} style={{ ...card, borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, height: '88dvh', display: 'flex', flexDirection: 'column' }}>
+          <SheetHandle onClose={onClose} margin="12px auto 0" />
           <div style={{ padding: '14px 16px 8px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             <button
               onClick={isOwner ? toggle : undefined} disabled={!isOwner} aria-label={t('Erledigt')}

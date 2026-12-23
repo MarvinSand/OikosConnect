@@ -166,7 +166,7 @@ export default function CreedComments({ creedId, onCountChange }) {
                 <button
                   onClick={() => toggleReplies(c.id)}
                   className="mb-3"
-                  style={{ marginLeft: 36, marginTop: -6, fontSize: 12, fontWeight: 600, color: 'var(--color-accent)' }}
+                  style={{ marginLeft: 36, marginTop: -6, fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)' }}
                 >
                   {open ? t('Antworten ausblenden') : (replies.length === 1 ? t('1 Antwort anzeigen') : t('{n} Antworten anzeigen', { n: replies.length }))}
                 </button>

@@ -115,7 +115,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
             <button
               onClick={() => (ref.verseStart != null ? onSelect(ref.book, ref.chapter, ref.verseStart) : onSelect(ref.book, ref.chapter))}
               className="w-full text-left py-3 flex items-center justify-between font-semibold"
-              style={{ ...rowBorder, color: 'var(--color-accent)' }}
+              style={{ ...rowBorder, color: 'var(--color-accent-dark)' }}
             >
               {refLabel}
               <ChevronRight size={16} />
@@ -132,7 +132,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
                 key={b.code}
                 onClick={() => setPendingBook(b.code)}
                 className="w-full text-left py-3 flex items-center justify-between"
-                style={{ ...rowBorder, color: b.code === currentBook ? 'var(--color-accent)' : 'var(--color-text)' }}
+                style={{ ...rowBorder, color: b.code === currentBook ? 'var(--color-accent-dark)' : 'var(--color-text)' }}
               >
                 {bookName(b.code, lang)}
                 {b.code === currentBook && <span style={{ fontSize: 12 }}>{t('aktuell')}</span>}
@@ -146,7 +146,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
           <button
             onClick={() => setForcedFor(q)}
             className="w-full text-left py-3 flex items-center gap-2 font-semibold text-sm"
-            style={{ color: 'var(--color-accent)' }}
+            style={{ color: 'var(--color-accent-dark)' }}
           >
             <Search size={16} /> {t('Im Bibeltext nach „{q}“ suchen', { q })}
           </button>
@@ -170,7 +170,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
                 className="w-full text-left py-3"
                 style={rowBorder}
               >
-                <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-accent)' }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-accent-dark)' }}>
                   {r.reference || `${bookName(r.book, lang)} ${r.chapter}${lang === 'en' ? ':' : ','}${r.verse}`}
                 </div>
                 {r.text && (
@@ -185,7 +185,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
                 onClick={textSearch.loadMore}
                 disabled={textSearch.loadingMore}
                 className="w-full py-3 font-semibold text-sm"
-                style={{ color: 'var(--color-accent)' }}
+                style={{ color: 'var(--color-accent-dark)' }}
               >
                 {textSearch.loadingMore ? t('Lädt…') : t('Mehr laden')}
               </button>

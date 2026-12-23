@@ -45,6 +45,7 @@ import { useBlocks } from '../hooks/useBlocks'
 import { profilePreviewState } from '../lib/profilePreview'
 import { useT, tr, getLang } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
+import SheetHandle from '../components/common/SheetHandle'
 
 // ─── Avatar ────────────────────────────────────────────────
 function Avatar({ name, size = 40, isChristian, avatarUrl }) {
@@ -107,7 +108,7 @@ function NotificationsSheet({ onClose }) {
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', maxHeight: '75vh', overflowY: 'auto', animation: 'sheetSlideUp 0.3s ease-out' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', marginBottom: 16 }}>{t('Benachrichtigungen')}</h3>
 
         {loading && <div style={{ height: 60, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
@@ -854,16 +855,18 @@ function ChatsTab() {
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
               <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                {conv.unread && <div style={{ position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)', width: 10, height: 10, borderRadius: '50%', backgroundColor: '#2563EB' }} />}
                 <ChatsAvatar name={name} size={40} isChristian={isDirect ? conv.otherUser?.is_christian : false} avatarUrl={isDirect ? conv.otherUser?.avatar_url : null} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                     <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', flexShrink: 0 }}>{time}</span>
+                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text-muted)' : 'var(--color-text-light)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                    {preview || t('Noch keine Nachrichten')}
-                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                      {preview || t('Noch keine Nachrichten')}
+                    </p>
+                    {conv.unread && <UnreadDot />}
+                  </div>
                 </div>
               </button>
             )
@@ -880,16 +883,18 @@ function ChatsTab() {
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
               <button key={conv.id} onClick={() => navigate(conv.community?.id ? `/community/${conv.community.id}?tab=chat` : `/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                {conv.unread && <div style={{ position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)', width: 10, height: 10, borderRadius: '50%', backgroundColor: '#2563EB' }} />}
                 <ChatsAvatar name={name} size={40} isChristian={false} avatarUrl={null} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                     <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', flexShrink: 0 }}>{time}</span>
+                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text-muted)' : 'var(--color-text-light)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                    {preview || t('Noch keine Nachrichten')}
-                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                      {preview || t('Noch keine Nachrichten')}
+                    </p>
+                    {conv.unread && <UnreadDot />}
+                  </div>
                 </div>
               </button>
             )
@@ -908,18 +913,20 @@ function ChatsTab() {
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
               <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                {conv.unread && <div style={{ position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)', width: 10, height: 10, borderRadius: '50%', backgroundColor: '#2563EB' }} />}
                 <div style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>
                   {emoji}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                     <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', flexShrink: 0 }}>{time}</span>
+                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text-muted)' : 'var(--color-text-light)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                    {preview || (subLabel ? t('Aktivität · {subLabel}', { subLabel }) : t('Noch keine Nachrichten'))}
-                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                      {preview || (subLabel ? t('Aktivität · {subLabel}', { subLabel }) : t('Noch keine Nachrichten'))}
+                    </p>
+                    {conv.unread && <UnreadDot />}
+                  </div>
                 </div>
               </button>
             )
@@ -931,7 +938,8 @@ function ChatsTab() {
       <button
         onClick={() => setShowNewChat(true)}
         disabled={starting}
-        style={{ position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 26px)', right: 20, width: 52, height: 52, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(58,46,36,0.25)', zIndex: 10, color: 'var(--color-bg)' }}
+        aria-label={t('Neue Nachricht')}
+        style={{ position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16, width: 48, height: 48, borderRadius: '50%', backgroundColor: 'var(--color-accent)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(90,200,250,0.45)', zIndex: 10, color: '#fff' }}
       >
         <Plus size={24} />
       </button>
@@ -940,7 +948,7 @@ function ChatsTab() {
         <>
           <div onClick={() => setShowNewChat(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
           <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px 0', animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '70vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+            <SheetHandle onClose={() => setShowNewChat(false)} margin="0 auto 16px" />
             <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 14 }}>{t('Neue Nachricht')}</h3>
             <div style={{ position: 'relative', marginBottom: 14 }}>
               <Search size={14} color="var(--color-text-light)" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
@@ -972,6 +980,12 @@ function ChatsTab() {
       )}
     </div>
   )
+}
+
+// Ungelesen-Punkt am rechten Rand, unter der Uhrzeit
+function UnreadDot() {
+  const { t } = useT()
+  return <span role="img" aria-label={t('Ungelesen')} style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, backgroundColor: 'var(--color-accent)' }} />
 }
 
 // ─── Feed helpers ───────────────────────────────────────────
@@ -1070,7 +1084,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
               {author?.full_name || author?.username || t('Geschwister')}
             </span>
             {author?.is_christian && (
-              <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 6px', borderRadius: 20, backgroundColor: 'rgba(196,151,74,0.15)', color: 'var(--color-accent)', fontFamily: 'Lora, serif', letterSpacing: 0.3 }}>{t('Geschwister')}</span>
+              <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 6px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', letterSpacing: 0.3 }}>{t('Geschwister')}</span>
             )}
           </div>
           <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)' }}>
@@ -1298,7 +1312,7 @@ function FeedTab() {
               width: 40, height: 40, borderRadius: 12, flexShrink: 0,
               border: `1.5px solid ${showFilters || filterFacetCount ? 'var(--color-accent)' : 'var(--color-border)'}`,
               backgroundColor: showFilters || filterFacetCount ? 'rgba(90,200,250,0.12)' : 'var(--color-bg-secondary)',
-              color: showFilters || filterFacetCount ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+              color: showFilters || filterFacetCount ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
               cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
@@ -1353,7 +1367,7 @@ function FeedTab() {
                       padding: '6px 11px', borderRadius: 999,
                       border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
                       backgroundColor: active ? 'rgba(74,103,65,0.12)' : 'var(--color-bg-secondary)',
-                      color: active ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                      color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                       fontSize: 12, fontWeight: 600, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: 5,
                     }}
@@ -1393,10 +1407,10 @@ function FeedTab() {
 
       </div>{/* /Sticky-Header */}
 
-      <div style={{ padding: '14px 0 0' }}>
+      <div>
       {/* Loading skeleton */}
       {loading && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px 0' }}>
           {[0,1,2].map(i => (
             <div key={i} style={{ height: 140, borderRadius: 16, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />
           ))}
@@ -1419,7 +1433,7 @@ function FeedTab() {
       )}
 
       {!loading && filteredPosts.length > 0 && (
-        <div style={{ borderTop: '1px solid var(--color-warm-3)' }}>
+        <div>
           {filteredPosts.map(post => (
             <PostCard
               key={post.id}
@@ -1560,7 +1574,7 @@ export default function FriendsView() {
     <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {activeTab !== 'feed' && (
         <div className="bg-bg border-b border-warm-3 px-4 sticky top-0 z-10 flex items-center gap-2" style={{ paddingTop: 16, paddingBottom: 14 }}>
-          {activeTab === 'friends' && (
+          {(activeTab === 'friends' || activeTab === 'chats') && (
             <button
               onClick={() => navigate(-1)}
               aria-label={t('Zurück')}
@@ -1604,7 +1618,6 @@ const actionBtn = { width: 32, height: 32, borderRadius: 8, display: 'flex', ali
 const skeleton = { height: 56, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }
 const backdrop = { position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }
 const bottomSheet = { position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.3s ease-out' }
-const sheetHandle = { width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }
 const sheetTitleStyle = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
 const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }

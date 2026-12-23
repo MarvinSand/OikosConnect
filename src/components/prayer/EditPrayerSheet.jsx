@@ -5,6 +5,7 @@ import { useCommunities } from '../../hooks/useCommunities'
 import { FEED_VISIBILITY, SiblingPickerFeed } from '../feed/FeedPostSheet'
 import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // Bearbeiten eines Gebets (Titel, Beschreibung, Sichtbarkeit).
 // Oikos-Anliegen: Sichtbarkeit wie beim Feedpost (öffentlich / Community /
@@ -55,7 +56,7 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.25s ease-out', maxHeight: '85vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-border)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Anliegen bearbeiten')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: 4 }}>
@@ -79,7 +80,7 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
                 return (
                   <button key={o.key} onClick={() => setVisibility(o.key)} style={rowStyle(active)}>
                     <Icon size={16} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
-                    <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent)' : 'var(--color-text)' }}>{o.label}</span>
+                    <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
                   </button>
                 )
               })}

@@ -304,7 +304,7 @@ export default function VerseSheet({
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {showBookmark && (
               <IconBtn onClick={onBookmark} label={t('Lesezeichen')}>
-                <Bookmark size={16} style={{ color: bookmarked ? 'var(--color-accent)' : 'var(--color-text-tertiary)' }} fill={bookmarked ? 'var(--color-accent)' : 'none'} />
+                <Bookmark size={16} style={{ color: bookmarked ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)' }} fill={bookmarked ? 'var(--color-accent)' : 'none'} />
               </IconBtn>
             )}
             {onShareToFeed && (

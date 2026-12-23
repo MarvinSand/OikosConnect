@@ -331,7 +331,7 @@ export default function PrayerCard({
                 </span>
               )}
             </div>
-            <p style={{ fontSize: 11, fontWeight: 500, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em', margin: 0 }}>
+            <p style={{ fontSize: 11, fontWeight: 500, color: 'var(--color-text-tertiary)', margin: 0 }}>
               {!isOwner && author?.username ? `@${author.username} · ` : ''}{timeAgo(prayer.createdAt)}
             </p>
           </div>

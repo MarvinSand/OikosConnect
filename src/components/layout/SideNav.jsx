@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Home, BookOpen, Globe, Book, User } from 'lucide-react'
+import { Home, HandHeart, Globe, BookOpen, User } from 'lucide-react'
 import { useT } from '../../i18n'
 
 const tabs = [
   { path: '/',                 icon: Home,       label: 'Home',         match: ['/']                   },
-  { path: '/friends',          icon: BookOpen,   label: 'For You',      match: ['/friends', '/prayer', '/prayers'] },
+  { path: '/friends',          icon: HandHeart,  label: 'For You',      match: ['/friends', '/prayer', '/prayers'] },
   { path: '/worldmap',         icon: Globe,      label: 'Weltkarte',    match: ['/worldmap']           },
-  { path: '/bible',            icon: Book,       label: 'Bibel',        match: ['/bible']              },
+  { path: '/bible',            icon: BookOpen,   label: 'Bibel',        match: ['/bible']              },
   { path: '/profile',          icon: User,       label: 'Profil',       match: ['/profile']            },
 ]
 
@@ -41,7 +41,7 @@ export default function SideNav() {
               onClick={() => navigate(path)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg w-full text-left"
               style={{
-                color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                color: isActive ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                 backgroundColor: isActive ? 'var(--color-accent-light)' : 'transparent',
                 background: isActive ? 'var(--color-accent-light)' : 'transparent',
                 border: 'none',

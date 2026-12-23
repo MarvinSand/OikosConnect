@@ -92,7 +92,7 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
       }`}
     >
       {/* Icon bubble */}
-      <div className="w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-warm-4 to-warm-3 shadow-sm border border-warm-2/20 flex items-center justify-center text-xl relative">
+      <div className="w-11 h-11 shrink-0 rounded-full bg-warm-4 border border-warm-3 flex items-center justify-center text-xl relative">
         {NOTIFICATION_TYPE_META[n.type]?.icon || '🔔'}
       </div>
 
@@ -106,7 +106,7 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
             {n.body}
           </p>
         )}
-        <p className="font-sans text-[11px] font-medium text-warm-2/80 uppercase tracking-widest mt-0.5">
+        <p className="font-sans text-[11px] font-medium text-dark-muted mt-0.5">
           {formatTime(n.created_at)}
         </p>
 
@@ -127,7 +127,7 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
             </button>
             <button
               onClick={onDecline}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-warm-3 text-[12px] font-semibold text-warm-2/80 hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-95 transition-all duration-150"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-warm-3 text-[12px] font-semibold text-dark-muted hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-95 transition-all duration-150"
             >
               <X size={12} /> {t('Ablehnen')}
             </button>
@@ -137,14 +137,14 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
 
       {/* Unread dot */}
       {!n.is_read && (
-        <div className="w-2.5 h-2.5 shrink-0 rounded-full bg-accent shadow-sm mt-2 ring-4 ring-bg" />
+        <div className="w-2.5 h-2.5 shrink-0 rounded-full bg-accent mt-[15px]" />
       )}
 
       {/* Delete box */}
       <button
         onClick={(e) => { e.stopPropagation(); onDelete() }}
         aria-label={t('Benachrichtigung löschen')}
-        className="w-8 h-8 shrink-0 rounded-lg border border-warm-3 flex items-center justify-center text-warm-2/70 hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all duration-150 mt-1"
+        className="w-8 h-8 shrink-0 rounded-lg border border-warm-3 flex items-center justify-center text-dark-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all duration-150 mt-1"
       >
         <Trash2 size={15} />
       </button>

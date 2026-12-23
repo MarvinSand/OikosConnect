@@ -15,10 +15,17 @@ export class ErrorBoundary extends React.Component {
     console.error("Uncaught error in React Tree:", error, errorInfo);
   }
 
+  // Neue Seite → neuer Versuch, statt auf der Fehlerseite hängen zu bleiben
+  componentDidUpdate(prev) {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6 text-center">
+        <div className="min-h-full bg-bg flex flex-col items-center justify-center p-6 text-center">
           <div className="glass-panel p-8 rounded-[24px] max-w-md w-full flex flex-col items-center">
             <div className="w-16 h-16 bg-error-bg text-error rounded-full flex items-center justify-center mb-6">
               <AlertTriangle size={32} />

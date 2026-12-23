@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Users, Clock } from 'lucide-react'
+import { Users, Clock } from 'lucide-react'
+import PageHeader from '../components/layout/PageHeader'
 import { usePrayerGoal } from '../hooks/usePrayerGoal'
 import { useToast } from '../context/ToastContext'
 import ProgressBar from '../components/prayer/ProgressBar'
@@ -61,18 +62,7 @@ export default function PrayerGoalDetail() {
 
   return (
     <div className="bg-bg min-h-full pb-24 page-col">
-      {/* Header */}
-      <div style={{
-        backgroundColor: 'var(--color-white)', borderBottom: '1px solid var(--color-warm-3)',
-        padding: '12px 16px', position: 'sticky', top: 0, zIndex: 10, backdropFilter: 'blur(8px)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => navigate(-1)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 6, flexShrink: 0 }}>
-            <ArrowLeft size={22} />
-          </button>
-          <h1 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('Gebetsziel')}</h1>
-        </div>
-      </div>
+      <PageHeader title={t('Gebetsziel')} />
 
       <div style={{ padding: '24px 20px' }}>
         {/* Großes Icon + Titel */}

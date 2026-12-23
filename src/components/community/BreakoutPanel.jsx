@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useT } from '../../i18n'
 import { getMainRoom, joinBreakout, leaveBreakout, startBreakouts, assignBreakouts, endBreakouts } from '../../lib/callSession'
+import SheetHandle from '../common/SheetHandle'
 
 export const GROUP_COLORS = ['#5BC0F8', '#4CD07D', '#F5C542', '#F58FA8', '#B38CF5', '#F59A5B', '#5BE0D0', '#E0E05B', '#9AA7F5']
 const num = id => Number(String(id).slice(1))
@@ -45,6 +46,7 @@ export default function BreakoutPanel({ breakout, myGroup, onClose }) {
   )
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, maxHeight: '65dvh', overflowY: 'auto', background: '#1c2733', borderRadius: '16px 16px 0 0', padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 24px rgba(0,0,0,.5)', zIndex: 60, color: '#fff', maxWidth: 672, margin: '0 auto' }}>
+      <SheetHandle onClose={onClose} margin="-2px auto 10px" color="rgba(255,255,255,0.3)" />
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
         <b style={{ flex: 1, fontSize: 16 }}>{t('Gruppenräume')}</b>
         <button aria-label={t('Schließen')} onClick={onClose} style={{ ...bg, padding: 6 }}><X size={16} /></button>

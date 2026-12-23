@@ -5,6 +5,7 @@ import { X, Calendar, MapPin, Shield } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useT, getLang } from '../../i18n'
 import LinkifiedText from '../common/LinkifiedText'
+import SheetHandle from '../common/SheetHandle'
 
 const C = {
   accent: 'var(--color-accent)', accentDark: 'var(--color-accent-dark)', accentLight: 'var(--color-accent-light)',
@@ -50,6 +51,7 @@ export default function ActivityChatInfoSheet({ activityId, onClose }) {
     <div style={{ position: 'fixed', inset: 0, zIndex: 10001 }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, maxWidth: 560, margin: '0 auto', background: C.bg, borderRadius: '20px 20px 0 0', padding: '16px 20px 40px', maxHeight: '85%', overflowY: 'auto' }}>
+        <SheetHandle onClose={onClose} margin="-4px auto 0" />
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.textTer, padding: 4, display: 'flex' }}><X size={20} /></button>
         </div>

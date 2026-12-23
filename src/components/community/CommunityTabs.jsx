@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 // Tab-Leiste der Community: waagerecht wischbare Pillen mit Icon + vollem Namen
 // (statt 9 gequetschter Spalten). Aktiver Tab = gefüllte Pille, wird zentriert.
@@ -6,21 +6,39 @@ import { useEffect, useRef } from 'react'
 export default function CommunityTabs({ tabs, active, onSelect }) {
   const ref = useRef(null)
 
+  // Ausblenden am Rand nur dort, wo wirklich noch Tabs folgen – sonst wirkt der
+  // erste bzw. letzte Tab abgeschnitten.
+  const updateFade = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty('--fade-l', el.scrollLeft > 4 ? '16px' : '0px')
+    el.style.setProperty('--fade-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 4 ? '16px' : '0px')
+  }, [])
+
   useEffect(() => {
-    const el = ref.current?.querySelector('[data-active="true"]')
-    if (el) el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
-  }, [active, tabs.length])
+    const el = ref.current
+    const tab = el?.querySelector('[data-active="true"]')
+    if (tab) el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+    updateFade()
+  }, [active, tabs.length, updateFade])
+
+  useEffect(() => {
+    const ro = new ResizeObserver(updateFade)
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [updateFade])
 
   return (
     <div
       ref={ref}
+      onScroll={updateFade}
       role="tablist"
       data-no-swipe-back
       style={{
-        display: 'flex', gap: 8, overflowX: 'auto', padding: '2px 16px 4px', margin: '0 -16px',
+        position: 'relative', display: 'flex', gap: 8, overflowX: 'auto', padding: '2px 16px 4px', margin: '0 -16px',
         scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch',
-        WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%)',
-        maskImage: 'linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%)',
+        maskImage: 'linear-gradient(to right, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%)',
       }}
     >
       {tabs.map(t => {

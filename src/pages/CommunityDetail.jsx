@@ -17,7 +17,6 @@ import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
 import CommunityTabs from '../components/community/CommunityTabs'
 import MemberAvatarStack from '../components/community/MemberAvatarStack'
-import { useSheetDismiss } from '../hooks/useSheetDismiss'
 import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow } from '../components/bible/StudyScheduleEditor'
 import { nextOccurrenceRange, formatRecurrenceLabel } from '../lib/recurrence'
 import MembersSheet from '../components/community/MembersSheet'
@@ -34,6 +33,7 @@ import ModerationSheet from '../components/common/ModerationSheet'
 import { useT, tr, getLang } from '../i18n'
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 import CommunityLocationsEditor from '../components/community/CommunityLocationsEditor'
+import SheetHandle from '../components/common/SheetHandle'
 // Community-Chat = derselbe Chat wie in Direktnachrichten (Long-Press-Menü, Reaktionen,
 // Antworten, Weiterleiten, Pinnen, Gebet/Vers/Foto) – erst beim Öffnen des Chat-Tabs laden
 const ChatPanel = lazy(() => import('./ConversationView'))
@@ -275,7 +275,6 @@ function CreateEventForm({ onClose, onSubmit }) {
   const { t } = useT()
   const [title, setTitle] = useState('')
   const [sched, setSched] = useState(() => ({ ...emptySchedule(), recurrence_freq: null, recurrence_weekdays: [] }))
-  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
@@ -294,9 +293,9 @@ function CreateEventForm({ onClose, onSubmit }) {
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
-      <div ref={sheetRef} style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px calc(48px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.25s ease-out' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px calc(48px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.25s ease-out' }}>
         <div data-sheet-drag style={{ touchAction: 'none', margin: '-16px -20px 0', padding: '16px 20px 0' }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
+          <SheetHandle onClose={onClose} margin="0 auto 18px" />
           <h3 style={sheetTitle}>{t('Termin erstellen')}</h3>
         </div>
         <label style={lbl}>{t('Titel *')}</label>
@@ -336,7 +335,7 @@ function AddPrayerSheet({ onClose, onSubmit }) {
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.25s ease-out' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 18px" />
         <h3 style={sheetTitle}>{t('🙏 Gebet teilen')}</h3>
         <label style={lbl}>{t('Worum geht es? *')}</label>
         <input autoFocus type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('z.B. Heilung für meine Mutter')} style={inp} onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSubmit()} />
@@ -411,7 +410,7 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0 10px' }}>
       <div style={{ width: '88%', backgroundColor: 'var(--color-white)', border: '1.5px solid var(--color-warm-3)', borderRadius: 16, padding: '12px 14px' }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-accent)', margin: '0 0 4px' }}>{t('🙋 Beitrittsanfrage')}</p>
+        <p style={{ fontFamily: 'Lora, serif', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-accent-dark)', margin: '0 0 4px' }}>{t('🙋 Beitrittsanfrage')}</p>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('{name} möchte beitreten', { name })}</p>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{t('Gesendet am {time}', { time: formatDateTime(req?.created_at || msg.created_at) })}</p>
         {text && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', margin: '6px 0 0', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>}
@@ -451,7 +450,7 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
         )}
         {status === 'approved' && (
           <div style={{ margin: '8px 0 0' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-accent)', margin: 0 }}>{t('✓ Angenommen')}</p>
+            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)', margin: 0 }}>{t('✓ Angenommen')}</p>
             {(deciderName || req?.decided_at) && (
               <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>
                 {deciderName ? t('von {name}', { name: deciderName }) : ''}{deciderName && req?.decided_at ? ' · ' : ''}{req?.decided_at ? formatDateTime(req.decided_at) : ''}
@@ -498,7 +497,7 @@ function QuestionCard({ q, currentUserId, onAnswer }) {
 
       {q.status === 'answered' ? (
         <div style={{ padding: '10px 12px', borderRadius: 10, backgroundColor: 'var(--color-warm-4)', border: '1px solid var(--color-warm-3)' }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-accent)', margin: '0 0 3px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t('Antwort')}</p>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '0 0 3px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t('Antwort')}</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{q.answer}</p>
         </div>
       ) : answering ? (
@@ -525,7 +524,6 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
   const profile = member.profile || {}
   const name = profile.full_name || profile.username || tr('Unbekannt')
   const isLastAdmin = adminCount <= 1 && member.role === 'admin'
-  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
   const { showToast } = useToast()
   const [chatBusy, setChatBusy] = useState(false)
   const identityLabel = profile.is_christian === false
@@ -548,8 +546,8 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
   return (
     <>
       <div onClick={onClose} className="fixed inset-0 bg-black/20 backdrop-blur-[1px] z-[70] transition-opacity" />
-      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 pb-12 shadow-[0_-8px_30px_rgba(44,36,22,0.15)] animate-[sheetSlideUp_0.25s_ease-out]">
-        <div className="w-10 h-1.5 bg-warm-3 rounded-full mx-auto mb-6" />
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[28px] z-[71] p-6 pb-12 shadow-[0_-8px_30px_rgba(44,36,22,0.15)] animate-[sheetSlideUp_0.25s_ease-out]">
+        <SheetHandle onClose={onClose} margin="0 auto 24px" />
         
         <div className="flex items-center gap-4 mb-5">
           <Avatar name={name} size={64} isChristian={profile.is_christian} avatarUrl={profile.avatar_url} />
@@ -779,7 +777,6 @@ function SettingsSheet({
     }
   }
 
-  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
 
   return (
     <>
@@ -787,8 +784,8 @@ function SettingsSheet({
         <QrShareSheet title={community.name} subtitle={community.is_public ? t('Öffentliche Community') : t('Einladung per QR-Code')} url={communityLink(community)} onClose={() => setShowQr(false)} />
       )}
       <div onClick={onClose} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 transition-opacity" />
-      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 pb-12 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]">
-        <div className="w-9 h-1 bg-warm-3 rounded-full mx-auto mb-5" />
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 pb-12 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]">
+        <SheetHandle onClose={onClose} margin="0 auto 20px" />
         
         <div className="flex items-center justify-between mb-6">
           <h3 className="font-serif text-[22px] font-bold text-dark m-0">{t('Community Einstellungen')}</h3>
@@ -1043,6 +1040,8 @@ const sheetTitle = { fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, c
 const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const inp = { width: '100%', padding: '10px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
 
+const TAB_KEYS = ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'challenges', 'groups', 'questions', 'reports']
+
 // ─── CommunityDetail (Main) ───────────────────────────────────
 export default function CommunityDetail() {
   const { t } = useT()
@@ -1065,8 +1064,13 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'challenges', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
+    return TAB_KEYS.includes(t) ? t : 'home'
   })
+  // Benachrichtigung angetippt, während dieselbe Community schon offen ist
+  useEffect(() => {
+    const t = searchParams.get('tab')
+    if (TAB_KEYS.includes(t)) setActiveTab(t)
+  }, [searchParams])
   const [showSettings, setShowSettings] = useState(false)
   const links = useCommunityLinks(community?.id)
   const [showCreateEvent, setShowCreateEvent] = useState(false)
@@ -1341,7 +1345,7 @@ export default function CommunityDetail() {
               {!community.is_public ? <><Lock size={12} />{' '}{t('Privat')}</> : needsRequest ? <><Globe size={12} />{' '}{t('Mit Anfrage')}</> : <><Globe size={12} />{' '}{t('Öffentlich')}</>}
             </span>
             {isAdminRole && (
-              <span style={{ ...metaChip, color: 'var(--color-gold-text)', backgroundColor: 'var(--color-gold-light)', borderColor: 'var(--color-accent)' }}>
+              <span style={{ ...metaChip, color: 'var(--color-gold-text)', backgroundColor: 'var(--color-gold-light)', borderColor: 'transparent' }}>
                 <Shield size={12} />{' '}{t('Admin')}</span>
             )}
           </div>

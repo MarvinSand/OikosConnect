@@ -144,7 +144,7 @@ export default function PeopleYouMayKnow() {
                 {p.mutualCount > 0 ? (
                   <button
                     onClick={() => setMutualSheetFor(p)}
-                    style={{ background: 'none', border: 'none', padding: 0, margin: '2px 0 0', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 2 }}
+                    style={{ background: 'none', border: 'none', padding: 0, margin: '2px 0 0', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 2 }}
                   >
                     {p.mutualCount === 1 ? t('1 gemeinsamer Freund') : t('{mutualCount} gemeinsame Freunde', { mutualCount: p.mutualCount })}
                   </button>

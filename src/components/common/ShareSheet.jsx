@@ -5,6 +5,7 @@ import ForwardSheet from '../prayer/ForwardSheet'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
+import SheetHandle from './SheetHandle'
 
 const FeedPostSheet = lazy(() => import('../feed/FeedPostSheet'))
 
@@ -116,7 +117,7 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, layer = 1
         padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out',
         maxHeight: '92vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{heading || t('Teilen')}</h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>

@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT, getLang } from '../../i18n'
 import { isRecurring, nextOccurrence } from '../../lib/recurrence'
+import SheetHandle from '../common/SheetHandle'
 
 // Kleines Moderator-Fenster für den Aktuelles-Tab: „Was möchte ich anzeigen?“
 // → Update/Info, Weltkarten-Event hervorheben oder Gebet hervorheben.
@@ -128,9 +129,9 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
         position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, background: 'var(--color-bg)',
         borderRadius: '20px 20px 0 0', padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))',
-        maxHeight: '88%', overflowY: 'auto', animation: 'worldSheetUp 0.25s ease-out',
+        maxHeight: '88%', overflowY: 'auto', animation: 'sheetSlideUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--color-border)', margin: '0 auto 14px' }} />
+        <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           {step !== 'choose' && !preset && (
             <button onClick={() => setStep('choose')} aria-label={t('Zurück')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 2, display: 'flex' }}>

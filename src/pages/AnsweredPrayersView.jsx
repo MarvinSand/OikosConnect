@@ -83,14 +83,14 @@ export default function AnsweredPrayersView() {
       {!loading && totalCount > 0 && (
         <div style={{
           margin: '16px 16px 8px',
-          background: 'linear-gradient(135deg, #DFF5E8 0%, #F0FFF4 100%)',
+          backgroundColor: 'var(--color-bg-secondary)',
           borderRadius: 16, padding: '16px 20px', textAlign: 'center',
-          border: '1px solid #B2E0C4',
+          border: '1px solid var(--color-border)',
         }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 700, color: '#1E8449', margin: '0 0 4px' }}>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 700, color: 'var(--color-success)', margin: '0 0 4px' }}>
             {totalCount}
           </p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: '#2E7D50', margin: 0 }}>{t('erhörte Gebete insgesamt 🙏')}</p>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>{t('erhörte Gebete insgesamt 🙏')}</p>
         </div>
       )}
 

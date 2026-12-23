@@ -141,7 +141,7 @@ export default function NotificationSettingsView() {
                 style={{
                   fontSize: 11.5, fontWeight: 700, padding: '4px 9px', borderRadius: 20, flexShrink: 0,
                   backgroundColor: activeCount > 0 ? 'rgba(122,158,126,0.12)' : 'var(--color-bg-secondary)',
-                  color: activeCount > 0 ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+                  color: activeCount > 0 ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)',
                 }}
               >
                 {t('{a}/{n} aktiv', { a: activeCount, n: NOTIFICATION_PREF_FIELDS.length })}

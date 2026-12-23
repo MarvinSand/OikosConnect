@@ -106,7 +106,7 @@ function SettingToggle({ icon: Icon, title, desc, checked, onChange }) {
         width: 38, height: 38, borderRadius: 10, flexShrink: 0,
         backgroundColor: 'var(--color-bg-secondary)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--color-accent)',
+        color: 'var(--color-accent-dark)',
       }}>
         <Icon size={19} />
       </div>
@@ -136,7 +136,7 @@ function MenuRow({ icon: Icon, title, desc, onClick, disabled }) {
         width: 40, height: 40, borderRadius: 11, flexShrink: 0,
         backgroundColor: 'var(--color-bg-secondary)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--color-accent)',
+        color: 'var(--color-accent-dark)',
       }}>
         <Icon size={20} />
       </div>
@@ -644,7 +644,7 @@ export default function SettingsView() {
                 <p style={{ fontSize: 12, margin: '4px 0 8px', color: 'var(--color-text-secondary)' }}>
                   {t('Bitte bestätige')} <strong>{user?.email}</strong>.
                 </p>
-                <button onClick={handleResendVerification} disabled={resending} style={{ border: 'none', background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: 'var(--color-accent)', cursor: 'pointer' }}>
+                <button onClick={handleResendVerification} disabled={resending} style={{ border: 'none', background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)', cursor: 'pointer' }}>
                   {resending ? t('Sende…') : t('Jetzt verifizieren →')}
                 </button>
               </div>

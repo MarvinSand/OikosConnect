@@ -32,7 +32,7 @@ export default function DateFilterControl({ value, onChange }) {
                 padding: '6px 11px', borderRadius: 999,
                 border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
                 backgroundColor: active ? 'rgba(74,103,65,0.12)' : 'var(--color-bg-secondary)',
-                color: active ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer',
               }}
             >

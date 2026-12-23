@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { fetchPrayerModeItems, sortItems } from '../../hooks/usePrayerModeSource'
 import BodyPortal from '../common/BodyPortal'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const CATEGORIES = [
   { key: 'heilung',    get label() { return tr('Heilung') },    emoji: '🌿' },
@@ -102,7 +103,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '90vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Gebetsmodus')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>

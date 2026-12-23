@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { X, ChevronRight } from 'lucide-react'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -62,7 +63,7 @@ export default function ClusterListSheet({ items, onClose, onSelect }) {
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
       <div style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0,
+        position: 'absolute', bottom: 0, left: 0, right: 0, maxWidth: 560, margin: '0 auto',
         background: C.bg,
         borderRadius: '20px 20px 0 0',
         padding: '20px 20px 40px',
@@ -70,7 +71,7 @@ export default function ClusterListSheet({ items, onClose, onSelect }) {
         overflowY: 'auto',
         animation: 'worldSheetUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <button onClick={onClose} style={{ position: 'absolute', top: 16, right: 16, border: 'none', background: 'none', cursor: 'pointer', color: C.textTer, padding: 4, display: 'flex' }}>
           <X size={20} />
         </button>

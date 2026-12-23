@@ -5,8 +5,8 @@ import { supabase } from '../../lib/supabase'
 import { useCommunities } from '../../hooks/useCommunities'
 import { useToast } from '../../context/ToastContext'
 import BodyPortal from '../common/BodyPortal'
-import { useSheetDismiss } from '../../hooks/useSheetDismiss'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 const AddressAutocomplete = lazy(() => import('../common/AddressAutocomplete'))
 
 // Community erstellen/beitreten – aus FriendsView.jsx ausgelagert, weil
@@ -19,7 +19,6 @@ const AddressAutocomplete = lazy(() => import('../common/AddressAutocomplete'))
 
 const overlay = { position: 'fixed', inset: 0, zIndex: 50, backgroundColor: 'rgba(58,46,36,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 16px' }
 const modal = { backgroundColor: 'var(--color-white)', borderRadius: 20, padding: '24px 20px', width: '100%', maxWidth: 380, boxShadow: '0 8px 32px rgba(58,46,36,0.15)' }
-const sheetHandle = { width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 18px' }
 const sheetTitleStyle = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
 const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
@@ -80,7 +79,7 @@ export function RequestJoinSheet({ community, onClose, onSent }) {
     <BodyPortal>
       <div onClick={onClose} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40" />
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))' }}>
-        <div style={sheetHandle} />
+        <SheetHandle onClose={onClose} margin="0 auto 18px" />
         <h3 style={sheetTitleStyle}>{t('Beitritt anfragen')}</h3>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '-8px 0 14px' }}>{t('Deine Anfrage geht an die Admins von „{name}“.', { name: community.name })}</p>
         <label style={lbl}>{t('Nachricht (optional)')}</label>
@@ -113,7 +112,6 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
   const [meetingInfo, setMeetingInfo] = useState('')
   const [saving, setSaving] = useState(false)
   const isGemeinde = communityType === 'gemeinde'
-  const sheetRef = useSheetDismiss(onClose, 'translateX(-50%)')
 
   async function handleCreate() {
     if (!name.trim()) return
@@ -146,10 +144,10 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
   return (
     <BodyPortal>
       <div onClick={onClose} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 transition-opacity" style={layer ? { zIndex: layer } : undefined} />
-      <div ref={sheetRef} className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))', ...(layer ? { zIndex: layer + 1 } : {}) }}>
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 max-h-[90vh] overflow-y-auto shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))', ...(layer ? { zIndex: layer + 1 } : {}) }}>
         {/* Griff-Bereich: immer ziehbar (touchAction none), unabhängig vom Scrollstand */}
         <div data-sheet-drag style={{ touchAction: 'none', margin: '-16px -24px 0', padding: '16px 24px 0' }}>
-          <div style={sheetHandle} />
+          <SheetHandle onClose={onClose} margin="0 auto 18px" />
           <h3 style={sheetTitleStyle}>{isGemeinde ? t('Gemeinde erstellen') : t('Community erstellen')}</h3>
         </div>
 
@@ -164,7 +162,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
                 border: communityType === opt.key ? '1.5px solid var(--color-accent)' : '1.5px solid var(--color-warm-3)',
                 backgroundColor: communityType === opt.key ? 'var(--color-warm-4)' : 'transparent',
                 fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600,
-                color: communityType === opt.key ? 'var(--color-accent)' : 'var(--color-text-muted)',
+                color: communityType === opt.key ? 'var(--color-accent-dark)' : 'var(--color-text-muted)',
                 cursor: 'pointer',
               }}
             >

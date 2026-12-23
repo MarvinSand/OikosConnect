@@ -1,6 +1,7 @@
 import { getInitials } from '../../lib/prayerModel'
 import BodyPortal from '../common/BodyPortal'
 import { useT, tr } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 // „Haben gebetet"-Sheet: alle Beter eines Anliegens mit ihrer Anzahl.
 export default function PrayedBySheet({ prayersByUser, totalCount, currentUserId, onClose }) {
@@ -15,7 +16,7 @@ export default function PrayedBySheet({ prayersByUser, totalCount, currentUserId
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         maxHeight: '65vh', overflowY: 'auto', animation: 'sheetSlideUp 0.25s ease-out',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-border)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <h3 style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2 }}>{t('🙏 Haben gebetet ({length})', { length: prayersByUser.length })}</h3>
         <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', marginBottom: 14 }}>
           {totalCount} {totalCount === 1 ? t('Gebet') : t('Gebete')}{' '}{t('insgesamt')}</p>

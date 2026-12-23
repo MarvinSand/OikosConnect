@@ -5,6 +5,7 @@ import { useCommunities } from '../../hooks/useCommunities'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import { MapBackgroundControls, isDark } from './MapBackgroundSheet'
+import SheetHandle from '../common/SheetHandle'
 
 const VISIBILITY_OPTIONS = [
   { value: 'private',          icon: '🔒', label: 'Nur ich' },
@@ -164,7 +165,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
         animation: 'sheetSlideUp 0.3s ease-out',
         maxHeight: '85vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>

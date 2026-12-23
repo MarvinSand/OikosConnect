@@ -155,7 +155,7 @@ function NativeYouVersionReturn() {
 
 // Seiten mit Zurück-Pfeil: dort darf man auch zurückwischen. Tab-Seiten und die
 // Karten-Zeichenflächen (eigene Pan-Gesten) sind ausgenommen.
-const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/chats', '/friends', '/profile'])
+const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/friends', '/profile'])
 function allowsSwipeBack(pathname) {
   if (NO_SWIPE_BACK_PATHS.has(pathname)) return false
   if (pathname.startsWith('/map/') || pathname.startsWith('/join/')) return false
@@ -206,6 +206,8 @@ function AppShellInner() {
           isFullScreenRoute ? 'overflow-clip' : 'overflow-y-auto mobile-nav-padding'
         }`}
       >
+        {/* Eigene Fehlergrenze: Stürzt eine Seite ab, bleiben Navigation und der Rest nutzbar */}
+        <ErrorBoundary resetKey={location.key}>
         <Suspense fallback={<LoadingSpinner />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -241,6 +243,7 @@ function AppShellInner() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </ErrorBoundary>
       </div>
 
       <BottomNav />

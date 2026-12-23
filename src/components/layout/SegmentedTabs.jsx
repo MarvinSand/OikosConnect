@@ -48,7 +48,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
               padding: stacked ? '8px 2px' : '9px 0', borderRadius: 11, border: 'none', cursor: 'pointer',
               fontFamily: 'Lora, serif', fontSize: stacked ? 11 : 14, fontWeight: isActive ? 700 : 600,
               letterSpacing: '-0.01em', lineHeight: stacked ? 1.1 : undefined,
-              color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+              color: isActive ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
               backgroundColor: 'transparent',
               transition: 'color 0.2s',
               animation: nudge && !isActive ? 'tabNudge 1.2s ease-in-out 2' : undefined,

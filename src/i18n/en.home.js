@@ -585,6 +585,8 @@ export default {
   'Liste nicht gefunden.': 'List not found.',
   'Anliegen': 'Requests',
   '🕊 Gebetszeit starten': '🕊 Start prayer time',
+  '{length} Anliegen · ca. {length2} Minute': '{length} request · approx. {length2} minute',
+  'Ungelesen': 'Unread',
   '{length} Anliegen · ca. {length2} Minuten': '{length} requests · approx. {length2} minutes',
   'Diese Liste ist noch leer.': 'This list is still empty.',
   'Füge Anliegen hinzu indem du auf das +-Symbol tippst.': 'Add requests by tapping the + icon.',

@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { supabase } from '../../lib/supabase'
 import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const LIST_COLORS = ['#7A9E7E', '#D4A853', '#C0392B', '#2980B9', '#8E44AD', '#E67E22', '#5A6B7A', '#16A085']
 const LIST_EMOJIS = ['🙏', '👨‍👩‍👧', '🌍', '🏥', '💼', '🛡️', '💔', '➕', '🌅', '⭐', '🕊️', '🔥', '💡', '🌿', '🎯', '❤️', '🌸', '📖', '🌟', '🤲']
@@ -45,7 +46,7 @@ function CreateListSheet({ onClose, onCreate }) {
         padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '90vh', overflowY: 'auto',
       }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
+        <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Neue Gebetsliste')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
@@ -220,7 +221,7 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
           <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 16px 8px' }}>
             <button
               onClick={() => setShowCreate(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-accent)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, padding: '4px 0' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, padding: '4px 0' }}
             >
               <Plus size={14} />{' '}{t('Neue Liste')}</button>
           </div>
@@ -240,7 +241,7 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
                 }}
               >
                 <Plus size={20} color="var(--color-accent)" />
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-accent)', fontWeight: 600 }}>{t('Liste erstellen')}</span>
+                <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-accent-dark)', fontWeight: 600 }}>{t('Liste erstellen')}</span>
               </button>
             )}
 

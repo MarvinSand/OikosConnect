@@ -9,6 +9,7 @@ import { insertVerseIntoText, setVerseQuoteInText, removeVerseFromText } from '.
 import { useT, tr } from '../../i18n'
 import MediaRecorderSheet from '../common/MediaRecorderSheet'
 import MediaPlayer from '../common/MediaPlayer'
+import SheetHandle from '../common/SheetHandle'
 
 export const FEED_CATEGORIES = [
   { key: 'bibelstelle', get label() { return tr('Bibelstelle') }, emoji: '📖' },
@@ -98,7 +99,7 @@ function fChip(active) {
     padding: '12px 6px', borderRadius: 12, cursor: 'pointer',
     border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
     background: active ? 'var(--color-bg-secondary)' : 'var(--color-bg)',
-    color: active ? 'var(--color-accent)' : 'var(--color-text)',
+    color: active ? 'var(--color-accent-dark)' : 'var(--color-text)',
   }
 }
 function fRow(active) {
@@ -216,13 +217,16 @@ export default function FeedPostSheet({
       <div style={{ width: '100%', maxWidth: 448, margin: '0 auto', backgroundColor: 'var(--color-bg)', borderRadius: '20px 20px 0 0', maxHeight: '92dvh', overflowY: 'auto' }}>
 
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 16px 12px', position: 'sticky', top: 0, backgroundColor: 'var(--color-bg)', zIndex: 1 }}>
-          <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--color-text)' }}>
-            {phase === 'review' ? t('Übersicht') : t('Neuer Beitrag')}
-          </p>
-          <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: '50%', border: 'none', background: 'var(--color-bg-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-secondary)' }}>
-            <X size={16} />
-          </button>
+        <div style={{ position: 'sticky', top: 0, zIndex: 1, paddingTop: 10, backgroundColor: 'var(--color-bg)' }}>
+          <SheetHandle onClose={onClose} margin="0 auto" />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 12px' }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--color-text)' }}>
+              {phase === 'review' ? t('Übersicht') : t('Neuer Beitrag')}
+            </p>
+            <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: '50%', border: 'none', background: 'var(--color-bg-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-secondary)' }}>
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         {phase === 'form' ? (
@@ -321,7 +325,7 @@ export default function FeedPostSheet({
                 return (
                   <button key={o.key} onClick={() => setVisibility(o.key)} style={fRow(active)}>
                     <Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
-                    <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: active ? 'var(--color-accent)' : 'var(--color-text)' }}>{o.label}</span>
+                    <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
                   </button>
                 )
               })}

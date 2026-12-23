@@ -189,7 +189,7 @@ export default function SiblingsToggles({
                   {t('Nur Geschwister mit eigenem Account. Ohne Account gehören sie auf eine eigene Karte.')}
                   <button
                     onClick={dismissHint}
-                    style={{ marginLeft: 6, border: 'none', background: 'none', color: 'var(--color-accent)', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'inherit', padding: 0 }}
+                    style={{ marginLeft: 6, border: 'none', background: 'none', color: 'var(--color-accent-dark)', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'inherit', padding: 0 }}
                   >
                     {t('Verstanden')}
                   </button>
@@ -211,7 +211,7 @@ export default function SiblingsToggles({
                       <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: selected ? 600 : 500 }}>{t(opt.title)}</span>
                       <span style={{ display: 'block', marginTop: 2, fontFamily: 'Lora, serif', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>{t(opt.text)}</span>
                     </span>
-                    {selected && <Check size={16} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />}
+                    {selected && <Check size={16} style={{ color: 'var(--color-accent-dark)', flexShrink: 0 }} />}
                   </button>
                 )
               })}
@@ -258,7 +258,7 @@ export default function SiblingsToggles({
               cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
             }}
           >
-            <SlidersHorizontal size={15} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+            <SlidersHorizontal size={15} style={{ color: 'var(--color-accent-dark)', flexShrink: 0 }} />
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'left' }}>{summary}</span>
             <ChevronDown size={16} style={{ flexShrink: 0, color: 'var(--color-text-secondary)', transform: 'rotate(180deg)' }} />
           </button>

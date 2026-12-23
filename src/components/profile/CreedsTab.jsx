@@ -200,7 +200,7 @@ export default function CreedsTab() {
           <>
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-bold" style={{ fontFamily: 'Lora, serif', fontSize: 18, color: 'var(--color-text)' }}>{t('Meine Bekenntnisse')}</h2>
-              <button onClick={() => { setEditorInitial(undefined); setShowEditor(true) }} className="flex items-center gap-1 text-sm font-medium" style={{ color: 'var(--color-accent)' }}>
+              <button onClick={() => { setEditorInitial(undefined); setShowEditor(true) }} className="flex items-center gap-1 text-sm font-medium" style={{ color: 'var(--color-accent-dark)' }}>
                 <Plus size={16} /> {t('Neu')}
               </button>
             </div>

@@ -99,7 +99,7 @@ export default function VersePickerSheet({ initialBibleId = null, onSelect, onCl
   return (
     <div className="fixed inset-0 z-40 flex flex-col" style={{ backgroundColor: 'var(--color-bg)', paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--color-border)' }}>
-        <button onClick={() => setStep('book')} className="text-sm font-medium" style={{ color: 'var(--color-accent)' }}>
+        <button onClick={() => setStep('book')} className="text-sm font-medium" style={{ color: 'var(--color-accent-dark)' }}>
           {t('Buch wechseln')}
         </button>
         <button onClick={onClose}><X size={20} style={{ color: 'var(--color-text-tertiary)' }} /></button>
@@ -109,7 +109,7 @@ export default function VersePickerSheet({ initialBibleId = null, onSelect, onCl
         <button
           onClick={() => setShowVersionPicker(true)}
           className="px-2.5 py-1 rounded-lg text-xs font-semibold"
-          style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent)' }}
+          style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-accent-dark)' }}
         >
           {currentVersionMeta?.localized_abbreviation || currentVersionMeta?.abbreviation || t('Übersetzung')}
         </button>

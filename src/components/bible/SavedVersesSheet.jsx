@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { resolveHighlightColor } from '../../lib/bibleColors'
 import { useT } from '../../i18n'
+import SheetHandle from '../common/SheetHandle'
 
 const TABS = [
   { key: 'highlights', label: 'Markierungen', icon: Highlighter },
@@ -44,6 +45,7 @@ export default function SavedVersesSheet({ onClose, onOpen }) {
         style={{ backgroundColor: 'var(--color-bg)', maxHeight: '85dvh', height: '85dvh' }}
         onClick={e => e.stopPropagation()}
       >
+        <SheetHandle onClose={onClose} margin="10px auto 0" />
         <div className="flex items-center justify-between px-4 pt-4 pb-2 flex-shrink-0">
           <h2 className="text-base font-bold" style={{ color: 'var(--color-text)' }}>{t('Meine Verse')}</h2>
           <button onClick={onClose} aria-label={t('Schließen')}><X size={20} style={{ color: 'var(--color-text-tertiary)' }} /></button>
@@ -86,8 +88,8 @@ export default function SavedVersesSheet({ onClose, onOpen }) {
                 {tab === 'highlights' && (
                   <span className="w-5 h-5 rounded-full flex-shrink-0 mt-0.5" style={{ backgroundColor: resolveHighlightColor(item.color), boxShadow: '0 0 0 1px var(--color-border)' }} />
                 )}
-                {tab === 'bookmarks' && <Bookmark size={18} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--color-accent)' }} fill="var(--color-accent)" />}
-                {tab === 'notes' && <StickyNote size={18} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--color-accent)' }} />}
+                {tab === 'bookmarks' && <Bookmark size={18} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--color-accent-dark)' }} fill="var(--color-accent)" />}
+                {tab === 'notes' && <StickyNote size={18} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--color-accent-dark)' }} />}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>{item.reference_label}</p>
                   {tab === 'notes' && (
