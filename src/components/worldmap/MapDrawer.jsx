@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { Search, SlidersHorizontal, Users, CalendarDays, X, MapPin, Repeat, Home, Plus } from 'lucide-react'
 import { nextOccurrence, formatRecurrenceLabel, isRecurring } from '../../lib/recurrence'
-import { useT, tr, getLang } from '../../i18n'
+import { useT, tr, getLang, getLocale } from '../../i18n'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -58,7 +58,7 @@ function formatEventDate(startsAt) {
   if (!startsAt) return null
   const d = new Date(startsAt)
   const en = getLang() === 'en'
-  const loc = en ? 'en-US' : 'de-DE'
+  const loc = getLocale()
   const date = d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })
   const time = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
   return en ? `${date}, ${time}` : `${date}, ${time} Uhr`

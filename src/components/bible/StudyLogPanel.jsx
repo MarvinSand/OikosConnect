@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, Plus, Trash2, StickyNote } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
-import { useT } from '../../i18n'
+import { useT, getLocale } from '../../i18n'
 import { bookName } from '../../lib/bibleBooks'
 import { buildBibleLink } from '../../lib/bibleLink'
 
@@ -52,7 +52,7 @@ export default function StudyLogPanel({ roomId, canWrite, log }) {
     await supabase.from('study_log_entries').delete().eq('id', id)
     reload()
   }
-  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString(getLocale(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px calc(var(--bottom-nav-h, 64px) + 16px)' }}>

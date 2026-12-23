@@ -1,3 +1,14 @@
+const BLOCKED = 'script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,svg,math,template,noscript,img,video,audio,source'
+const ALLOWED_ATTRS = new Set(['class', 'v', 'data-verse'])
+
+// Fremdes HTML (Bibel-API) entschärfen: keine aktiven Elemente, nur harmlose Attribute (kein on…, style, href).
+function sanitizeDoc(doc) {
+  doc.querySelectorAll(BLOCKED).forEach(el => el.remove())
+  doc.body.querySelectorAll('*').forEach(el => {
+    for (const { name } of [...el.attributes]) if (!ALLOWED_ATTRS.has(name)) el.removeAttribute(name)
+  })
+}
+
 // YouVersion liefert Kapitel-HTML im Format:
 //   <div class="p">
 //     <span class="yv-v" v="1"></span><span class="yv-vlbl">1</span>Verstext…
@@ -9,6 +20,8 @@
 // gewrappt – danach lässt sich Vers N direkt per closest('[data-verse]')
 // treffen und farblich hinterlegen.
 //
+// Das Ergebnis landet in dangerouslySetInnerHTML → sanitizeDoc() lässt nur Text-Markup durch.
+//
 // Poesie (Psalmen etc.) verteilt EINEN Vers über mehrere Zeilen-<div>s
 // (class="q1"/"q2"/…) - nur die ERSTE Zeile enthält den "yv-v"-Marker, die
 // Fortsetzungszeile(n) haben gar keinen eigenen Marker. `currentVerse` läuft
@@ -18,6 +31,7 @@
 export function wrapVersesInHtml(html) {
   if (!html) return html
   const doc = new DOMParser().parseFromString(html, 'text/html')
+  sanitizeDoc(doc)
   let currentVerse = null
 
   doc.querySelectorAll('div.p, div.m, div.q, div.q1, div.q2, div.li, div.li1').forEach(container => {

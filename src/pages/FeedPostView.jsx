@@ -13,9 +13,10 @@ import FeedCardFrame from '../components/feed/FeedCardFrame'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
+import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
 import { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Helpers ─────────────────────────────────────────────────
@@ -36,7 +37,7 @@ function timeAgo(iso) {
   if (h < 24) return tr('vor {n} Std.', { n: h })
   const days = Math.floor(h / 24)
   if (days === 1) return tr('gestern')
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: '2-digit', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(getLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
 function UserAvatar({ profile, size = 36 }) {
@@ -296,7 +297,9 @@ export default function FeedPostView() {
             {post.type === 'photo' && post.photo_url && (
               <ZoomImage src={post.photo_url} style={{ width: '100%', maxHeight: 480, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={post.body} attachments={versesFromRow(post)} /></p>
+            <Translatable text={post.body}>
+              {shown => <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={shown} attachments={versesFromRow(post)} /></p>}
+            </Translatable>
           </div>
 
           {/* Engagement */}

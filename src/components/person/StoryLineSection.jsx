@@ -3,7 +3,7 @@ import { Plus, MoreVertical, Globe, Lock, Pencil, Trash2 } from 'lucide-react'
 import { useStoryLine } from '../../hooks/useStoryLine'
 import { useToast } from '../../context/ToastContext'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../common/AnchoredMenu'
-import { useT, tr, getLang } from '../../i18n'
+import { useT, tr, getLang, getLocale } from '../../i18n'
 
 function formatEntryDate(dateStr) {
   if (!dateStr) return ''
@@ -14,7 +14,7 @@ function formatEntryDate(dateStr) {
   const yesterday = new Date(today)
   yesterday.setDate(yesterday.getDate() - 1)
   if (dateStr === yesterday.toISOString().slice(0, 10)) return tr('Gestern')
-  return d.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 function today() {

@@ -32,6 +32,7 @@ import { EMPTY_DATE_FILTER, matchesDateFilter, isDateFilterActive } from '../lib
 import { CreateCommunitySheet, JoinCommunityModal, RequestJoinSheet } from '../components/community/CommunitySheets'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
+import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
 import FeedPostSheet, { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import ModerationSheet from '../components/common/ModerationSheet'
@@ -43,7 +44,7 @@ import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../components/common/AnchoredMenu'
 import { useBlocks } from '../hooks/useBlocks'
 import { profilePreviewState } from '../lib/profilePreview'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Avatar ────────────────────────────────────────────────
@@ -91,7 +92,7 @@ function NotificationsSheet({ onClose }) {
     if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
     const diffH = Math.floor(diffMin / 60)
     if (diffH < 24) return tr('vor {n} Std.', { n: diffH })
-    return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+    return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
   }
 
   const icons = {
@@ -764,7 +765,7 @@ function ChatsTab() {
     if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
     if (diffHrs < 24 && msgDate.getTime() === today.getTime()) return tr('vor {n} Std.', { n: diffHrs })
     if (msgDate.getTime() === yesterday.getTime()) return tr('gestern')
-    return date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+    return date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
   }
 
   function lastMessagePreview(msg) {
@@ -1001,7 +1002,7 @@ function timeAgoFeed(iso) {
   const days = Math.floor(h / 24)
   if (days === 1) return tr('gestern')
   if (days < 7) return tr('vor {n} Tagen', { n: days })
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
 }
 
 function FeedAvatar({ profile, size = 36 }) {
@@ -1162,9 +1163,13 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
           <ZoomImage src={post.photo_url} loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 420, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 10, marginBottom: 8, display: 'block' }} />
         )}
 
-        <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
-          <VerseInlineText text={displayBody} attachments={versesFromRow(post)} />
-        </p>
+        <Translatable text={post.body}>
+          {shown => (
+            <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
+              <VerseInlineText text={shown === post.body ? displayBody : (bodyLong && !expanded ? shown.slice(0, 240) + '…' : shown)} attachments={versesFromRow(post)} />
+            </p>
+          )}
+        </Translatable>
         {bodyLong && (
           <button
             onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}

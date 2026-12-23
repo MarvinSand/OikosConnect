@@ -1,3 +1,4 @@
+import Translatable from '../components/common/Translatable'
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
@@ -14,7 +15,7 @@ import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
 import { mediaUrl, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
 import { useToast } from '../context/ToastContext'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import { buildBibleLink } from '../lib/bibleLink'
 import { parseReferenceQuery } from '../lib/bibleBooks'
 
@@ -28,12 +29,12 @@ function formatDaySeparator(isoString) {
 
   if (msgDate.getTime() === today.getTime()) return tr('Heute')
   if (msgDate.getTime() === yesterday.getTime()) return tr('Gestern')
-  return date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'long', year: 'numeric' })
+  return date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 function formatTime(isoString) {
   if (!isoString) return ''
-  return new Date(isoString).toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' })
+  return new Date(isoString).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })
 }
 
 function sameDay(a, b) {
@@ -589,17 +590,21 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
         ) : msg.type === 'photo' ? (
           <PhotoMessage msg={msg} isOwn={isOwn} photoUrl={photoUrl} onView={onViewPhoto} />
         ) : (
-          <p style={{
-            fontFamily: 'Lora, serif',
-            fontSize: 14.5,
-            color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)',
-            margin: 0,
-            lineHeight: 1.5,
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-          }}>
-            {msg.text}
-          </p>
+          <Translatable text={isOwn ? '' : msg.text} color="var(--color-bubble-other-link, var(--color-accent-dark))">
+            {shown => (
+              <p style={{
+                fontFamily: 'Lora, serif',
+                fontSize: 14.5,
+                color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)',
+                margin: 0,
+                lineHeight: 1.5,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+              }}>
+                {isOwn ? msg.text : shown}
+              </p>
+            )}
+          </Translatable>
         )}
       </div>
 

@@ -7,7 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useFriendships } from '../hooks/useFriendships'
 import { resolveDestination } from '../lib/notificationTarget'
 import { NOTIFICATION_TYPE_META } from '../lib/notificationTypeMeta'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 
 // ─── Helpers ──────────────────────────────────────────────────
 
@@ -20,7 +20,7 @@ function formatTime(iso) {
   if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
   const diffH = Math.floor(diffMin / 60)
   if (diffH < 24) return tr('vor {n} Std.', { n: diffH })
-  return d.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 // ─── NotificationItem ─────────────────────────────────────────
