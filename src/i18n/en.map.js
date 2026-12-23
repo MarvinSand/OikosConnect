@@ -678,4 +678,13 @@ export default {
   "Standort gesetzt": "Location set",
   "Wird gehostet…": "Hosting…",
   "Event hosten 📍": "Host event 📍",
+  "Karte": "Map",
+  "Mitglieder auf der Karte": "Members on the map",
+  "{n} von {total} Mitgliedern teilen ihren Standort": "{n} of {total} members share their location",
+  "Karte groß anzeigen": "Show large map",
+  "Karte verkleinern": "Shrink map",
+  "Alle Mitglieder zeigen": "Show all members",
+  "Noch kein Mitglied teilt seinen Standort.": "No member shares their location yet.",
+  "Du bist hier für andere nicht sichtbar.": "Others can't see you here.",
+  "Standort einstellen": "Set location",
 }

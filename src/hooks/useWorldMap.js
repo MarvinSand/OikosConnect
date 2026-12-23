@@ -68,7 +68,9 @@ function withoutExpired(acts) {
   return (acts || []).filter(a => !a.expires_at || new Date(a.expires_at).getTime() > now)
 }
 
-export function useWorldMap() {
+// `usersOnly`: nur eigenes Profil + sichtbare Nutzer laden (Mitgliederkarte in
+// Communities), ohne Events und Gemeinden.
+export function useWorldMap({ usersOnly = false } = {}) {
   const { user } = useAuth()
   // Zuletzt geladener Stand als Startwert (siehe swrCache.js)
   const [cached] = useState(() => readCache(user?.id, 'worldMap'))
@@ -77,10 +79,12 @@ export function useWorldMap() {
   const [gemeinden, setGemeinden] = useState(cached?.gemeinden ?? [])
   const [myProfile, setMyProfile] = useState(cached?.myProfile ?? null)
   const [loading, setLoading] = useState(!cached)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const loadData = useCallback(async () => {
     if (!user) return
     if (!readCache(user.id, 'worldMap')) setLoading(true)
+    setLoadFailed(false)
     try {
       const now = new Date().toISOString()
 
@@ -91,13 +95,13 @@ export function useWorldMap() {
       // anderen App-Nutzer die aus location_precision_public – 'hidden' schließt
       // die jeweilige Zielgruppe komplett aus. Das ersetzt den früheren
       // Freundschafts-Only-Filter (nur akzeptierte Freunde sahen überhaupt etwas).
-      const [{ data: profile }, { data: worldMapUsers }, { data: acts }, { data: gems }] = await Promise.all([
+      const [{ data: profile }, { data: worldMapUsers, error: usersError }, { data: acts }, { data: gems }] = await Promise.all([
         // Eigenes Profil inkl. privater Standortfelder nur über die Owner-RPC
         supabase.rpc('get_my_profile').maybeSingle(),
         supabase.rpc('get_world_map_users'),
         // Kein is_public-Filter mehr – Row Level Security entscheidet, welche Events
         // (öffentlich / Geschwister / Gemeinde / eigene) der Nutzer sehen darf.
-        supabase
+        usersOnly ? { data: null } : supabase
           .from('world_map_activities')
           .select(`
             *,
@@ -109,7 +113,7 @@ export function useWorldMap() {
           .limit(500),
         // Öffentliche Gemeinden/Hausgemeinden mit Standort – RLS erlaubt
         // public.communities Lesen für alle (is_public = true), siehe phase58b.
-        supabase
+        usersOnly ? { data: null } : supabase
           .from('communities')
           .select('id, name, description, avatar_url, address, latitude, longitude, meeting_info, locations:community_locations(id, label, address, latitude, longitude, meeting_info)')
           .eq('community_type', 'gemeinde')
@@ -119,8 +123,15 @@ export function useWorldMap() {
           .limit(500),
       ])
       // Profil-Request fehlgeschlagen (z. B. offline): bisherigen Stand behalten
-      if (!profile) return
+      if (!profile) { setLoadFailed(true); return }
       setMyProfile(profile)
+      if (usersOnly) {
+        if (usersError) { setLoadFailed(true); return }
+        setVisibleUsers(worldMapUsers || [])
+        const prev = readCache(user.id, 'worldMap')
+        if (prev) writeCache(user.id, 'worldMap', { ...prev, myProfile: profile, visibleUsers: worldMapUsers || [] })
+        return
+      }
       setActivities(acts || [])
       const expandedGems = expandGemeindeLocations(gems)
       setGemeinden(expandedGems)
@@ -131,10 +142,13 @@ export function useWorldMap() {
         gemeinden: expandedGems,
         visibleUsers: worldMapUsers || [],
       })
+    } catch (err) {
+      console.error('useWorldMap load failed:', err)
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, usersOnly]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     loadData()
@@ -342,6 +356,7 @@ export function useWorldMap() {
     nearbyUsers,
     myProfile,
     loading,
+    loadFailed,
     createActivity,
     joinActivity,
     joinActivityChat,

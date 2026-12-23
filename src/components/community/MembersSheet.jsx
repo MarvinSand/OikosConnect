@@ -1,9 +1,11 @@
-import { useState, useRef } from 'react'
-import { X } from 'lucide-react'
+import { useState, useRef, lazy, Suspense } from 'react'
+import { X, Map as MapIcon } from 'lucide-react'
 import { useFriendships } from '../../hooks/useFriendships'
 import { useToast } from '../../context/ToastContext'
 import { getInitials } from '../../lib/communityTheme'
 import { useT, tr } from '../../i18n'
+// Google Maps erst laden, wenn jemand die Karte einblendet
+const MembersMap = lazy(() => import('./MembersMap'))
 
 // Mitglieder-Bottom-Sheet: startet über der unteren Hälfte, fährt beim Scrollen
 // auf Vollbild. Pro Mitglied „Verbinden" (Freundschaftsanfrage).
@@ -13,11 +15,17 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
   const { showToast } = useToast()
   const [detent, setDetent] = useState('half') // 'half' | 'full'
   const [sending, setSending] = useState(null)
+  const [showMap, setShowMap] = useState(false)
   const dragStart = useRef(null)
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   function onListScroll(e) {
     if (detent === 'half' && e.currentTarget.scrollTop > 24) setDetent('full')
+  }
+
+  function toggleMap() {
+    if (!showMap) setDetent('full') // Platz für Karte + Liste
+    setShowMap(v => !v)
   }
 
   async function handleConnect(e, uid) {
@@ -61,11 +69,30 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px 10px', borderBottom: '1px solid var(--color-border)' }}>
             <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder — {length}', { length: members.length })}
             </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button onClick={toggleMap} aria-pressed={showMap} style={{
+              height: 32, padding: '0 13px', borderRadius: 999, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 6,
+              border: `1px solid ${showMap ? 'var(--color-accent)' : 'var(--color-border)'}`,
+              background: showMap ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)',
+              color: showMap ? 'var(--color-accent-dark)' : 'var(--color-text)',
+              fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+            }}>
+              <MapIcon size={15} />{t('Karte')}
+            </button>
             <button onClick={onClose} aria-label={t('Schließen')} style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <X size={16} />
             </button>
+            </div>
           </div>
         </div>
+
+        {/* Karte: nur Mitglieder, die ihren Standort teilen */}
+        {showMap && (
+          <Suspense fallback={<div style={{ flexShrink: 0, height: 'min(38dvh, 320px)', margin: '12px 12px 4px', borderRadius: 16, background: 'var(--color-bg-secondary)' }} />}>
+            <MembersMap members={members} />
+          </Suspense>
+        )}
 
         {/* Liste */}
         <div onScroll={onListScroll} style={{ flex: 1, overflowY: 'auto', padding: '8px 12px calc(80px + env(safe-area-inset-bottom, 0px))' }}>
