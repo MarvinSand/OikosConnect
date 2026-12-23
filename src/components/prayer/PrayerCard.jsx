@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   MoreVertical, Pencil, Check, Trash2, Pin, Lock, Globe, Flag,
-  MessageCircle, BookmarkPlus, Forward, ChevronDown, ChevronUp,
+  MessageCircle, BookmarkPlus, Share2, ChevronDown, ChevronUp,
   CornerUpLeft,
 } from 'lucide-react'
 import Confetti from '../ui/Confetti'
@@ -484,7 +484,7 @@ export default function PrayerCard({
                   <BookmarkPlus size={15} />{' '}{t('Zur Gebetsliste hinzufügen')}</button>
                 <button onClick={() => { setShowMenu(false); onLaterPray?.(prayer) }} style={anchoredMenuItemStyle}>{t('⏰ Später beten')}</button>
                 <button onClick={() => { setShowMenu(false); onForward?.(prayer) }} style={anchoredMenuItemStyle}>
-                  <Forward size={15} />{' '}{t('Weiterleiten')}</button>
+                  <Share2 size={15} />{' '}{t('Teilen')}</button>
                 {isOwner && (
                   <>
                     <button onClick={() => { setShowMenu(false); setShowEdit(true) }} style={anchoredMenuItemStyle}>

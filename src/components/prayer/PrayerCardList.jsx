@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PrayerCard from './PrayerCard'
 import AddToListSheet from './AddToListSheet'
-import ForwardSheet from './ForwardSheet'
+import ShareSheet from '../common/ShareSheet'
+import { publicOrigin } from '../../lib/platform'
 import { usePrayerEngagement } from '../../hooks/usePrayerEngagement'
 import { usePrayerActions } from '../../hooks/usePrayerActions'
 import { useAuth } from '../../hooks/useAuth'
@@ -171,9 +172,13 @@ export default function PrayerCardList({
         <AddToListSheet prayer={listPrayer} onClose={() => setListPrayer(null)} />
       )}
       {forwardPrayer && (
-        <ForwardSheet
-          previewTitle={forwardPrayer.title}
-          buildMessage={() => forwardMessageFields(forwardPrayer)}
+        <ShareSheet
+          heading={t('Gebet teilen')}
+          preview={{ title: forwardPrayer.title, subtitle: forwardPrayer.description || undefined, emoji: '🙏' }}
+          // Link nur bei öffentlichen Gebeten – für andere gäbe er ins Leere
+          url={forwardPrayer.visibility === 'public' && forwardPrayer.kind === 'personal' ? `${publicOrigin()}/prayer/${forwardPrayer.id}` : undefined}
+          text={[`🙏 ${forwardPrayer.title}`, forwardPrayer.description].filter(Boolean).join('\n\n')}
+          message={() => forwardMessageFields(forwardPrayer)}
           onClose={() => setForwardPrayer(null)}
         />
       )}

@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { CalendarDays, Plus, Trash2, Pencil, Globe, Users, Share2, Megaphone } from 'lucide-react'
 import { useStudyRsvps } from '../../hooks/useStudyRsvps'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
-import { shareStudy } from '../../lib/studyLinks'
+import StudyShareSheet from './StudyShareSheet'
 import { openHighlightComposer } from '../../lib/highlightComposer'
-import { useToast } from '../../context/ToastContext'
 import StudyRsvpButton from './StudyRsvpButton'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
@@ -34,12 +33,9 @@ export default function BibleStudiesPanel() {
   const [sched, setSched] = useState(emptySchedule)
   const [busy, setBusy] = useState(false)
   const { isAppAdmin } = useIsAppAdmin()
-  const { showToast } = useToast()
   const rsvp = useStudyRsvps(studies)
-  async function share(s) {
-    const r = await shareStudy(s, t('Komm zum Bibelstudium auf Oikos Connect'))
-    if (r === 'copied') showToast(t('Link kopiert'))
-  }
+  const [shareRoom, setShareRoom] = useState(null)
+  const share = s => setShareRoom(s)
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('call_rooms').select(SELECT).eq('is_study', true)
@@ -241,6 +237,7 @@ export default function BibleStudiesPanel() {
       {liveList.map(s => renderCard(s, true))}
       {upcoming.length > 0 && <div style={sec}>{t('Demnächst')}</div>}
       {upcoming.map(s => renderCard(s, false))}
+      {shareRoom && <StudyShareSheet room={shareRoom} onClose={() => setShareRoom(null)} />}
     </div>
   )
 }

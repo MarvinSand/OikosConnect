@@ -141,6 +141,8 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
           <ShareEntitySheet
             heading={t('Gemeinde teilen')}
             title={gemeinde.name}
+            emoji="🏠"
+            subtitle={gemeinde.address || undefined}
             text={`🏠 ${gemeinde.name}${gemeinde.address ? ` – ${gemeinde.address}` : ''}`}
             url={gemeindeUrl(gemeinde.id)}
             onClose={() => setSharing(false)}

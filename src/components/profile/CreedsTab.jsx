@@ -6,6 +6,7 @@ import { useT } from '../../i18n'
 import { parseGermanReference } from '../../lib/bibleBooks'
 import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
+import CreedShareSheet from './CreedShareSheet'
 import { addConfession, removeConfessionLog } from '../../lib/creedConfessions'
 
 const CreedEditorSheet = lazy(() => import('../discipleship/CreedEditorSheet'))
@@ -66,6 +67,7 @@ export default function CreedsTab() {
   const [historyByCreed, setHistoryByCreed] = useState({})
 
   const [passageSheet, setPassageSheet] = useState(null)
+  const [shareCreed, setShareCreed] = useState(null)
   const [editorInitial, setEditorInitial] = useState(undefined)
   const [showEditor, setShowEditor] = useState(false)
   const [reportTarget, setReportTarget] = useState(null)
@@ -238,6 +240,7 @@ export default function CreedsTab() {
                   commentCount={commentCounts[c.id] || 0} onCommentCountChange={n => setCommentCount(c.id, n)}
                   historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
                   onToggleExpand={() => toggleExpand(c)}
+                  onShare={() => setShareCreed(c)}
                   onEdit={() => openOwnCreed(c)}
                   onConfess={() => confess(c.id)}
                 onDeleteConfession={logId => deleteConfession(c.id, logId)}
@@ -267,6 +270,7 @@ export default function CreedsTab() {
                   commentCount={commentCounts[c.id] || 0} onCommentCountChange={n => setCommentCount(c.id, n)}
                   historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
                   onToggleExpand={() => toggleExpand(c)}
+                  onShare={() => setShareCreed(c)}
                   onAdopt={() => adoptCreed(c)}
                   onReport={() => setReportTarget(c.id)}
                   onConfess={() => confess(c.id)}
@@ -283,6 +287,7 @@ export default function CreedsTab() {
         )}
       </div>
 
+      {shareCreed && <CreedShareSheet creed={shareCreed} lines={linesByCreed[shareCreed.id]} onClose={() => setShareCreed(null)} />}
       <Suspense fallback={null}>
         {passageSheet && <BiblePassageSheet label={passageSheet.label} parsed={passageSheet.parsed} onClose={() => setPassageSheet(null)} />}
         {showEditor && (

@@ -8,7 +8,7 @@ import {
   useSavedBibleColors, useRecentBibleColors, useReadingProgress, useVerseReferences, saveReadingProgress, getLocalReadingPosition, DEFAULT_BIBLE_ID,
 } from '../../hooks/useBible'
 import { useYouVersionAccount } from '../../hooks/useYouVersionAccount'
-import { isNativeApp } from '../../lib/platform'
+import { isNativeApp, publicOrigin } from '../../lib/platform'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import { BIBLE_BOOKS, findBook } from '../../lib/bibleBooks'
@@ -16,8 +16,7 @@ import SavedVersesSheet from './SavedVersesSheet'
 import { resolveHighlightColor, highlightTextColor } from '../../lib/bibleColors'
 import { formatReferenceLabel, parseBibleLinkParams, buildBibleLink } from '../../lib/bibleLink'
 import { verseTextFromContainer } from '../../lib/biblePassageHtml'
-import { createFeedPost } from '../../hooks/useFeed'
-import FeedPostSheet from '../feed/FeedPostSheet'
+import ShareSheet from '../common/ShareSheet'
 import BookChapterPicker from './BookChapterPicker'
 import VersePickerSheet from './VersePickerSheet'
 import VersionPicker from './VersionPicker'
@@ -607,23 +606,29 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
         />
       )}
 
-      {sharePayload && over(
-        <FeedPostSheet
-          initialBody={sharePayload.body}
-          initialCategory="bibelstelle"
-          initialVerse={sharePayload.attachment}
-          onClose={() => setSharePayload(null)}
-          onSubmit={async (data) => {
-            const post = await createFeedPost(user.id, data)
-            setSharePayload(null)
-            if (post) {
-              showToast(t('Beitrag geteilt 🙌'))
-              setSelectedVerses(new Set())
-              setNoteDraft(''); setNoteLinks([])
-            } else {
-              showToast(t('Fehler beim Posten'), 'error')
+      {sharePayload && (
+        <ShareSheet
+          heading={t('Bibelstelle teilen')}
+          preview={{ title: sharePayload.attachment.referenceLabel, subtitle: sharePayload.attachment.verseText, emoji: '📖' }}
+          url={`${publicOrigin()}${buildBibleLink(sharePayload.attachment)}`}
+          text={`📖 ${sharePayload.attachment.referenceLabel}${sharePayload.attachment.verseText ? `\n„${sharePayload.attachment.verseText}“` : ''}`}
+          message={() => {
+            const att = sharePayload.attachment
+            return {
+              type: 'bible_verse',
+              text: sharePayload.body || null,
+              bible_verse_reference: att.referenceLabel,
+              bible_verse_text: att.verseText,
+              bible_id: att.bibleId != null ? String(att.bibleId) : null,
+              bible_book: att.book ?? null,
+              bible_chapter: att.chapter ?? null,
+              bible_verse_start: att.verseStart ?? null,
+              bible_verse_end: att.verseEnd ?? null,
             }
           }}
+          feed={{ body: sharePayload.body, category: 'bibelstelle', verse: sharePayload.attachment }}
+          onShared={() => { setSelectedVerses(new Set()); setNoteDraft(''); setNoteLinks([]) }}
+          onClose={() => setSharePayload(null)}
         />
       )}
     </div>

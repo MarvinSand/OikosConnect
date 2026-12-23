@@ -9,11 +9,10 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { nextStudyDate, isStudyLive, formatStudyDate } from '../lib/studySchedule'
 import { formatRecurrenceLabel } from '../lib/recurrence'
-import { shareStudy } from '../lib/studyLinks'
+import StudyShareSheet from '../components/bible/StudyShareSheet'
 import { buildBibleLink } from '../lib/bibleLink'
 import { useStudyRsvps } from '../hooks/useStudyRsvps'
 import StudyRsvpButton from '../components/bible/StudyRsvpButton'
-import { useToast } from '../context/ToastContext'
 import { useT } from '../i18n'
 
 const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
@@ -39,7 +38,6 @@ export default function StudyDetail() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { t, lang } = useT()
-  const { showToast } = useToast()
   const [room, setRoom] = useState(undefined)
   const [convId, setConvId] = useState(null)
   const [members, setMembers] = useState([])
@@ -104,10 +102,8 @@ export default function StudyDetail() {
   const next = room ? nextStudyDate(room) : null
   const live = room ? isStudyLive(room) : false
 
-  async function share() {
-    const r = await shareStudy(room, t('Komm zum Bibelstudium auf Oikos Connect'))
-    if (r === 'copied') showToast(t('Link kopiert'))
-  }
+  const [sharing, setSharing] = useState(false)
+  const share = () => setSharing(true)
 
   const tabs = [
     { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
@@ -202,6 +198,7 @@ export default function StudyDetail() {
           </div>
         </>
       )}
+      {sharing && room && <StudyShareSheet room={room} onClose={() => setSharing(false)} />}
     </div>
   )
 }

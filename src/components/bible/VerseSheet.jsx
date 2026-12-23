@@ -308,7 +308,7 @@ export default function VerseSheet({
               </IconBtn>
             )}
             {onShareToFeed && (
-              <IconBtn onClick={onShareToFeed} label={t('Als Beitrag teilen')}>
+              <IconBtn onClick={onShareToFeed} label={t('Teilen')}>
                 <Share2 size={16} style={{ color: 'var(--color-text-tertiary)' }} />
               </IconBtn>
             )}
