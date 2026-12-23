@@ -367,6 +367,5 @@ export function useWorldMap({ usersOnly = false } = {}) {
     updateLocationVisibility,
     updateLocationSettings,
     myActivities,
-    reload: loadData,
   }
 }

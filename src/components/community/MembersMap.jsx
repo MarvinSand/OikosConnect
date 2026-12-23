@@ -89,12 +89,15 @@ export default function MembersMap({ members }) {
     return () => host.removeEventListener('touchstart', stop)
   }, [host])
 
+  // Escape verlässt nur das Vollbild. Liegt ein Fenster darüber, schließt Escape
+  // zuerst dieses; die Mitgliederliste darunter bleibt in jedem Fall offen.
+  const sheetAbove = !!(selectedUser || clusterItems)
   useEffect(() => {
-    if (!expanded) return
-    const onKey = e => { if (e.key === 'Escape') collapse() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [expanded, collapse])
+    if (!expanded || sheetAbove) return
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); collapse() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [expanded, sheetAbove, collapse])
 
   const showAll = useCallback(() => {
     if (!map) return

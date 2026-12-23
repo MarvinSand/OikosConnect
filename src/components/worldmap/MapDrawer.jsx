@@ -68,7 +68,7 @@ export default function MapDrawer({
   tab, showGeschwister, showEvents, showGemeinden, onPillTap,
   users, activities, gemeinden = [], myProfile, hasOwnLocation,
   radiusKm, onRadiusChange,
-  onSelectUser, onSelectActivity, onSelectGemeinde, reopenListKey,
+  onSelectUser, onSelectActivity, onSelectGemeinde, reopenListKey, collapseKey,
   onCreateEvent, onCreateGemeinde, onVisibleHeightChange,
 }) {
   const { t } = useT()
@@ -113,6 +113,11 @@ export default function MapDrawer({
     if (!didMountReopen.current) { didMountReopen.current = true; return }
     setLevel('full')
   }, [reopenListKey])
+
+  // „Ort auf der Karte zeigen“ → Sheet einklappen, damit der Ort sichtbar ist
+  useEffect(() => {
+    if (collapseKey) setLevel('closed')
+  }, [collapseKey])
 
   useEffect(() => {
     function move(e) {

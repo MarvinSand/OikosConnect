@@ -98,6 +98,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
   // Schließen (X) wieder zurück zur vollen Liste statt eingeklappt zu bleiben.
   const openedFromListRef = useRef(false)
   const [reopenListKey, setReopenListKey] = useState(0)
+  const [collapseDrawerKey, setCollapseDrawerKey] = useState(0)
   const [showCreateSheet, setShowCreateSheet] = useState(false)
   const [showCreateGemeinde, setShowCreateGemeinde] = useState(false)
   // Sichtbare Höhe des Weltkarte-Drawers über der Nav (Kopf allein im
@@ -292,12 +293,6 @@ export default function WorldMapView({ onNavigateToProfile }) {
     }
     return lines
   }, [oikosSource.active, oikosSource.connections, oikosPersonPositions])
-
-  function focusOn(lat, lng) {
-    if (!map || lat == null || lng == null) return
-    map.panTo({ lat, lng })
-    if (map.getZoom() < 11) map.setZoom(11)
-  }
 
   // Deep-link: ?focus=<userId> (aus der Mini-Profilvorschau auf der Oikos-
   // Map) → diese Person fokussieren, sobald Karte + Geschwister-Liste bereit
@@ -565,6 +560,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
           radiusKm={radiusKm}
           onRadiusChange={setRadiusKm}
           reopenListKey={reopenListKey}
+          collapseKey={collapseDrawerKey}
           onVisibleHeightChange={setDrawerLift}
           onCreateEvent={() => setShowCreateSheet(true)}
           onCreateGemeinde={() => setShowCreateGemeinde(true)}
@@ -605,6 +601,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
           onFocusLocation={(a) => {
             openedFromListRef.current = false
             setSelectedActivity(null)
+            setCollapseDrawerKey(k => k + 1) // Liste einklappen, sonst verdeckt sie den Ort
             if (map) { map.panTo({ lat: a.latitude, lng: a.longitude }); map.setZoom(17) }
           }}
           currentUserId={user?.id}

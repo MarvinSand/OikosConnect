@@ -1,5 +1,9 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Eigene Wischgesten im SwipePager (Dez. 2026)
+
+- Jedes Element mit eigener horizontaler Wischgeste innerhalb eines `SwipePager` (z. B. das Aktuelles-Karussell) braucht `data-no-pager-swipe`, sonst wechselt derselbe Wisch auch den Tab. Horizontale `overflow: auto/scroll`-Leisten erkennt der Pager von selbst.
+
 ## Dauerregel: Teilen immer über das gemeinsame Teilen-Fenster (Dez. 2026)
 
 - **Überall, wo etwas geteilt wird, öffnet zuerst `components/common/ShareSheet.jsx`** (Bottom-Sheet wie bei Instagram): An Geschwister senden (DM) · In Community teilen (Community-Chat) · Als Feed-Beitrag teilen · Link/Text kopieren · Mit anderen Apps teilen (System-Teilen, nur wo `navigator.share` existiert). Props: `heading`, `preview {title, subtitle, emoji|image}`, `url`, `text`, `message` (Chat-Felder, Standard Text + Link), `feed` (`false` = ohne Feed-Option, sonst Vorbelegung `{body, category, verse}`), `onShared`. Kein direktes `navigator.share`/`shareExternal` mehr aufrufen, keine eigenen Teilen-Sheets bauen – nur dünne Wrapper (`feed/ShareSheet` für Posts/Kommentare, `worldmap/ShareEntitySheet` für Events/Gemeinden, `bible/StudyShareSheet`, `profile/CreedShareSheet`). Eingebaut bei: Posts, Kommentare, Events, Gemeinden, Gebete (Menü „Teilen“), Bibelstellen (`VerseSheet`/`BibleReader`), Bibelstudium (Liste + `StudyDetail`), Bekenntnisse (`CreedRow`), QR-Sheets (Profil/Community). `ForwardSheet` hat `mode` (`friends`/`communities`/`both`) + `onBack`. ShareSheet fängt Klicks per `stopPropagation` ab (React-Events laufen durch Portale in umgebende Karten).

@@ -115,6 +115,8 @@ export default function SwipePager({ count, index, onIndexChange, renderPane, sy
     function onStart(e) {
       if (e.touches.length !== 1) { s = null; return }
       const t = e.touches[0]
+      // Eigene Wisch-Elemente (z. B. Aktuelles-Karussell) behalten die Geste
+      if (e.target.closest?.('[data-no-pager-swipe]')) { s = null; return }
       if (crossesHorizontalScroller(e.target, el)) { s = null; return }
       // Geste auf einem Overlay (Sheet/Vollbild in der Seite): nicht blättern.
       if (insideFixedOverlay(e.target, el)) { s = null; return }

@@ -121,7 +121,7 @@ function HighlightCarousel({ items, renderItem }) {
 
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div ref={boxRef} style={{ overflow: 'hidden', borderRadius: 16 }} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
+      <div ref={boxRef} data-no-pager-swipe style={{ overflow: 'hidden', borderRadius: 16 }} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
         <div style={{
           display: 'flex', alignItems: 'stretch', touchAction: 'pan-y',
           transform: `translateX(calc(${-cur * 100}% + ${drag}px))`,

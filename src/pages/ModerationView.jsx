@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Flag, MessageSquare, Search, Shield, EyeOff, Trash2,
-  CheckCircle2, XCircle, MessageSquarePlus, AlertTriangle, Ban, UserPlus, UserMinus, RefreshCw, Eye, User,
+  CheckCircle2, XCircle, MessageSquarePlus, AlertTriangle, Ban, UserPlus, UserMinus, RefreshCw, Eye, User, Bell,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -12,6 +12,7 @@ import { useT, tr, getLang, getLocale } from '../i18n'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
+import PushBroadcastPanel from '../components/moderation/PushBroadcastPanel'
 import SheetHandle from '../components/common/SheetHandle'
 
 const ACTION_BTNS = [
@@ -43,7 +44,7 @@ export default function ModerationView() {
   const { isAppAdmin, loading: adminLoading } = useIsAppAdmin()
   const { showToast } = useToast()
 
-  const [tab, setTab] = useState('reports') // reports | hidden | admins | chat
+  const [tab, setTab] = useState('reports') // reports | hidden | feedback | push | admins | chat
   const [hiddenItems, setHiddenItems] = useState([])
   const [hiddenLoading, setHiddenLoading] = useState(false)
   const [hiddenBusyKey, setHiddenBusyKey] = useState(null)
