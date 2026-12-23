@@ -22,9 +22,9 @@ export default function JoinByCode() {
     joinByCode(code)
       .then(c => { showToast(t('Willkommen in {name}!', { name: c.name })); navigate(`/community/${c.id}`, { replace: true }) })
       .catch(async e => {
-        // Schon Mitglied → einfach die Community öffnen
+        // Schon Mitglied oder Beitritt nur per Anfrage → die Community-Seite öffnen (dort gibt es „Anfragen“)
         const { data } = await supabase.from('communities').select('id').eq('invite_code', code.trim().toUpperCase()).maybeSingle()
-        if (data && /bereits/.test(e.message)) navigate(`/community/${data.id}`, { replace: true })
+        if (data && /bereits|per Anfrage/.test(e.message)) navigate(`/community/${data.id}`, { replace: true })
         else setError(t(e.message || 'Beitritt fehlgeschlagen'))
       })
   }, [code])
