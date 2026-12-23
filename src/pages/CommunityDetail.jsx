@@ -32,6 +32,7 @@ import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/image'
 import ModerationSheet from '../components/common/ModerationSheet'
 import { useT, tr, getLang, getLocale } from '../i18n'
+import { newInviteCode } from '../lib/inviteCode'
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 import CommunityLocationsEditor from '../components/community/CommunityLocationsEditor'
 // Community-Chat = derselbe Chat wie in Direktnachrichten (Long-Press-Menü, Reaktionen,
@@ -763,7 +764,7 @@ function SettingsSheet({
   }
 
   async function generateNewCode() {
-    const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase()
+    const invite_code = newInviteCode()
     await onUpdate({ invite_code })
     showToast(t('Code erneuert ✓'))
   }
@@ -953,7 +954,7 @@ function SettingsSheet({
                 <p className="font-sans text-[11px] font-bold text-dark-muted uppercase tracking-widest mb-3 flex items-center gap-1.5">
                   <Shield size={12} />{' '}{t('Einladungscode')}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-[24px] font-bold text-dark tracking-[0.2em]">{community.invite_code}</span>
+                  <span className="font-serif text-[20px] font-bold text-dark tracking-[0.12em]">{community.invite_code}</span>
                   <div className="flex gap-2">
                     <button onClick={generateNewCode} className="p-2 border border-warm-3 rounded-lg text-dark-muted hover:bg-black/5" title={t('Code erneuern')}>
                       <RefreshCw size={16} />

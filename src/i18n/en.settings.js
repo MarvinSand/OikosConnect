@@ -120,6 +120,7 @@ export default {
   'Nicht angemeldet': 'Not logged in',
   'Kein gültiger Code': 'Invalid code',
   'Du bist bereits in dieser Community': 'You are already in this community',
+  'Diese Community nimmt neue Mitglieder nur per Anfrage auf': 'This community only accepts new members by request',
 
   // ── Auth ──
   'Bitte akzeptiere die Nutzungsbedingungen.': 'Please accept the Terms of Use.',

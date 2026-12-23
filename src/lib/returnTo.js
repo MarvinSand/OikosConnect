@@ -21,5 +21,6 @@ export function takeReturnTo() {
       if (o?.path && Date.now() - o.t < TTL) v = o.path
     }
   } catch { /* ignore */ }
-  return v && v.startsWith('/') ? v : '/'
+  // Nur Pfade dieser App („//host“ und „/\\host“ wären fremde Adressen)
+  return v && /^\/(?![/\\])[^\s\\]*$/.test(v) ? v : '/'
 }
