@@ -470,6 +470,10 @@ export default function PrayerCard({
             {showComments ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
 
+          <button onClick={() => onForward?.(prayer)} aria-label={t('Teilen')} style={actionBtn}>
+            <Share2 size={14} />{t('Teilen')}
+          </button>
+
           <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
             <button ref={menuBtnRef} onClick={() => setShowMenu(v => !v)} aria-label={t('Weitere Optionen')} style={{ ...actionBtn, padding: '6px 10px' }}>
               <MoreVertical size={16} />
@@ -488,8 +492,6 @@ export default function PrayerCard({
                 <button onClick={() => { setShowMenu(false); onAddToList?.(prayer) }} style={anchoredMenuItemStyle}>
                   <BookmarkPlus size={15} />{' '}{t('Zur Gebetsliste hinzufügen')}</button>
                 <button onClick={() => { setShowMenu(false); onLaterPray?.(prayer) }} style={anchoredMenuItemStyle}>{t('⏰ Später beten')}</button>
-                <button onClick={() => { setShowMenu(false); onForward?.(prayer) }} style={anchoredMenuItemStyle}>
-                  <Share2 size={15} />{' '}{t('Teilen')}</button>
                 {isOwner && (
                   <>
                     <button onClick={() => { setShowMenu(false); setShowEdit(true) }} style={anchoredMenuItemStyle}>
