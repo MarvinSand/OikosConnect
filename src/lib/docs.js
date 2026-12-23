@@ -38,7 +38,8 @@ async function ocrImage(file) {
 }
 
 // Lädt eine Datei hoch, legt den Dokument-Eintrag an und stößt die Textextraktion an.
-export async function uploadCommunityDocument({ communityId, userId, file, folderId }) {
+// Bereich = communityId ODER roomId (Bibelstudium)
+export async function uploadCommunityDocument({ communityId, roomId = null, userId, file, folderId }) {
   if (file.size > MAX_DOC_BYTES) throw new Error('too_large')
   const id = crypto.randomUUID()
   const isImage = file.type.startsWith('image/')
@@ -53,14 +54,14 @@ export async function uploadCommunityDocument({ communityId, userId, file, folde
     body = c.blob; contentType = c.contentType
     name = name.replace(/\.[^.]+$/, '') + '.' + c.ext
   }
-  const path = `${communityId}/${id}/${safeName(name)}`
+  const path = `${roomId || communityId}/${id}/${safeName(name)}`
   const { error: upErr } = await supabase.storage.from('community-docs').upload(path, body, { contentType, upsert: false })
   if (upErr) throw upErr
 
   const title = file.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Dokument'
   const extractable = !isImage && fileKind(file.name, file.type) !== 'other' && fileKind(file.name, file.type) !== 'sheet'
   const { data, error } = await supabase.from('community_documents').insert({
-    id, community_id: communityId, folder_id: folderId || null, title, kind: 'file',
+    id, community_id: roomId ? null : communityId, call_room_id: roomId || null, folder_id: folderId || null, title, kind: 'file',
     storage_path: path, mime_type: contentType, size_bytes: body.size, created_by: userId,
     search_text: ocrText ? ocrText.slice(0, 300000) : null,
     extract_status: isImage ? (ocrText ? 'done' : 'empty') : extractable ? 'pending' : 'none',

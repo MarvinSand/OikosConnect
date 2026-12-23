@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 import { parseGermanReference } from '../../lib/bibleBooks'
 import { CreedRow } from './CreedRow'
+import CreedShareSheet from './CreedShareSheet'
 import { addConfession, removeConfessionLog } from '../../lib/creedConfessions'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -31,6 +32,7 @@ export default function UserCreedsTab({ userId, displayName }) {
   const [historyOpenId, setHistoryOpenId] = useState(null)
   const [historyByCreed, setHistoryByCreed] = useState({})
   const [passageSheet, setPassageSheet] = useState(null)
+  const [shareCreed, setShareCreed] = useState(null)
   const [reportTarget, setReportTarget] = useState(null)
   const [editorInitial, setEditorInitial] = useState(undefined)
   const [showEditor, setShowEditor] = useState(false)
@@ -144,6 +146,7 @@ export default function UserCreedsTab({ userId, displayName }) {
                 onCommentCountChange={n => setCommentCounts(prev => prev[c.id] === n ? prev : { ...prev, [c.id]: n })}
                 historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
                 onToggleExpand={() => toggleExpand(c)}
+                onShare={() => setShareCreed(c)}
                 onAdopt={() => adoptCreed(c)}
                 onReport={() => setReportTarget(c.id)}
                 onConfess={() => confess(c.id)}
@@ -156,6 +159,7 @@ export default function UserCreedsTab({ userId, displayName }) {
         )}
       </div>
 
+      {shareCreed && <CreedShareSheet creed={shareCreed} lines={linesByCreed[shareCreed.id]} onClose={() => setShareCreed(null)} />}
       <Suspense fallback={null}>
         {passageSheet && <BiblePassageSheet label={passageSheet.label} parsed={passageSheet.parsed} onClose={() => setPassageSheet(null)} />}
         {reportTarget && (

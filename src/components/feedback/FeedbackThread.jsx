@@ -7,7 +7,7 @@ import { useT } from '../../i18n'
 
 // Kleiner Chat zu einem offenen Feedback – für Absender und Moderatoren.
 // `staff` = Moderator-Ansicht (Antworten des Teams sind „Team“, nicht „Du“).
-export default function FeedbackThread({ feedbackId, open = true }) {
+export default function FeedbackThread({ feedbackId, open = true, onSent = null, mailTo = null }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -15,6 +15,7 @@ export default function FeedbackThread({ feedbackId, open = true }) {
   const [names, setNames] = useState({})
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [alsoMail, setAlsoMail] = useState(true)
   const endRef = useRef(null)
 
   const load = useCallback(async () => {
@@ -42,6 +43,10 @@ export default function FeedbackThread({ feedbackId, open = true }) {
     if (error) { showToast(t('Nachricht konnte nicht gesendet werden'), 'error'); return }
     setText('')
     load()
+    onSent?.()
+    if (mailTo && alsoMail) {
+      window.location.href = `mailto:${mailTo.email}?subject=${encodeURIComponent(mailTo.subject)}&body=${encodeURIComponent(body)}`
+    }
   }
 
   return (
@@ -68,6 +73,11 @@ export default function FeedbackThread({ feedbackId, open = true }) {
             <Send size={15} />
           </button>
         </div>
+      )}
+      {open && mailTo && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+          <input type="checkbox" checked={alsoMail} onChange={e => setAlsoMail(e.target.checked)} /> {t('Antwort auch per E-Mail an {email}', { email: mailTo.email })}
+        </label>
       )}
     </div>
   )

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
-import { fetchBiblePath } from '../lib/youversion'
+import { fetchBiblePath, bibleCooldownLeftMs } from '../lib/youversion'
 import { wrapVersesInHtml } from '../lib/biblePassageHtml'
 import { HIGHLIGHT_COLORS, normalizeColorKey, colorsEqual, isPresetColor } from '../lib/bibleColors'
 import { DEFAULT_STARRED_IDS, DEFAULT_STARRED_VERSIONS } from '../lib/bibleVersionDefaults'
@@ -65,7 +65,7 @@ export function useChapterText(bibleId, book, chapter) {
   const key = `${bibleId}:${book}.${chapter}`
   const [state, setState] = useState(() => {
     const cached = book && chapter ? getCachedChapter(key) : null
-    return { key, html: cached, loading: !cached, error: null }
+    return { key, html: cached, loading: !cached, error: null, retryAfter: 0 }
   })
   const [retryToken, setRetryToken] = useState(0)
 
@@ -86,9 +86,28 @@ export function useChapterText(bibleId, book, chapter) {
         if (content) putCachedChapter(key, html)
         setState({ key, html, loading: false, error: null })
       })
-      .catch(e => { if (!cancelled) setState({ key, html: null, loading: false, error: e.message }) })
+      .catch(e => { if (!cancelled) setState({ key, html: null, loading: false, error: e.message, retryAfter: e.retryAfter || 0 }) })
     return () => { cancelled = true }
   }, [key, bibleId, book, chapter, retryToken])
+
+  // Fehler → beim Zurückkehren in die App / wieder online automatisch erneut laden
+  const hasError = !!state.error
+  const rateLimited = state.error === 'bible_api_429'
+  useEffect(() => {
+    if (!hasError) return
+    const retry = () => { if (!rateLimited && document.visibilityState !== 'hidden') setRetryToken(t => t + 1) }
+    window.addEventListener('online', retry)
+    document.addEventListener('visibilitychange', retry)
+    // Kontingent erschöpft (429): erst nach der von YouVersion genannten Wartezeit (+ Streuung,
+    // damit nicht alle Geräte gleichzeitig anfragen), sonst bleibt es erschöpft
+    const wait = rateLimited ? Math.max(bibleCooldownLeftMs(), (state.retryAfter || 300) * 1000) + Math.random() * 20000 : 10000
+    const timer = setTimeout(() => setRetryToken(t => t + 1), wait)
+    return () => {
+      window.removeEventListener('online', retry)
+      document.removeEventListener('visibilitychange', retry)
+      clearTimeout(timer)
+    }
+  }, [hasError, retryToken])
 
   // Beim Kapitelwechsel nie kurz den Text des vorherigen Kapitels zeigen –
   // ein gecachtes Kapitel aber sofort (ohne „Lädt…"-Frame bis zum Effekt)
@@ -99,7 +118,7 @@ export function useChapterText(bibleId, book, chapter) {
       ? { html: cachedNow, loading: false, error: null }
       : { html: null, loading: true, error: null }
   }
-  return { ...current, retry: () => setRetryToken(t => t + 1) }
+  return { ...current, rateLimited: current.error === 'bible_api_429', retry: () => setRetryToken(t => t + 1) }
 }
 
 function passageIdFor(book, chapter, verseStart, verseEnd) {
@@ -502,7 +521,29 @@ export function useRecentBibleColors(limit = 6) {
 
 // ─── Lokale Marker (eigene + aus YouVersion synchronisierte) ───
 
-export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = false } = {}) {
+// Highlight-Sync mit YouVersion: jeder Abruf gilt für genau einen Nutzer und kostet Kontingent (nicht teilbar).
+// Normal höchstens alle 10 Min. je Kapitel; im Live-Bibelstudium (`spread`) einmal pro Tag und Kapitel
+// (die Markierungen liegen danach in der eigenen Datenbank) und zufällig über 20 s verteilt, damit
+// 50+ Teilnehmer nach einem Kapitelwechsel nicht im selben Moment anfragen.
+const HL_SYNC_KEY = 'oikos_yv_hl_sync_v1'
+const hlSyncedAt = new Map()
+let hlSyncLoaded = false
+function hlLoad() {
+  if (hlSyncLoaded) return
+  hlSyncLoaded = true
+  try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(HL_SYNC_KEY) || '{}'))) hlSyncedAt.set(k, v) } catch { /* ignorieren */ }
+}
+function hlMark(key) {
+  hlSyncedAt.set(key, Date.now())
+  try {
+    const dayAgo = Date.now() - 24 * 3600 * 1000
+    const o = {}
+    for (const [k, v] of hlSyncedAt) if (v > dayAgo) o[k] = v
+    localStorage.setItem(HL_SYNC_KEY, JSON.stringify(o))
+  } catch { /* ignorieren */ }
+}
+
+export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = false, spread = false } = {}) {
   const { user } = useAuth()
   const [highlights, setHighlights] = useState([])
   const [notes, setNotes] = useState([])
@@ -546,6 +587,12 @@ export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = 
     // "Sync"-Button. Nur für verbundene Konten (sonst wäre es ein garantiert
     // fehlschlagender Round-Trip pro Kapitel); Fehler -> einfach überspringen.
     if (!youversionConnected) return
+    const syncKey = `${user.id}:${bibleId}:${book}.${chapter}`
+    hlLoad()
+    const every = spread ? 24 * 3600 * 1000 : 10 * 60 * 1000
+    if (Date.now() - (hlSyncedAt.get(syncKey) || 0) < every || bibleCooldownLeftMs() > 0) return
+    hlMark(syncKey)
+    if (spread) await new Promise(r => setTimeout(r, Math.random() * 20000))
     try {
       const data = await fetchBiblePath(`/v1/highlights?bible_id=${bibleId}&passage_id=${book}.${chapter}`, { asUser: true })
       const items = data?.data ?? []

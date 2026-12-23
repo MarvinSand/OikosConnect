@@ -8,7 +8,7 @@ import {
   useSavedBibleColors, useRecentBibleColors, useReadingProgress, useVerseReferences, saveReadingProgress, getLocalReadingPosition, DEFAULT_BIBLE_ID,
 } from '../../hooks/useBible'
 import { useYouVersionAccount } from '../../hooks/useYouVersionAccount'
-import { isNativeApp } from '../../lib/platform'
+import { isNativeApp, publicOrigin } from '../../lib/platform'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import { BIBLE_BOOKS, findBook } from '../../lib/bibleBooks'
@@ -16,8 +16,7 @@ import SavedVersesSheet from './SavedVersesSheet'
 import { resolveHighlightColor, highlightTextColor } from '../../lib/bibleColors'
 import { formatReferenceLabel, parseBibleLinkParams, buildBibleLink } from '../../lib/bibleLink'
 import { verseTextFromContainer } from '../../lib/biblePassageHtml'
-import { createFeedPost } from '../../hooks/useFeed'
-import FeedPostSheet from '../feed/FeedPostSheet'
+import ShareSheet from '../common/ShareSheet'
 import BookChapterPicker from './BookChapterPicker'
 import VersePickerSheet from './VersePickerSheet'
 import VersionPicker from './VersionPicker'
@@ -31,7 +30,7 @@ const NOOP = () => {}
 
 // `embedded`: Reader als Fenster im Raum (CallRoom) – ohne URL-Sync, Position kommt über `initial`
 // ({ book, chapter, verseStart?, verseEnd?, seq }); `onExpand`/`onClose` für die Fenster-Knöpfe.
-export default function BibleReader({ embedded = false, initial = null, onExpand, onClose }) {
+export default function BibleReader({ embedded = false, initial = null, onExpand, onClose, onPosition }) {
   const navigate = useNavigate()
   const { t } = useT()
   const { user } = useAuth()
@@ -91,13 +90,13 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     return () => clearTimeout(timer)
   }, [needsDbPosition])
   const waitingForPosition = needsDbPosition && readingProgress === undefined && !positionWaitOver && !userNavigatedRef.current
-  const { html, loading, error, retry: retryChapter } = useChapterText(bibleId, waitingForPosition ? null : book, chapter)
+  const { html, loading, error, rateLimited, retry: retryChapter } = useChapterText(bibleId, waitingForPosition ? null : book, chapter)
   // Der volle ~1479-Übersetzungen-Katalog wird erst geladen, wenn der Picker
   // tatsächlich geöffnet wird - nicht schon beim Öffnen des Bibel-Tabs.
   const { favorites: favoriteVersionIds, toggleFavorite: toggleFavoriteVersion } = useFavoriteBibleVersions()
   const versionMetaOf = useVersionMeta([bibleId])
   const yv = useYouVersionAccount()
-  const { highlights, notes, bookmarks, addHighlight, removeHighlight, addNote, removeNote, toggleBookmark } = useBibleMarkers(bibleId, book, chapter, { youversionConnected: !!yv.connected })
+  const { highlights, notes, bookmarks, addHighlight, removeHighlight, addNote, removeNote, toggleBookmark } = useBibleMarkers(bibleId, book, chapter, { youversionConnected: !!yv.connected, spread: embedded })
   const { colors: savedColors, isSaved: isColorSaved, toggleColor: toggleSaveColor } = useSavedBibleColors()
   const { colors: recentColors, reload: reloadRecentColors } = useRecentBibleColors()
   const { myCommunities } = useCommunities()
@@ -169,6 +168,9 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     return () => clearTimeout(timeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [html, pendingVerses])
+
+  // Fenster im Raum: aktuelle Position melden (Tab-Beschriftung, „Diese Stelle teilen“)
+  useEffect(() => { if (embedded) onPosition?.({ book, chapter, bibleId }) }, [embedded, book, chapter, bibleId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fenster im Raum: neue Stelle der Leitung → dorthin springen (eigene Übersetzung bleibt)
   useEffect(() => {
@@ -396,14 +398,14 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           {inStudy && (isLeader ? (
             <button
               onClick={() => setVerseSync(!call.verseSync)}
-              className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
-              style={{ backgroundColor: call.verseSync ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: call.verseSync ? '#fff' : 'var(--color-text-secondary)' }}
-              title={t('Ausgewählte Verse live für alle zeigen')}
-            ><Radio size={12} /> {call.verseSync ? t('Live: an') : t('Live teilen')}</button>
+              className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0"
+              style={{ backgroundColor: call.verseSync ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: call.verseSync ? '#000' : 'var(--color-text-secondary)' }}
+              title={t('Teilnehmer sehen live genau deine Ansicht: Kapitel und markierte Verse')}
+            ><Radio size={12} style={{ color: '#E5484D' }} /> {call.verseSync ? t('Live: an') : t('Live teilen')}</button>
           ) : (
             <button
               onClick={() => setFollow(!call.follow)}
-              className="px-2 py-1 rounded-full text-xs font-medium"
+              className="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0"
               style={{ backgroundColor: call.follow ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
             >{call.follow ? t('Folgen: an') : t('Folgen: aus')}</button>
           ))}
@@ -470,7 +472,9 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
         {loading && <p style={{ color: 'var(--color-text-tertiary)' }}>{t('Lädt…')}</p>}
         {error && (
           <div className="rounded-xl p-4 text-sm" style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)' }}>
-            {t('Der Bibeltext konnte gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.')}
+            {rateLimited
+              ? t('Der Bibeltext macht gerade eine kurze Pause: Unser Bibel-Anbieter (YouVersion) bremst im Moment die Abrufe. Wir laden ihn in ein paar Minuten automatisch neu. Bereits geöffnete Kapitel bleiben verfügbar.')
+              : t('Der Bibeltext konnte gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.')}
             <button
               onClick={retryChapter}
               className="block mt-3 px-4 py-2 rounded-full text-sm font-semibold"
@@ -507,6 +511,8 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           verseStart={verseStart}
           verseEnd={verseEnd}
           bibleId={bibleId}
+          favoriteVersionIds={favoriteVersionIds}
+          onToggleFavoriteVersion={toggleFavoriteVersion}
           onJumpTo={(r) => goToChapter(r.book, r.chapter, r.verseStart)}
           referenceLabel={referenceLabel()}
           existingHighlight={verseStart != null ? highlightFor(verseStart) : null}
@@ -600,23 +606,29 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
         />
       )}
 
-      {sharePayload && over(
-        <FeedPostSheet
-          initialBody={sharePayload.body}
-          initialCategory="bibelstelle"
-          initialVerse={sharePayload.attachment}
-          onClose={() => setSharePayload(null)}
-          onSubmit={async (data) => {
-            const post = await createFeedPost(user.id, data)
-            setSharePayload(null)
-            if (post) {
-              showToast(t('Beitrag geteilt 🙌'))
-              setSelectedVerses(new Set())
-              setNoteDraft(''); setNoteLinks([])
-            } else {
-              showToast(t('Fehler beim Posten'), 'error')
+      {sharePayload && (
+        <ShareSheet
+          heading={t('Bibelstelle teilen')}
+          preview={{ title: sharePayload.attachment.referenceLabel, subtitle: sharePayload.attachment.verseText, emoji: '📖' }}
+          url={`${publicOrigin()}${buildBibleLink(sharePayload.attachment)}`}
+          text={`📖 ${sharePayload.attachment.referenceLabel}${sharePayload.attachment.verseText ? `\n„${sharePayload.attachment.verseText}“` : ''}`}
+          message={() => {
+            const att = sharePayload.attachment
+            return {
+              type: 'bible_verse',
+              text: sharePayload.body || null,
+              bible_verse_reference: att.referenceLabel,
+              bible_verse_text: att.verseText,
+              bible_id: att.bibleId != null ? String(att.bibleId) : null,
+              bible_book: att.book ?? null,
+              bible_chapter: att.chapter ?? null,
+              bible_verse_start: att.verseStart ?? null,
+              bible_verse_end: att.verseEnd ?? null,
             }
           }}
+          feed={{ body: sharePayload.body, category: 'bibelstelle', verse: sharePayload.attachment }}
+          onShared={() => { setSelectedVerses(new Set()); setNoteDraft(''); setNoteLinks([]) }}
+          onClose={() => setSharePayload(null)}
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Share2, Globe, Users, CalendarDays, MessageCircle, Flag, ScrollText, LayoutGrid, ChevronRight, BookOpen, Video } from 'lucide-react'
+import { Share2, Globe, Users, CalendarDays, MessageCircle, Flag, ScrollText, FolderOpen, LayoutGrid, ChevronRight, BookOpen, Video } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import ChallengesPanel from '../components/community/ChallengesPanel'
@@ -9,13 +9,13 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { nextStudyDate, isStudyLive, formatStudyDate } from '../lib/studySchedule'
 import { formatRecurrenceLabel } from '../lib/recurrence'
-import { shareStudy } from '../lib/studyLinks'
+import StudyShareSheet from '../components/bible/StudyShareSheet'
 import { buildBibleLink } from '../lib/bibleLink'
 import { useStudyRsvps } from '../hooks/useStudyRsvps'
 import StudyRsvpButton from '../components/bible/StudyRsvpButton'
-import { useToast } from '../context/ToastContext'
 import { useT } from '../i18n'
 
+const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
 const ChatPanel = lazy(() => import('./ConversationView'))
 const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }
 
@@ -38,12 +38,12 @@ export default function StudyDetail() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { t, lang } = useT()
-  const { showToast } = useToast()
   const [room, setRoom] = useState(undefined)
   const [convId, setConvId] = useState(null)
   const [members, setMembers] = useState([])
   const [chatInfo, setChatInfo] = useState({ last: null, unread: 0 })
   const [openChallenges, setOpenChallenges] = useState(null)
+  const [docCount, setDocCount] = useState(null)
   const tab = params.get('tab') || 'home'
   const setTab = k => setParams(k === 'home' ? {} : { tab: k }, { replace: true })
   const log = useStudyLog(roomId)
@@ -93,19 +93,23 @@ export default function StudyDetail() {
   }, [room])
   useEffect(() => { loadChallenges() }, [loadChallenges, tab === 'home'])
 
+  useEffect(() => {
+    if (!room) return
+    supabase.from('community_documents').select('id', { count: 'exact', head: true }).eq('call_room_id', room.id).then(({ count }) => setDocCount(count || 0))
+  }, [room, tab === 'home', tab === 'docs'])
+
   const isManager = !!room && (room.created_by === user.id || room.leader_id === user.id || (room.leader_ids || []).includes(user.id))
   const next = room ? nextStudyDate(room) : null
   const live = room ? isStudyLive(room) : false
 
-  async function share() {
-    const r = await shareStudy(room, t('Komm zum Bibelstudium auf Oikos Connect'))
-    if (r === 'copied') showToast(t('Link kopiert'))
-  }
+  const [sharing, setSharing] = useState(false)
+  const share = () => setSharing(true)
 
   const tabs = [
     { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
     { key: 'chat', label: t('Chat'), icon: MessageCircle, badge: chatInfo.unread },
     { key: 'challenges', label: t('Challenges'), icon: Flag },
+    { key: 'docs', label: t('Dokumente'), icon: FolderOpen },
     { key: 'meetings', label: t('Meetings'), icon: ScrollText },
   ]
   const passages = useMemo(() => (log.entries || []).filter(e => e.kind === 'passage'), [log.entries])
@@ -117,6 +121,7 @@ export default function StudyDetail() {
     { key: 'challenges', Icon: Flag, label: t('Challenges'),
       text: openChallenges == null ? '…' : openChallenges.length === 0 ? t('Keine offenen Challenges') : `${openChallenges.length} ${t('offen')} · ${openChallenges.find(c => c.owner_id === user.id) ? t('Deine') + ': ' : ''}${(openChallenges.find(c => c.owner_id === user.id) || openChallenges[0]).title}`,
       strong: !!openChallenges?.some(c => c.owner_id === user.id) },
+    { key: 'docs', Icon: FolderOpen, label: t('Dokumente'), text: docCount == null ? '…' : docCount === 0 ? t('Noch keine Dokumente') : `${docCount} ${t('Dokumente')}` },
     { key: 'meetings', Icon: ScrollText, label: t('Meetings'),
       text: passages[0] ? `${passageLabel(passages[0].passage, lang)}${passages.length > 1 ? ` · +${passages.length - 1}` : ''}` : lastNote ? lastNote.body : t('Noch nichts festgehalten') },
   ]
@@ -188,10 +193,12 @@ export default function StudyDetail() {
               <Suspense fallback={null}><ChatPanel embedded conversationId={convId} /></Suspense>
             ) : <p style={{ padding: 16, color: 'var(--color-text-tertiary)' }}>{t('Lade…')}</p>)}
             {tab === 'challenges' && <ChallengesPanel room={room} members={members} isAdmin={isManager} focusId={params.get('challenge')} />}
+            {tab === 'docs' && <Suspense fallback={null}><DocumentsPanel room={room} members={members} isAdmin={isManager} canAdd={isManager || room.visibility !== 'public'} /></Suspense>}
             {tab === 'meetings' && <StudyLogPanel roomId={room.id} canWrite={isManager} log={log} />}
           </div>
         </>
       )}
+      {sharing && room && <StudyShareSheet room={room} onClose={() => setSharing(false)} />}
     </div>
   )
 }

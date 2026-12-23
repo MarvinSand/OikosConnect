@@ -34,6 +34,7 @@ export default {
   'Deutsch oder Englisch': 'German or English',
   'Auch für den Übersetzen-Knopf unter Beiträgen': 'Also used by the translate button under posts',
   'Übersetzen': 'Translate',
+  'Übersetzen ({lang})': 'Translate ({lang})',
   'Übersetze…': 'Translating…',
   'Original anzeigen': 'Show original',
   'Übersetzt aus {lang}': 'Translated from {lang}',

@@ -16,6 +16,8 @@ const initial = {
   myGroup: null, // Gruppen-ID, in der ich gerade bin (null = Hauptraum)
   passageOpen: true, // Leitung: Bibelstelle für alle ein-/ausblenden
   verseSync: false, // Leitung: ausgewählte Verse für alle mitsenden
+  deafened: false, // Kopfhörer stumm: nichts mehr hören (und Mikro aus)
+  unmuteAsk: false, // Leitung bittet, das Mikro einzuschalten
   syncedView: null, // { book, chapter, verses[], off?, seq } von der Leitung
   error: '',
   rev: 0,
@@ -28,6 +30,8 @@ let passageSeq = 0
 let viewSeq = 0
 const subs = new Set()
 const audioEls = new Map()
+// Nur lokal: Lautstärke (0–2, 1 = 100 %) bzw. Stummschaltung je Teilnehmer.
+const audioPrefs = new Map() // identity -> { volume, muted }
 
 function emit(patch = {}) {
   state = { ...state, ...patch, rev: state.rev + 1 }
@@ -64,12 +68,66 @@ function attachMainAudio() {
       el.style.display = 'none'
       document.body.appendChild(el)
       audioEls.set(key, el)
+      applyAudioPref(p)
     }
   }
 }
 
+export const getAudioPref = identity => audioPrefs.get(identity) || { volume: 1, muted: false }
+
+function applyAudioPref(p) {
+  const { volume, muted } = getAudioPref(p.identity)
+  for (const pub of p.audioTrackPublications.values()) pub.track?.setVolume?.(state.deafened || muted ? 0 : volume)
+}
+
+// Wirkt nur auf diesem Gerät – der/die andere merkt nichts.
+export function setParticipantAudio(identity, patch) {
+  audioPrefs.set(identity, { ...getAudioPref(identity), ...patch })
+  for (const r of [room, subRoom]) {
+    const p = r?.remoteParticipants?.get(identity)
+    if (p) applyAudioPref(p)
+  }
+  emit()
+}
+
+// Leitung/Host: serverseitig stummschalten (Edge Function prüft die Berechtigung).
+export async function muteParticipant(identity) {
+  return invokeMute({ identity })
+}
+export async function muteAllParticipants() {
+  return invokeMute({ all: true })
+}
+async function invokeMute(mute) { return invokeHost({ mute }) }
+async function invokeHost(extra) {
+  if (!state.roomId) return false
+  const { data, error } = await supabase.functions.invoke('livekit-token', {
+    body: { roomId: state.roomId, breakout: state.myGroup || undefined, ...extra },
+  })
+  return !error && !data?.error
+}
+
+// Leitung: Person aus dem Anruf werfen (serverseitig, Edge Function prüft die Berechtigung).
+export const kickParticipant = identity => invokeHost({ kick: { identity } })
+
+// Leitung: Mikro-Freigabe anfragen (Person bestätigt selbst – niemand wird heimlich entstummt).
+export async function requestUnmute(identities = null) {
+  if (!room) return false
+  const opts = { reliable: true, topic: 'host-unmute' }
+  if (identities) opts.destinationIdentities = identities
+  await room.localParticipant.publishData(new TextEncoder().encode('{}'), opts).catch(() => {})
+  return true
+}
+export const dismissUnmuteAsk = () => emit({ unmuteAsk: false })
+export async function acceptUnmute() {
+  const ar = subRoom || room
+  emit({ unmuteAsk: false })
+  if (ar) await ar.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+  emit()
+}
+
 function roomOptions(VideoPresets) {
   return {
+    webAudioMix: true, // Lautstärke > 100 % und Regler auch auf iOS
     adaptiveStream: true,
     dynacast: true,
     videoCaptureDefaults: { resolution: VideoPresets.h360.resolution, facingMode: 'user' },
@@ -91,6 +149,7 @@ function wireMedia(r, RoomEvent, tag) {
       el.style.display = 'none'
       document.body.appendChild(el)
       audioEls.set(`${tag}:${p.identity}:${pub.trackSid}`, el)
+      applyAudioPref(p)
     }
     emit()
   })
@@ -138,6 +197,10 @@ export async function joinCall(roomId) {
       }
     })
     r.on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => {
+      if (topic === 'host-unmute') {
+        if (isRoomHost(state.meta, participant?.identity)) emit({ unmuteAsk: true })
+        return
+      }
       if (topic?.startsWith('breakout-')) {
         if (!isRoomHost(state.meta, participant?.identity)) return
         try {
@@ -206,6 +269,7 @@ export async function leaveCall() {
   room = null
   subRoom = null
   dropAudio()
+  audioPrefs.clear()
   if (sr) { sr.removeAllListeners(); await sr.disconnect().catch(() => {}) }
   if (r) { r.removeAllListeners(); await r.disconnect().catch(() => {}) }
   emit({ ...initial, rev: state.rev })
@@ -217,6 +281,44 @@ export async function toggleMic() {
   const ar = subRoom || room
   if (!ar) return
   await ar.localParticipant.setMicrophoneEnabled(!ar.localParticipant.isMicrophoneEnabled).catch(() => {})
+  emit()
+}
+// Geräteauswahl (Mikrofon, Lautsprecher/Kopfhörer, Kamera)
+const chosenDevices = {}
+export function getChosenDevice(kind) { return chosenDevices[kind] || '' }
+export async function listDevices(kind) {
+  try {
+    // Ohne Berechtigung sind die Namen leer; ein kurzer Zugriff schaltet sie frei
+    let list = await navigator.mediaDevices.enumerateDevices()
+    list = list.filter(d => d.kind === kind)
+    if (list.length && !list[0].label && kind !== 'audiooutput') {
+      const st = await navigator.mediaDevices.getUserMedia(kind === 'videoinput' ? { video: true } : { audio: true }).catch(() => null)
+      st?.getTracks().forEach(t => t.stop())
+      list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === kind)
+    }
+    return list.map((d, i) => ({ id: d.deviceId, label: d.label || `${kind === 'audioinput' ? 'Mikrofon' : kind === 'audiooutput' ? 'Lautsprecher' : 'Kamera'} ${i + 1}` }))
+  } catch { return [] }
+}
+export async function setDevice(kind, deviceId) {
+  chosenDevices[kind] = deviceId
+  let ok = true
+  for (const r of [room, subRoom]) {
+    if (!r) continue
+    await r.switchActiveDevice(kind, deviceId).catch(() => { ok = false })
+  }
+  emit()
+  return ok
+}
+let micBeforeDeafen = false
+export async function toggleDeafen() {
+  const deaf = !state.deafened
+  const ar = subRoom || room
+  emit({ deafened: deaf })
+  for (const r of [room, subRoom]) for (const p of r?.remoteParticipants?.values?.() || []) applyAudioPref(p)
+  if (ar) {
+    if (deaf) { micBeforeDeafen = ar.localParticipant.isMicrophoneEnabled; await ar.localParticipant.setMicrophoneEnabled(false).catch(() => {}) }
+    else if (micBeforeDeafen) await ar.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+  }
   emit()
 }
 export async function toggleCam() {

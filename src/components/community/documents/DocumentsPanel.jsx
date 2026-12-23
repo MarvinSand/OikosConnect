@@ -28,11 +28,11 @@ function typeStyle(d) {
 }
 
 // Dokumentenbibliothek einer Community (immer aktiv).
-export default function DocumentsPanel({ community, members, isAdmin }) {
+export default function DocumentsPanel({ community, room = null, members, isAdmin, canAdd = true }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
-  const lib = useCommunityDocuments(community.id, true)
+  const lib = useCommunityDocuments(community?.id, true, room?.id)
   const fileRef = useRef(null)
   const [office, setOffice] = useState(null)
   const [folderId, setFolderId] = useState(null) // null = alle
@@ -65,7 +65,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
     setUploading(true)
     let ok = 0
     for (const file of files) {
-      try { await uploadCommunityDocument({ communityId: community.id, userId: user.id, file, folderId }); ok++ }
+      try { await uploadCommunityDocument({ communityId: community?.id, roomId: room?.id, userId: user.id, file, folderId }); ok++ }
       catch (err) { showToast(err?.message === 'too_large' ? t('„{name}“ ist größer als 25 MB', { name: file.name }) : t('Hochladen fehlgeschlagen'), 'error') }
     }
     setUploading(false)
@@ -94,7 +94,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
       else if (prompt.kind === 'office') {
         setPrompt(null); setUploading(true)
         try {
-          const d = await uploadCommunityDocument({ communityId: community.id, userId: user.id, file: blankOfficeFile(prompt.ext, value), folderId })
+          const d = await uploadCommunityDocument({ communityId: community?.id, roomId: room?.id, userId: user.id, file: blankOfficeFile(prompt.ext, value), folderId })
           await lib.reload(); open(d)
         } finally { setUploading(false) }
         return
@@ -165,13 +165,13 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         {query && <button type="button" aria-label={t('Zurücksetzen')} onClick={() => { setQuery(''); setResults(null) }} style={{ position: 'absolute', right: 8, top: 8, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}><X size={16} /></button>}
       </form>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+      {canAdd && <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         <button style={{ ...action, flex: 1.3, backgroundColor: 'var(--color-accent)', color: '#fff', border: 'none' }} disabled={uploading} onClick={() => setNewSheet(true)}><Plus size={16} />{uploading ? t('Lädt …') : t('Neu')}</button>
         <button style={action} disabled={uploading} onClick={() => fileRef.current?.click()}><Upload size={15} />{t('Hochladen')}</button>
         <button style={action} onClick={() => setPrompt({ kind: 'folder', value: '' })}><FolderPlus size={15} />{t('Ordner')}</button>
         <input ref={fileRef} type="file" multiple hidden onChange={onFiles}
           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,image/*" />
-      </div>
+      </div>}
 
       {!results && currentFolder && (
         <button onClick={() => setFolderId(null)} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: 'none', cursor: 'pointer', padding: '2px 0 8px', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-secondary)' }}>
@@ -192,7 +192,7 @@ export default function DocumentsPanel({ community, members, isAdmin }) {
         <div style={{ textAlign: 'center', padding: '36px 16px' }}>
           <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
           <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
-          {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.')}</p>}
+          {!results && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{canAdd ? t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.') : t('Hier legt die Leitung Dokumente ab.')}</p>}
         </div>
       ) : <div className="doc-grid">
           {!results && folderId === null && lib.folders.map(f => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Languages } from 'lucide-react'
 import { LANGUAGES, useT } from '../../i18n'
 import { translateText } from '../../lib/translate'
+import { detectLang, sameLang } from '../../lib/detectLang'
 
 // Übersetzen-Knopf für Nutzertexte. Verwendung:
 //   <Translatable text={post.body}>{shown => <p>{shown}</p>}</Translatable>
@@ -34,25 +34,29 @@ export default function Translatable({ text, children, style, color }) {
   const showTranslated = on && state === 'done' && result
   const label = (code) => LANGUAGES.find(l => l.code === (code || '').split('-')[0])?.label || (code || '').toUpperCase()
 
+  // Knopf nur bei Text in erkennbar anderer Sprache als der App-Sprache (lokale Erkennung).
+  // Bereits übersetzte Ansicht bleibt immer bedienbar („Original anzeigen“).
+  const detected = detectLang(text)
+  const foreign = !!detected && !sameLang(detected, lang)
   let btn = null
-  if (text && String(text).trim().length > 1) {
+  if (text && (foreign || on || showTranslated)) {
     const base = {
-      border: 'none', background: 'none', padding: '4px 0 0', cursor: 'pointer', fontSize: 12, fontWeight: 600,
-      color: color || 'var(--color-accent-dark, var(--color-accent))', display: 'inline-flex', alignItems: 'center', gap: 4,
+      border: 'none', background: 'none', padding: '3px 0 0', cursor: 'pointer', fontSize: 12, fontWeight: 500,
+      color: color || 'var(--color-bubble-own-link, #0A84FF)', display: 'inline-flex', alignItems: 'center', gap: 4,
     }
     btn = (
       <div style={{ marginTop: 2, ...style }} onClick={e => e.stopPropagation()}>
         {state === 'loading' ? (
-          <span style={{ ...base, cursor: 'default', opacity: 0.7 }}><Languages size={12} />{t('Übersetze…')}</span>
+          <span style={{ ...base, cursor: 'default', opacity: 0.7 }}>{t('Übersetze…')}</span>
         ) : showTranslated ? (
           <button type="button" onClick={() => setOn(false)} style={base}>
-            <Languages size={12} />
+            
             {result.source ? t('Übersetzt aus {lang}', { lang: label(result.source) }) : t('Übersetzt')} · {t('Original anzeigen')}
           </button>
         ) : (
           <button type="button" onClick={() => setOn(true)} style={base}>
-            <Languages size={12} />
-            {state === 'same' ? t('Bereits in deiner Sprache') : state === 'error' ? t('Übersetzung gerade nicht verfügbar') : t('Übersetzen')}
+            
+            {state === 'error' ? t('Übersetzung gerade nicht verfügbar') : t('Übersetzen ({lang})', { lang: label(lang) })}
           </button>
         )}
       </div>

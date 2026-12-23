@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2 } from 'lucide-react'
+import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2 } from 'lucide-react'
 import CreedComments from './CreedComments'
 import { useT, getLang, getLocale } from '../../i18n'
 
@@ -25,7 +25,7 @@ export function formatConfessedAt(iso) {
 export function CreedRow({
   creed, isOwn, isOfficial, expanded, lines, confessionCount, historyOpen, history,
   commentCount, onCommentCountChange,
-  onToggleExpand, onEdit, onAdopt, onReport, onConfess, onDeleteConfession, onToggleHistory, onOpenLine,
+  onToggleExpand, onEdit, onShare, onAdopt, onReport, onConfess, onDeleteConfession, onToggleHistory, onOpenLine,
 }) {
   const { t } = useT()
   const [commentsOpen, setCommentsOpen] = useState(false)
@@ -55,6 +55,9 @@ export function CreedRow({
           </div>
         </button>
 
+        {onShare && (
+          <button onClick={onShare} aria-label={t('Teilen')} className="p-1.5 flex-shrink-0"><Share2 size={15} style={{ color: 'var(--color-text-tertiary)' }} /></button>
+        )}
         {isOwn && onEdit && (
           <button onClick={onEdit} className="p-1.5 flex-shrink-0"><Pencil size={15} style={{ color: 'var(--color-text-tertiary)' }} /></button>
         )}

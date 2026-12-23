@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PrayerCard from './PrayerCard'
 import AddToListSheet from './AddToListSheet'
-import ForwardSheet from './ForwardSheet'
+import ShareSheet from '../common/ShareSheet'
+import { publicOrigin } from '../../lib/platform'
 import { usePrayerEngagement } from '../../hooks/usePrayerEngagement'
 import { usePrayerActions } from '../../hooks/usePrayerActions'
 import { useAuth } from '../../hooks/useAuth'
@@ -40,7 +41,7 @@ export default function PrayerCardList({
   const { user } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
-  const { logsMap, notesMap, pending, pushLog, pushNote, removeNote } = usePrayerEngagement(prayers)
+  const { logsMap, notesMap, pending, pushLog, pushNote, updateNote, removeNote } = usePrayerEngagement(prayers)
   const actions = usePrayerActions()
   const [listPrayer, setListPrayer] = useState(null)
   const [forwardPrayer, setForwardPrayer] = useState(null)
@@ -62,9 +63,14 @@ export default function PrayerCardList({
     }
   }
 
-  async function handleComment(prayer, text, isPublic, replyToId = null) {
-    const note = await actions.comment(prayer, text, isPublic, replyToId)
+  async function handleComment(prayer, text, isPublic, replyToId = null, extras = {}) {
+    const note = await actions.comment(prayer, text, isPublic, replyToId, extras)
     pushNote(prayer.key, note)
+  }
+
+  async function handleUpdateComment(prayer, note, text, isPublic, extras = {}) {
+    const updated = await actions.updateComment(note.id, text, isPublic, extras)
+    updateNote(prayer.key, note.id, updated)
   }
 
   async function handleDeleteComment(prayer, note) {
@@ -147,6 +153,7 @@ export default function PrayerCardList({
               onPray={handlePray}
               onComment={handleComment}
               onDeleteComment={handleDeleteComment}
+              onUpdateComment={handleUpdateComment}
               onPrivateReply={handlePrivateReply}
               onUpdate={handleUpdate}
               onToggleAnswered={handleToggleAnswered}
@@ -165,9 +172,13 @@ export default function PrayerCardList({
         <AddToListSheet prayer={listPrayer} onClose={() => setListPrayer(null)} />
       )}
       {forwardPrayer && (
-        <ForwardSheet
-          previewTitle={forwardPrayer.title}
-          buildMessage={() => forwardMessageFields(forwardPrayer)}
+        <ShareSheet
+          heading={t('Gebet teilen')}
+          preview={{ title: forwardPrayer.title, subtitle: forwardPrayer.description || undefined, emoji: '🙏' }}
+          // Link nur bei öffentlichen Gebeten – für andere gäbe er ins Leere
+          url={forwardPrayer.visibility === 'public' && forwardPrayer.kind === 'personal' ? `${publicOrigin()}/prayer/${forwardPrayer.id}` : undefined}
+          text={[`🙏 ${forwardPrayer.title}`, forwardPrayer.description].filter(Boolean).join('\n\n')}
+          message={() => forwardMessageFields(forwardPrayer)}
           onClose={() => setForwardPrayer(null)}
         />
       )}

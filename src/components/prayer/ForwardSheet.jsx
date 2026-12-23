@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Search, Send, Check } from 'lucide-react'
+import { X, Search, Send, Check, ChevronLeft } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
@@ -26,7 +26,12 @@ function Avatar({ profile, size = 36 }) {
 // previewTitle: kurze Vorschauzeile.
 // buildMessage(): liefert die Nachrichten-Felder (ohne conversation_id/sender_id),
 //                 z.B. { type, text, bible_verse_text, prayer_request_id }.
-export default function ForwardSheet({ previewTitle, buildMessage, onClose, withCommunities = false, layer = 60 }) {
+// mode: 'friends' (nur Geschwister, Standard), 'communities' (nur Community-Chats) oder 'both'.
+// onBack: zeigt einen Zurück-Pfeil (z. B. zurück zum Teilen-Fenster).
+export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBack, heading, mode, withCommunities = false, layer = 60 }) {
+  const resolvedMode = mode || (withCommunities ? 'both' : 'friends')
+  const showFriends = resolvedMode !== 'communities'
+  withCommunities = resolvedMode !== 'friends'
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -40,11 +45,11 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, with
   useEffect(() => {
     if (!user) return
     ;(async () => {
-      const { data: friendships } = await supabase
+      const { data: friendships } = showFriends ? await supabase
         .from('friendships')
         .select('requester_id, addressee_id')
         .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
-        .eq('status', 'accepted')
+        .eq('status', 'accepted') : { data: [] }
       const ids = (friendships || []).map(f => f.requester_id === user.id ? f.addressee_id : f.requester_id)
       if (ids.length > 0) {
         const { data: profiles } = await supabase
@@ -119,7 +124,12 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, with
       }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'var(--color-warm-3)', margin: '0 auto 16px' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Weiterleiten')}</h3>
+          {onBack && (
+            <button onClick={onBack} aria-label={t('Zurück')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, marginLeft: -6, display: 'flex' }}>
+              <ChevronLeft size={20} />
+            </button>
+          )}
+          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{heading || t('Weiterleiten')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -136,7 +146,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, with
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={withCommunities ? t('Geschwister & Communities suchen…') : t('Geschwister suchen…')}
+            placeholder={resolvedMode === 'both' ? t('Geschwister & Communities suchen…') : resolvedMode === 'communities' ? t('Communities suchen…') : t('Geschwister suchen…')}
             style={{ flex: 1, border: 'none', outline: 'none', fontSize: 14, backgroundColor: 'transparent', color: 'var(--color-text)' }}
           />
         </div>
@@ -144,7 +154,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, with
         {loading && <div style={{ height: 56, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
 
         {!loading && friends.length === 0 && communities.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '16px 0', margin: 0 }}>{t('Du hast noch keine verbundenen Geschwister.')}</p>
+          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '16px 0', margin: 0 }}>{resolvedMode === 'communities' ? t('Du bist noch in keiner Community mit Chat.') : t('Du hast noch keine verbundenen Geschwister.')}</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '42vh', overflowY: 'auto' }}>

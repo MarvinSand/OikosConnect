@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   MoreVertical, Pencil, Check, Trash2, Pin, Lock, Globe, Flag,
-  MessageCircle, BookmarkPlus, Forward, ChevronDown, ChevronUp,
+  MessageCircle, BookmarkPlus, Share2, ChevronDown, ChevronUp,
   CornerUpLeft,
 } from 'lucide-react'
 import Confetti from '../ui/Confetti'
@@ -10,10 +10,11 @@ import ProgressBar from './ProgressBar'
 import PrayedBySheet from './PrayedBySheet'
 import EditPrayerSheet from './EditPrayerSheet'
 import CommentInput from './CommentInput'
+import MediaPlayer from '../common/MediaPlayer'
 import { useToast } from '../../context/ToastContext'
 import { summarizeLogs } from '../../hooks/usePrayerEngagement'
 import BibleReferenceChip from '../bible/BibleReferenceChip'
-import VerseInlineText, { verseBlocks } from '../bible/VerseInlineText'
+import VerseInlineText, { verseBlocks, textHasVerseLabel } from '../bible/VerseInlineText'
 import Translatable from '../common/Translatable'
 import ModerationSheet from '../common/ModerationSheet'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../common/AnchoredMenu'
@@ -96,12 +97,34 @@ const SOURCE_LABELS = {
 
 // Ein Kommentar + seine öffentlichen Antworten. Nur eine Ebene tief –
 // „direkt unter dem Gebet im Kommentarbereich" reicht für Antworten.
-function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo, onSubmitReply, onDelete, onPrivateReply }) {
+function formatNoteTime(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleString(undefined, {
+    day: '2-digit', month: '2-digit', ...(sameYear ? {} : { year: 'numeric' }),
+    hour: '2-digit', minute: '2-digit',
+  })
+}
+
+function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo, onSubmitReply, onDelete, onPrivateReply, onUpdate }) {
   const { t } = useT()
   const isReplying = replyingTo === note.id
+  const [editingId, setEditingId] = useState(null)
 
-  function Row({ n, isReply }) {
+  function renderRow(n, isReply) {
     const isOwn = n.author_id === currentUserId
+    if (editingId === n.id) {
+      return (
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <CommentInput
+            initial={n}
+            onCancel={() => setEditingId(null)}
+            onSubmit={async x => { await onUpdate(n, x); setEditingId(null) }}
+          />
+        </div>
+      )
+    }
     return (
       <div style={{ display: 'flex', gap: 8 }}>
         <AvatarBubble name={n.profiles?.full_name || n.profiles?.username || tr('Du')} size={isReply ? 24 : 28} avatarUrl={n.profiles?.avatar_url} />
@@ -115,7 +138,21 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
                 <span style={{ fontSize: 10, color: 'var(--color-text-tertiary)', border: '1px solid var(--color-border)', borderRadius: 4, padding: '1px 5px' }}>{t('nur Ersteller')}</span>
               )}
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>{n.text}</p>
+            {n.text && (
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                <VerseInlineText text={n.text} attachments={n.bible_verses} />
+              </p>
+            )}
+            {n.photo_url && <img src={n.photo_url} alt="" loading="lazy" style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 8, marginTop: 6, display: 'block' }} />}
+            {n.media_url && <div style={{ marginTop: 6 }}><MediaPlayer src={n.media_url} kind={n.media_type} duration={n.media_duration} maxWidth={280} /></div>}
+            {(n.bible_verses || []).filter(v => !textHasVerseLabel(n.text, v)).map(v => (
+              <div key={v.referenceLabel} style={{ marginTop: 6 }}><BibleReferenceChip attachment={v} variant="block" showVerse={false} /></div>
+            ))}
+            {n.prayer_ref?.title && (
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6, padding: '6px 8px', borderRadius: 8, backgroundColor: 'var(--color-bg)', fontSize: 12, fontWeight: 600, color: 'var(--color-text)' }}>
+                <span>🙏</span><span style={{ overflowWrap: 'anywhere' }}>{n.prayer_ref.title}</span>
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, paddingLeft: 2 }}>
             {!isReply && (
@@ -126,9 +163,16 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
               <button onClick={() => onPrivateReply(n)} style={commentActionLink}>{t('Privat antworten')}</button>
             )}
             {isOwn && (
+              <button onClick={() => setEditingId(n.id)} style={commentActionLink}>
+                <Pencil size={11} />{' '}{t('Bearbeiten')}</button>
+            )}
+            {isOwn && (
               <button onClick={() => onDelete(n)} style={{ ...commentActionLink, color: 'var(--color-error)' }}>
                 <Trash2 size={11} />{' '}{t('Löschen')}</button>
             )}
+            <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--color-text-tertiary)' }}>
+              {formatNoteTime(n.created_at)}{n.edited_at ? ` (${t('bearbeitet')})` : ''}
+            </span>
           </div>
         </div>
       </div>
@@ -137,16 +181,17 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <Row n={note} isReply={false} />
+      {renderRow(note, false)}
       {replies.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginLeft: 22, paddingLeft: 10, borderLeft: '2px solid var(--color-border)' }}>
-          {replies.map(r => <Row key={r.id} n={r} isReply />)}
+          {replies.map(r => <div key={r.id}>{renderRow(r, true)}</div>)}
         </div>
       )}
       {isReplying && (
         <div style={{ marginLeft: 22 }}>
           <CommentInput
-            onSubmit={(text, isPublic) => { onSubmitReply(text, isPublic); setReplyingTo(null) }}
+            hideVisibility
+            onSubmit={async x => { await onSubmitReply(x); setReplyingTo(null) }}
             placeholder={t('Antworten…')}
           />
         </div>
@@ -172,6 +217,7 @@ export default function PrayerCard({
   onPray,
   onComment,
   onDeleteComment,
+  onUpdateComment,
   onPrivateReply,
   onUpdate,
   onToggleAnswered,
@@ -443,7 +489,7 @@ export default function PrayerCard({
                   <BookmarkPlus size={15} />{' '}{t('Zur Gebetsliste hinzufügen')}</button>
                 <button onClick={() => { setShowMenu(false); onLaterPray?.(prayer) }} style={anchoredMenuItemStyle}>{t('⏰ Später beten')}</button>
                 <button onClick={() => { setShowMenu(false); onForward?.(prayer) }} style={anchoredMenuItemStyle}>
-                  <Forward size={15} />{' '}{t('Weiterleiten')}</button>
+                  <Share2 size={15} />{' '}{t('Teilen')}</button>
                 {isOwner && (
                   <>
                     <button onClick={() => { setShowMenu(false); setShowEdit(true) }} style={anchoredMenuItemStyle}>
@@ -507,14 +553,15 @@ export default function PrayerCard({
                     currentUserId={currentUserId}
                     replyingTo={replyingTo}
                     setReplyingTo={setReplyingTo}
-                    onSubmitReply={(text, isPublic) => onComment?.(prayer, text, isPublic, n.id)}
+                    onSubmitReply={x => onComment?.(prayer, x.text, true, n.id, x)}
+                    onUpdate={(note, x) => onUpdateComment?.(prayer, note, x.text, x.isPublic, x)}
                     onDelete={note => onDeleteComment?.(prayer, note)}
                     onPrivateReply={note => onPrivateReply?.(prayer, note)}
                   />
                 ))}
               </div>
             )}
-            <CommentInput onSubmit={(text, isPublic) => onComment?.(prayer, text, isPublic)} />
+            <CommentInput onSubmit={x => onComment?.(prayer, x.text, x.isPublic, null, x)} />
           </div>
         )}
       </div>

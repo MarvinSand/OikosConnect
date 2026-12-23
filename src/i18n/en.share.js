@@ -1,0 +1,23 @@
+// Gemeinsames Teilen-Fenster (components/common/ShareSheet.jsx)
+export default {
+  'Bibelstudium teilen': 'Share Bible study',
+  'Bibelstelle teilen': 'Share passage',
+  'Bekenntnis teilen': 'Share confession',
+  'Gebet teilen': 'Share prayer',
+  'Profil teilen': 'Share profile',
+  'Community teilen': 'Share community',
+  'Event teilen': 'Share event',
+  'Gemeinde teilen': 'Share church',
+  'An Geschwister senden': 'Send to siblings',
+  'Als Direktnachricht in Oikos Connect': 'As a direct message in Oikos Connect',
+  'In Community teilen': 'Share in a community',
+  'In den Chat einer deiner Communities': 'To the chat of one of your communities',
+  'Als Feed-Beitrag teilen': 'Share as feed post',
+  'Als eigenen Beitrag im Feed posten': 'Post it as your own feed post',
+  'Text kopieren': 'Copy text',
+  'Text kopiert ✓': 'Text copied ✓',
+  'Mit anderen Apps teilen': 'Share with other apps',
+  'Messenger, E-Mail … – auch an Leute ohne App': 'Messenger, email … – also to people without the app',
+  'Du bist noch in keiner Community mit Chat.': 'You are not in any community with a chat yet.',
+  '{n} Zeilen': '{n} lines',
+}
