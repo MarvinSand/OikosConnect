@@ -4,7 +4,8 @@ import {
   ArrowLeft, Settings, Copy, LogOut,
   Shield, Plus, Trash2, MapPin, Clock, Globe, Lock, Users,
   ShieldOff, UserMinus, User, MessageSquare, RefreshCw, Pencil, X, Check, ChevronRight,
-  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid, Flag
+  MessageCircle, CalendarDays, HandHeart, HelpCircle, QrCode, Video, Network, Library, LayoutGrid, Flag,
+  BookOpen,
 } from 'lucide-react'
 import CommunityLinksPanel from '../components/community/CommunityLinksPanel'
 import CommunityParentRequest from '../components/community/CommunityParentRequest'
@@ -12,6 +13,7 @@ import { useCommunityLinks } from '../hooks/useCommunityLinks'
 import CommunityHome from '../components/community/CommunityHome'
 const ChallengesPanel = lazy(() => import('../components/community/ChallengesPanel'))
 const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
+const BibleStudiesPanel = lazy(() => import('../components/bible/BibleStudiesPanel'))
 const CallRoomsPanel = lazy(() => import('../components/community/CallRoomsPanel'))
 import QrShareSheet from '../components/common/QrShareSheet'
 import { communityLink } from '../lib/qrLinks'
@@ -1065,7 +1067,7 @@ export default function CommunityDetail() {
   const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const t = searchParams.get('tab')
-    return ['home', 'chat', 'documents', 'events', 'prayers', 'rooms', 'challenges', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
+    return ['home', 'chat', 'documents', 'events', 'prayers', 'studies', 'rooms', 'challenges', 'groups', 'questions', 'reports'].includes(t) ? t : 'home'
   })
   const [showSettings, setShowSettings] = useState(false)
   const links = useCommunityLinks(community?.id)
@@ -1189,6 +1191,7 @@ export default function CommunityDetail() {
     { key: 'documents', label: t('Dokumente'), icon: Library },
     { key: 'challenges', label: t('Challenges'), icon: Flag },
     { key: 'prayers', label: t('Gebete'), icon: HandHeart },
+    { key: 'studies', label: t('Bibelstudium'), icon: BookOpen },
     { key: 'rooms', label: t('Räume'), icon: Video },
     ...((links.children.length > 0 || links.parent?.status === 'approved' || (isAdmin && (links.pending.length > 0 || links.parent?.direction === 'invite'))) ? [{ key: 'groups', label: t('Untergruppen'), icon: Network, badge: isAdmin ? links.pending.length + (links.parent?.direction === 'invite' && links.parent?.status === 'pending' ? 1 : 0) : 0 }] : []),
     ...(isGemeinde ? [{ key: 'questions', label: t('Fragen'), icon: HelpCircle, badge: isAdmin ? openQuestions : 0 }] : []),
@@ -1496,13 +1499,18 @@ export default function CommunityDetail() {
             </div>
           )}
 
-          {/* FRAGEN tab */}
+          {/* BIBELSTUDIUM tab – mit dieser Community verbundene Studien */}
+          {shownTab === 'studies' && (
+            <Suspense fallback={null}><BibleStudiesPanel community={community} isAdmin={isAdmin} /></Suspense>
+          )}
+
           {shownTab === 'rooms' && (
             <Suspense fallback={null}><CallRoomsPanel communityId={community.id} isAdmin={isAdmin} /></Suspense>
           )}
 
           {shownTab === 'groups' && <CommunityLinksPanel links={links} isAdmin={isAdmin} community={community} />}
 
+          {/* FRAGEN tab */}
           {shownTab === 'questions' && isGemeinde && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>
               {questions.length === 0 ? (

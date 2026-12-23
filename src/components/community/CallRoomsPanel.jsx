@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 
 // Tab „Räume“ in der Community: Sprach-/Videoräume (LiveKit) anlegen und beitreten.
+// Bibelstudien haben einen eigenen Tab (BibleStudiesPanel mit `community`).
 export default function CallRoomsPanel({ communityId, isAdmin }) {
   const { user } = useAuth()
   const { t } = useT()
@@ -17,7 +18,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('call_rooms')
-      .select('id, name, kind, created_by').eq('community_id', communityId).order('created_at', { ascending: false })
+      .select('id, name, kind, created_by').eq('community_id', communityId).eq('is_study', false).order('created_at', { ascending: false })
     if (data) setRooms(data)
   }, [communityId])
   useEffect(() => { load() }, [load])

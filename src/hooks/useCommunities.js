@@ -15,7 +15,7 @@ async function fetchCommunities(userId) {
   // ersten Ergebnis abhängiger Request - ein Round-Trip statt zwei.
   const { data, error } = await supabase
     .from('community_members')
-    .select('id, role, joined_at, community_id, communities(id, name, description, is_public, join_mode, avatar_url, invite_code, created_by, created_at, community_type, address, latitude, longitude, meeting_info, community_members(count))')
+    .select('id, role, joined_at, community_id, communities(id, name, description, is_public, join_mode, avatar_url, invite_code, created_by, created_at, community_type, region_key, address, latitude, longitude, meeting_info, community_members(count))')
     .eq('user_id', userId)
 
   // Fehler weiterwerfen: ein Netzwerkfehler soll die (gecachte) Liste nicht
