@@ -3,6 +3,8 @@
 -- 3) Push-Erinnerung per pg_cron (Benachrichtigung -> bestehender Push-Trigger)
 -- 4) Bibelstudium als Highlight in „Aktuelles“
 
+set local lock_timeout = '8s'; -- lieber abbrechen als die App blockieren
+
 -- ─── 1. Zusagen ───────────────────────────────────────────────
 create table if not exists public.call_room_rsvps (
   room_id uuid not null references public.call_rooms(id) on delete cascade,
@@ -34,6 +36,9 @@ create table if not exists public.call_room_reminders_sent (
   primary key (room_id, user_id, occurrence_start)
 );
 alter table public.call_room_reminders_sent enable row level security; -- keine Policy: nur Server
+revoke all on public.call_room_reminders_sent from anon, authenticated;
+revoke all on public.call_room_rsvps from anon, authenticated;
+grant select, insert, delete on public.call_room_rsvps to authenticated;
 
 -- ─── 2. Einstellung: Minuten vor Beginn (0 = keine Erinnerung) ─
 alter table public.profiles
@@ -45,18 +50,8 @@ alter table public.profiles add constraint profiles_study_reminder_minutes_check
   check (study_reminder_minutes in (0, 5, 10, 15, 30, 60));
 
 -- ─── 3. Benachrichtigungstyp + Erinnerungsjob ─────────────────
-alter table public.notifications drop constraint if exists notifications_type_check;
-alter table public.notifications add constraint notifications_type_check
-  check (type = any (array[
-    'oikos_entry', 'prayer_log', 'prayer_shared', 'community_invite',
-    'connection_request', 'connection_accepted', 'friend_request',
-    'friend_accepted', 'community_event', 'birthday', 'feed_post',
-    'prayer_reminder', 'sibling_requests_reminder', 'weekly_digest',
-    'bible_note_comment', 'message',
-    'community_join_request', 'community_join_decision',
-    'community_question', 'community_answer', 'study_reminder'
-  ]::text[]));
-
+-- 'study_reminder' steht bereits in notifications_type_check. Die Liste hier bewusst NICHT neu setzen:
+-- sie enthielt sonst die später ergänzten Typen (Challenges, Untergruppen, Mentoring …) nicht mehr.
 create or replace function public.send_study_reminders()
 returns integer
 language plpgsql
@@ -73,6 +68,11 @@ begin
     where r.occurrence_start > now() - interval '2 minutes'
       and r.occurrence_start <= now() + interval '60 minutes'
       and p.study_reminder_minutes > 0
+      -- nur wer die Studie noch sehen darf (gleiche Regel wie can_access_call_room, aber für r.user_id)
+      and (cr.visibility = 'public'
+        or (cr.visibility = 'private' and r.user_id = any (cr.member_ids))
+        or (cr.community_id is not null and exists (
+          select 1 from public.community_members m where m.community_id = cr.community_id and m.user_id = r.user_id)))
       and r.occurrence_start <= now() + (p.study_reminder_minutes * interval '1 minute')
       and not exists (
         select 1 from public.call_room_reminders_sent s
@@ -100,7 +100,7 @@ end;
 $$;
 revoke all on function public.send_study_reminders() from public, anon, authenticated;
 
-select cron.unschedule(jobid) from cron.job where jobname = 'oikos-study-reminders';
+-- gleicher Name = vorhandener Job wird ersetzt
 select cron.schedule('oikos-study-reminders', '* * * * *', $job$ select public.send_study_reminders(); $job$);
 
 -- ─── 4. Highlight „Bibelstudium“ in Aktuelles ─────────────────
