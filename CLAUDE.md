@@ -502,3 +502,8 @@ useEffect(() => {
 - Mitgliederliste (`MembersSheet`) → Knopf „Karte“ blendet `components/community/MembersMap.jsx` (lazy) über der Liste ein, Vollbild per Knopf. Daten: `useWorldMap({ usersOnly: true })` (ohne Events/Gemeinden), clientseitig auf die Mitglieder gefiltert – Sichtbarkeit/Präzision/Blockierungen entscheidet weiter allein `get_world_map_users()`; keine Migration. Wer selbst nicht sichtbar ist, bekommt „Standort einstellen“ (`LocationSettingsSheet`).
 - Pins, Cluster und eigener Pin liegen jetzt gemeinsam in `components/worldmap/mapPins.jsx` (Weltkarte + Mitgliederkarte).
 - **Lektion:** Vollbild hängt dieselbe Karten-Instanz per DOM um (`host`). Beim Schließen muss `host` **vor** dem Unmount des Vollbilds zurückgehängt werden (`collapse`), sonst entfernt Google alle `AdvancedMarker` dauerhaft. Lokaler Test ohne Backend: Build mit Schein-Supabase-URL, Session in localStorage, Requests per Playwright-`route` beantworten.
+
+## Bibelstudium: Zusagen & Erinnerungen (phase122)
+
+- „Ich bin dabei“ = `call_room_rsvps` (pro Termin, `useStudyRsvps`), Erinnerung = `profiles.study_reminder_minutes` (0 = aus) + pg_cron-Job `oikos-study-reminders` (jede Minute, `send_study_reminders()`, nur für Personen mit Zugang zur Studie, je Termin einmal), Highlight-Art `study` in Aktuelles. **phase122 live eingespielt** (23.12.2026, Rollback-Test ok; vorher schlug jede Zusage mit 404 fehl).
+- **Lektion:** Alte, nie eingespielte Migrationen vor dem Nachholen mit dem Live-Stand abgleichen – phase122 hätte `notifications_type_check` auf eine veraltete Liste zurückgesetzt (Challenges, Untergruppen, Mentoring weg).
