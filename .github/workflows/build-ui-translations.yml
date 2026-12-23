@@ -1,0 +1,29 @@
+name: Build UI translations
+# Erzeugt public/i18n/<sprache>.json (App-Sprachen) per Google Translate und öffnet einen PR.
+# Secret: GOOGLE_TRANSLATE_API_KEY. Bei neuen UI-Texten (en.*.js) einfach erneut starten –
+# nur fehlende Einträge werden übersetzt.
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: 'Sprachcodes (leer = alle), z. B. "es fr"'
+        required: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/build-ui-translations.mjs ${{ github.event.inputs.codes }}
+        env:
+          GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/ui-translations
+          title: 'App-Sprachen: Wörterbücher aktualisieren'
+          commit-message: 'App-Sprachen: Wörterbücher aktualisieren'
+          body: 'Automatisch erzeugt (scripts/build-ui-translations.mjs).'

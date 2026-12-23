@@ -31,7 +31,7 @@ import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import { compressImage } from '../lib/image'
 import ModerationSheet from '../components/common/ModerationSheet'
-import { useT, tr, getLang } from '../i18n'
+import { useT, tr, getLang, getLocale } from '../i18n'
 import { newInviteCode } from '../lib/inviteCode'
 const AddressAutocomplete = lazy(() => import('../components/common/AddressAutocomplete'))
 import CommunityLocationsEditor from '../components/community/CommunityLocationsEditor'
@@ -70,7 +70,7 @@ function timeAgo(iso) {
   if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
   const diffH = Math.floor(diffMin / 60)
   if (diffH < 24) return tr('vor {n} Std.', { n: diffH })
-  return d.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
 }
 
 // ─── Avatar ───────────────────────────────────────────────────
@@ -184,9 +184,9 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
   const date = occ?.start || new Date(event.starts_at)
   const recurLabel = formatRecurrenceLabel(event)
   const dayNum = date.getDate()
-  const monthStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { month: 'short' })
-  const weekdayStr = date.toLocaleDateString((getLang() === 'en' ? 'en-US' : 'de-DE'), { weekday: 'long' })
-  const timeStr = date.toLocaleTimeString((getLang() === 'en' ? 'en-US' : 'de-DE'), { hour: '2-digit', minute: '2-digit' })
+  const monthStr = date.toLocaleDateString(getLocale(), { month: 'short' })
+  const weekdayStr = date.toLocaleDateString(getLocale(), { weekday: 'long' })
+  const timeStr = date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })
   const isPast = event.recurrence_freq ? !occ : date < new Date()
   const isOwn = event.created_by === currentUserId
 
@@ -357,7 +357,7 @@ function AddPrayerSheet({ onClose, onSubmit }) {
 // Mitglieder sehen den Stand. Status kommt live aus community_join_requests.
 function formatDateTime(iso) {
   if (!iso) return ''
-  return new Date(iso).toLocaleString(getLang() === 'en' ? 'en-US' : 'de-DE', {
+  return new Date(iso).toLocaleString(getLocale(), {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   })
 }
