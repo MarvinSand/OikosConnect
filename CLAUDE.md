@@ -471,3 +471,8 @@ useEffect(() => {
 - **SECURITY-DEFINER-RPCs** müssen Sichtbarkeit selbst prüfen (Events: `can_see_activity()`) und `revoke execute … from public, anon` bekommen. Benachrichtigungs-Trigger prüfen die Sichtbarkeit je Empfänger.
 - Uploads: Bild-Buckets max. 10 MB, nur Bild-MIME; `feed-photos/<user>/…`, `chat-photos/<conv>/<user>/…`. Dokumentpfade per CHECK an Community/Raum + Dokument-ID gebunden.
 - Einladungscodes nur über `newInviteCode()` (`lib/inviteCode.js`), Bibel-HTML nur über `wrapVersesInHtml` (entschärft das HTML). Sicherheits-Header stehen in `vercel.json` (`frame-ancestors 'self'`, `nosniff`, Kamera/Mikrofon/Standort nur eigene Seite).
+
+## Bibelstudium: Zusagen & Erinnerungen (phase122)
+
+- „Ich bin dabei“ = `call_room_rsvps` (pro Termin, `useStudyRsvps`), Erinnerung = `profiles.study_reminder_minutes` (0 = aus) + pg_cron-Job `oikos-study-reminders` (jede Minute, `send_study_reminders()`, nur für Personen mit Zugang zur Studie, je Termin einmal), Highlight-Art `study` in Aktuelles. **phase122 live eingespielt** (23.12.2026, Rollback-Test ok; vorher schlug jede Zusage mit 404 fehl).
+- **Lektion:** Alte, nie eingespielte Migrationen vor dem Nachholen mit dem Live-Stand abgleichen – phase122 hätte `notifications_type_check` auf eine veraltete Liste zurückgesetzt (Challenges, Untergruppen, Mentoring weg).
