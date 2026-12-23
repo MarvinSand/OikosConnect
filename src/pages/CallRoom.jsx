@@ -10,6 +10,7 @@ import {
   getAudioPref, setParticipantAudio, muteParticipant, muteAllParticipants, kickParticipant, requestUnmute, acceptUnmute, dismissUnmuteAsk,
 } from '../lib/callSession'
 import { buildBibleLink } from '../lib/bibleLink'
+import { useCallChat, setCallChatOpen } from '../lib/callChat'
 import CallChatPanel from '../components/community/CallChatPanel'
 import ResizeHandle from '../components/common/ResizeHandle'
 import BreakoutPanel, { GROUP_COLORS } from '../components/community/BreakoutPanel'
@@ -68,7 +69,11 @@ export default function CallRoom() {
   const { t } = useT()
   const s = useCallSession()
   const [showList, setShowList] = useState(false)
-  const [showChat, setShowChat] = useState(false)
+  // Offen/zu liegt im Store: ein Tipp auf das Chat-Pop-up öffnet den Chat von überall.
+  const callChat = useCallChat()
+  const showChat = callChat.open && callChat.roomId === roomId
+  const setShowChat = open => setCallChatOpen(roomId, open)
+  const chatUnread = callChat.roomId === roomId ? callChat.unread : 0
   const [showBreak, setShowBreak] = useState(false)
   const [person, setPerson] = useState(null)
   const [pinned, setPinned] = useState(null) // Discord-Stil: angeklickte Person groß
@@ -476,7 +481,12 @@ export default function CallRoom() {
         {cam && <button aria-label="Kamera wechseln" onClick={flipCam} style={btn(true)}><SwitchCamera size={22} /></button>}
         {connected && isRoomHost(s.meta, user?.id) && <button aria-label={t('Gruppenräume')} onClick={() => setShowBreak(v => !v)} style={btn(showBreak)}><LayoutGrid size={22} /></button>}
         {connected && isStudy && <button aria-label={t('Bibel')} title={t('Bibel öffnen/schließen')} onClick={() => setBibleOpen(v => !v)} style={btn(bibleOpen)}><BookOpen size={22} /></button>}
-        <button aria-label="Chat" onClick={() => setShowChat(v => !v)} disabled={!connected} style={btn(showChat)}><MessageCircle size={22} /></button>
+        <button aria-label={chatUnread > 0 ? `Chat (${chatUnread})` : 'Chat'} onClick={() => setShowChat(!showChat)} disabled={!connected} style={{ ...btn(showChat), position: 'relative' }}>
+          <MessageCircle size={22} />
+          {chatUnread > 0 && !showChat && (
+            <span style={{ position: 'absolute', top: -3, right: -3, minWidth: 20, height: 20, padding: '0 5px', boxSizing: 'border-box', borderRadius: 10, background: '#D64545', border: '2px solid #0E151D', color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: '16px', textAlign: 'center' }}>{chatUnread > 9 ? '9+' : chatUnread}</span>
+          )}
+        </button>
         <button aria-label="Auflegen" onClick={hangUp} style={btn(true, true)}><PhoneOff size={22} /></button>
       </div>
     </div>

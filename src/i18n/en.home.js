@@ -1020,4 +1020,7 @@ export default {
   'Nachricht konnte nicht gesendet werden': 'Message could not be sent',
   'Antworten auf dein Feedback': 'Replies to your feedback',
   'Antwort auf dein Feedback 💬': 'Reply to your feedback 💬',
+  '{n} neue Nachrichten': '{n} new messages',
+  'im Raum-Chat': 'in room chat',
+  'privat': 'private',
 }

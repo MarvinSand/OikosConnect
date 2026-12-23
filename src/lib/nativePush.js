@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { supabase } from './supabase'
+import { pushNotificationNotice } from './inAppNotices'
 
 // Native Push läuft ausschließlich über APNs (iOS) bzw. FCM (Android) – im
 // Browser gibt es das Plugin nicht. Web Push ist auf iOS in einer WKWebView
@@ -99,6 +100,14 @@ export async function registerForPush(userId, { onOpen, showToast } = {}) {
     // ablehnt (z.B. fehlendes Push-Entitlement im Provisioning-Profil).
     PushNotifications.addListener('registrationError', (err) => {
       showToast?.(`Push-Registrierung fehlgeschlagen: ${err?.error || 'unbekannter Fehler'}`, 'error')
+    }),
+    // App im Vordergrund: iOS zeigt kein eigenes Banner (presentationOptions ohne
+    // „alert“), stattdessen kommt das In-App-Pop-up. Meist war Realtime schneller –
+    // doppelte Meldungen verhindert die notification_id.
+    PushNotifications.addListener('pushNotificationReceived', (n) => {
+      const d = n?.data || {}
+      if (!d.notification_id) return
+      pushNotificationNotice({ id: d.notification_id, type: d.type, title: n.title, body: n.body, data: { url: d.url } })
     }),
     PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
       const url = notification?.data?.url

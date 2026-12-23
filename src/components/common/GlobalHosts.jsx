@@ -9,6 +9,7 @@ import {
 import HighlightComposerSheet from '../home/HighlightComposerSheet'
 import CallMiniBar from './CallMiniBar'
 import AppUpdatePrompt from './AppUpdatePrompt'
+import InAppNotices from './InAppNotices'
 
 // Overlays, die von überall ausgelöst werden können (Pop-up nach dem Standort-
 // Eintrag, Moderator-Fenster „In Aktuelles anzeigen“). Einmal in der App
@@ -20,6 +21,7 @@ export default function GlobalHosts() {
       <RegionJoinNotice />
       <CallMiniBar />
       <AppUpdatePrompt />
+      <InAppNotices />
       {composerPreset && (
         <HighlightComposerSheet
           preset={composerPreset}
