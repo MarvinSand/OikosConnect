@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarDays, Plus, Trash2, Pencil, Globe, Users, Share2, Megaphone } from 'lucide-react'
+import { CalendarDays, Plus, Trash2, Pencil, Globe, Users, Share2, Megaphone, Link2, Unlink, ChevronDown } from 'lucide-react'
 import { useStudyRsvps } from '../../hooks/useStudyRsvps'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import StudyShareSheet from './StudyShareSheet'
@@ -12,24 +12,36 @@ import { useCommunities } from '../../hooks/useCommunities'
 import { useCallSession } from '../../lib/callSession'
 import { nextStudyDate, isStudyLive, formatStudyDate } from '../../lib/studySchedule'
 import { formatRecurrenceLabel } from '../../lib/recurrence'
+import StudyCommunityFields, { sortCommunitiesForStudy } from './StudyCommunityFields'
+import { useToast } from '../../context/ToastContext'
 import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow, rowToSchedule } from './StudyScheduleEditor'
 import { useT } from '../../i18n'
 
 // Tab „Bibelstudium“ im Bibel-Tab: Räume mit Terminen (wie Events), Leitung und Raumchat.
-// Sichtbarkeit: nur für eine Community oder öffentlich für alle.
+// Sichtbarkeit: nur für eine Community oder öffentlich für alle. Auch öffentliche Studien
+// können mit einer Community verbunden sein (`community_id`).
+// Mit `community` ({ id, name }) = Tab „Bibelstudium“ dieser Community (nur verbundene Studien).
 const SELECT = 'id, name, description, community_id, visibility, leader_id, created_by, schedule_weekday, schedule_time, schedule_tz, starts_at, ends_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates, communities(name)'
 
-export default function BibleStudiesPanel() {
+export default function BibleStudiesPanel({ community = null, isAdmin = false }) {
   const { user } = useAuth()
   const { t, lang } = useT()
   const navigate = useNavigate()
   const session = useCallSession()
+  const { showToast } = useToast()
   const { myCommunities } = useCommunities()
+  const communityId = community?.id || null
+  const rootRef = useRef(null)
+  // Neues Studium: in der Community diese, sonst die erste eigene Community vorschlagen
+  const emptyForm = () => {
+    const cid = communityId || sortCommunitiesForStudy(myCommunities)[0]?.id || ''
+    return { name: '', description: '', communityId: cid, visibility: cid ? 'community' : 'public', withDate: true }
+  }
   const [studies, setStudies] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [creating, setCreating] = useState(false)
   const [editId, setEditId] = useState(null)
-  const [form, setForm] = useState({ name: '', description: '', communityId: '', visibility: 'community', withDate: true })
+  const [form, setForm] = useState(emptyForm)
   const [sched, setSched] = useState(emptySchedule)
   const [busy, setBusy] = useState(false)
   const { isAppAdmin } = useIsAppAdmin()
@@ -38,10 +50,11 @@ export default function BibleStudiesPanel() {
   const share = s => setShareRoom(s)
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('call_rooms').select(SELECT).eq('is_study', true)
+    const q = supabase.from('call_rooms').select(SELECT).eq('is_study', true)
+    const { data } = await (communityId ? q.eq('community_id', communityId) : q)
     if (data) setStudies(data)
     setLoaded(true)
-  }, [])
+  }, [communityId])
   useEffect(() => { load() }, [load])
 
   // Anwesenheit (wer ist gerade im Raum) – alle 20 s, nur bei sichtbarem Tab
@@ -71,11 +84,16 @@ export default function BibleStudiesPanel() {
     setForm({ name: s.name, description: s.description || '', communityId: s.community_id || '', visibility: s.visibility === 'public' ? 'public' : 'community', withDate: !!s.starts_at })
     setSched(rowToSchedule(s))
     setCreating(true)
-    window.scrollTo?.(0, 0)
+    scrollTop()
   }
+  function scrollTop() {
+    if (communityId) rootRef.current?.scrollTo(0, 0)
+    else window.scrollTo?.(0, 0)
+  }
+  const editing = editId ? studies.find(s => s.id === editId) : null
   function closeForm() {
     setCreating(false); setEditId(null)
-    setForm({ name: '', description: '', communityId: '', visibility: 'community', withDate: true }); setSched(emptySchedule())
+    setSched(emptySchedule())
   }
   const sec = { fontSize: 12, fontWeight: 700, letterSpacing: .8, textTransform: 'uppercase', color: 'var(--color-text-tertiary)', margin: '6px 2px 0' }
   const isLive = s => isStudyLive(s) || (presence[s.id] || []).length > 0
@@ -83,13 +101,18 @@ export default function BibleStudiesPanel() {
   const upcoming = sorted.filter(s => !isLive(s))
   const PALETTE = ['#F4B6C8', '#B8E0C0', '#BFD3F5', '#F6D9A8', '#CDB8F0']
   const chip = { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 999 }
+  // „Öffentlich · Hauskreis“; in der Community selbst reicht die Sichtbarkeit
+  const whereOf = s => {
+    if (communityId) return s.visibility === 'public' ? t('Öffentlich') : t('Nur Community')
+    return s.visibility === 'public' ? [t('Öffentlich'), s.communities?.name].filter(Boolean).join(' · ') : s.communities?.name
+  }
   const canEdit = s => s.leader_id === user?.id || s.created_by === user?.id
 
   function renderCard(s, hero) {
     const live = isLive(s)
     const inRoom = session.roomId === s.id && session.status !== 'idle'
     const people = presence[s.id] || []
-    const where = s.visibility === 'public' ? t('Öffentlich') : s.communities?.name
+    const where = whereOf(s)
     const when = s.next ? formatStudyDate(s.next, lang) : t('Kein fester Termin')
     const iconBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-tertiary)', padding: 4 }
     const actions = (
@@ -100,8 +123,12 @@ export default function BibleStudiesPanel() {
         )}
         {canEdit(s) && <>
         <button aria-label={t('Bearbeiten')} onClick={() => startEdit(s)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-tertiary)', padding: 4 }}><Pencil size={16} /></button>
-        <button aria-label={t('Löschen')} onClick={() => remove(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-tertiary)', padding: 4 }}><Trash2 size={16} /></button>
+        <button aria-label={t('Löschen')} onClick={() => remove(s)} style={iconBtn}><Trash2 size={16} /></button>
         </>}
+        {/* Community-Admins: fremde öffentliche Studien trennen, reine Community-Studien löschen */}
+        {communityId && isAdmin && !canEdit(s) && (s.visibility === 'public'
+          ? <button aria-label={t('Von der Community trennen')} title={t('Von der Community trennen')} onClick={() => unlink(s)} style={iconBtn}><Unlink size={16} /></button>
+          : <button aria-label={t('Löschen')} onClick={() => remove(s)} style={iconBtn}><Trash2 size={16} /></button>)}
       </div>
     )
     const going = s.next && !live && <StudyRsvpButton compact going={rsvp.mine(s)} count={rsvp.count(s)} onToggle={() => rsvp.toggle(s)} />
@@ -150,32 +177,64 @@ export default function BibleStudiesPanel() {
 
   async function create(e) {
     e.preventDefault()
-    const isPublic = form.visibility === 'public' || myCommunities.length === 0
-    const communityId = isPublic ? null : (form.communityId || myCommunities[0]?.id)
-    if (!form.name.trim() || (!isPublic && !communityId) || busy) return
+    if (!form.name.trim() || busy) return
+    const linkedId = form.communityId || null
+    const visibility = linkedId ? form.visibility : 'public'
     if (form.withDate && scheduleInvalid(sched)) return
     setBusy(true)
     if (editId) {
       const clear = { starts_at: null, ends_at: null, recurrence_freq: null, recurrence_interval: null, recurrence_weekdays: null, recurrence_end_date: null, recurrence_dates: null, schedule_weekday: null, schedule_time: null }
       const { error: err } = await supabase.from('call_rooms').update({
-        community_id: communityId, visibility: isPublic ? 'public' : 'community', name: form.name.trim().slice(0, 60),
+        community_id: linkedId, visibility, name: form.name.trim().slice(0, 60),
         description: form.description.trim() || null,
         ...(form.withDate ? { ...clear, ...scheduleToRow(sched) } : clear),
       }).eq('id', editId)
       setBusy(false)
-      if (!err) { closeForm(); load() }
+      if (err) { showToast(t('Speichern fehlgeschlagen'), 'error'); return }
+      closeForm(); load()
       return
     }
     const { error } = await supabase.from('call_rooms').insert({
-      community_id: communityId, visibility: isPublic ? 'public' : 'community', name: form.name.trim().slice(0, 60), kind: 'video', created_by: user.id,
+      community_id: linkedId, visibility, name: form.name.trim().slice(0, 60), kind: 'video', created_by: user.id,
       is_study: true, leader_id: user.id, description: form.description.trim() || null,
       ...(form.withDate ? scheduleToRow(sched) : {}),
     })
     setBusy(false)
-    if (!error) { closeForm(); load() }
+    if (error) { showToast(t('Speichern fehlgeschlagen'), 'error'); return }
+    closeForm(); load()
   }
-  async function remove(id) {
-    await supabase.from('call_rooms').delete().eq('id', id)
+  async function remove(s) {
+    if (!window.confirm(t('Bibelstudium „{name}“ mit Chat und Dokumenten löschen?', { name: s.name }))) return
+    const { data, error } = await supabase.from('call_rooms').delete().eq('id', s.id).select('id')
+    if (error || !data?.length) showToast(t('Löschen fehlgeschlagen'), 'error')
+    load()
+  }
+  async function unlink(s) {
+    if (!window.confirm(t('„{name}“ von dieser Community trennen? Das Bibelstudium selbst bleibt bestehen.', { name: s.name }))) return
+    const { error } = await supabase.rpc('unlink_study_community', { p_room: s.id })
+    if (error) showToast(t('Speichern fehlgeschlagen'), 'error')
+    load()
+  }
+
+  // Eigene, noch nicht mit dieser Community verbundene Studien zum Verbinden anbieten
+  const [linkable, setLinkable] = useState([])
+  const [linkOpen, setLinkOpen] = useState(false)
+  useEffect(() => {
+    if (!communityId || !user?.id) return
+    let alive = true
+    supabase.from('call_rooms').select('id, name, visibility, community_id, communities(name)').eq('is_study', true)
+      .or(`leader_id.eq.${user.id},created_by.eq.${user.id},leader_ids.cs.{${user.id}}`)
+      .then(({ data }) => { if (alive) setLinkable((data || []).filter(x => x.community_id !== communityId)) })
+    return () => { alive = false }
+  }, [communityId, user?.id, studies])
+  async function link(s) {
+    if (busy) return
+    setBusy(true)
+    const { data, error } = await supabase.from('call_rooms').update({ community_id: communityId }).eq('id', s.id).select('id')
+    setBusy(false)
+    if (error || !data?.length) { showToast(t('Speichern fehlgeschlagen'), 'error'); return }
+    showToast(t('Mit Community verbunden ✓'))
+    setLinkOpen(false)
     load()
   }
 
@@ -183,38 +242,43 @@ export default function BibleStudiesPanel() {
   const card = { background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, padding: 14 }
 
   return (
-    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div ref={rootRef} style={communityId
+      ? { flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 12px calc(var(--bottom-nav-h, 64px) + 16px)', display: 'flex', flexDirection: 'column', gap: 12 }
+      : { padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       {!creating && (
-        <button onClick={() => { setEditId(null); setCreating(true) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px', borderRadius: 14, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', fontWeight: 600 }}>
+        <button onClick={() => { setEditId(null); setForm(emptyForm()); setCreating(true) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px', borderRadius: 14, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', fontWeight: 600 }}>
           <Plus size={18} /> {t('Bibelstudium erstellen')}
         </button>
+      )}
+      {!creating && linkable.length > 0 && (
+        <div style={{ ...card, padding: 0, overflow: 'hidden', flexShrink: 0 }}>
+          <button onClick={() => setLinkOpen(o => !o)} aria-expanded={linkOpen} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', fontSize: 14, fontWeight: 600, textAlign: 'left' }}>
+            <Link2 size={18} color="var(--color-accent-dark)" />
+            <span style={{ flex: 1 }}>{t('Bestehendes Bibelstudium verbinden')}</span>
+            <ChevronDown size={18} color="var(--color-text-tertiary)" style={{ transform: linkOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+          </button>
+          {linkOpen && linkable.map(s => (
+            <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderTop: '1px solid var(--color-border)' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 15, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
+                  {s.visibility === 'public' ? t('Öffentlich') : t('Nur Community')}{s.community_id ? ` · ${t('bisher verbunden mit {name}', { name: s.communities?.name || t('einer anderen Community') })}` : ''}
+                </div>
+              </div>
+              <button disabled={busy} onClick={() => link(s)} style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', fontWeight: 600, fontSize: 13 }}>{t('Verbinden')}</button>
+            </div>
+          ))}
+        </div>
       )}
       {creating && (
         <form onSubmit={create} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <input style={field} value={form.name} maxLength={60} placeholder={t('Name, z. B. Montags-Bibelstunde')} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
           <textarea style={{ ...field, minHeight: 60 }} value={form.description} maxLength={300} placeholder={t('Worum geht es? (optional)')} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
-          <div style={{ display: 'flex', gap: 6 }}>
-            {[['community', t('Nur Community'), Users], ['public', t('Öffentlich für alle'), Globe]].map(([k, label, Icon]) => {
-              const disabled = k === 'community' && myCommunities.length === 0
-              const on = (myCommunities.length === 0 ? 'public' : form.visibility) === k
-              return (
-                <button key={k} type="button" disabled={disabled} onClick={() => setForm(f => ({ ...f, visibility: k }))} style={{
-                  flex: 1, padding: '10px 6px', borderRadius: 12, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? .4 : 1,
-                  border: `1.5px solid ${on ? 'var(--color-accent)' : 'var(--color-border)'}`, background: on ? 'var(--color-accent)' : 'var(--color-bg)',
-                  color: on ? '#fff' : 'var(--color-text)', fontSize: 13, fontWeight: on ? 700 : 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                }}><Icon size={15} /> {label}</button>
-              )
-            })}
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
-            {form.visibility === 'public' || myCommunities.length === 0
-              ? t('Jeder in Oikos kann beitreten – auch ohne Community.') : t('Nur Mitglieder der gewählten Community sehen und betreten das Bibelstudium.')}
-          </div>
-          {form.visibility === 'community' && myCommunities.length > 0 && (
-            <select style={field} value={form.communityId || myCommunities[0]?.id || ''} onChange={e => setForm(f => ({ ...f, communityId: e.target.value }))}>
-              {myCommunities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          )}
+          <StudyCommunityFields
+            value={{ communityId: form.communityId, visibility: form.visibility }}
+            onChange={v => setForm(f => ({ ...f, ...v }))}
+            current={editing?.community_id ? { id: editing.community_id, name: editing.communities?.name } : community}
+          />
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--color-text)' }}>
             <input type="checkbox" checked={form.withDate} onChange={e => setForm(f => ({ ...f, withDate: e.target.checked }))} /> {t('Mit Termin')}
           </label>
@@ -229,7 +293,7 @@ export default function BibleStudiesPanel() {
 
       {loaded && sorted.length === 0 && (
         <div style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-tertiary)' }}>
-          {t('Noch keine Bibelstudien. Erstelle das erste!')}
+          {communityId ? t('Noch kein Bibelstudium in dieser Community. Erstelle das erste!') : t('Noch keine Bibelstudien. Erstelle das erste!')}
         </div>
       )}
 

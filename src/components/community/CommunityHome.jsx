@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { MessageCircle, CalendarDays, HandHeart, Video, Library, Network, HelpCircle, Shield, Flag, ChevronRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { MessageCircle, CalendarDays, HandHeart, Video, Library, Network, HelpCircle, Shield, Flag, ChevronRight, BookOpen } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
+import { nextStudyDate, isStudyLive } from '../../lib/studySchedule'
 
-const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, documents: Library, groups: Network, questions: HelpCircle, reports: Shield, challenges: Flag }
+const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, studies: BookOpen, documents: Library, groups: Network, questions: HelpCircle, reports: Shield, challenges: Flag }
 
 function fmtDate(d) {
   return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' +
@@ -25,6 +27,7 @@ function msgPreview(m, t) {
 export default function CommunityHome({ community, conversationId, tabs, upcomingEvents, evNext, prayers, onOpen }) {
   const { user } = useAuth()
   const { t } = useT()
+  const navigate = useNavigate()
   const [info, setInfo] = useState({ lastMsg: null, unread: 0, rooms: [], docs: null, challenges: null })
 
   useEffect(() => {
@@ -54,7 +57,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
         })())
       }
       jobs.push((async () => {
-        const { data } = await supabase.from('call_rooms').select('id, name, kind, is_study, starts_at, ends_at').eq('community_id', community.id).order('created_at', { ascending: false }).limit(20)
+        const { data } = await supabase.from('call_rooms').select('id, name, kind, is_study, schedule_weekday, schedule_time, schedule_tz, starts_at, ends_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates').eq('community_id', community.id).order('created_at', { ascending: false }).limit(50)
         out.rooms = data || []
       })())
       {
@@ -75,17 +78,21 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
   }, [community.id, community.documents_enabled, conversationId, user?.id])
 
   const now = new Date()
-  const liveStudy = info.rooms.find(r => r.is_study && r.starts_at && new Date(r.starts_at) <= now && (!r.ends_at || new Date(r.ends_at) >= now))
-  const nextStudy = info.rooms.filter(r => r.is_study && r.starts_at && new Date(r.starts_at) > now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0]
+  // Bibelstudien inkl. Wiederholungen (gleiche Terminlogik wie im Bibel-Tab)
+  const plainRooms = info.rooms.filter(r => !r.is_study)
+  const studies = info.rooms.filter(r => r.is_study)
+  const liveStudy = studies.find(r => isStudyLive(r, now))
+  const nextStudy = studies.map(r => ({ ...r, next: nextStudyDate(r, now) })).filter(r => r.next).sort((a, b) => a.next - b.next)[0]
   const lastPrayer = prayers?.[0]
 
   const previews = {
     chat: { text: msgPreview(info.lastMsg, t) ? (info.lastMsg.senderName ? `${info.lastMsg.senderName}: ` : '') + msgPreview(info.lastMsg, t) : t('Noch keine Nachrichten'), badge: info.unread, strong: info.unread > 0 },
     events: { text: upcomingEvents[0] ? upcomingEvents[0].title : t('Keine Termine geplant') },
     prayers: { text: lastPrayer ? lastPrayer.title : t('Noch keine Gebetsanliegen') },
-    rooms: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
-      : nextStudy ? { text: nextStudy.name + ' · ' + fmtDate(new Date(nextStudy.starts_at)) }
-      : { text: info.rooms.length ? `${info.rooms.length} ${t('Räume')}` : t('Noch keine Räume') },
+    studies: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
+      : nextStudy ? { text: nextStudy.name + ' · ' + fmtDate(nextStudy.next) }
+      : { text: studies.length ? studies.map(s => s.name).join(', ') : t('Noch kein Bibelstudium') },
+    rooms: { text: plainRooms.length ? `${plainRooms.length} ${t('Räume')}` : t('Noch keine Räume') },
     challenges: (() => {
       const open = info.challenges
       if (open == null) return { text: '…' }
@@ -126,11 +133,11 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
             {(liveStudy || nextStudy) && (() => {
               const r = liveStudy || nextStudy
               return (
-                <button onClick={() => onOpen('rooms')} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 'none', background: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
-                  <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Video size={16} color="var(--color-accent-dark)" /></span>
+                <button onClick={() => navigate(`/study/${r.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 'none', background: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
+                  <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><BookOpen size={16} color="var(--color-accent-dark)" /></span>
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{r.name}</span>
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-secondary)' }}>{liveStudy ? t('läuft jetzt') : fmtDate(new Date(r.starts_at))}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-secondary)' }}>{liveStudy ? t('läuft jetzt') : fmtDate(r.next)}</span>
                   </span>
                 </button>
               )

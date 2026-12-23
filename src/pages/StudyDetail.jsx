@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Share2, Globe, Users, CalendarDays, MessageCircle, Flag, ScrollText, FolderOpen, LayoutGrid, ChevronRight, BookOpen, Video } from 'lucide-react'
+import { Share2, Globe, Users, CalendarDays, MessageCircle, Flag, ScrollText, FolderOpen, LayoutGrid, ChevronRight, BookOpen, Video, Link2 } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import ChallengesPanel from '../components/community/ChallengesPanel'
@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { nextStudyDate, isStudyLive, formatStudyDate } from '../lib/studySchedule'
 import { formatRecurrenceLabel } from '../lib/recurrence'
+import StudyCommunitySheet from '../components/bible/StudyCommunitySheet'
 import StudyShareSheet from '../components/bible/StudyShareSheet'
 import { buildBibleLink } from '../lib/bibleLink'
 import { useStudyRsvps } from '../hooks/useStudyRsvps'
@@ -48,10 +49,11 @@ export default function StudyDetail() {
   const setTab = k => setParams(k === 'home' ? {} : { tab: k }, { replace: true })
   const log = useStudyLog(roomId)
 
-  useEffect(() => {
+  const loadRoom = useCallback(() => {
     supabase.from('call_rooms').select('*, communities(name)').eq('id', roomId).eq('is_study', true).maybeSingle()
       .then(({ data }) => setRoom(data || null))
   }, [roomId])
+  useEffect(() => { loadRoom() }, [loadRoom])
   const rsvp = useStudyRsvps(room ? [room] : [])
 
   // Gruppenchat anlegen/holen (Beitritt für Ungelesen-Zähler) + Mitglieder
@@ -104,6 +106,8 @@ export default function StudyDetail() {
 
   const [sharing, setSharing] = useState(false)
   const share = () => setSharing(true)
+  const [linking, setLinking] = useState(false)
+  const visLabel = room?.visibility === 'public' ? t('Öffentlich') : t('Nur Community')
 
   const tabs = [
     { key: 'home', label: t('Übersicht'), icon: LayoutGrid },
@@ -128,7 +132,7 @@ export default function StudyDetail() {
 
   return (
     <div className="flex flex-col bg-bg page-col" style={{ height: '100%', paddingBottom: 'var(--bottom-nav-h, 64px)' }}>
-      <PageHeader title={room?.name || t('Bibelstudium')} subtitle={room ? (room.visibility === 'public' ? t('Öffentlich') : room.communities?.name) : undefined} right={room && (
+      <PageHeader title={room?.name || t('Bibelstudium')} subtitle={room ? (room.communities?.name || visLabel) : undefined} right={room && (
         <button onClick={share} aria-label={t('Teilen')} style={{ width: 40, height: 40, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Share2 size={19} /></button>
       )} />
       {room === undefined && <p style={{ padding: 16, color: 'var(--color-text-tertiary)' }}>{t('Lade…')}</p>}
@@ -142,9 +146,23 @@ export default function StudyDetail() {
                 <div style={{ ...card, padding: 14, marginBottom: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-text-secondary)' }}>
                     {room.visibility === 'public' ? <Globe size={13} /> : <Users size={13} />}
-                    {room.visibility === 'public' ? t('Öffentlich') : room.communities?.name}
+                    {visLabel}
                     {live && <span style={{ marginLeft: 6, color: '#E65A5A', fontWeight: 700 }}>● LIVE</span>}
                   </div>
+                  {(room.communities?.name || isManager) && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 }}>
+                      {room.communities?.name && (
+                        <button onClick={() => navigate(`/community/${room.community_id}?tab=studies`)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', padding: '7px 12px', borderRadius: 999, border: '1px solid var(--color-warm-3)', background: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+                          <Users size={14} style={{ flexShrink: 0 }} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{room.communities.name}</span><ChevronRight size={14} style={{ flexShrink: 0 }} />
+                        </button>
+                      )}
+                      {isManager && (
+                        <button onClick={() => setLinking(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999, border: '1px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text-secondary)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+                          <Link2 size={14} />{room.community_id ? t('Verbindung ändern') : t('Mit Community verbinden')}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {room.description && <div style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginTop: 6 }}>{room.description}</div>}
                   <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '12px 0 4px' }}>{t('Nächster Termin')}</h4>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#5BC0F8', fontWeight: 700, fontSize: 14 }}>
@@ -198,6 +216,7 @@ export default function StudyDetail() {
           </div>
         </>
       )}
+      {linking && room && <StudyCommunitySheet room={room} onClose={() => setLinking(false)} onSaved={loadRoom} />}
       {sharing && room && <StudyShareSheet room={room} onClose={() => setSharing(false)} />}
     </div>
   )

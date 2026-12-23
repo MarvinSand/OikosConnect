@@ -471,3 +471,9 @@ useEffect(() => {
 - **SECURITY-DEFINER-RPCs** müssen Sichtbarkeit selbst prüfen (Events: `can_see_activity()`) und `revoke execute … from public, anon` bekommen. Benachrichtigungs-Trigger prüfen die Sichtbarkeit je Empfänger.
 - Uploads: Bild-Buckets max. 10 MB, nur Bild-MIME; `feed-photos/<user>/…`, `chat-photos/<conv>/<user>/…`. Dokumentpfade per CHECK an Community/Raum + Dokument-ID gebunden.
 - Einladungscodes nur über `newInviteCode()` (`lib/inviteCode.js`), Bibel-HTML nur über `wrapVersesInHtml` (entschärft das HTML). Sicherheits-Header stehen in `vercel.json` (`frame-ancestors 'self'`, `nosniff`, Kamera/Mikrofon/Standort nur eigene Seite).
+
+## Bibelstudium mit Community verbinden (Dez. 2026, phase145)
+
+- `call_rooms.community_id` = verbundene Community, **unabhängig** von `visibility`: auch öffentliche Studien können zu einer Community gehören (`community` = nur Mitglieder, `public` = alle). Genau eine Community je Studium.
+- UI: `StudyCommunityFields` (Community + „Wer kann mitmachen?“, im Formular von `BibleStudiesPanel` und in `StudyCommunitySheet` auf `/study/:id`, nur Leitung). Community-Tab „Bibelstudium“ (`?tab=studies`) = `BibleStudiesPanel` mit `community` (Erstellen, eigenes Studium verbinden, Admin trennt). Der Tab „Räume“ zeigt nur noch `is_study = false`. `CommunityHome` rechnet Studientermine inkl. Wiederholung über `lib/studySchedule`.
+- Rechte: verbinden nur Leitung **und** Mitglied der Ziel-Community (Trigger `call_rooms_community_guard`); Community-Admins dürfen fremde öffentliche Studien nur trennen (RPC `unlink_study_community`), reine Community-Studien weiter löschen. Wird die Community gelöscht, bleiben öffentliche Studien bestehen (Trigger `communities_keep_public_studies`). **phase145 live eingespielt** (23.12.2026, per `execute_sql`, `alter policy`; Rollback-Test ok).
