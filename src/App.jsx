@@ -17,6 +17,7 @@ import YouVersionHandoff from './pages/YouVersionHandoff'
 import LegalPage from './pages/LegalPage'
 import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
 import BottomNav from './components/layout/BottomNav'
+import { useNavCountsSync } from './hooks/useNavCounts'
 import GlobalHosts from './components/common/GlobalHosts'
 import { useKeyboardInset } from './hooks/useKeyboardInset'
 import SideNav from './components/layout/SideNav'
@@ -179,6 +180,7 @@ function AppShellInner() {
   useNativeLinkHandler()
   useNativePushRegistration()
   useKeyboardInset()
+  useNavCountsSync()
   // Routes where the inner container should not be vertically scrollable
   // (full-bleed map views)
   const isFullScreenRoute =

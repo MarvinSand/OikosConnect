@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import CountBadge from '../common/CountBadge'
+import { tr } from '../../i18n'
+
 // Wiederverwendbare Premium-Segmented-Control (Pillen-Optik).
 // tabs: [{ key, label, icon? }] – icon ist eine lucide-Komponente.
 // active: aktueller key · onSelect(key)
@@ -41,6 +44,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
             key={t.key}
             onClick={() => { setNudge(false); onSelect(t.key) }}
             aria-pressed={isActive}
+            aria-label={t.badge > 0 ? tr('{label}, {n} neu', { label: t.label, n: t.badge }) : undefined}
             style={{
               position: 'relative', zIndex: 1,
               flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -58,19 +62,7 @@ export default function SegmentedTabs({ tabs, active, onSelect, style, synced = 
             {stacked
               ? <span style={{ maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.label}</span>
               : t.label}
-            {t.badge > 0 && (
-              <span
-                aria-label={`${t.badge}`}
-                style={{
-                  minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, boxSizing: 'border-box',
-                  backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 11, fontWeight: 700,
-                  fontFamily: 'var(--font-ui)', lineHeight: '18px', textAlign: 'center',
-                  animation: 'tabBadgePop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                }}
-              >
-                {t.badge > 99 ? '99+' : t.badge}
-              </span>
-            )}
+            <CountBadge count={t.badge} />
           </button>
         )
       })}

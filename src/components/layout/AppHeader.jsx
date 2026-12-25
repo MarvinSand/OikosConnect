@@ -1,18 +1,29 @@
 import { useState, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MessageCircle, Bell, QrCode } from 'lucide-react'
-import { useHasUnreadConversations } from '../../hooks/useHasUnreadConversations'
+import { useNavCounts } from '../../hooks/useNavCounts'
 import { useNotifications } from '../../hooks/useNotifications'
+import CountBadge from '../common/CountBadge'
 import { useT } from '../../i18n'
 
 const QrHubSheet = lazy(() => import('../common/QrHubSheet'))
+
+// Rote Zahl auf den Icons (persönlich an dich gerichtet; „Neues“ allgemein ist blau)
+function HeaderCount({ n }) {
+  return (
+    <CountBadge
+      count={n} ring size={16}
+      style={{ position: 'absolute', top: 3, left: 19, backgroundColor: 'var(--color-error)', color: 'white' }}
+    />
+  )
+}
 
 // Obere Leiste der Haupt-Tabs: App-Name, Chats, Benachrichtigungen.
 export default function AppHeader() {
   const { t } = useT()
   const navigate = useNavigate()
   const [scanning, setScanning] = useState(false)
-  const hasUnread = useHasUnreadConversations()
+  const { chats: unreadChats } = useNavCounts()
   const { unreadCount } = useNotifications()
 
   const iconBtn = {
@@ -43,32 +54,14 @@ export default function AppHeader() {
           <QrCode size={22} strokeWidth={2} />
         </button>
 
-        <button onClick={() => navigate('/chats')} aria-label={t('Chats')} style={iconBtn}>
+        <button onClick={() => navigate('/chats')} aria-label={unreadChats > 0 ? t('{label}, {n} neu', { label: t('Nachrichten'), n: unreadChats }) : t('Nachrichten')} style={iconBtn}>
           <MessageCircle size={22} strokeWidth={2} />
-          {hasUnread && (
-            <span style={{
-              position: 'absolute', top: 6, right: 6,
-              width: 8, height: 8, borderRadius: '50%',
-              backgroundColor: 'var(--color-error)',
-              border: '1.5px solid var(--color-bg)',
-            }} />
-          )}
+          <HeaderCount n={unreadChats} />
         </button>
 
-        <button onClick={() => navigate('/notifications')} aria-label={t('Benachrichtigungen')} style={iconBtn}>
+        <button onClick={() => navigate('/notifications')} aria-label={unreadCount > 0 ? t('{label}, {n} neu', { label: t('Benachrichtigungen'), n: unreadCount }) : t('Benachrichtigungen')} style={iconBtn}>
           <Bell size={22} strokeWidth={2} />
-          {unreadCount > 0 && (
-            <span style={{
-              position: 'absolute', top: 4, right: 4,
-              minWidth: 16, height: 16, borderRadius: 8, padding: '0 4px',
-              backgroundColor: 'var(--color-error)', color: 'white',
-              fontSize: 10, fontWeight: 700,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '1.5px solid var(--color-bg)',
-            }}>
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
-          )}
+          <HeaderCount n={unreadCount} />
         </button>
       </div>
       {scanning && (

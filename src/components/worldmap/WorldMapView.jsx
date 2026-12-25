@@ -22,6 +22,7 @@ import MapDrawer, { DRAWER_PEEK } from './MapDrawer'
 import { ensureRegionGroups, assistRegionBackfill } from '../../lib/regionGroups'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import SheetHandle from '../common/SheetHandle'
+import { useNavCounts, useMarkSeen } from '../../hooks/useNavCounts'
 
 // ─── Palette (Phase 27: schwarz/weiß + babyblauer Akzent) ──
 const C = {
@@ -122,6 +123,11 @@ export default function WorldMapView({ onNavigateToProfile }) {
   const [showGemeinden, setShowGemeinden] = useState(!siblingsOnly)
   // Drawer: welcher Inhalt (Geschwister/Events/Gemeinden) unten im hochziehbaren Menü angezeigt wird
   const [drawerTab, setDrawerTab] = useState('siblings')
+  // Neue Events seit dem letzten Besuch: Die Zahl in der Navigation ist mit dem Öffnen
+  // der Karte erledigt, am Knopf „Events“ bleibt sie, bis man die Liste ansieht.
+  const { events: newEventCount } = useNavCounts()
+  const [newEvents, setNewEvents] = useState(newEventCount)
+  useMarkSeen('events')
   // Umkreis in km (null = weltweit) – filtert Liste UND Karten-Pins
   const [radiusKm, setRadiusKm] = useState(null)
 
@@ -184,6 +190,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
     gemeinden: [showGemeinden, setShowGemeinden],
   }
   function handlePillTap(tabKey) {
+    if (tabKey === 'events') setNewEvents(0)
     const [isShown, setShown] = LAYERS[tabKey]
     if (!isShown) { setShown(true); setDrawerTab(tabKey) }
     else if (drawerTab !== tabKey) setDrawerTab(tabKey)
@@ -552,6 +559,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
           showEvents={showEvents}
           showGemeinden={showGemeinden}
           onPillTap={handlePillTap}
+          newEvents={newEvents}
           users={usersInRadius}
           activities={activitiesInRadius}
           gemeinden={gemeindenInRadius}

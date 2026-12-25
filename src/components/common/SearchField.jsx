@@ -5,12 +5,13 @@ import { useT } from '../../i18n'
 /**
  * Suchfeld für Kopfzeilen von Listen: volle Pille, füllt den restlichen Platz
  * der Zeile (flex: 1). Rechts daneben sitzen die runden Icon-Knöpfe (`toolbarBtn`).
+ * onCard: im Bottom-Fenster/auf einer Karte (sonst Ton in Ton unsichtbar).
  */
-export default function SearchField({ value, onChange, placeholder }) {
+export default function SearchField({ value, onChange, placeholder, onCard = false }) {
   const { t } = useT()
   const inputRef = useRef(null)
   return (
-    <div className="search-pill">
+    <div className="search-pill" style={onCard ? { backgroundColor: 'var(--color-fill)' } : undefined}>
       <Search size={17} aria-hidden style={{ flexShrink: 0 }} />
       <input
         ref={inputRef}

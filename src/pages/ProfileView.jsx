@@ -2,14 +2,16 @@ import { useState, useRef, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Settings, QrCode, Camera, MapPin, Church, Map as MapIcon, Newspaper, HandHeart,
-  Loader2, Maximize2, X, Repeat2, ScrollText,
+  Loader2, Maximize2, X, Repeat2, ScrollText, UserPlus, ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useT } from '../i18n'
 import { useProfile } from '../hooks/useProfile'
 import { useProfileTabs } from '../hooks/useProfileTabs'
+import { useNavCounts } from '../hooks/useNavCounts'
 import { useOikosMaps } from '../hooks/useOikosMaps'
 import { usePublicMap } from '../hooks/usePublicMap'
+import CountBadge from '../components/common/CountBadge'
 import SuggestedPeople from '../components/profile/SuggestedPeople'
 const QrHubSheet = lazy(() => import('../components/common/QrHubSheet'))
 import { useToast } from '../context/ToastContext'
@@ -116,6 +118,7 @@ export default function ProfileView() {
   } = useProfileTabs(user?.id, { seed: tabSeed })
   const { updateMap, deleteMap, createMap } = useOikosMaps({ skipLoad: true })
   const { showToast } = useToast()
+  const { requests } = useNavCounts()
   const fileInputRef = useRef(null)
   const [activeTab, setActiveTab] = useState('maps')
   const [avatarUploading, setAvatarUploading] = useState(false)
@@ -387,6 +390,18 @@ export default function ProfileView() {
           >
             {profile.bio_text}
           </p>
+        )}
+
+        {/* Offene Geschwister-Anfragen (die Zahl am Profil-Tab der Navigation) */}
+        {requests > 0 && (
+          <div className="set-group" style={{ marginTop: 14 }}>
+            <button type="button" className="set-row" onClick={() => navigate('/friends?tab=friends')} style={{ cursor: 'pointer' }}>
+              <span className="set-icon"><UserPlus size={17} /></span>
+              <span style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>{t('Geschwister-Anfragen')}</span>
+              <CountBadge count={requests} size={20} />
+              <ChevronRight size={18} color="var(--color-text-tertiary)" />
+            </button>
+          </div>
         )}
 
         <SuggestedPeople />

@@ -25,6 +25,12 @@
 - **Sprachnachrichten:** Aufnahme `useVoiceRecorder` + `VoiceRecorderBar`, Wiedergabe `VoicePlayer` (Wellenform, Vorspulen, Tempo, nächste Nachricht spielt automatisch weiter). Wellenform wird im Client berechnet und lokal gemerkt (`lib/waveform.js`), keine DB-Spalte. Chat: halten = aufnehmen, loslassen = senden, nach links = verwerfen, nach oben = freihändig; kurz tippen startet gleich freihändig (`lockHandsFree`, sperrt den Senden-Knopf 450 ms gegen den Geister-Klick).
 - **Kommentare (Gebete, Beiträge):** Mikrofon nimmt nur Audio auf, direkt im Eingabefeld (`CommentInput`). Videos aufnehmen geht nur im Feed-Beitrag (`VideoRecorderSheet`), im Chat Videos über „Datei“.
 
+## Zahlen in der Navigation & Nachrichten-Liste (Dez. 2026, phase146)
+
+- **Ein Store für alle Zahlen:** `hooks/useNavCounts.js` (`useNavCounts()`, `useMarkSeen(key)`, `useNavCountsSync()` nur einmal in `AppShellInner`). Bereiche `highlights|feed|prayers|events|studies` = neu seit dem letzten Ansehen (localStorage `oikos_seen:<uid>:<key>`), `requests|chats` = offen bis erledigt. Zuordnung Tab → Bereiche in `components/layout/navTabs.js` (Handy + PC). Neue Zahl = Schlüssel in `EMPTY`/`SEEN_KEYS` + RPC + `useMarkSeen` auf der Seite, die es zeigt. Anzeige immer `components/common/CountBadge.jsx` (blau = Neues, rot nur Kopfleiste: Nachrichten/Glocke).
+- **Nachrichten** (`components/chat/ChatList.jsx`): eine Liste nach Zeit, nie wieder nach Art getrennte Blöcke; Reiter filtern nur. Art = rundes Bild (Person) bzw. Kachel mit Symbol + Zeile „Community/Gemeinde/Event“ (`KINDS`). Im UI heißt es „Event“, nie „Aktivität“.
+- **phase146 noch NICHT live eingespielt** (nur im PR-Branch, beim Mergen einspielen): `get_nav_counts(p_seen)`, `get_unread_conversation_count()`, `get_my_conversations()` mit Zusatz-Schlüsseln (Bild, Absendername, `unread_count`). Bis dahin zählt `loadSingly` per Einzelabfragen und die Liste zeigt Punkt statt Zahl; danach `loadSingly` + `rpcMissing` entfernen.
+
 ## Dauerregel: Bilder immer komprimieren
 
 **Jeder Bild-Upload** (Avatar, Feed, Chat, Community, Events, Karten-Hintergrund, alles Neue) läuft vor `storage.upload` durch `compressImage()` aus `src/lib/image.js` (Richtwerte: Avatare/Community-Logo 400 px, alles andere max. 1080 px, Qualität 0,6–0,8, WebP/JPEG). Nie Originaldateien hochladen – Speicher/DB sollen klein und die App schnell bleiben. Bei neuen Upload-Stellen immer mitprüfen (`grep -rn "\.upload(" src`). Stand Nov. 2026: alle 7 Upload-Stellen komprimieren.

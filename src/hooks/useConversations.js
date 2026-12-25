@@ -135,7 +135,7 @@ async function fetchConversations() {
       byType.activity.push({
         ...entry,
         type: 'activity',
-        activity: row.activity || { id: row.activity_id, title: 'Aktivität', activity_emoji: '📍', activity_type: '' },
+        activity: row.activity || { id: row.activity_id, title: 'Event', activity_emoji: '📍', activity_type: '' },
       })
     }
   }

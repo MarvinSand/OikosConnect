@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { Search, SlidersHorizontal, Users, CalendarDays, X, MapPin, Repeat, Home, Plus } from 'lucide-react'
 import { nextOccurrence, formatRecurrenceLabel, isRecurring } from '../../lib/recurrence'
 import { useT, tr, getLang, getLocale } from '../../i18n'
+import CountBadge from '../common/CountBadge'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -69,7 +70,7 @@ export default function MapDrawer({
   users, activities, gemeinden = [], myProfile, hasOwnLocation,
   radiusKm, onRadiusChange,
   onSelectUser, onSelectActivity, onSelectGemeinde, reopenListKey, collapseKey,
-  onCreateEvent, onCreateGemeinde, onVisibleHeightChange,
+  onCreateEvent, onCreateGemeinde, onVisibleHeightChange, newEvents = 0,
 }) {
   const { t } = useT()
   // 'closed' = nur Kopf sichtbar · 'half' = + Suchleiste (Tap auf Geschwister/
@@ -325,6 +326,7 @@ export default function MapDrawer({
             onClick={() => onPillTap('events')}
             icon={<CalendarDays size={15} />}
             label={t('Events')}
+            badge={newEvents}
           />
           <LayerPill
             active={showGemeinden}
@@ -509,12 +511,12 @@ export default function MapDrawer({
 }
 
 // ─── Ebenen-Button (Geschwister / Events) ─────────────────
-function LayerPill({ active, selected, onClick, icon, label }) {
+function LayerPill({ active, selected, onClick, icon, label, badge = 0 }) {
   return (
     <button
       onClick={onClick}
       style={{
-        display: 'flex', alignItems: 'center', gap: 6,
+        position: 'relative', display: 'flex', alignItems: 'center', gap: 6,
         padding: '8px 16px', borderRadius: 999,
         border: 'none',
         background: active ? C.accent : 'transparent',
@@ -527,6 +529,7 @@ function LayerPill({ active, selected, onClick, icon, label }) {
     >
       {icon}
       {label}
+      <CountBadge count={badge} ring style={{ position: 'absolute', top: -7, right: -3 }} />
     </button>
   )
 }

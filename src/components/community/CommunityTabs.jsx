@@ -70,7 +70,7 @@ export default function CommunityTabs({ tabs, active, onSelect }) {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 backgroundColor: isActive ? 'rgba(4,34,47,0.16)' : 'var(--color-accent)',
                 color: 'var(--color-on-accent)', fontSize: 10.5, fontWeight: 700,
-              }}>{t.badge}</span>
+              }}>{t.badge > 99 ? '99+' : t.badge}</span>
             )}
           </button>
         )

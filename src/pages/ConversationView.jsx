@@ -1056,7 +1056,7 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
               ? (conv.otherUser?.full_name || conv.otherUser?.username || tr('Unbekannt'))
               : conv.type === 'community'
                 ? (conv.community?.name || tr('Community'))
-                : (conv.activity?.title || tr('Aktivität'))
+                : (conv.activity?.title || tr('Event'))
             const checked = selected.includes(conv.id)
             return (
               <button
@@ -1684,7 +1684,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
       } else if (conv.type === 'activity') {
         setConvInfo({
           type: 'activity',
-          name: conv.activity?.title || tr('Aktivität'),
+          name: conv.activity?.title || tr('Event'),
           activityEmoji: conv.activity?.activity_emoji || '📍',
           activityId: conv.activity_id,
           activityType: conv.activity?.activity_type || '',
@@ -1942,7 +1942,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
                   {convInfo?.type === 'community'
                     ? t('Community Chat')
                     : convInfo?.type === 'activity'
-                      ? t('Aktivitäts-Chat{v1}', { v1: convInfo?.activityType ? ' · ' + convInfo.activityType : '' })
+                      ? t('Event-Chat{v1}', { v1: convInfo?.activityType ? ' · ' + convInfo.activityType : '' })
                       : t('Direktnachricht')}
                 </p>
               </div>

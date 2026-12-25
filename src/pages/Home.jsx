@@ -10,6 +10,7 @@ import HomeHighlights from '../components/home/HomeHighlights'
 import ProfileCompletionCard from '../components/home/ProfileCompletionCard'
 import GoalCard from '../components/prayer/GoalCard'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
+import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -79,6 +80,10 @@ export default function Home() {
     setSearchParams(next, { replace: true })
   }
 
+  const { highlights } = useNavCounts()
+  useMarkSeen(tab === 'aktuelles' ? 'highlights' : null)
+  const tabs = HOME_TABS.map(x => (x.key === 'aktuelles' ? { ...x, badge: highlights } : x))
+
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0
 
@@ -88,7 +93,7 @@ export default function Home() {
 
       {/* Premium-Tabs */}
       <div style={{ padding: '12px 16px 0' }}>
-        <SegmentedTabs tabs={HOME_TABS} active={tab} onSelect={setTab} synced hint />
+        <SegmentedTabs tabs={tabs} active={tab} onSelect={setTab} synced hint />
       </div>
 
       {/* Wisch-Pager: Seiten folgen dem Finger, der Tab-Indikator wandert mit */}

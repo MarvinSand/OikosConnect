@@ -16,14 +16,14 @@ import MutualAvatars from '../components/common/MutualAvatars'
 import { fetchMutualFriendsMap } from '../lib/mutualFriends'
 import { Compass } from 'lucide-react'
 import { useNotifications } from '../hooks/useNotifications'
-import { useConversations } from '../hooks/useConversations'
 import { useToast } from '../context/ToastContext'
 import { useFeed } from '../hooks/useFeed'
 import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
 import AppHeader from '../components/layout/AppHeader'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
-import { useNewCounts } from '../hooks/useNewCounts'
+import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
+import ChatList from '../components/chat/ChatList'
 import SwipePager from '../components/layout/SwipePager'
 import { isPrayerFeedRoute } from '../lib/prayerFeedRoute'
 import DateFilterControl from '../components/ui/DateFilterControl'
@@ -716,266 +716,6 @@ function CommunitiesTab({ onCreateOpen, onJoinOpen }) {
   )
 }
 
-// ─── ChatsTab ────────────────────────────────────────────────
-function ChatsAvatar({ name, size = 40, isChristian, avatarUrl }) {
-  const initials = (name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
-  if (avatarUrl) {
-    return (
-      <img src={avatarUrl} alt={name} width={size} height={size} loading="lazy" decoding="async" style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1.5px solid var(--color-warm-3)' }} onError={e => { e.target.style.display = 'none' }} />
-    )
-  }
-  return (
-    <div style={{
-      width: size, height: size, borderRadius: '50%', flexShrink: 0,
-      backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
-    }}>{initials}</div>
-  )
-}
-
-function ChatsTab() {
-  const { t } = useT()
-  const navigate = useNavigate()
-  const { directChats, communityChats, activityChats, loading, startDirectChat } = useConversations()
-  const { friends } = useFriendships()
-  const [query, setQuery] = useState('')
-  const [showNewChat, setShowNewChat] = useState(false)
-  const [starting, setStarting] = useState(false)
-  const [friendQuery, setFriendQuery] = useState('')
-
-  function timeAgo(isoString) {
-    if (!isoString) return ''
-    const now = new Date()
-    const date = new Date(isoString)
-    const diffMs = now - date
-    const diffMin = Math.floor(diffMs / 60000)
-    const diffHrs = Math.floor(diffMs / 3600000)
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const yesterday = new Date(today.getTime() - 86400000)
-    const msgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    if (diffMin < 1) return tr('gerade')
-    if (diffMin < 60) return tr('vor {n} Min.', { n: diffMin })
-    if (diffHrs < 24 && msgDate.getTime() === today.getTime()) return tr('vor {n} Std.', { n: diffHrs })
-    if (msgDate.getTime() === yesterday.getTime()) return tr('gestern')
-    return date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
-  }
-
-  function lastMessagePreview(msg) {
-    if (!msg) return ''
-    if (msg.is_deleted) return tr('(Nachricht gelöscht)')
-    if (msg.type === 'prayer_request') return tr('🙏 Gebetsanliegen')
-    if (msg.type === 'bible_verse') return tr('📖 Bibelvers')
-    if (msg.type === 'audio') return tr('🎤 Sprachnachricht')
-    if (msg.type === 'video') return tr('🎥 Videonachricht')
-    if (msg.type === 'photo') return tr('📷 Foto')
-    if (msg.type === 'file') return `📎 ${msg.file_name || tr('Dokument')}`
-    return msg.text || ''
-  }
-
-  const filterConvs = (list) =>
-    list.filter(conv => {
-      const name = conv.type === 'direct'
-        ? (conv.otherUser?.full_name || conv.otherUser?.username || '')
-        : conv.type === 'community'
-          ? (conv.community?.name || '')
-          : (conv.activity?.title || '')
-      return name.toLowerCase().includes(query.toLowerCase())
-    })
-
-  const filteredDirect = filterConvs(directChats)
-  const filteredCommunity = filterConvs(communityChats)
-  const filteredActivity = filterConvs(activityChats)
-  const hasAny = directChats.length > 0 || communityChats.length > 0 || activityChats.length > 0
-
-  async function handleSelectFriend(friendId) {
-    setShowNewChat(false)
-    if (!friendId) return
-    setStarting(true)
-    try {
-      const convId = await startDirectChat(friendId)
-      if (convId) navigate(`/chat/${convId}`)
-    } catch (e) {
-      console.error('Fehler beim Starten des Chats:', e)
-    } finally {
-      setStarting(false)
-    }
-  }
-
-  const filteredFriends = friends.filter(f => {
-    const name = f.otherUser?.full_name || f.otherUser?.username || ''
-    return name.toLowerCase().includes(friendQuery.toLowerCase())
-  })
-
-  return (
-    <div style={{ paddingBottom: 20 }}>
-      {/* Search */}
-      <div style={{ marginBottom: 16 }}><SearchField value={query} onChange={setQuery} placeholder={t('Geschwister oder Community suchen...')} /></div>
-
-      {loading && (
-        <div>
-          {[1,2,3].map(i => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--color-warm-3)' }}>
-              <div style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite', flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ height: 14, borderRadius: 7, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite', marginBottom: 6, width: '60%' }} />
-                <div style={{ height: 12, borderRadius: 6, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite', width: '80%' }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {!loading && !hasAny && (
-        <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-          <MessageCircle size={52} color="var(--color-warm-3)" style={{ marginBottom: 12 }} />
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6 }}>{t('Noch keine Nachrichten. Starte ein Gespräch! 💬')}</p>
-        </div>
-      )}
-
-      {!loading && filteredDirect.length > 0 && (
-        <div style={{ marginBottom: 8 }}>
-          <p style={sectionLabel}>{t('Direktnachrichten')}</p>
-          {filteredDirect.map(conv => {
-            const isDirect = conv.type === 'direct'
-            const name = isDirect ? (conv.otherUser?.full_name || conv.otherUser?.username || tr('Unbekannt')) : (conv.community?.name || tr('Community'))
-            const preview = lastMessagePreview(conv.lastMessage)
-            const time = timeAgo(conv.lastMessage?.created_at)
-            return (
-              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
-                <ChatsAvatar name={name} size={52} isChristian={isDirect ? conv.otherUser?.is_christian : false} avatarUrl={isDirect ? conv.otherUser?.avatar_url : null} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                      {preview || t('Noch keine Nachrichten')}
-                    </p>
-                    {conv.unread && <UnreadDot />}
-                  </div>
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {!loading && filteredCommunity.length > 0 && (
-        <div style={{ marginBottom: 8 }}>
-          <p style={sectionLabel}>{t('Community Chats')}</p>
-          {filteredCommunity.map(conv => {
-            const name = conv.community?.name || tr('Community')
-            const preview = lastMessagePreview(conv.lastMessage)
-            const time = timeAgo(conv.lastMessage?.created_at)
-            return (
-              <button key={conv.id} onClick={() => navigate(conv.community?.id ? `/community/${conv.community.id}?tab=chat` : `/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
-                <ChatsAvatar name={name} size={52} isChristian={false} avatarUrl={null} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                      {preview || t('Noch keine Nachrichten')}
-                    </p>
-                    {conv.unread && <UnreadDot />}
-                  </div>
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {!loading && filteredActivity.length > 0 && (
-        <div style={{ marginBottom: 8 }}>
-          <p style={sectionLabel}>{t('Aktivitäten')}</p>
-          {filteredActivity.map(conv => {
-            const name = conv.activity?.title || tr('Aktivität')
-            const emoji = conv.activity?.activity_emoji || '📍'
-            const subLabel = conv.activity?.activity_type || ''
-            const preview = lastMessagePreview(conv.lastMessage)
-            const time = timeAgo(conv.lastMessage?.created_at)
-            return (
-              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
-                <div style={{ width: 52, height: 52, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>
-                  {emoji}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
-                      {preview || (subLabel ? t('Aktivität · {subLabel}', { subLabel }) : t('Noch keine Nachrichten'))}
-                    </p>
-                    {conv.unread && <UnreadDot />}
-                  </div>
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* FAB neue Nachricht */}
-      <button
-        onClick={() => setShowNewChat(true)}
-        disabled={starting}
-        aria-label={t('Neue Nachricht')}
-        style={{ position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16, width: 48, height: 48, borderRadius: '50%', backgroundColor: 'var(--color-accent)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(90,200,250,0.45)', zIndex: 10, color: 'var(--color-on-accent)' }}
-      >
-        <Plus size={24} />
-      </button>
-
-      {showNewChat && (
-        <>
-          <div onClick={() => setShowNewChat(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
-          <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px 0', animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '70vh', display: 'flex', flexDirection: 'column' }}>
-            <SheetHandle onClose={() => setShowNewChat(false)} margin="0 auto 16px" />
-            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 14 }}>{t('Neue Nachricht')}</h3>
-            <div style={{ position: 'relative', marginBottom: 14 }}>
-              <Search size={14} color="var(--color-text-light)" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
-              <input type="text" value={friendQuery} onChange={e => setFriendQuery(e.target.value)} placeholder={t('Geschwister suchen…')} style={{ width: '100%', padding: '10px 12px 10px 32px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }} />
-            </div>
-            <div style={{ overflowY: 'auto', flex: 1, paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))' }}>
-              {filteredFriends.length === 0 && (
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', textAlign: 'center', padding: '20px 0' }}>{t('Keine Geschwister gefunden.')}</p>
-              )}
-              {filteredFriends.map(f => {
-                const other = f.otherUser
-                return (
-                  <button key={f.id} onClick={() => handleSelectFriend(other?.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left' }}>
-                    <ChatsAvatar name={other?.full_name || other?.username} size={38} isChristian={other?.is_christian} avatarUrl={other?.avatar_url} />
-                    <div style={{ minWidth: 0 }}>
-                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {other?.full_name || other?.username || '…'}
-                      </p>
-                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
-                        @{other?.username}
-                      </p>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
-// Ungelesen-Punkt am rechten Rand, unter der Uhrzeit
-function UnreadDot() {
-  const { t } = useT()
-  return <span role="img" aria-label={t('Ungelesen')} style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, backgroundColor: 'var(--color-accent)' }} />
-}
-
 // ─── Feed helpers ───────────────────────────────────────────
 const TYPE_CONFIG = {
   text:      { icon: MessageSquare, get label() { return tr('Gedanke') },    bg: 'var(--color-warm-4)',   border: 'var(--color-warm-3)' },
@@ -1490,7 +1230,8 @@ function PrayerFeedPager() {
   const location = useLocation()
   const rootRef = useRef(null)
   const index = location.pathname === '/prayers' ? 1 : 0
-  const newCounts = useNewCounts(PRAYER_FEED_TABS[index].key)
+  const newCounts = useNavCounts()
+  useMarkSeen(PRAYER_FEED_TABS[index].key)
   const tabs = PRAYER_FEED_TABS.map(t => ({ ...t, badge: newCounts[t.key] }))
 
   function go(i) {
@@ -1540,7 +1281,7 @@ export default function FriendsView() {
 
   if (isPrayerFeedRoute(location.pathname, location.search)) return <PrayerFeedPager />
 
-  const headerTitle = activeTab === 'chats' ? tr('Chats') : activeTab === 'communities' ? tr('Communities') : tr('Geschwister')
+  const headerTitle = activeTab === 'chats' ? tr('Nachrichten') : activeTab === 'communities' ? tr('Communities') : tr('Geschwister')
 
   return (
     <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
@@ -1552,7 +1293,7 @@ export default function FriendsView() {
         {activeTab === 'feed' && <FeedTab />}
         {activeTab === 'friends' && <FriendsTab />}
         {activeTab === 'communities' && <CommunitiesTab onCreateOpen={() => setShowCreate(true)} onJoinOpen={() => setShowJoin(true)} />}
-        {activeTab === 'chats' && <ChatsTab />}
+        {activeTab === 'chats' && <ChatList />}
       </div>
 
       {showCreate && <CreateCommunitySheet onClose={() => setShowCreate(false)} />}
@@ -1569,9 +1310,9 @@ const personRow = { display: 'flex', alignItems: 'center', gap: 12, padding: '10
 const nameText = { fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 const usernameText = { fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }
 const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }
-const mutedText = { fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }
+const mutedText = { fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)' }
 const connectBtn = { padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer', flexShrink: 0 }
-const pendingBadge = { fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic', flexShrink: 0 }
+const pendingBadge = { fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', flexShrink: 0 }
 const friendsBadge = { fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, flexShrink: 0 }
 const actionBtn = { width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }
 const skeleton = { height: 56, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }
