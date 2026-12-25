@@ -22,6 +22,7 @@ import MapDrawer, { DRAWER_PEEK } from './MapDrawer'
 import { ensureRegionGroups, assistRegionBackfill } from '../../lib/regionGroups'
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import SheetHandle from '../common/SheetHandle'
+import { useNavCounts, useMarkSeen } from '../../hooks/useNavCounts'
 
 // ─── Palette (Phase 27: schwarz/weiß + babyblauer Akzent) ──
 const C = {
@@ -56,7 +57,7 @@ function PrivacyBanner({ onClose, hasLocation, onSetLocation }) {
         </p>
         <button
           onClick={onClose}
-          style={{ width: '100%', padding: '14px', border: 'none', borderRadius: 14, background: C.accent, color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+          style={{ width: '100%', padding: '14px', border: 'none', borderRadius: 14, background: C.accent, color: 'var(--color-on-accent)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
         >
           {t('Verstanden ✓')}
         </button>
@@ -122,6 +123,11 @@ export default function WorldMapView({ onNavigateToProfile }) {
   const [showGemeinden, setShowGemeinden] = useState(!siblingsOnly)
   // Drawer: welcher Inhalt (Geschwister/Events/Gemeinden) unten im hochziehbaren Menü angezeigt wird
   const [drawerTab, setDrawerTab] = useState('siblings')
+  // Neue Events seit dem letzten Besuch: Die Zahl in der Navigation ist mit dem Öffnen
+  // der Karte erledigt, am Knopf „Events“ bleibt sie, bis man die Liste ansieht.
+  const { events: newEventCount } = useNavCounts()
+  const [newEvents, setNewEvents] = useState(newEventCount)
+  useMarkSeen('events')
   // Umkreis in km (null = weltweit) – filtert Liste UND Karten-Pins
   const [radiusKm, setRadiusKm] = useState(null)
 
@@ -184,6 +190,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
     gemeinden: [showGemeinden, setShowGemeinden],
   }
   function handlePillTap(tabKey) {
+    if (tabKey === 'events') setNewEvents(0)
     const [isShown, setShown] = LAYERS[tabKey]
     if (!isShown) { setShown(true); setDrawerTab(tabKey) }
     else if (drawerTab !== tabKey) setDrawerTab(tabKey)
@@ -392,7 +399,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
         <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)' }}>{t('Bitte prüfe deine Internetverbindung und versuche es erneut.')}</p>
         <button
           onClick={() => window.location.reload()}
-          style={{ padding: '10px 20px', borderRadius: 24, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+          style={{ padding: '10px 20px', borderRadius: 24, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
         >
           {t('Erneut versuchen')}
         </button>
@@ -509,7 +516,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
             onClick={() => setShowCreateSheet(true)}
             style={{
               width: 56, height: 56, borderRadius: '50%', flexShrink: 0,
-              background: C.accent, border: 'none', color: '#fff',
+              background: C.accent, border: 'none', color: 'var(--color-on-accent)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: '0 4px 16px rgba(90,200,250,0.5)', cursor: 'pointer',
             }}
@@ -536,7 +543,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
                 {t('Hinterlege deine Adresse in den Einstellungen.')}
               </p>
             </div>
-            <button onClick={() => setShowLocationSettings(true)} style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: C.accent, color: '#fff', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={() => setShowLocationSettings(true)} style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: C.accent, color: 'var(--color-on-accent)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
               {t('Standort')}
             </button>
             <button onClick={() => { setHideLocationHint(true); try { localStorage.setItem('oikos_hide_location_hint', '1') } catch { /* ignore */ } }} aria-label={t('Schließen')} style={{ padding: 4, border: 'none', background: 'transparent', color: C.textTer, cursor: 'pointer', display: 'flex' }}>
@@ -552,6 +559,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
           showEvents={showEvents}
           showGemeinden={showGemeinden}
           onPillTap={handlePillTap}
+          newEvents={newEvents}
           users={usersInRadius}
           activities={activitiesInRadius}
           gemeinden={gemeindenInRadius}

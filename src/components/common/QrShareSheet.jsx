@@ -41,7 +41,7 @@ export default function QrShareSheet({ title, subtitle, url, onClose }) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml)
   }
 
-  const btn = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '11px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+  const btn = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '11px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 80, backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
@@ -49,12 +49,12 @@ export default function QrShareSheet({ title, subtitle, url, onClose }) {
         <button onClick={onClose} aria-label={t('Schließen')} style={{ position: 'absolute', top: 12, right: 12, width: 32, height: 32, borderRadius: '50%', border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <X size={16} />
         </button>
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 28px 2px' }}>{title}</h3>
-        {subtitle && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 16px' }}>{subtitle}</p>}
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 28px 2px' }}>{title}</h3>
+        {subtitle && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 16px' }}>{subtitle}</p>}
         <div ref={boxRef} style={{ display: 'inline-block', padding: 14, backgroundColor: '#fff', borderRadius: 16, marginTop: subtitle ? 0 : 16 }}>
           <QRCodeSVG value={url} size={220} level="M" bgColor="#ffffff" fgColor="#000000" />
         </div>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '14px 0 16px' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '14px 0 16px' }}>
           {t('Mit der Kamera oder in Oikos Connect scannen')}
         </p>
         <div style={{ display: 'flex', gap: 8 }}>

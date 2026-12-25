@@ -65,7 +65,7 @@ export function CreedRow({
           <button onClick={onReport} className="p-1.5 flex-shrink-0"><Flag size={15} style={{ color: 'var(--color-text-tertiary)' }} /></button>
         )}
         {!isOwn && onAdopt && (
-          <button onClick={onAdopt} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0" style={{ backgroundColor: 'var(--color-accent)', color: '#fff' }}>
+          <button onClick={onAdopt} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0" style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>
             <Copy size={12} /> {t('Übernehmen')}
           </button>
         )}

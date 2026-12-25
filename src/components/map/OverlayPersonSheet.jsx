@@ -128,7 +128,7 @@ export default function OverlayPersonSheet({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.3)', backdropFilter: 'blur(3px)', zIndex: 40 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)', zIndex: 40 }}
       />
 
       {/* Sheet */}
@@ -144,7 +144,7 @@ export default function OverlayPersonSheet({
         zIndex: 50,
         maxHeight: 'calc(90vh - 24px)',
         display: 'flex', flexDirection: 'column',
-        boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
+        boxShadow: '0 24px 48px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
         animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       }}>
         {/* Handle */}
@@ -163,30 +163,30 @@ export default function OverlayPersonSheet({
                 width: 52, height: 52, borderRadius: '50%', flexShrink: 0,
                 backgroundColor: person.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700,
+                color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700,
               }}>
                 {getInitials(person.name)}
               </div>
 
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2, lineHeight: 1.2 }}>
+                <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2, lineHeight: 1.2 }}>
                   {person.name}
                 </h3>
                 {mapName && (
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 6 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 6 }}>
                     {t('aus Karte „{name}"', { name: mapName })}
                   </p>
                 )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {person.relationship_type && (
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
                       {t(person.relationship_type)}
                     </span>
                   )}
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: person.is_christian ? 'var(--color-accent-light)' : 'var(--color-warm-4)', color: person.is_christian ? 'var(--color-accent-dark)' : 'var(--color-text-muted)' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: person.is_christian ? 'var(--color-accent-light)' : 'var(--color-warm-4)', color: person.is_christian ? 'var(--color-accent-dark)' : 'var(--color-text-muted)' }}>
                     {person.is_christian ? t('Christ 🌿') : t('Noch nicht 🌱')}
                   </span>
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-gold-light)', color: 'var(--color-gold-text)' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-gold-light)', color: 'var(--color-gold-text)' }}>
                     {t('Stufe {n}', { n: stageNum })} – {t(stageName)}
                   </span>
                 </div>
@@ -205,27 +205,27 @@ export default function OverlayPersonSheet({
               Profildetails wie bei eigenen Personen (PersonDetailSheet/AccountLinkingSection) */}
           {person.linked_user_id && linkedProfile && (
             <div style={{ marginBottom: 20 }}>
-              <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {t('Oikos Connect Account')}
               </h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
+                <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
                   {linkedProfile.avatar_url
                     ? <img src={linkedProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     : getInitials(linkedProfile.full_name || linkedProfile.username || '?')
                   }
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
                     {linkedProfile.full_name || linkedProfile.username}
                   </div>
                   {linkedProfile.username && (
-                    <div style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>@{linkedProfile.username}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>@{linkedProfile.username}</div>
                   )}
                 </div>
                 <button
                   onClick={() => navigate(`/user/${person.linked_user_id}`)}
-                  style={{ padding: '7px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}
+                  style={{ padding: '7px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}
                 >
                   {t('Profil →')}
                 </button>
@@ -242,7 +242,7 @@ export default function OverlayPersonSheet({
 
           {/* Notes */}
           {person.notes && (
-            <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
               {person.notes}
             </p>
           )}
@@ -266,12 +266,12 @@ export default function OverlayPersonSheet({
 
           {/* Verbindungen */}
           <div style={{ marginBottom: 8 }}>
-            <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {t('Verbindungen')}
             </h4>
 
             {allConnections.length === 0 && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
                 {t('Keine Verbindungen.')}
               </p>
             )}
@@ -281,11 +281,11 @@ export default function OverlayPersonSheet({
               if (!other) return null
               return (
                 <div key={conn.id} style={{ display: 'flex', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--color-warm-3)' }}>
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                     ↔ {other.name}
                   </span>
                   {conn.label && (
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginLeft: 6 }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginLeft: 6 }}>
                       {conn.label}
                     </span>
                   )}

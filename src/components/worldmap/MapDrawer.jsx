@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { Search, SlidersHorizontal, Users, CalendarDays, X, MapPin, Repeat, Home, Plus } from 'lucide-react'
 import { nextOccurrence, formatRecurrenceLabel, isRecurring } from '../../lib/recurrence'
 import { useT, tr, getLang, getLocale } from '../../i18n'
+import CountBadge from '../common/CountBadge'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -69,7 +70,7 @@ export default function MapDrawer({
   users, activities, gemeinden = [], myProfile, hasOwnLocation,
   radiusKm, onRadiusChange,
   onSelectUser, onSelectActivity, onSelectGemeinde, reopenListKey, collapseKey,
-  onCreateEvent, onCreateGemeinde, onVisibleHeightChange,
+  onCreateEvent, onCreateGemeinde, onVisibleHeightChange, newEvents = 0,
 }) {
   const { t } = useT()
   // 'closed' = nur Kopf sichtbar · 'half' = + Suchleiste (Tap auf Geschwister/
@@ -325,6 +326,7 @@ export default function MapDrawer({
             onClick={() => onPillTap('events')}
             icon={<CalendarDays size={15} />}
             label={t('Events')}
+            badge={newEvents}
           />
           <LayerPill
             active={showGemeinden}
@@ -376,7 +378,7 @@ export default function MapDrawer({
             position: 'relative', width: 40, borderRadius: 12, flexShrink: 0,
             border: `1px solid ${showFilters ? C.accent : C.border}`,
             background: showFilters ? C.accent : C.bgSec,
-            color: showFilters ? '#fff' : C.textSec,
+            color: showFilters ? 'var(--color-on-accent)' : C.textSec,
             display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
           }}
           title={t('Filter & Umkreis')}
@@ -402,7 +404,7 @@ export default function MapDrawer({
                     padding: '6px 12px', borderRadius: 999, whiteSpace: 'nowrap',
                     border: `1px solid ${active ? C.accent : C.border}`,
                     background: active ? C.accent : C.bgSec,
-                    color: active ? '#fff' : C.textSec,
+                    color: active ? 'var(--color-on-accent)' : C.textSec,
                     fontSize: 12, fontWeight: active ? 700 : 500, cursor: 'pointer', flexShrink: 0,
                   }}
                 >
@@ -453,7 +455,7 @@ export default function MapDrawer({
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               padding: '10px 14px', borderRadius: 12, border: 'none',
-              background: C.accent, color: '#fff', fontSize: 13, fontWeight: 700,
+              background: C.accent, color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 700,
               cursor: 'pointer', marginBottom: 10,
             }}
           >
@@ -467,7 +469,7 @@ export default function MapDrawer({
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               padding: '10px 14px', borderRadius: 12, border: 'none',
-              background: C.accent, color: '#fff', fontSize: 13, fontWeight: 700,
+              background: C.accent, color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 700,
               cursor: 'pointer', marginBottom: 10,
             }}
           >
@@ -509,16 +511,16 @@ export default function MapDrawer({
 }
 
 // ─── Ebenen-Button (Geschwister / Events) ─────────────────
-function LayerPill({ active, selected, onClick, icon, label }) {
+function LayerPill({ active, selected, onClick, icon, label, badge = 0 }) {
   return (
     <button
       onClick={onClick}
       style={{
-        display: 'flex', alignItems: 'center', gap: 6,
+        position: 'relative', display: 'flex', alignItems: 'center', gap: 6,
         padding: '8px 16px', borderRadius: 999,
         border: 'none',
         background: active ? C.accent : 'transparent',
-        color: active ? '#fff' : C.textSec,
+        color: active ? 'var(--color-on-accent)' : C.textSec,
         boxShadow: selected && active ? `0 0 0 2px ${C.bgSec}, 0 0 0 3.5px ${C.accent}` : 'none',
         fontSize: 13, fontWeight: active ? 700 : 500,
         cursor: 'pointer', whiteSpace: 'nowrap',
@@ -527,6 +529,7 @@ function LayerPill({ active, selected, onClick, icon, label }) {
     >
       {icon}
       {label}
+      <CountBadge count={badge} ring style={{ position: 'absolute', top: -7, right: -3 }} />
     </button>
   )
 }
@@ -551,7 +554,7 @@ function SiblingRow({ user, onClick }) {
       }}>
         {user.avatar_url
           ? <img src={user.avatar_url} referrerPolicy="no-referrer" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          : <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>{getInitials(user.full_name)}</span>}
+          : <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-on-accent)' }}>{getInitials(user.full_name)}</span>}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -648,7 +651,7 @@ function EventRow({ activity, onClick }) {
             background: C.accent, border: `1.5px solid ${C.bg}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }} title={formatRecurrenceLabel(activity)}>
-            <Repeat size={10} color="#fff" />
+            <Repeat size={10} color="var(--color-on-accent)" />
           </span>
         )}
       </div>

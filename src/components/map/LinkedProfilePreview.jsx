@@ -126,7 +126,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
     <div style={{ marginBottom: 12 }}>
       {/* Bio */}
       {bioVisible && (
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.5, margin: '0 0 10px', whiteSpace: 'pre-wrap' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.5, margin: '0 0 10px', whiteSpace: 'pre-wrap' }}>
           {bioText}
         </p>
       )}
@@ -134,7 +134,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
       {/* Wohnort / Kirche + Weltkarte-Button */}
       {(cityVisible || churchVisible || hasCoords) && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
             {cityVisible && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <MapPin size={12} /> {flag && `${flag} `}{cityLabel}
@@ -149,7 +149,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
           {hasCoords && (
             <button
               onClick={handleShowOnWorldMap}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 8, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-warm-1)', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 8, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-warm-1)', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               {t('🌍 Auf Weltkarte anzeigen')}
             </button>
@@ -163,7 +163,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
           onClick={() => navigate(`/user/${linkedUserId}/connections`)}
           style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, textAlign: 'left' }}
         >
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
             {loading ? t('Lade Freunde…') : (
               <>
                 <strong style={{ color: 'var(--color-text)' }}>{connections.length}</strong> {t('Freunde')}
@@ -176,7 +176,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
           <button
             onClick={handleStartChat}
             disabled={chatLoading}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
           >
             <MessageCircle size={13} /> {chatLoading ? '…' : t('Nachricht')}
           </button>
@@ -194,7 +194,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
                 style={{
                   width: 24, height: 24, borderRadius: '50%', backgroundColor: 'var(--color-warm-2)',
                   border: '2px solid var(--color-white)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 9, fontWeight: 700,
+                  color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 9, fontWeight: 700,
                   overflow: 'hidden', marginLeft: i === 0 ? 0 : -8, flexShrink: 0,
                 }}
               >
@@ -211,7 +211,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
       {/* Oikos-Maps der Person — nur beim Ansehen einer fremden Map */}
       {showMapsSection && !loading && maps.length > 0 && (
         <div style={{ marginBottom: 12 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 5 }}>
             <MapIcon size={12} /> {t('Oikos-Maps von {name}', { name: linkedProfile.full_name || linkedProfile.username })}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -225,9 +225,9 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
                     display: 'flex', alignItems: 'center', gap: 8,
                     padding: '8px 12px', borderRadius: 10,
                     border: `1.5px solid ${isShown ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
-                    backgroundColor: isShown ? 'var(--color-warm-1)' : 'var(--color-white)',
-                    color: isShown ? 'var(--color-bg)' : 'var(--color-text)',
-                    fontFamily: 'Lora, serif', fontSize: 13, fontWeight: isShown ? 600 : 400,
+                    backgroundColor: isShown ? 'var(--color-accent)' : 'var(--color-white)',
+                    color: isShown ? 'var(--color-on-accent)' : 'var(--color-text)',
+                    fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: isShown ? 600 : 400,
                     cursor: 'pointer', textAlign: 'left',
                   }}
                 >
@@ -244,7 +244,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
       {/* Offene Gebetsanliegen */}
       {!loading && prayers.length > 0 && (
         <div>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 5 }}>
             <HandHeart size={12} /> {t('Gebetsanliegen')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -254,15 +254,15 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
                 onClick={() => navigate(`/prayer/${p.id}`)}
                 style={{ display: 'block', width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', cursor: 'pointer', textAlign: 'left' }}
               >
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', marginBottom: p.description ? 2 : 0 }}>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', marginBottom: p.description ? 2 : 0 }}>
                   {p.title}
                 </div>
                 {p.description && (
-                  <div style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.description}
                   </div>
                 )}
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', marginTop: 3 }}>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', marginTop: 3 }}>
                   {timeAgo(p.created_at)}
                 </div>
               </button>

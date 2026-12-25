@@ -2,11 +2,11 @@
 // Beitrag). Hält Rahmenlinien und die Thread-Linie in der Avatar-Spalte an
 // einer Stelle, damit alle Ansichten pixelgenau gleich aussehen.
 
-// Avatar (36px) + linker Rand (16px) + Abstand (10px) → Textspalte startet bei 62px.
-export const AVATAR_SIZE = 36
-export const CONTENT_INSET = 62
-// Mittelachse des Avatars: 16 (Rand) + 18 (halber Avatar) − 1 (halbe Linienbreite)
-const LINE_X = 33
+// Avatar (40px) + linker Rand (16px) + Abstand (10px) → Textspalte startet bei 66px.
+export const AVATAR_SIZE = 40
+export const CONTENT_INSET = 66
+// Mittelachse des Avatars: 16 (Rand) + 20 (halber Avatar) − 1 (halbe Linienbreite)
+const LINE_X = 35
 const LINE_W = 2
 // Der Avatar sitzt im Header zwischen diesen beiden Y-Werten.
 const AVATAR_TOP = 12

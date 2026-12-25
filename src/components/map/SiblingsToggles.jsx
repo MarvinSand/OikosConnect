@@ -145,7 +145,7 @@ export default function SiblingsToggles({
               padding: '10px 12px', borderRadius: 14,
               background: 'var(--color-paper)', border: '1px solid var(--color-border)',
               boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
-              fontFamily: 'Lora, serif', fontSize: 13, lineHeight: 1.4, color: 'var(--color-text)',
+              fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.4, color: 'var(--color-text)',
             }}
           >
             <span style={{ flex: 1 }}>
@@ -173,7 +173,7 @@ export default function SiblingsToggles({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px 4px' }}>
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 600, color: 'var(--color-text)' }}>{t('Ansicht')}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)' }}>{t('Ansicht')}</span>
               <button
                 onClick={() => setOpen(false)}
                 aria-label={t('Ansicht schließen')}
@@ -185,7 +185,7 @@ export default function SiblingsToggles({
 
             <div style={{ overflowY: 'auto', paddingBottom: 8 }}>
               {showHint && (
-                <p style={{ margin: '4px 14px 8px', fontFamily: 'Lora, serif', fontSize: 12.5, lineHeight: 1.45, color: 'var(--color-text-secondary)' }}>
+                <p style={{ margin: '4px 14px 8px', fontFamily: 'var(--font-ui)', fontSize: 12.5, lineHeight: 1.45, color: 'var(--color-text-secondary)' }}>
                   {t('Nur Geschwister mit eigenem Account. Ohne Account gehören sie auf eine eigene Karte.')}
                   <button
                     onClick={dismissHint}
@@ -208,8 +208,8 @@ export default function SiblingsToggles({
                     style={{ ...rowBtn, background: selected ? 'var(--color-warm-4, rgba(255,255,255,0.04))' : 'transparent' }}
                   >
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: selected ? 600 : 500 }}>{t(opt.title)}</span>
-                      <span style={{ display: 'block', marginTop: 2, fontFamily: 'Lora, serif', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>{t(opt.text)}</span>
+                      <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: selected ? 600 : 500 }}>{t(opt.title)}</span>
+                      <span style={{ display: 'block', marginTop: 2, fontFamily: 'var(--font-ui)', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>{t(opt.text)}</span>
                     </span>
                     {selected && <Check size={16} style={{ color: 'var(--color-accent-dark)', flexShrink: 0 }} />}
                   </button>
@@ -221,8 +221,8 @@ export default function SiblingsToggles({
 
               <button role="switch" aria-checked={showEdges} onClick={() => onShowEdges(!showEdges)} style={rowBtn}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 500 }}>{t('Wer sich untereinander kennt')}</span>
-                  <span style={{ display: 'block', marginTop: 2, fontFamily: 'Lora, serif', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 500 }}>{t('Wer sich untereinander kennt')}</span>
+                  <span style={{ display: 'block', marginTop: 2, fontFamily: 'var(--font-ui)', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>
                     {t('Linien zwischen Freunden. Linien zur Mitte und zu Gemeinden bleiben.')}
                   </span>
                 </span>
@@ -231,8 +231,8 @@ export default function SiblingsToggles({
 
               <button role="switch" aria-checked={showCommunities} onClick={() => onShowCommunities(!showCommunities)} style={rowBtn}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 500 }}>{t('Gemeinden')}</span>
-                  <span style={{ display: 'block', marginTop: 2, fontFamily: 'Lora, serif', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 500 }}>{t('Gemeinden')}</span>
+                  <span style={{ display: 'block', marginTop: 2, fontFamily: 'var(--font-ui)', fontSize: 12, lineHeight: 1.35, color: 'var(--color-text-secondary)' }}>
                     {t('Grüne Karten für Communities, in denen ihr gemeinsam seid.')}
                     {showCommunities && communityCount === 0 ? ` ${t('Du bist in keiner.')}` : ''}
                   </span>
@@ -240,7 +240,7 @@ export default function SiblingsToggles({
                 <Switch on={showCommunities} />
               </button>
 
-              <p style={{ margin: '8px 14px 4px', fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)' }}>
+              <p style={{ margin: '8px 14px 4px', fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)' }}>
                 {summary}
               </p>
             </div>
@@ -254,7 +254,7 @@ export default function SiblingsToggles({
               display: 'flex', alignItems: 'center', gap: 8, width: '100%',
               padding: '10px 14px', borderRadius: 999,
               border: '1px solid var(--color-border)', background: 'var(--color-paper)',
-              color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500,
+              color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 500,
               cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
             }}
           >
@@ -269,6 +269,6 @@ export default function SiblingsToggles({
 }
 
 const sectionStyle = {
-  padding: '8px 14px 2px', fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600,
+  padding: '8px 14px 2px', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600,
   letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)',
 }

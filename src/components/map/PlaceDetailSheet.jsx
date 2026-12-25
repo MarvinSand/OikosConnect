@@ -128,7 +128,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -146,8 +146,8 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
             {typeEmoji(type)}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{place.name}</h3>
-            <span style={{ fontSize: 11, fontFamily: 'Lora, serif', color: 'var(--color-text-muted)', padding: '2px 8px', borderRadius: 20, border: '1px solid var(--color-warm-3)', backgroundColor: 'var(--color-warm-4)' }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{place.name}</h3>
+            <span style={{ fontSize: 11, fontFamily: 'var(--font-ui)', color: 'var(--color-text-muted)', padding: '2px 8px', borderRadius: 20, border: '1px solid var(--color-warm-3)', backgroundColor: 'var(--color-warm-4)' }}>
               {typelabel(place.type)}
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
             )}
             <button
               onClick={() => setEditing(v => !v)}
-              style={{ width: 34, height: 34, borderRadius: 10, border: '1px solid var(--color-warm-3)', backgroundColor: editing ? 'var(--color-warm-1)' : 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              style={{ width: 34, height: 34, borderRadius: 10, border: '1px solid var(--color-warm-3)', backgroundColor: editing ? 'var(--color-accent)' : 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
             >
               <span style={{ fontSize: 15 }}>✏️</span>
             </button>
@@ -184,7 +184,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
 
           {/* Edit panel */}
           {editing && (
-            <div style={{ padding: '14px', borderRadius: 14, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'rgba(74,103,65,0.04)', marginBottom: 16 }}>
+            <div style={{ padding: '14px', borderRadius: 14, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'rgba(90,200,250,0.04)', marginBottom: 16 }}>
               <p style={sectionLabel}>{t('Name')}</p>
               <input value={name} onChange={e => setName(e.target.value)} style={inp} />
 
@@ -194,7 +194,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                   <button
                     key={pt.type}
                     onClick={() => setType(pt.type)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 10, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(74,103,65,0.1)' : 'transparent', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 10, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.1)' : 'transparent', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}
                   >
                     <span>{pt.emoji}</span> {t(pt.label)}
                   </button>
@@ -213,8 +213,8 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
               </div>
 
               <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => setEditing(false)} style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
-                <button onClick={handleSaveEdit} style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Speichern')}</button>
+                <button onClick={() => setEditing(false)} style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
+                <button onClick={handleSaveEdit} style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Speichern')}</button>
               </div>
             </div>
           )}
@@ -225,7 +225,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
               <p style={sectionLabel}>{t('👥 Personen hier ({n})', { n: connectedPeople.length })}</p>
               <button
                 onClick={() => setShowConnectPanel(v => !v)}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
               >
                 <Plus size={12} /> {t('Person verbinden')}
               </button>
@@ -239,7 +239,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                   return (
                     <div key={c.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                       <div style={{ position: 'relative' }}>
-                        <div style={{ width: 44, height: 44, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700 }}>
+                        <div style={{ width: 44, height: 44, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700 }}>
                           {initials}
                         </div>
                         <button
@@ -249,7 +249,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                           <X size={9} color="white" />
                         </button>
                       </div>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 10, color: 'var(--color-text)', maxWidth: 52, textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: 'var(--color-text)', maxWidth: 52, textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {c.person?.name || '…'}
                       </span>
                     </div>
@@ -265,13 +265,13 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                 {!showNewPerson ? (
                   <button
                     onClick={() => { setShowNewPerson(true); setNewPersonName('') }}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '10px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-1)', background: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginBottom: 10 }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '10px 0', borderRadius: 10, border: '1.5px solid transparent', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginBottom: 10 }}
                   >
                     <Plus size={14} /> {t('Neue Person hinzufügen')}
                   </button>
                 ) : (
                   <div style={{ marginBottom: 10, padding: 10, borderRadius: 10, backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-warm-3)' }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 8px', lineHeight: 1.5 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 8px', lineHeight: 1.5 }}>
                       {t('Neue Person wird nur mit')} <strong>{place.name}</strong>{t(' verbunden.')}
                     </p>
                     <input
@@ -283,13 +283,13 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                       style={{ ...inp, fontSize: 13, marginBottom: 8 }}
                     />
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => { setShowNewPerson(false); setNewPersonName('') }} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
-                      <button onClick={handleAddNewPerson} disabled={!newPersonName.trim() || addingNewPerson} style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: newPersonName.trim() && !addingNewPerson ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{addingNewPerson ? t('Wird hinzugefügt…') : t('Hinzufügen')}</button>
+                      <button onClick={() => { setShowNewPerson(false); setNewPersonName('') }} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
+                      <button onClick={handleAddNewPerson} disabled={!newPersonName.trim() || addingNewPerson} style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: newPersonName.trim() && !addingNewPerson ? 'var(--color-accent)' : 'var(--color-fill)', color: newPersonName.trim() && !addingNewPerson ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{addingNewPerson ? t('Wird hinzugefügt…') : t('Hinzufügen')}</button>
                     </div>
                   </div>
                 )}
 
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 8px' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 8px' }}>
                   {t('Personen auswählen')}{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
                 </p>
                 <div style={{ position: 'relative', marginBottom: 8 }}>
@@ -300,7 +300,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                 {/* Mehrfachauswahl per Checkbox — mehrere Personen auf einmal verbinden */}
                 <div style={{ maxHeight: 180, overflowY: 'auto', marginBottom: 8 }}>
                   {filteredPeople.length === 0 && (
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '10px 0' }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '10px 0' }}>
                       {personSearch ? t('Keine Personen gefunden.') : t('Alle Personen bereits verbunden.')}
                     </p>
                   )}
@@ -320,10 +320,10 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                         }}>
                           {checked && <Check size={13} color="var(--color-bg)" strokeWidth={3} />}
                         </div>
-                        <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                        <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
                           {(p.name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()}
                         </div>
-                        <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)' }}>{p.name}</span>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)' }}>{p.name}</span>
                       </button>
                     )
                   })}
@@ -338,11 +338,11 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                       style={{ ...inp, fontSize: 13, marginBottom: 8 }}
                     />
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => setSelectedIds(new Set())} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
+                      <button onClick={() => setSelectedIds(new Set())} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
                       <button
                         onClick={handleConnect}
                         disabled={connecting}
-                        style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: connecting ? 'default' : 'pointer', opacity: connecting ? 0.7 : 1 }}
+                        style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: connecting ? 'default' : 'pointer', opacity: connecting ? 0.7 : 1 }}
                       >
                         {connecting ? t('Verbinde…') : t('Verbinden ({n})', { n: selectedIds.size })}
                       </button>
@@ -379,7 +379,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
               style={{ ...inp, resize: 'none', marginBottom: 8 }}
             />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Für die Gemeinde sichtbar')}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Für die Gemeinde sichtbar')}</span>
               <button
                 onClick={() => setPrayerPub(v => !v)}
                 style={{ width: 42, height: 24, borderRadius: 12, border: 'none', backgroundColor: prayerPublic ? 'var(--color-accent)' : 'var(--color-warm-3)', cursor: 'pointer', position: 'relative', transition: 'background-color 0.2s' }}
@@ -392,8 +392,8 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
           {/* Visibility */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--color-warm-3)', backgroundColor: 'var(--color-warm-4)' }}>
             <div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px' }}>{t('Auf meiner öffentlichen Map sichtbar')}</p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>{t('Geschwister sehen diesen Ort + verbundene Personen')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px' }}>{t('Auf meiner öffentlichen Map sichtbar')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>{t('Geschwister sehen diesen Ort + verbundene Personen')}</p>
             </div>
             <button
               onClick={() => setIsPublic(v => !v)}
@@ -429,11 +429,11 @@ export function AddPlaceSheet({ onClose, onCreate }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.4)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '24px 24px 0 0', zIndex: 50, padding: '16px 20px', paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Ort hinzufügen')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Ort hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <X size={16} color="var(--color-text-muted)" />
           </button>
@@ -454,7 +454,7 @@ export function AddPlaceSheet({ onClose, onCreate }) {
             <button
               key={pt.type}
               onClick={() => setType(pt.type)}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 6px', borderRadius: 12, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(74,103,65,0.08)' : 'var(--color-warm-4)', cursor: 'pointer', fontFamily: 'Lora, serif' }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 6px', borderRadius: 12, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.08)' : 'var(--color-warm-4)', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}
             >
               <span style={{ fontSize: 20 }}>{pt.emoji}</span>
               <span style={{ fontSize: 11, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}>{t(pt.label)}</span>
@@ -476,7 +476,7 @@ export function AddPlaceSheet({ onClose, onCreate }) {
         <button
           onClick={handleCreate}
           disabled={!name.trim() || saving}
-          style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', backgroundColor: name.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: name.trim() ? 'pointer' : 'not-allowed' }}
+          style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', backgroundColor: name.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: name.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: name.trim() ? 'pointer' : 'not-allowed' }}
         >
           {saving ? t('Erstelle…') : t('Ort erstellen')}
         </button>
@@ -485,5 +485,5 @@ export function AddPlaceSheet({ onClose, onCreate }) {
   )
 }
 
-const sectionLabel = { fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 8px' }
-const inp = { width: '100%', padding: '10px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
+const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 8px' }
+const inp = { width: '100%', padding: '10px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }

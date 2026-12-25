@@ -56,34 +56,34 @@ export default function TopPrayerToday() {
       <div style={{
         borderRadius: 18, padding: '20px 20px',
         background: 'linear-gradient(160deg, #1A1208 0%, #2A1B0A 100%)',
-        boxShadow: '0 8px 28px rgba(58,46,36,0.22)', position: 'relative', overflow: 'hidden',
+        boxShadow: '0 8px 28px rgba(0,0,0,0.22)', position: 'relative', overflow: 'hidden',
       }}>
         <div style={{ position: 'absolute', top: '-30%', right: '-10%', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(212,168,83,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: '#D4A853', textTransform: 'uppercase', letterSpacing: '0.8px', margin: '0 0 10px' }}>{t('🔥 Meistbewegtes Gebet heute')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: '#D4A853', textTransform: 'uppercase', letterSpacing: '0.8px', margin: '0 0 10px' }}>{t('🔥 Meistbewegtes Gebet heute')}</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
             <span style={{ fontSize: 34, lineHeight: 1 }}>{request.icon || '🙏'}</span>
-            <h2 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: '#F0EDE6', margin: 0, lineHeight: 1.25 }}>
+            <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: '#F0EDE6', margin: 0, lineHeight: 1.25 }}>
               {request.title}
             </h2>
           </div>
 
           {request.description && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'rgba(240,237,230,0.7)', lineHeight: 1.6, margin: '0 0 12px' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'rgba(240,237,230,0.7)', lineHeight: 1.6, margin: '0 0 12px' }}>
               {request.description}
             </p>
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'rgba(240,237,230,0.6)' }}>{t('von {ownerName}', { ownerName })}{fresh && <> · 🙏 {interactions} {interactions === 1 ? t('Interaktion') : t('Interaktionen')}{' '}{t('heute')}</>}
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'rgba(240,237,230,0.6)' }}>{t('von {ownerName}', { ownerName })}{fresh && <> · 🙏 {interactions} {interactions === 1 ? t('Interaktion') : t('Interaktionen')}{' '}{t('heute')}</>}
             </span>
             <button
               onClick={() => setShowPrayer(true)}
               style={{
                 flexShrink: 0, padding: '10px 18px', borderRadius: 50, border: 'none',
                 backgroundColor: '#D4A853', color: '#1A1208',
-                fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, cursor: 'pointer',
+                fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, cursor: 'pointer',
               }}
             >{t('🙏 Mitbeten')}</button>
           </div>

@@ -138,7 +138,7 @@ function SiblingPicker({ selected, onChange }) {
               }
               <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: C.text }}>{name}</span>
               <div style={{ width: 18, height: 18, borderRadius: 4, flexShrink: 0, border: `2px solid ${checked ? C.accentDark : C.border}`, background: checked ? C.accentDark : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {checked && <span style={{ color: '#fff', fontSize: 11, fontWeight: 700 }}>✓</span>}
+                {checked && <span style={{ color: 'var(--color-on-accent-dark)', fontSize: 11, fontWeight: 700 }}>✓</span>}
               </div>
             </button>
           )
@@ -393,7 +393,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
   const nextBtn = (enabled) => ({
     flex: 1, padding: '13px 0', borderRadius: 12, border: 'none',
     background: enabled ? C.accent : C.border,
-    color: '#fff', fontSize: 15, fontWeight: 700,
+    color: enabled ? 'var(--color-on-accent)' : C.textTer, fontSize: 15, fontWeight: 700,
     cursor: enabled ? 'pointer' : 'not-allowed',
   })
   const stepBtn = {
@@ -406,7 +406,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
     flex: 1, padding: '8px 0', borderRadius: 10, cursor: 'pointer',
     border: `1.5px solid ${active ? C.accent : C.border}`,
     background: active ? C.accent : C.bg,
-    color: active ? '#fff' : C.textSec,
+    color: active ? 'var(--color-on-accent)' : C.textSec,
     fontSize: 12, fontWeight: active ? 700 : 500,
   })
 
@@ -489,7 +489,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
                         padding: '9px 15px', borderRadius: 16, cursor: 'pointer',
                         border: `1.5px solid ${sel ? C.accent : C.border}`,
                         background: sel ? C.accent : C.bg,
-                        color: sel ? '#fff' : C.text,
+                        color: sel ? 'var(--color-on-accent)' : C.text,
                         fontSize: 13, fontWeight: sel ? 700 : 500,
                       }}
                     >
@@ -672,7 +672,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
                       padding: '8px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
                       border: `1.5px solid ${active ? C.accent : C.border}`,
                       background: active ? C.accent : C.bg,
-                      color: active ? '#fff' : C.text,
+                      color: active ? 'var(--color-on-accent)' : C.text,
                       fontSize: 13, fontWeight: active ? 700 : 500,
                     }}
                   >
@@ -729,7 +729,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
                             width: 34, height: 34, borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: 'pointer',
                             border: `1.5px solid ${sel ? C.accent : C.border}`,
                             background: sel ? C.accent : C.bg,
-                            color: sel ? '#fff' : C.textSec,
+                            color: sel ? 'var(--color-on-accent)' : C.textSec,
                           }}
                         >
                           {t(w.label)}
@@ -884,7 +884,7 @@ export default function CreateActivitySheet({ myProfile, onClose, onSubmit }) {
                 style={{
                   flex: 1, padding: '15px 0', borderRadius: 14, border: 'none',
                   background: canSubmit ? C.accent : C.border,
-                  color: '#fff', fontSize: 16, fontWeight: 700,
+                  color: canSubmit ? 'var(--color-on-accent)' : C.textTer, fontSize: 16, fontWeight: 700,
                   cursor: canSubmit ? 'pointer' : 'not-allowed',
                   opacity: submitting ? 0.7 : 1, transition: 'all 0.15s',
                 }}

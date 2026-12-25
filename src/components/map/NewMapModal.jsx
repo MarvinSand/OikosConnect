@@ -106,7 +106,7 @@ export default function NewMapModal({ onClose, onCreate }) {
                 padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
                 border: `1.5px solid ${visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
                 backgroundColor: visibility === opt.value ? 'var(--color-warm-4)' : 'var(--color-bg)',
-                fontFamily: 'Lora, serif', textAlign: 'left',
+                fontFamily: 'var(--font-ui)', textAlign: 'left',
                 transition: 'all 0.15s',
               }}
             >
@@ -134,7 +134,7 @@ export default function NewMapModal({ onClose, onCreate }) {
               {visibility === 'specific_include' ? t('Sichtbar für:') : t('Ausgenommen:')}
             </label>
             {friends.length === 0 ? (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {t('Noch keine verbundenen Geschwister.')}
               </p>
             ) : (
@@ -150,10 +150,10 @@ export default function NewMapModal({ onClose, onCreate }) {
                         onChange={() => toggleId(uid)}
                         style={{ width: 16, height: 16, accentColor: 'var(--color-warm-1)', cursor: 'pointer' }}
                       />
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', flex: 1 }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', flex: 1 }}>
                         {f.otherUser?.full_name || f.otherUser?.username}
                       </span>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
                         @{f.otherUser?.username}
                       </span>
                     </label>
@@ -169,7 +169,7 @@ export default function NewMapModal({ onClose, onCreate }) {
           <div style={{ marginTop: 14 }}>
             <label style={label}>{t('Community auswählen')}</label>
             {myCommunities.length === 0 ? (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {t('Du bist noch in keiner Community.')}
               </p>
             ) : (
@@ -203,7 +203,7 @@ export default function NewMapModal({ onClose, onCreate }) {
 
 const overlay = {
   position: 'fixed', inset: 0, zIndex: 50,
-  backgroundColor: 'rgba(58,46,36,0.4)',
+  backgroundColor: 'rgba(0,0,0,0.5)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   padding: '0 16px',
 }
@@ -211,24 +211,24 @@ const modal = {
   backgroundColor: 'var(--color-white)',
   borderRadius: 20, padding: '24px 20px',
   width: '100%', maxWidth: 400,
-  boxShadow: '0 8px 32px rgba(58,46,36,0.15)',
+  boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
   maxHeight: '90vh', overflowY: 'auto',
 }
-const title = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', margin: 0 }
+const title = { fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', margin: 0 }
 const closeBtn = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }
-const label = { display: 'block', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const label = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const input = {
   width: '100%', padding: '12px 14px', borderRadius: 12,
   border: '1.5px solid var(--color-warm-3)',
   backgroundColor: 'var(--color-bg)',
-  fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
+  fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
   display: 'block',
 }
-const errorText = { color: '#C0392B', fontSize: 13, fontStyle: 'italic', marginTop: 8, fontFamily: 'Lora, serif' }
+const errorText = { color: '#C0392B', fontSize: 13, fontStyle: 'italic', marginTop: 8, fontFamily: 'var(--font-ui)' }
 const primaryBtn = (disabled) => ({
   width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
   cursor: disabled ? 'not-allowed' : 'pointer',
-  backgroundColor: disabled ? 'var(--color-warm-3)' : 'var(--color-warm-1)',
-  color: 'var(--color-white)',
-  fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+  backgroundColor: disabled ? 'var(--color-fill)' : 'var(--color-accent)',
+  color: disabled ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)',
+  fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
 })

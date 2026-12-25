@@ -1,32 +1,19 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Home, HandHeart, Globe, BookOpen, User } from 'lucide-react'
 import { useT } from '../../i18n'
+import { useNavCounts } from '../../hooks/useNavCounts'
+import CountBadge from '../common/CountBadge'
+import { NAV_TABS, isTabActive, newsCount } from './navTabs'
 
 // Instagram-artige Tab-Leiste: nur Icons, halbtransparentes „Glas" über dem
 // Inhalt und ein Slider, der dem aktiven Tab federnd hinterhergleitet.
 // Labels stehen weiterhin als aria-label für VoiceOver bereit.
-const tabs = [
-  { path: '/',         icon: Home,      label: 'Home',      match: ['/'] },
-  { path: '/friends',  icon: HandHeart, label: 'For You',   match: ['/friends', '/prayer', '/prayers'] },
-  { path: '/worldmap', icon: Globe,     label: 'Weltkarte', match: ['/worldmap'] },
-  { path: '/bible',    icon: BookOpen,  label: 'Bibel',     match: ['/bible'] },
-  { path: '/profile',  icon: User,      label: 'Profil',    match: ['/profile'] },
-]
-
-function isPathActive(currentPath, match) {
-  return match.some(m =>
-    m === '/'
-      ? currentPath === '/'
-      : currentPath === m || currentPath.startsWith(m + '/')
-  )
-}
-
 export default function BottomNav() {
   const { t } = useT()
   const location = useLocation()
   const navigate = useNavigate()
   const navRef = useRef(null)
+  const counts = useNavCounts()
 
   // Echte Nav-Höhe (inkl. Home-Indicator) als --bottom-nav-h bereitstellen –
   // Weltkarten-Sheet, FABs und Chat-Leisten richten sich danach. In der
@@ -54,7 +41,7 @@ export default function BottomNav() {
     }
   }, [])
 
-  const activeIndex = tabs.findIndex(t => isPathActive(location.pathname, t.match))
+  const activeIndex = NAV_TABS.findIndex(tab => isTabActive(location.pathname, tab.match))
 
   return (
     <nav
@@ -75,18 +62,21 @@ export default function BottomNav() {
           <span className="bottom-nav-slider-pill" />
         </span>
 
-        {tabs.map(({ path, icon: Icon, label, match }) => {
-          const isActive = isPathActive(location.pathname, match)
+        {NAV_TABS.map(tab => {
+          const { path, icon: Icon, label, match } = tab
+          const isActive = isTabActive(location.pathname, match)
+          const news = newsCount(tab, counts)
           return (
             <button
               key={path}
               type="button"
               onClick={() => navigate(path)}
-              aria-label={t(label)}
+              aria-label={news > 0 ? t('{label}, {n} neu', { label: t(label), n: news }) : t(label)}
               aria-current={isActive ? 'page' : undefined}
               className={`bottom-nav-item${isActive ? ' is-active' : ''}`}
             >
               <Icon size={25} strokeWidth={isActive ? 2.3 : 1.7} />
+              <CountBadge count={news} ring size={17} style={{ position: 'absolute', top: 6, left: 'calc(50% + 4px)' }} />
             </button>
           )
         })}

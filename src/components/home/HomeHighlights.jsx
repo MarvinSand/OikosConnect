@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, X, MapPin, CalendarDays, HandHeart, Megaphone, FileText, BookOpen } from 'lucide-react'
+import { Plus, X, MapPin, HandHeart, Megaphone, FileText, BookOpen } from 'lucide-react'
 import { nextStudyDate } from '../../lib/studySchedule'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
@@ -18,10 +18,25 @@ function fmtDate(iso) {
   })
 }
 
-const kindLabel = { fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, letterSpacing: '0.4px', textTransform: 'uppercase' }
-const titleStyle = { fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 24px 4px 0', lineHeight: 1.35 }
-const textStyle = { fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-secondary)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }
-const ctaStyle = { marginTop: 12, width: '100%', padding: '10px 0', border: 'none', borderRadius: 12, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700 }
+const kindLabel = { fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, letterSpacing: '0.4px', textTransform: 'uppercase' }
+const titleStyle = { fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 24px 4px 0', lineHeight: 1.35 }
+const textStyle = { fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-secondary)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }
+const ctaStyle = { marginTop: 14, width: '100%', padding: '11px 0', border: 'none', borderRadius: 999, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700 }
+
+const tileStyle = { width: 52, height: 52, borderRadius: 15, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }
+
+// Kalenderblatt: Monat oben, Tag groß darunter
+function DateTile({ iso }) {
+  const d = new Date(iso)
+  return (
+    <div aria-hidden style={{ ...tileStyle, flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxSizing: 'border-box', textAlign: 'center', fontFamily: 'var(--font-ui)' }}>
+      <span style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 10, fontWeight: 800, lineHeight: '17px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+        {d.toLocaleDateString(getLocale(), { month: 'short' }).replace('.', '')}
+      </span>
+      <span style={{ color: 'var(--color-text)', fontSize: 21, fontWeight: 800, lineHeight: '32px', letterSpacing: '-0.5px' }}>{d.getDate()}</span>
+    </div>
+  )
+}
 
 // „Aktuelles aus OIKOS“: Updates/Infos, hervorgehobene Events und Gebete –
 // gesetzt von Moderatoren. Moderatoren sehen zusätzlich „+ Hinzufügen“.
@@ -46,13 +61,13 @@ export default function HomeHighlights() {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
           {t('Aktuelles aus OIKOS')}
         </p>
         {isAppAdmin && (
           <button
             onClick={() => setShowComposer(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', cursor: 'pointer', padding: '5px 12px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', cursor: 'pointer', padding: '5px 12px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600 }}
           >
             <Plus size={13} /> {t('Hinzufügen')}
           </button>
@@ -60,7 +75,7 @@ export default function HomeHighlights() {
       </div>
 
       {items.length === 0 && isAppAdmin && (
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>
           {t('Noch nichts hervorgehoben. Tippe auf „Hinzufügen“, um ein Update, ein Event oder ein Gebet anzuzeigen.')}
         </p>
       )}
@@ -150,11 +165,13 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
   const base = {
     position: 'relative',
     flex: 1,
-    borderRadius: 16,
+    display: 'flex',
+    flexDirection: 'column',
+    borderRadius: 20,
     boxSizing: 'border-box',
-    padding: '14px 16px',
-    border: important ? '1.5px solid var(--color-accent)' : '1px solid var(--color-border)',
-    backgroundColor: important ? 'var(--color-accent-light)' : 'var(--color-white)',
+    padding: 18,
+    border: '1px solid var(--color-border)',
+    background: important ? 'linear-gradient(140deg, var(--color-accent-light) 0%, var(--color-surface) 82%)' : 'var(--color-surface)',
   }
 
   const removeBtn = isAdmin && (
@@ -167,12 +184,14 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
     return (
       <div style={base}>
         {removeBtn}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--color-accent-dark)' }}>
-          <Megaphone size={13} />
-          <span style={kindLabel}>{important ? t('Wichtig') : t('Update')}</span>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', margin: 'auto 0' }}>
+          <div style={{ ...tileStyle, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}><Megaphone size={22} /></div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <span style={{ ...kindLabel, display: 'block', color: 'var(--color-accent-dark)', marginBottom: 3 }}>{important ? t('Wichtig') : t('Update')}</span>
+            <p style={titleStyle}>{item.title}</p>
+            {item.body && <p style={{ ...textStyle, margin: 0 }}>{item.body}</p>}
+          </div>
         </div>
-        <p style={titleStyle}>{item.title}</p>
-        {item.body && <p style={{ ...textStyle, margin: 0 }}>{item.body}</p>}
       </div>
     )
   }
@@ -184,21 +203,18 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
     return (
       <div style={base}>
         {removeBtn}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: 'var(--color-accent-dark)' }}>
-          <CalendarDays size={13} />
-          <span style={kindLabel}>{t('Event')}</span>
-        </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, flexShrink: 0, backgroundColor: 'var(--color-accent-light)', border: '1.5px solid var(--color-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, overflow: 'hidden' }}>
-            {item.avatar_url
-              ? <img src={item.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              : (item.emoji || '📅')}
-          </div>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+          {item.avatar_url
+            ? <img src={item.avatar_url} alt="" style={{ ...tileStyle, objectFit: 'cover' }} />
+            : dateIso
+              ? <DateTile iso={dateIso} />
+              : <div style={{ ...tileStyle, backgroundColor: 'var(--color-accent-light)', fontSize: 24 }}>{item.emoji || '📅'}</div>}
           <div style={{ minWidth: 0, flex: 1 }}>
+            <span style={{ ...kindLabel, display: 'block', color: 'var(--color-accent-dark)', marginBottom: 3 }}>{t('Event')}</span>
             <p style={{ ...titleStyle, marginBottom: 2 }}>{item.title}</p>
-            {dateIso && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', margin: 0 }}>{fmtDate(dateIso)}{isRecurring(item) ? ` · ${t('wiederkehrend')}` : ''}</p>}
+            {dateIso && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', margin: 0 }}>{fmtDate(dateIso)}{isRecurring(item) ? ` · ${t('wiederkehrend')}` : ''}</p>}
             {item.location_name && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <MapPin size={11} /> {item.location_name}
               </p>
             )}
@@ -222,7 +238,7 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
           <span style={kindLabel}>{t('Bibelstudium')}</span>
         </div>
         <p style={titleStyle}>{item.title}</p>
-        {next && <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)', margin: 0 }}>{fmtDate(next.toISOString())}</p>}
+        {next && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', margin: 0 }}>{fmtDate(next.toISOString())}</p>}
         {item.description && <p style={{ ...textStyle, margin: '4px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.description}</p>}
         {item.note && <p style={{ ...textStyle, margin: '8px 0 0' }}>{item.note}</p>}
         <button onClick={() => navigate(`/study/${item.room_id}`)} style={ctaStyle}>{t('Ansehen & zusagen')}</button>
@@ -246,7 +262,7 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
         {item.photo_url && (
           <ZoomImage src={item.photo_url} loading="lazy" style={{ width: '100%', maxHeight: 320, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginTop: 10 }} />
         )}
-        {item.author_name && <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{item.author_name}</p>}
+        {item.author_name && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{item.author_name}</p>}
         {item.note && <p style={{ ...textStyle, margin: '8px 0 0' }}>{item.note}</p>}
         <button
           onClick={() => navigate(isCommunity ? `/community/${item.community_id}` : `/feed/post/${item.post_id}`)}
@@ -269,7 +285,7 @@ function HighlightCard({ item, isAdmin, onRemove, navigate }) {
       {item.description && (
         <p style={{ ...textStyle, margin: 0, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.description}</p>
       )}
-      {item.author_name && <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{item.author_name}</p>}
+      {item.author_name && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{item.author_name}</p>}
       {item.note && <p style={{ ...textStyle, margin: '8px 0 0' }}>{item.note}</p>}
       <button onClick={() => navigate(`/prayers?focus=${item.prayer_id}`)} style={ctaStyle}>
         {t('Ansehen & mitbeten')}

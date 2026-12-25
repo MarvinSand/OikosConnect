@@ -10,6 +10,7 @@ import HomeHighlights from '../components/home/HomeHighlights'
 import ProfileCompletionCard from '../components/home/ProfileCompletionCard'
 import GoalCard from '../components/prayer/GoalCard'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
+import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -38,7 +39,7 @@ function TopGroupGoal() {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Gruppengebet')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Gruppengebet')}</p>
       </div>
 
       {loading ? (
@@ -79,6 +80,10 @@ export default function Home() {
     setSearchParams(next, { replace: true })
   }
 
+  const { highlights } = useNavCounts()
+  useMarkSeen(tab === 'aktuelles' ? 'highlights' : null)
+  const tabs = HOME_TABS.map(x => (x.key === 'aktuelles' ? { ...x, badge: highlights } : x))
+
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0
 
@@ -88,7 +93,7 @@ export default function Home() {
 
       {/* Premium-Tabs */}
       <div style={{ padding: '12px 16px 0' }}>
-        <SegmentedTabs tabs={HOME_TABS} active={tab} onSelect={setTab} synced hint />
+        <SegmentedTabs tabs={tabs} active={tab} onSelect={setTab} synced hint />
       </div>
 
       {/* Wisch-Pager: Seiten folgen dem Finger, der Tab-Indikator wandert mit */}

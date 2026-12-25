@@ -122,7 +122,7 @@ export default function VersePickerSheet({ initialBibleId = null, onSelect, onCl
           <div
             ref={contentRef}
             onClick={handleContentClick}
-            style={{ fontFamily: 'Lora, serif', fontSize: 16, lineHeight: 1.8, color: 'var(--color-text)' }}
+            style={{ fontFamily: 'var(--font-ui)', fontSize: 16, lineHeight: 1.8, color: 'var(--color-text)' }}
             dangerouslySetInnerHTML={{ __html: html }}
           />
         )}
@@ -141,7 +141,7 @@ export default function VersePickerSheet({ initialBibleId = null, onSelect, onCl
           className="px-4 py-2.5 rounded-xl font-medium text-sm"
           style={{
             backgroundColor: nums.length ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-            color: nums.length ? 'white' : 'var(--color-text-tertiary)',
+            color: nums.length ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)',
           }}
         >
           {t('Vers übernehmen')}

@@ -25,7 +25,7 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
     <>
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.3)', backdropFilter: 'blur(3px)', zIndex: 40 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)', zIndex: 40 }}
       />
       <div style={{
         position: 'fixed', bottom: 12,
@@ -39,7 +39,7 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
         zIndex: 50,
         maxHeight: 'calc(90vh - 24px)',
         display: 'flex', flexDirection: 'column',
-        boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
+        boxShadow: '0 24px 48px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
         animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px', flexShrink: 0 }}>
@@ -58,15 +58,15 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
                 {info.emoji}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2, lineHeight: 1.2 }}>
+                <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2, lineHeight: 1.2 }}>
                   {place.name}
                 </h3>
                 {mapName && (
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 4 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 4 }}>
                     {t('aus Karte „{name}"', { name: mapName })}
                   </p>
                 )}
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-warm-4)', color: 'var(--color-text-muted)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-warm-4)', color: 'var(--color-text-muted)' }}>
                   {t(info.label)}
                 </span>
               </div>
@@ -80,17 +80,17 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
           </div>
 
           {notesVisible && (
-            <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
               {place.notes}
             </p>
           )}
 
           {prayerVisible && (
             <div style={{ marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-gold-light)', borderRadius: 12 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-gold-text)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 4px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-gold-text)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 4px' }}>
                 {t('Gebetsanliegen')}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', margin: 0, lineHeight: 1.5 }}>
                 {place.prayer_request}
               </p>
             </div>
@@ -99,17 +99,17 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
           <div style={{ height: 1, backgroundColor: 'var(--color-warm-3)', marginBottom: 20 }} />
 
           <div>
-            <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {t('Verbundene Personen')}
             </h4>
             {connectedPersonNames.length === 0 && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
                 {t('Keine Personen verbunden.')}
               </p>
             )}
             {connectedPersonNames.map((name, i) => (
               <div key={i} style={{ padding: '8px 0', borderBottom: '1px solid var(--color-warm-3)' }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                   {name}
                 </span>
               </div>

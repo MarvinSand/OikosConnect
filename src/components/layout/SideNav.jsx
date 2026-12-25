@@ -1,19 +1,14 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Home, HandHeart, Globe, BookOpen, User } from 'lucide-react'
 import { useT } from '../../i18n'
-
-const tabs = [
-  { path: '/',                 icon: Home,       label: 'Home',         match: ['/']                   },
-  { path: '/friends',          icon: HandHeart,  label: 'For You',      match: ['/friends', '/prayer', '/prayers'] },
-  { path: '/worldmap',         icon: Globe,      label: 'Weltkarte',    match: ['/worldmap']           },
-  { path: '/bible',            icon: BookOpen,   label: 'Bibel',        match: ['/bible']              },
-  { path: '/profile',          icon: User,       label: 'Profil',       match: ['/profile']            },
-]
+import { useNavCounts } from '../../hooks/useNavCounts'
+import CountBadge from '../common/CountBadge'
+import { NAV_TABS, isTabActive, newsCount } from './navTabs'
 
 export default function SideNav() {
   const { t } = useT()
   const location = useLocation()
   const navigate = useNavigate()
+  const counts = useNavCounts()
 
   return (
     <aside
@@ -28,17 +23,17 @@ export default function SideNav() {
 
       {/* Nav Items */}
       <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
-        {tabs.map(({ path, icon: Icon, label, match }) => {
-          const isActive = match.some(m =>
-            m === '/'
-              ? location.pathname === '/'
-              : location.pathname === m || location.pathname.startsWith(m + '/')
-          )
+        {NAV_TABS.map(tab => {
+          const { path, icon: Icon, label, match } = tab
+          const isActive = isTabActive(location.pathname, match)
+          const news = newsCount(tab, counts)
 
           return (
             <button
               key={path}
               onClick={() => navigate(path)}
+              aria-label={news > 0 ? t('{label}, {n} neu', { label: t(label), n: news }) : t(label)}
+              aria-current={isActive ? 'page' : undefined}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg w-full text-left"
               style={{
                 color: isActive ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
@@ -52,6 +47,7 @@ export default function SideNav() {
               <span style={{ fontSize: 14, fontWeight: isActive ? 600 : 500 }}>
                 {t(label)}
               </span>
+              <CountBadge count={news} style={{ marginLeft: 'auto' }} />
             </button>
           )
         })}

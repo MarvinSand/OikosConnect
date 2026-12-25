@@ -31,8 +31,8 @@ export default function JoinByCode() {
 
   return (
     <div className="h-full flex flex-col items-center justify-center gap-3 px-6 text-center bg-bg">
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)' }}>{error || t('Trete der Community bei…')}</p>
-      {error && <button onClick={() => navigate('/', { replace: true })} style={{ padding: '10px 20px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'Lora, serif', cursor: 'pointer' }}>{t('Zur Startseite')}</button>}
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)' }}>{error || t('Trete der Community bei…')}</p>
+      {error && <button onClick={() => navigate('/', { replace: true })} style={{ padding: '10px 20px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', cursor: 'pointer' }}>{t('Zur Startseite')}</button>}
     </div>
   )
 }

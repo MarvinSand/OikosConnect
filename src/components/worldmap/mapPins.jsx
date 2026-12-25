@@ -262,9 +262,9 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     if (map.getBounds?.()) { setBoundsReady(true); return }
     setBoundsReady(false)
     const listener = map.addListener('bounds_changed', () => {
-      if (map.getBounds?.()) { setBoundsReady(true); listener.remove() }
+      if (map.getBounds?.()) { setBoundsReady(true); listener?.remove() }
     })
-    return () => listener.remove()
+    return () => listener?.remove()
   }, [map])
 
   useEffect(() => {
@@ -418,7 +418,7 @@ export function OwnPinContent({ user }) {
         {/* Markierung: eigener Pin */}
         <div style={{
           position: 'absolute', bottom: -7, left: '50%', transform: 'translateX(-50%)',
-          background: C.accentDark, color: '#fff', fontSize: 9, fontWeight: 800, lineHeight: 1,
+          background: C.accentDark, color: 'var(--color-on-accent-dark)', fontSize: 9, fontWeight: 800, lineHeight: 1,
           padding: '2px 6px', borderRadius: 999, border: '1.5px solid #fff',
           boxShadow: '0 1px 3px rgba(0,0,0,0.25)', whiteSpace: 'nowrap', pointerEvents: 'none',
         }}>

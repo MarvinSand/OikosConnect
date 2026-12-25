@@ -13,7 +13,7 @@ function Avatar({ c, size = 40 }) {
       width: size, height: size, borderRadius: 12, flexShrink: 0,
       background: c.avatar_url ? `url(${c.avatar_url}) center/cover` : cover.gradient,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: '#fff', fontFamily: 'Lora, serif', fontSize: size * 0.38, fontWeight: 800,
+      color: '#fff', fontFamily: 'var(--font-ui)', fontSize: size * 0.38, fontWeight: 800,
     }}>{!c.avatar_url && getInitials(c.name)}</div>
   )
 }
@@ -54,7 +54,7 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
             <span style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, backgroundColor: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Plus size={18} color="var(--color-accent-dark)" />
             </span>
-            <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{t('Untergruppe hinzufügen')}</span>
+            <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{t('Untergruppe hinzufügen')}</span>
             {manage ? <ChevronUp size={18} color="var(--color-text-muted)" /> : <ChevronDown size={18} color="var(--color-text-muted)" />}
           </button>
           {manage && (
@@ -67,22 +67,22 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
 
       {incoming && (
         <section>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Einladung')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Einladung')}</p>
           <div style={{ ...card, flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <Avatar c={incoming} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{incoming.name}</div>
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('lädt euch ein, als Untergruppe beizutreten')}</div>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{incoming.name}</div>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('lädt euch ein, als Untergruppe beizutreten')}</div>
               </div>
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text)' }}>
               <input type="checkbox" checked={!!merge[incoming.link_id]} onChange={e => setMerge(m => ({ ...m, [incoming.link_id]: e.target.checked }))} />
               {t('Alle unsere Mitglieder in die obere Community übernehmen')}
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, true)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>{t('Annehmen')}</button>
-              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, false)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>{t('Ablehnen')}</button>
+              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, true)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>{t('Annehmen')}</button>
+              <button disabled={busy === incoming.link_id} onClick={() => handle(incoming, false)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'transparent', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>{t('Ablehnen')}</button>
             </div>
           </div>
         </section>
@@ -90,13 +90,13 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
 
       {canDecide && invites.length > 0 && (
         <section>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Offene Einladungen')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Offene Einladungen')}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {invites.map(p => (
               <div key={p.link_id} style={card}>
                 <Avatar c={p} />
-                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</span>
-                <button onClick={() => remove(p.link_id)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Zurückziehen')}</button>
+                <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</span>
+                <button onClick={() => remove(p.link_id)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Zurückziehen')}</button>
               </div>
             ))}
           </div>
@@ -105,24 +105,24 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
 
       {canDecide && requests.length > 0 && (
         <section>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Anfragen')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 8px' }}>{t('Anfragen')}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {requests.map(p => (
               <div key={p.link_id} style={{ ...card, flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <Avatar c={p} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</div>
-                    <div style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('möchte als Untergruppe angezeigt werden')} · {p.member_count} {t('Mitglieder')}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('möchte als Untergruppe angezeigt werden')} · {p.member_count} {t('Mitglieder')}</div>
                   </div>
                 </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text)' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text)' }}>
                   <input type="checkbox" checked={!!merge[p.link_id]} onChange={e => setMerge(m => ({ ...m, [p.link_id]: e.target.checked }))} />
                   {t('Alle Mitglieder in diese Community übernehmen')}
                 </label>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button disabled={busy === p.link_id} onClick={() => handle(p, true)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>{t('Annehmen')}</button>
-                  <button disabled={busy === p.link_id} onClick={() => handle(p, false)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>{t('Ablehnen')}</button>
+                  <button disabled={busy === p.link_id} onClick={() => handle(p, true)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>{t('Annehmen')}</button>
+                  <button disabled={busy === p.link_id} onClick={() => handle(p, false)} style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: '1px solid var(--color-border)', backgroundColor: 'transparent', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>{t('Ablehnen')}</button>
                 </div>
               </div>
             ))}
@@ -131,14 +131,14 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
       )}
 
       <section>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 10px' }}>{t('Struktur')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, margin: '0 4px 10px' }}>{t('Struktur')}</p>
         {approvedParent && (
           <>
             <button onClick={() => open(parent)} style={{ ...card, width: '100%', textAlign: 'left', cursor: 'pointer' }}>
               <Avatar c={parent} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 700, color: 'var(--color-accent-dark)', textTransform: 'uppercase', letterSpacing: 0.3 }}>{t('Obergruppe')}</div>
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{parent.name}</div>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11.5, fontWeight: 700, color: 'var(--color-accent-dark)', textTransform: 'uppercase', letterSpacing: 0.3 }}>{t('Obergruppe')}</div>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{parent.name}</div>
               </div>
               <ChevronRight size={18} color="var(--color-text-muted)" />
             </button>
@@ -148,14 +148,14 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
         <div style={{ ...card, marginLeft: approvedParent ? 16 : 0, backgroundColor: 'var(--color-accent-light)', border: '1.5px solid var(--color-accent)' }}>
           {community && <Avatar c={community} />}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 700, color: 'var(--color-accent-dark)', textTransform: 'uppercase', letterSpacing: 0.3 }}>{t('Du bist hier')}</div>
-            <div style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{community?.name}</div>
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11.5, fontWeight: 700, color: 'var(--color-accent-dark)', textTransform: 'uppercase', letterSpacing: 0.3 }}>{t('Du bist hier')}</div>
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{community?.name}</div>
           </div>
         </div>
         {children.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '24px 16px' }}>
             <Network size={30} color="var(--color-text-muted)" />
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
               {t('Noch keine Untergruppen. Admins anderer Communities können in ihren Einstellungen anfragen, als Untergruppe hier angezeigt zu werden.')}
             </p>
           </div>
@@ -168,8 +168,8 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
                 <button onClick={() => open(c)} style={{ ...card, width: '100%', textAlign: 'left', cursor: 'pointer' }}>
                   <Avatar c={c} size={36} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{c.name}</div>
-                    <div style={{ fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><Users size={12} /> {c.member_count}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>{c.name}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><Users size={12} /> {c.member_count}</div>
                   </div>
                   <ChevronRight size={18} color="var(--color-text-muted)" />
                 </button>

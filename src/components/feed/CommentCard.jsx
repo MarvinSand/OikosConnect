@@ -28,7 +28,7 @@ function timeAgo(iso) {
   return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
 }
 
-function CommentAvatar({ profile, size = 36 }) {
+function CommentAvatar({ profile, size = 40 }) {
   const name = profile?.full_name || profile?.username || '?'
   const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
@@ -36,7 +36,7 @@ function CommentAvatar({ profile, size = 36 }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
       overflow: 'hidden',
     }}>
       {profile?.avatar_url
@@ -82,15 +82,15 @@ export default function CommentCard({ comment, currentUserId, onLike, onRepost, 
           <CommentAvatar profile={author} />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, letterSpacing: '-0.1px', color: 'var(--color-text)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {author?.full_name || author?.username || t('Geschwister')}
             </span>
             {author?.is_christian && (
-              <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 6px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', letterSpacing: 0.3 }}>{t('Geschwister')}</span>
+              <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'var(--font-ui)', letterSpacing: 0.3 }}>{t('Geschwister')}</span>
             )}
           </div>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)' }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)' }}>
             {timeAgo(comment.created_at)}
           </span>
         </div>
@@ -132,7 +132,7 @@ export default function CommentCard({ comment, currentUserId, onLike, onRepost, 
               <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setShowMenu(false)} minWidth={130}>
                 <button
                   onClick={() => { setShowMenu(false); onDelete?.(comment.id) }}
-                  style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
+                  style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}
                 >
                   <Trash2 size={14} />{' '}{t('Löschen')}</button>
               </AnchoredMenu>
@@ -145,7 +145,7 @@ export default function CommentCard({ comment, currentUserId, onLike, onRepost, 
       <div onClick={() => onClick?.(comment)} style={{ padding: `0 16px 10px ${CONTENT_INSET}px`, cursor: 'pointer' }}>
         <Translatable text={comment.body}>
           {shown => (
-        <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
           {shown}
         </p>
           )}

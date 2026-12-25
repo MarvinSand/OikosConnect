@@ -39,7 +39,7 @@ export default function ModerationHiddenNotice({ contentType, contentId, hiddenA
       padding: '6px 12px', margin: '0 0 8px',
       borderRadius: 10, backgroundColor: 'var(--color-warm-4)',
       border: '1px dashed var(--color-warm-3)',
-      fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600,
+      fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600,
       color: 'var(--color-text-secondary)',
     }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 160 }}>
@@ -51,7 +51,7 @@ export default function ModerationHiddenNotice({ contentType, contentId, hiddenA
         style={{
           display: 'flex', alignItems: 'center', gap: 4, border: 'none', cursor: busy ? 'default' : 'pointer',
           padding: '4px 10px', borderRadius: 8, backgroundColor: 'transparent',
-          color: 'var(--color-error)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700,
+          color: 'var(--color-error)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700,
           opacity: busy ? 0.6 : 1,
         }}
       >

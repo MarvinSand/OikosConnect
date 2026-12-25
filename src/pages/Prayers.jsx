@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useCommunities } from '../hooks/useCommunities'
 import { useToast } from '../context/ToastContext'
 import DateFilterControl from '../components/ui/DateFilterControl'
-import ExpandableSearch from '../components/common/ExpandableSearch'
+import SearchField, { toolbarBtn } from '../components/common/SearchField'
 import { EMPTY_DATE_FILTER, matchesDateFilter, isDateFilterActive } from '../lib/dateFilter'
 import PrayerListsSection from '../components/prayer/PrayerListsSection'
 import PrayerModeSetupSheet from '../components/prayer/PrayerModeSetupSheet'
@@ -54,7 +54,7 @@ const sourceChipStyle = active => ({
   flexShrink: 0, padding: '6px 13px', borderRadius: 999,
   border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
   backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-  color: active ? '#fff' : 'var(--color-text-secondary)',
+  color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
   fontSize: 12.5, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
 })
 
@@ -406,7 +406,7 @@ function primaryBtn(enabled) {
   return {
     width: '100%', padding: '14px', borderRadius: 12, border: 'none',
     background: enabled ? 'var(--color-accent)' : 'var(--color-border)',
-    color: '#fff', fontSize: 15, fontWeight: 700,
+    color: enabled ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontSize: 15, fontWeight: 700,
     cursor: enabled ? 'pointer' : 'default',
   }
 }
@@ -589,30 +589,22 @@ export default function Prayers() {
       {/* Search + filter – direkt über den Gebetsanliegen, immer sichtbar */}
       <div style={{
         backgroundColor: 'var(--color-bg)',
-        padding: '12px 16px 8px',
+        padding: '10px 16px',
         borderBottom: '1px solid var(--color-border)',
       }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
-          <ExpandableSearch value={searchQuery} onChange={setSearchQuery} placeholder={t('Gebet suchen…')} />
+          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder={t('Gebet suchen…')} />
           <button
             onClick={() => setShowFilters(v => !v)}
             aria-label={t('Filter')}
-            style={{
-              position: 'relative',
-              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-              border: `1.5px solid ${showFilters || filterFacetCount ? 'var(--color-accent)' : 'var(--color-border)'}`,
-              backgroundColor: showFilters || filterFacetCount ? 'rgba(90,200,250,0.12)' : 'var(--color-bg-secondary)',
-              color: showFilters || filterFacetCount ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
-              cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
+            style={toolbarBtn(showFilters || !!filterFacetCount)}
           >
             <SlidersHorizontal size={17} />
             {filterFacetCount > 0 && (
               <span style={{
                 position: 'absolute', top: -4, right: -4,
                 minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8,
-                backgroundColor: 'var(--color-accent)', color: '#fff',
+                backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
                 fontSize: 10, fontWeight: 700,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 border: '1.5px solid var(--color-bg)',
@@ -637,7 +629,7 @@ export default function Prayers() {
                     style={{
                       padding: '6px 11px', borderRadius: 999,
                       border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      backgroundColor: active ? 'rgba(74,103,65,0.12)' : 'var(--color-bg-secondary)',
+                      backgroundColor: active ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)',
                       color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                       fontSize: 12, fontWeight: 600, cursor: 'pointer',
                     }}
@@ -665,7 +657,7 @@ export default function Prayers() {
                     style={{
                       padding: '6px 11px', borderRadius: 999,
                       border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      backgroundColor: active ? 'rgba(74,103,65,0.12)' : 'var(--color-bg-secondary)',
+                      backgroundColor: active ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)',
                       color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                       fontSize: 12, fontWeight: 600, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: 5,
@@ -707,7 +699,7 @@ export default function Prayers() {
       </div>{/* /Sticky-Header */}
 
       {/* Quellen-Auswahl: welche Gebete sollen im Feed erscheinen */}
-      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '12px 16px 10px', borderBottom: '1px solid var(--color-border)' }}>
+      <div className="scrollbar-hide" style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '12px 16px 6px' }}>
         {PRAYER_SOURCES.map(src => {
           const active = sourceFilter === src.key
           return (
@@ -747,12 +739,12 @@ export default function Prayers() {
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               padding: '13px', borderRadius: 14, border: 'none', cursor: 'pointer',
-              background: 'linear-gradient(135deg, var(--color-accent), var(--color-accent-dark))',
-              color: '#fff', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+              background: 'linear-gradient(135deg, #7AD6FF, #3FB6EE)',
+              color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
               boxShadow: '0 4px 14px rgba(90,200,250,0.30)',
             }}
           >
-            <Play size={17} fill="#fff" />{' '}{t('Gebetsmodus starten')}</button>
+            <Play size={17} fill="currentColor" />{' '}{t('Gebetsmodus starten')}</button>
         </div>
       </div>
 
@@ -796,7 +788,7 @@ export default function Prayers() {
         {!loading && prayers.length > 0 && filteredPrayers.length === 0 && hasActiveFilter && (
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             <p style={{ fontSize: 28, margin: '0 0 10px' }}>🔍</p>
-            <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Keine Gebete gefunden. Versuche andere Filter.')}</p>
+            <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', margin: 0 }}>{t('Keine Gebete gefunden. Versuche andere Filter.')}</p>
           </div>
         )}
 
@@ -821,7 +813,7 @@ export default function Prayers() {
         style={{
           position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16,
           width: 48, height: 48, borderRadius: '50%',
-          backgroundColor: 'var(--color-accent)', color: '#fff',
+          backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
           border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 24, lineHeight: 1,

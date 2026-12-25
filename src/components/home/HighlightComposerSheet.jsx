@@ -25,8 +25,8 @@ function expiresAtFor(key) {
   return new Date(Date.now() + opt.days * 86400000).toISOString()
 }
 
-const fieldStyle = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
-const labelStyle = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', margin: '14px 0 6px' }
+const fieldStyle = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
+const labelStyle = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', margin: '14px 0 6px' }
 
 export default function HighlightComposerSheet({ onClose, onCreated, preset = null }) {
   const { t } = useT()
@@ -157,7 +157,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
               <ChevronLeft size={20} />
             </button>
           )}
-          <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+          <h3 style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
             {step === 'choose' ? t('Was möchtest du anzeigen?') : preset ? t('In „Aktuelles“ anzeigen') : t(choices.find(c => c.key === step).label)}
           </h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, display: 'flex' }}>
@@ -177,8 +177,8 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                   <c.icon size={20} />
                 </span>
                 <span>
-                  <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{t(c.label)}</span>
-                  <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 2 }}>{t(c.hint)}</span>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{t(c.label)}</span>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 2 }}>{t(c.hint)}</span>
                 </span>
               </button>
             ))}
@@ -191,7 +191,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
             <input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder={t('z. B. Neues Update ist da')} style={fieldStyle} />
             <label style={labelStyle}>{t('Text (optional)')}</label>
             <textarea value={body} onChange={e => setBody(e.target.value)} rows={5} maxLength={2000} style={{ ...fieldStyle, resize: 'vertical' }} />
-            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
               <input type="checkbox" checked={important} onChange={e => setImportant(e.target.checked)} style={{ width: 17, height: 17, accentColor: 'var(--color-accent)' }} />
               {t('Als wichtig markieren (steht ganz oben, farbig)')}
             </label>
@@ -200,7 +200,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
 
         {preset && (
           <>
-            <div style={{ padding: '12px 14px', borderRadius: 12, border: '1.5px solid var(--color-accent)', background: 'var(--color-accent-light)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 12, border: '1.5px solid var(--color-accent)', background: 'var(--color-accent-light)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
               {preset.label}
             </div>
             <label style={labelStyle}>{t('Hinweis dazu (optional)')}</label>
@@ -210,9 +210,9 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
 
         {!preset && (step === 'event' || step === 'prayer') && (
           <>
-            {options === null && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Lädt…')}</p>}
+            {options === null && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Lädt…')}</p>}
             {options && options.length === 0 && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {step === 'event' ? t('Keine öffentlichen Events gefunden.') : t('Keine öffentlichen Gebete gefunden.')}
               </p>
             )}
@@ -232,8 +232,8 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                     >
                       <span style={{ fontSize: 20 }}>{o.emoji}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.title}</span>
-                        {o.sub && <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.sub}</span>}
+                        <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.title}</span>
+                        {o.sub && <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.sub}</span>}
                       </span>
                       {active && <Check size={16} color="var(--color-accent-dark)" />}
                     </button>
@@ -255,7 +255,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                   key={e.key}
                   onClick={() => setExpiry(e.key)}
                   style={{
-                    padding: '7px 14px', borderRadius: 20, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: expiry === e.key ? 700 : 500,
+                    padding: '7px 14px', borderRadius: 20, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: expiry === e.key ? 700 : 500,
                     border: `1.5px solid ${expiry === e.key ? 'var(--color-accent)' : 'var(--color-border)'}`,
                     background: expiry === e.key ? 'var(--color-accent-light)' : 'var(--color-white)',
                     color: 'var(--color-text)',
@@ -265,7 +265,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                 </button>
               ))}
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
               <input type="checkbox" checked={sendPush} onChange={e => setSendPush(e.target.checked)} style={{ width: 17, height: 17, accentColor: 'var(--color-accent)' }} />
               {t('Zusätzlich als Push an alle Nutzer senden')}
             </label>
@@ -277,7 +277,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
                 cursor: canSave && !saving ? 'pointer' : 'not-allowed',
                 backgroundColor: canSave ? 'var(--color-accent)' : 'var(--color-border)',
                 color: canSave ? '#000' : 'var(--color-text-muted)',
-                fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+                fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
               }}
             >
               {saving ? t('Speichere…') : t('In „Aktuelles“ anzeigen')}

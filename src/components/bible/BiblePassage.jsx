@@ -33,7 +33,7 @@ export default function BiblePassage({ book, chapter, verseStart, verseEnd, refe
       {!loading && !error && html && (
         <div
           className="bible-passage-content"
-          style={{ fontFamily: 'Lora, serif', fontSize: 15, lineHeight: 1.7, color: 'var(--color-text)' }}
+          style={{ fontFamily: 'var(--font-ui)', fontSize: 15, lineHeight: 1.7, color: 'var(--color-text)' }}
           dangerouslySetInnerHTML={{ __html: html }}
         />
       )}

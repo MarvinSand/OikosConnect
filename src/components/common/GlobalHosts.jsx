@@ -53,10 +53,10 @@ function RegionJoinNotice() {
         <div style={{ width: 52, height: 52, borderRadius: '50%', margin: '0 auto 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' }}>
           <MapPin size={24} />
         </div>
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>
           {t('Willkommen in deiner Region!')}
         </h3>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-secondary)', margin: '0 0 14px', lineHeight: 1.5 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-secondary)', margin: '0 0 14px', lineHeight: 1.5 }}>
           {groups.length > 1
             ? t('Du bist jetzt in diesen Gruppen und kannst dich dort mit Geschwistern austauschen:')
             : t('Du bist jetzt in dieser Gruppe und kannst dich dort mit Geschwistern austauschen:')}
@@ -66,7 +66,7 @@ function RegionJoinNotice() {
             <button
               key={g.id}
               onClick={() => { closeRegionJoinNotice(); navigate(`/community/${g.id}`) }}
-              style={{ padding: '11px 14px', borderRadius: 12, border: '1.5px solid var(--color-accent)', background: 'var(--color-accent-light)', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}
+              style={{ padding: '11px 14px', borderRadius: 12, border: '1.5px solid var(--color-accent)', background: 'var(--color-accent-light)', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}
             >
               {g.name}
             </button>
@@ -74,7 +74,7 @@ function RegionJoinNotice() {
         </div>
         <button
           onClick={closeRegionJoinNotice}
-          style={{ width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700 }}
+          style={{ width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700 }}
         >
           {t('Super')}
         </button>

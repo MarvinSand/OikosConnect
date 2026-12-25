@@ -47,7 +47,7 @@ function EntryForm({ initial, onSave, onCancel }) {
         value={date}
         max={today()}
         onChange={e => setDate(e.target.value)}
-        style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', display: 'block', marginBottom: 8 }}
+        style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', display: 'block', marginBottom: 8 }}
       />
       <textarea
         autoFocus
@@ -55,25 +55,25 @@ function EntryForm({ initial, onSave, onCancel }) {
         onChange={e => setText(e.target.value.slice(0, 5000))}
         placeholder={t('Was erlebt diese Person gerade?')}
         rows={3}
-        style={{ width: '100%', padding: '9px 11px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', resize: 'vertical', display: 'block', lineHeight: 1.5 }}
+        style={{ width: '100%', padding: '9px 11px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', resize: 'vertical', display: 'block', lineHeight: 1.5 }}
       />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
         <button
           onClick={() => setIsPublic(v => !v)}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', padding: 0 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', padding: 0 }}
         >
           {isPublic
             ? <><Globe size={13} color="var(--color-accent)" /> {t('Öffentlich')}</>
             : <><Lock size={13} /> {t('Privat')}</>}
         </button>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={onCancel} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+          <button onClick={onCancel} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}>
             {t('Abbrechen')}
           </button>
           <button
             onClick={handleSave}
             disabled={!text.trim() || saving}
-            style={{ padding: '6px 14px', borderRadius: 8, border: 'none', backgroundColor: text.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, cursor: text.trim() ? 'pointer' : 'not-allowed' }}
+            style={{ padding: '6px 14px', borderRadius: 8, border: 'none', backgroundColor: text.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: text.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, cursor: text.trim() ? 'pointer' : 'not-allowed' }}
           >
             {saving ? '…' : t('Speichern')}
           </button>
@@ -119,7 +119,7 @@ function EntryRow({ entry, isOwner, onUpdate, onDelete }) {
           <>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 5 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)' }}>
                   {formatEntryDate(entry.entry_date)}
                 </span>
                 {!entry.is_public && isOwner && (
@@ -151,7 +151,7 @@ function EntryRow({ entry, isOwner, onUpdate, onDelete }) {
                       </button>
                       <button
                         onClick={() => { setShowMenu(false); onDelete(entry.id) }}
-                        style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
+                        style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}
                       >
                         <Trash2 size={12} /> {t('Löschen')}
                       </button>
@@ -161,13 +161,13 @@ function EntryRow({ entry, isOwner, onUpdate, onDelete }) {
               )}
             </div>
             <p style={{
-              fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.6, margin: 0,
+              fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.6, margin: 0,
               display: '-webkit-box', WebkitLineClamp: showFull ? 'unset' : 4, WebkitBoxOrient: 'vertical', overflow: 'hidden',
             }}>
               {text}
             </p>
             {isLong && !showFull && (
-              <button onClick={() => setShowFull(true)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0', fontStyle: 'italic' }}>
+              <button onClick={() => setShowFull(true)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0', fontStyle: 'italic' }}>
                 {t('Mehr lesen…')}
               </button>
             )}
@@ -209,13 +209,13 @@ export default function StoryLineSection({ personId, isOwner }) {
     <div style={{ marginBottom: 24 }}>
       {/* Section header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <h4 style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>
+        <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>
           {t('📖 Story-Line')}
         </h4>
         {isOwner && !showAddForm && (
           <button
             onClick={() => setShowAddForm(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer' }}
           >
             <Plus size={13} /> {t('Eintrag')}
           </button>
@@ -254,7 +254,7 @@ export default function StoryLineSection({ personId, isOwner }) {
           {hasMore && (
             <button
               onClick={() => setShowAll(v => !v)}
-              style={{ width: '100%', padding: '8px 0', border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 500, textAlign: 'center', paddingLeft: 24 }}
+              style={{ width: '100%', padding: '8px 0', border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 500, textAlign: 'center', paddingLeft: 24 }}
             >
               {showAll ? t('Weniger anzeigen ↑') : t('Alle {n} Einträge anzeigen ↓', { n: entries.length })}
             </button>
@@ -262,7 +262,7 @@ export default function StoryLineSection({ personId, isOwner }) {
 
           {/* Empty state */}
           {entries.length === 0 && !showAddForm && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', lineHeight: 1.6, paddingLeft: 24 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', lineHeight: 1.6, paddingLeft: 24 }}>
               {isOwner
                 ? t('Noch keine Einträge. Halte die Lebensgeschichte dieser Person fest.')
                 : t('Noch keine öffentlichen Einträge.')}

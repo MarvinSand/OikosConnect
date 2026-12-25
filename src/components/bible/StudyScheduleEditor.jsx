@@ -21,7 +21,7 @@ const stepBtn = {
 const smallToggle = active => ({
   flex: 1, padding: '8px 0', borderRadius: 10, cursor: 'pointer',
   border: `1.5px solid ${active ? C.accent : C.border}`, background: active ? C.accent : C.bg,
-  color: active ? '#fff' : C.textSec, fontSize: 12, fontWeight: active ? 700 : 500,
+  color: active ? 'var(--color-on-accent)' : C.textSec, fontSize: 12, fontWeight: active ? 700 : 500,
 })
 
 function toLocalInput(d) {
@@ -108,7 +108,7 @@ export default function StudyScheduleEditor({ value: s, onChange }) {
             <button key={opt.key ?? 'none'} type="button" onClick={() => selectFreq(opt.key)} style={{
               padding: '8px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
               border: `1.5px solid ${active ? C.accent : C.border}`, background: active ? C.accent : C.bg,
-              color: active ? '#fff' : C.text, fontSize: 13, fontWeight: active ? 700 : 500,
+              color: active ? 'var(--color-on-accent)' : C.text, fontSize: 13, fontWeight: active ? 700 : 500,
             }}>{t(opt.label)}</button>
           )
         })}
@@ -135,7 +135,7 @@ export default function StudyScheduleEditor({ value: s, onChange }) {
                 return (
                   <button key={w.value} type="button" onClick={() => toggleDay(w.value)} style={{
                     width: 34, height: 34, borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                    border: `1.5px solid ${sel ? C.accent : C.border}`, background: sel ? C.accent : C.bg, color: sel ? '#fff' : C.textSec,
+                    border: `1.5px solid ${sel ? C.accent : C.border}`, background: sel ? C.accent : C.bg, color: sel ? 'var(--color-on-accent)' : C.textSec,
                   }}>{t(w.label)}</button>
                 )
               })}

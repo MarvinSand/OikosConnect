@@ -204,7 +204,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
           onClick={save}
           disabled={!valid || saving}
           className="w-full py-3 rounded-xl font-semibold"
-          style={{ backgroundColor: 'var(--color-accent)', color: '#fff', opacity: valid ? 1 : 0.5 }}
+          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: valid ? 1 : 0.5 }}
         >
           {saving ? t('Speichert…') : t('Speichern')}
         </button>

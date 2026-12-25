@@ -50,14 +50,14 @@ export default function SharePreview({ kind }) {
 
   const card = { background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 20, padding: 18, marginTop: 16 }
   const meta = { display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: 'var(--color-text)', marginTop: 10 }
-  const primary = { width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', background: 'var(--color-accent)', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }
+  const primary = { width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }
   const ghost = { ...primary, background: 'var(--color-bg)', color: 'var(--color-text)', border: '1.5px solid var(--color-border)' }
   const storeBtn = { flex: 1, textAlign: 'center', padding: '10px 0', borderRadius: 12, border: '1.5px solid var(--color-border)', color: 'var(--color-text)', fontSize: 13, fontWeight: 600, textDecoration: 'none', background: 'var(--color-bg)' }
 
   return (
     <div className="bg-bg h-full overflow-y-auto">
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '28px 18px 40px' }}>
-        <p style={{ fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 18, color: 'var(--color-text)', margin: 0 }}>Oikos Connect</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 18, color: 'var(--color-text)', margin: 0 }}>Oikos Connect</p>
         <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '2px 0 0' }}>
           {isEvent ? t('Du wurdest zu einem Event eingeladen') : t('Du wurdest zu einer Gemeinde eingeladen')}
         </p>
@@ -78,7 +78,7 @@ export default function SharePreview({ kind }) {
               <div style={{ width: 60, height: 60, borderRadius: isEvent ? '50%' : 16, flexShrink: 0, overflow: 'hidden', background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>
                 {data.avatar_url ? <img src={data.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (isEvent ? (data.emoji || '📍') : '🏠')}
               </div>
-              <h1 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 700, margin: 0, color: 'var(--color-text)' }}>{isEvent ? data.title : data.name}</h1>
+              <h1 style={{ fontFamily: 'var(--font-ui)', fontSize: 22, fontWeight: 700, margin: 0, color: 'var(--color-text)' }}>{isEvent ? data.title : data.name}</h1>
             </div>
             {data.description && (
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--color-text)', margin: '14px 0 0', whiteSpace: 'pre-wrap' }}>

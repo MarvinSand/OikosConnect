@@ -43,7 +43,7 @@ export default function StudyCommunityFields({ value, onChange, current }) {
               <button key={k} type="button" disabled={disabled} aria-pressed={on} onClick={() => onChange({ communityId: value.communityId, visibility: k })} style={{
                 flex: 1, padding: '10px 6px', borderRadius: 12, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? .4 : 1,
                 border: `1.5px solid ${on ? 'var(--color-accent)' : 'var(--color-border)'}`, background: on ? 'var(--color-accent)' : 'var(--color-bg)',
-                color: on ? '#fff' : 'var(--color-text)', fontSize: 13, fontWeight: on ? 700 : 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                color: on ? 'var(--color-on-accent)' : 'var(--color-text)', fontSize: 13, fontWeight: on ? 700 : 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               }}><Icon size={15} /> {text}</button>
             )
           })}

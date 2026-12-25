@@ -58,13 +58,13 @@ export default function StudyLogPanel({ roomId, canWrite, log }) {
     <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px calc(var(--bottom-nav-h, 64px) + 16px)' }}>
       {canWrite && (
         <div style={{ ...card, padding: 12, marginBottom: 14 }}>
-          <div style={{ fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 14, color: 'var(--color-text)', marginBottom: 8 }}>{t('Notiz zu einem Treffen')}</div>
+          <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--color-text)', marginBottom: 8 }}>{t('Notiz zu einem Treffen')}</div>
           <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={4000} placeholder={t('Was wurde besprochen? Erkenntnisse, Aufgaben, Gebetsanliegen …')}
             style={{ width: '100%', boxSizing: 'border-box', minHeight: 70, resize: 'vertical', padding: '10px 12px', borderRadius: 12, fontSize: 14, border: '1px solid var(--color-warm-3)', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'inherit' }} />
           <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
             <input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'var(--color-bg)', color: 'var(--color-text)', fontSize: 13 }} />
             <span style={{ flex: 1 }} />
-            <button onClick={addNote} disabled={!note.trim() || busy} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: '#fff', fontWeight: 700, fontSize: 13, opacity: !note.trim() || busy ? 0.5 : 1 }}><Plus size={15} />{t('Hinzufügen')}</button>
+            <button onClick={addNote} disabled={!note.trim() || busy} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 700, fontSize: 13, opacity: !note.trim() || busy ? 0.5 : 1 }}><Plus size={15} />{t('Hinzufügen')}</button>
           </div>
         </div>
       )}

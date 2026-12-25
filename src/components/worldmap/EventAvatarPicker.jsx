@@ -58,7 +58,7 @@ export default function EventAvatarPicker({ url, emoji, onChange, C }) {
         {url ? <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (emoji || '📍')}
         <span style={{
           position: 'absolute', right: 2, bottom: 2, width: 20, height: 20, borderRadius: '50%',
-          background: C.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: C.accent, color: 'var(--color-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <Camera size={12} />
         </span>

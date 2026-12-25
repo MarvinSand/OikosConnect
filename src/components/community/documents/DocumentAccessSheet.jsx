@@ -89,7 +89,7 @@ export default function DocumentAccessSheet({ target, type, members, currentUser
           <SheetHandle onClose={onClose} margin="10px auto 0" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 18px 8px' }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Freigabe & Sichtbarkeit')}</div>
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Freigabe & Sichtbarkeit')}</div>
             <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isDoc ? target.title : target.name}</div>
           </div>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', padding: 6 }}><X size={20} /></button>
@@ -101,25 +101,25 @@ export default function DocumentAccessSheet({ target, type, members, currentUser
                 border: `1.5px solid ${visibility === o.v ? 'var(--color-accent)' : 'var(--color-border)'}`, backgroundColor: visibility === o.v ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)' }}>
                 <span style={{ ...radio, border: `5px solid ${visibility === o.v ? 'var(--color-accent)' : 'var(--color-border)'}` }} />
                 <span>
-                  <div style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{o.label}</div>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{o.label}</div>
                   <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{o.hint}</div>
                 </span>
               </button>
             ))}
           </div>
           {forAll && others.length > 0 && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 2px 14px', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 2px 14px', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer' }}>
               <input type="checkbox" checked={allEdit} onChange={toggleAllEdit} />
               {t('Alle, die es sehen, dürfen bearbeiten')}
             </label>
           )}
-          <div style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '4px 0 8px' }}>{t('Personen')}</div>
+          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '4px 0 8px' }}>{t('Personen')}</div>
           {others.map(m => {
             const state = stateOf(m.user_id)
             const name = m.profile?.full_name || m.profile?.username || '—'
             return (
               <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0' }}>
-                <span style={{ flex: 1, minWidth: 0, fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                 <select value={state} onChange={e => setShare(m.user_id, e.target.value)}
                   style={{ padding: '6px 8px', borderRadius: 9, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontSize: 13 }}>
                   {!forAll && <option value="none">{t('Kein Zugriff')}</option>}

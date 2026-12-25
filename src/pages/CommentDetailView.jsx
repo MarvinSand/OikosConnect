@@ -27,7 +27,7 @@ function timeAgo(iso) {
   return d.toLocaleDateString(getLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
-function UserAvatar({ profile, size = 36 }) {
+function UserAvatar({ profile, size = 40 }) {
   const name = profile?.full_name || profile?.username || '?'
   const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
@@ -35,7 +35,7 @@ function UserAvatar({ profile, size = 36 }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
       overflow: 'hidden',
     }}>
       {profile?.avatar_url
@@ -126,7 +126,7 @@ export default function CommentDetailView() {
   if (!comment) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center">
-        <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Kommentar nicht gefunden.')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Kommentar nicht gefunden.')}</p>
       </div>
     )
   }
@@ -181,10 +181,10 @@ export default function CommentDetailView() {
               <UserAvatar profile={comment.profiles} />
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
                 {comment.profiles?.full_name || comment.profiles?.username || t('Geschwister')}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(comment.created_at)}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(comment.created_at)}</p>
             </div>
             {isOwn && (
               <>
@@ -195,7 +195,7 @@ export default function CommentDetailView() {
                   <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setShowMenu(false)} minWidth={130}>
                     <button
                       onClick={() => { setShowMenu(false); handleDeleteRoot() }}
-                      style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
+                      style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}
                     >
                       <Trash2 size={14} />{' '}{t('Löschen')}</button>
                   </AnchoredMenu>
@@ -205,7 +205,7 @@ export default function CommentDetailView() {
           </div>
 
           <div style={{ padding: '0 16px 14px' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
               {comment.body}
             </p>
           </div>
@@ -232,11 +232,10 @@ export default function CommentDetailView() {
 
         {/* ── Abschnittsüberschrift für die Antworten ── */}
         <div className="feed-card-frame" style={{
-          padding: '10px 16px',
-          backgroundColor: 'var(--color-warm-4)',
+          padding: '12px 16px',
           borderBottom: '1px solid var(--color-warm-3)',
         }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontWeight: 700, letterSpacing: 0.2 }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontWeight: 700, letterSpacing: 0.2 }}>
             {replies.length} {replies.length === 1 ? t('Antwort') : t('Antworten')}
           </span>
         </div>
@@ -247,7 +246,7 @@ export default function CommentDetailView() {
             textAlign: 'center', padding: '24px 16px',
             borderBottom: '1px solid var(--color-warm-3)',
           }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
           </div>
         )}
 
@@ -279,12 +278,12 @@ export default function CommentDetailView() {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
             placeholder={t('Antworten…')}
             rows={1}
-            style={{ flex: 1, padding: '10px 14px', borderRadius: 20, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', resize: 'none', outline: 'none', lineHeight: 1.4 }}
+            style={{ flex: 1, padding: '10px 14px', borderRadius: 20, border: '1.5px solid transparent', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', resize: 'none', outline: 'none', lineHeight: 1.4 }}
           />
           <button
             onClick={handleSend}
             disabled={!draft.trim() || sending}
-            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', backgroundColor: draft.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', cursor: draft.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 0.2s' }}
+            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', backgroundColor: draft.trim() ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: draft.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', cursor: draft.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 0.2s' }}
           >
             <Send size={16} />
           </button>

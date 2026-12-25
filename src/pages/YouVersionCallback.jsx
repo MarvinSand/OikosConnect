@@ -136,7 +136,7 @@ export default function YouVersionCallback() {
           </div>
           <h1 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('Anmeldung bestätigt')}</h1>
           <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>{t('Wo möchtest du weitermachen?')}</p>
-          <a href={appLink} className="px-5 py-2.5 rounded-xl font-medium mb-3" style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}>
+          <a href={appLink} className="px-5 py-2.5 rounded-xl font-medium mb-3" style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>
             {t('In der Oikos-App öffnen')}
           </a>
           <button onClick={continueInBrowser} className="px-5 py-2.5 rounded-xl font-medium" style={{ color: 'var(--color-text-secondary)' }}>
@@ -151,7 +151,7 @@ export default function YouVersionCallback() {
           </div>
           <h1 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('Anmeldung bestätigt')}</h1>
           <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>{t('Tippe auf den Knopf, um zurück in die Oikos-App zu wechseln.')}</p>
-          <a href={appLink} className="px-5 py-2.5 rounded-xl font-medium" style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}>
+          <a href={appLink} className="px-5 py-2.5 rounded-xl font-medium" style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>
             {t('Zurück zur App')}
           </a>
         </>
@@ -168,7 +168,7 @@ export default function YouVersionCallback() {
           <button
             onClick={() => navigate(fallbackPath, { replace: true })}
             className="px-5 py-2.5 rounded-xl font-medium"
-            style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}
+            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
           >
             {t('Zurück')}
           </button>

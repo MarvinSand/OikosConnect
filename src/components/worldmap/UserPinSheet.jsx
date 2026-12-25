@@ -62,7 +62,7 @@ export default function UserPinSheet({ user, onClose }) {
           }}>
             {user.avatar_url
               ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              : <span style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{getInitials(user.full_name)}</span>
+              : <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-on-accent)' }}>{getInitials(user.full_name)}</span>
             }
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -112,7 +112,7 @@ export default function UserPinSheet({ user, onClose }) {
           style={{
             width: '100%', padding: '13px 0', border: 'none',
             borderRadius: 14, background: C.accent,
-            color: '#fff',
+            color: 'var(--color-on-accent)',
             fontSize: 14, fontWeight: 600, cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           }}

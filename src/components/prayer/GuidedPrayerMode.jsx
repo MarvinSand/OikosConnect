@@ -56,7 +56,7 @@ function TimerCircle({ timeLeft, timerDuration, expired }) {
         position: 'absolute', inset: 0,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
       }}>
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: ringColor, lineHeight: 1 }}>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: ringColor, lineHeight: 1 }}>
           {label}
         </span>
         <span style={{ fontSize: 11, opacity: 0.6 }}>⏱</span>
@@ -71,7 +71,7 @@ function AmpelDot({ ampel }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
       <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: ampel.color, display: 'inline-block', flexShrink: 0 }} />
-      <span style={{ fontFamily: 'Lora, serif', fontSize: 10, color: ampel.color }}>
+      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: ampel.color }}>
         {ampel.label}
       </span>
     </span>
@@ -110,7 +110,7 @@ function PrayerCard({ item, swipeDelta }) {
           <div style={{
             width: 64, height: 64, borderRadius: '50%', backgroundColor: '#D4A853',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#1A1208', fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 700,
+            color: '#1A1208', fontFamily: 'var(--font-ui)', fontSize: 22, fontWeight: 700,
             marginBottom: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
           }}>
             {getInitials(ownerName)}
@@ -118,7 +118,7 @@ function PrayerCard({ item, swipeDelta }) {
         )}
         {type === 'oikos' && (
           <p style={{
-            fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700,
+            fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
             color: 'rgba(240,237,230,0.7)', margin: 0, textAlign: 'center',
           }}>
             {ownerName}
@@ -128,7 +128,7 @@ function PrayerCard({ item, swipeDelta }) {
 
       {/* Title */}
       <h2 style={{
-        fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700,
+        fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700,
         color: '#F0EDE6', textAlign: 'center', margin: '0 0 12px', lineHeight: 1.4,
       }}>
         {request?.title || t('Anliegen')}
@@ -137,7 +137,7 @@ function PrayerCard({ item, swipeDelta }) {
       {/* Description */}
       {request?.description && (
         <p style={{
-          fontFamily: 'Lora, serif', fontSize: 14,
+          fontFamily: 'var(--font-ui)', fontSize: 14,
           color: 'rgba(240,237,230,0.65)', textAlign: 'center',
           lineHeight: 1.65, fontStyle: 'italic', margin: 0,
         }}>
@@ -325,14 +325,14 @@ function FollowupAndNotes({ item }) {
               {comments.map(n => (
                 <div key={n.id} style={{ textAlign: 'left' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'rgba(240,237,230,0.4)', margin: '0 0 2px' }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'rgba(240,237,230,0.4)', margin: '0 0 2px' }}>
                       {n.author_id === user?.id ? t('Du') : (n.profiles?.full_name || n.profiles?.username || t('Unbekannt'))}
                     </p>
                     {n.is_public === false && (
                       <span style={{ fontSize: 9, color: 'rgba(240,237,230,0.4)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 4, padding: '1px 5px' }}>{t('nur Ersteller')}</span>
                     )}
                   </div>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'rgba(240,237,230,0.75)', margin: 0, lineHeight: 1.5 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'rgba(240,237,230,0.75)', margin: 0, lineHeight: 1.5 }}>
                     {n.text}
                   </p>
                 </div>
@@ -375,14 +375,14 @@ const pillBtn = active => ({
   padding: '8px 14px', borderRadius: 20, cursor: 'pointer',
   border: `1.5px solid ${active ? '#D4A853' : 'rgba(255,255,255,0.15)'}`,
   backgroundColor: active ? 'rgba(212,168,83,0.15)' : 'transparent',
-  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600,
+  fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600,
   color: active ? '#D4A853' : 'rgba(240,237,230,0.65)',
 })
 const visToggleBtn = active => ({
   padding: '5px 11px', borderRadius: 999, cursor: 'pointer',
   border: `1px solid ${active ? '#D4A853' : 'rgba(255,255,255,0.15)'}`,
   backgroundColor: active ? 'rgba(212,168,83,0.18)' : 'transparent',
-  fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600,
+  fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600,
   color: active ? '#D4A853' : 'rgba(240,237,230,0.5)',
 })
 const panelStyle = {
@@ -391,18 +391,18 @@ const panelStyle = {
 }
 const textareaStyle = {
   width: '100%', resize: 'none', border: '1px solid rgba(255,255,255,0.15)',
-  borderRadius: 10, padding: '9px 11px', fontFamily: 'Lora, serif', fontSize: 13,
+  borderRadius: 10, padding: '9px 11px', fontFamily: 'var(--font-ui)', fontSize: 13,
   backgroundColor: 'rgba(0,0,0,0.2)', color: '#F0EDE6', outline: 'none',
   lineHeight: 1.5, boxSizing: 'border-box',
 }
 const saveBtn = disabled => ({
   marginTop: 8, padding: '9px 18px', borderRadius: 20, border: 'none',
   backgroundColor: disabled ? 'rgba(212,168,83,0.3)' : '#D4A853',
-  color: '#1A1208', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700,
+  color: '#1A1208', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700,
   cursor: disabled ? 'default' : 'pointer',
 })
 const noticeText = {
-  fontFamily: 'Lora, serif', fontSize: 12.5, color: 'rgba(240,237,230,0.5)',
+  fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'rgba(240,237,230,0.5)',
   margin: '0 0 6px', textAlign: 'center',
 }
 
@@ -419,7 +419,7 @@ function BgOrbs() {
       <div style={{
         position: 'absolute', bottom: '10%', left: '-20%', width: '50vw', height: '50vw',
         maxWidth: 280, maxHeight: 280, borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(74,103,65,0.09) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(90,200,250,0.09) 0%, transparent 70%)',
         pointerEvents: 'none',
       }} />
     </>
@@ -459,10 +459,10 @@ function SetupScreen({ items, onStart, onClose }) {
       <div style={{ textAlign: 'center', marginBottom: 32, zIndex: 1 }}>
         <div style={{ fontSize: 56, marginBottom: 14, lineHeight: 1 }}>🕊</div>
         <h1 style={{
-          fontFamily: 'Lora, serif', fontSize: 26, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 26, fontWeight: 700,
           color: '#F0EDE6', margin: '0 0 8px',
         }}>{t('Gebetszeit starten')}</h1>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'rgba(240,237,230,0.55)', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'rgba(240,237,230,0.55)', margin: 0 }}>
           {items.length} {items.length === 1 ? t('Anliegen') : t('Anliegen')}
           {estimatedMinutes ? (estimatedMinutes === 1 ? t(' · ca. 1 Minute') : t(' · ca. {estimatedMinutes} Minuten', { estimatedMinutes })) : ''}
         </p>
@@ -470,7 +470,7 @@ function SetupScreen({ items, onStart, onClose }) {
 
       <div style={{ width: '100%', maxWidth: 340, marginBottom: 36, zIndex: 1 }}>
         <p style={{
-          fontFamily: 'Lora, serif', fontSize: 11, color: 'rgba(240,237,230,0.4)',
+          fontFamily: 'var(--font-ui)', fontSize: 11, color: 'rgba(240,237,230,0.4)',
           textTransform: 'uppercase', letterSpacing: '0.7px', textAlign: 'center', marginBottom: 14,
         }}>{t('⏱ Zeit pro Anliegen')}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -482,7 +482,7 @@ function SetupScreen({ items, onStart, onClose }) {
                 padding: '9px 16px', borderRadius: 20, cursor: 'pointer',
                 border: `1.5px solid ${selectedSeconds === opt.seconds ? '#D4A853' : 'rgba(255,255,255,0.12)'}`,
                 backgroundColor: selectedSeconds === opt.seconds ? 'rgba(212,168,83,0.18)' : 'transparent',
-                fontFamily: 'Lora, serif', fontSize: 13,
+                fontFamily: 'var(--font-ui)', fontSize: 13,
                 color: selectedSeconds === opt.seconds ? '#D4A853' : 'rgba(240,237,230,0.55)',
                 fontWeight: selectedSeconds === opt.seconds ? 700 : 400,
                 transition: 'all 0.15s',
@@ -495,7 +495,7 @@ function SetupScreen({ items, onStart, onClose }) {
 
         {/* Session-Ziel: Gesamtzeit */}
         <p style={{
-          fontFamily: 'Lora, serif', fontSize: 11, color: 'rgba(240,237,230,0.4)',
+          fontFamily: 'var(--font-ui)', fontSize: 11, color: 'rgba(240,237,230,0.4)',
           textTransform: 'uppercase', letterSpacing: '0.7px', textAlign: 'center', margin: '24px 0 14px',
         }}>{t('🎯 Mein Gebetsziel')}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -507,7 +507,7 @@ function SetupScreen({ items, onStart, onClose }) {
                 padding: '9px 16px', borderRadius: 20, cursor: 'pointer',
                 border: `1.5px solid ${goalMinutes === opt.minutes ? '#D4A853' : 'rgba(255,255,255,0.12)'}`,
                 backgroundColor: goalMinutes === opt.minutes ? 'rgba(212,168,83,0.18)' : 'transparent',
-                fontFamily: 'Lora, serif', fontSize: 13,
+                fontFamily: 'var(--font-ui)', fontSize: 13,
                 color: goalMinutes === opt.minutes ? '#D4A853' : 'rgba(240,237,230,0.55)',
                 fontWeight: goalMinutes === opt.minutes ? 700 : 400,
                 transition: 'all 0.15s',
@@ -524,7 +524,7 @@ function SetupScreen({ items, onStart, onClose }) {
         style={{
           padding: '16px 52px', borderRadius: 50, border: 'none',
           backgroundColor: '#D4A853', color: '#1A1208',
-          fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700,
           cursor: 'pointer', zIndex: 1,
           boxShadow: '0 6px 24px rgba(212,168,83,0.35)',
           transition: 'transform 0.15s, box-shadow 0.15s',
@@ -602,7 +602,7 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
           >
             <X size={18} />
           </button>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'rgba(240,237,230,0.45)' }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'rgba(240,237,230,0.45)' }}>
             {cardIndex + 1} / {totalCards}
           </span>
           <div style={{ width: 36 }} />
@@ -618,10 +618,10 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
         {/* Session-Ziel (dezent) */}
         {sessionGoalMinutes > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'rgba(240,237,230,0.4)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'rgba(240,237,230,0.4)' }}>
               🎯 {elapsedMin}:{String(elapsedRest).padStart(2, '0')}{' '}{t('/ {sessionGoalMinutes} Min', { sessionGoalMinutes })}</span>
             {goalPct >= 100 && (
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: '#D4A853' }}>{t('· erreicht ✓')}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#D4A853' }}>{t('· erreicht ✓')}</span>
             )}
           </div>
         )}
@@ -640,7 +640,7 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 24, gap: 6 }}>
             <TimerCircle timeLeft={timeLeft} timerDuration={timerDuration} expired={timerExpired} />
             {timerExpired && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'rgba(230,126,34,0.8)', textAlign: 'center', margin: 0 }}>{t('Zeit abgelaufen – bete noch so lange du möchtest')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'rgba(230,126,34,0.8)', textAlign: 'center', margin: 0 }}>{t('Zeit abgelaufen – bete noch so lange du möchtest')}</p>
             )}
           </div>
         )}
@@ -660,7 +660,7 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
             flex: 1, padding: '14px 0', borderRadius: 50,
             border: '1.5px solid rgba(255,255,255,0.12)',
             backgroundColor: 'transparent',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600,
             color: cardIndex === 0 ? 'rgba(240,237,230,0.25)' : 'rgba(240,237,230,0.6)',
             cursor: cardIndex === 0 ? 'default' : 'pointer',
           }}
@@ -671,7 +671,7 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
           style={{
             flex: 2, padding: '14px 0', borderRadius: 50, border: 'none',
             backgroundColor: '#D4A853', color: '#1A1208',
-            fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700,
+            fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
             cursor: 'pointer', boxShadow: '0 4px 18px rgba(212,168,83,0.3)',
           }}
         >{t('🙏 Gebetet')}</button>
@@ -682,7 +682,7 @@ function SessionScreen({ session, sessionGoalMinutes = 0, onClose }) {
             flex: 1, padding: '14px 0', borderRadius: 50,
             border: '1.5px solid rgba(255,255,255,0.12)',
             backgroundColor: 'transparent',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600,
             color: 'rgba(240,237,230,0.6)', cursor: 'pointer',
           }}
         >{t('Weiter →')}</button>
@@ -715,11 +715,11 @@ function SummaryScreen({ summary, onClose, onRestart }) {
         <div style={{ fontSize: 64, marginBottom: 16, lineHeight: 1 }}>🙏</div>
 
         <h1 style={{
-          fontFamily: 'Lora, serif', fontSize: 26, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 26, fontWeight: 700,
           color: '#F0EDE6', margin: '0 0 8px',
         }}>{t('Gut gemacht!')}</h1>
         <p style={{
-          fontFamily: 'Lora, serif', fontSize: 16, color: 'rgba(240,237,230,0.65)',
+          fontFamily: 'var(--font-ui)', fontSize: 16, color: 'rgba(240,237,230,0.65)',
           margin: '0 0 32px', lineHeight: 1.5,
         }}>{t('Du hast für')}{' '}
           <span style={{ color: '#D4A853', fontWeight: 700 }}>
@@ -741,10 +741,10 @@ function SummaryScreen({ summary, onClose, onRestart }) {
               border: '1px solid rgba(255,255,255,0.08)',
             }}>
               <div style={{ fontSize: 22, marginBottom: 4 }}>{stat.emoji}</div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: '#D4A853', margin: '0 0 2px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: '#D4A853', margin: '0 0 2px' }}>
                 {stat.value}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 10, color: 'rgba(240,237,230,0.35)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: 'rgba(240,237,230,0.35)', margin: 0 }}>
                 {stat.label}
               </p>
             </div>
@@ -756,7 +756,7 @@ function SummaryScreen({ summary, onClose, onRestart }) {
             marginBottom: 24, padding: '12px 16px', borderRadius: 14,
             background: 'rgba(212,168,83,0.12)', border: '1px solid rgba(212,168,83,0.25)',
           }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: '#D4A853', margin: 0 }}>{t('✨ Du hast')}{' '}<strong>{t('{goalContribution} Min', { goalContribution: summary.goalContribution })}</strong>{t(' zu einem gemeinsamen Gebetsziel beigetragen.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: '#D4A853', margin: 0 }}>{t('✨ Du hast')}{' '}<strong>{t('{goalContribution} Min', { goalContribution: summary.goalContribution })}</strong>{t(' zu einem gemeinsamen Gebetsziel beigetragen.')}</p>
           </div>
         )}
 
@@ -766,7 +766,7 @@ function SummaryScreen({ summary, onClose, onRestart }) {
             style={{
               padding: '16px 0', borderRadius: 50, border: 'none',
               backgroundColor: '#D4A853', color: '#1A1208',
-              fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+              fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
               cursor: 'pointer', boxShadow: '0 6px 22px rgba(212,168,83,0.3)',
             }}
           >{t('Fertig')}</button>
@@ -775,7 +775,7 @@ function SummaryScreen({ summary, onClose, onRestart }) {
             style={{
               padding: '14px 0', borderRadius: 50,
               border: '1.5px solid rgba(255,255,255,0.15)', backgroundColor: 'transparent',
-              fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600,
+              fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600,
               color: 'rgba(240,237,230,0.6)', cursor: 'pointer',
             }}
           >{t('Nochmal beten')}</button>
@@ -824,8 +824,8 @@ function ContinueScreen({ excludeIds, onContinue, onSkip }) {
       <div style={{ zIndex: 1, width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🙏</div>
-          <h1 style={{ fontFamily: 'Lora, serif', fontSize: 23, fontWeight: 700, color: '#F0EDE6', margin: '0 0 6px' }}>{t('Möchtest du weiterbeten?')}</h1>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'rgba(240,237,230,0.55)', margin: 0 }}>{t('Wähle, wofür du als Nächstes beten möchtest.')}</p>
+          <h1 style={{ fontFamily: 'var(--font-ui)', fontSize: 23, fontWeight: 700, color: '#F0EDE6', margin: '0 0 6px' }}>{t('Möchtest du weiterbeten?')}</h1>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'rgba(240,237,230,0.55)', margin: 0 }}>{t('Wähle, wofür du als Nächstes beten möchtest.')}</p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
@@ -843,10 +843,10 @@ function ContinueScreen({ excludeIds, onContinue, onSkip }) {
             >
               <span style={{ fontSize: 26, lineHeight: 1, flexShrink: 0 }}>{s.emoji}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: '#F0EDE6' }}>
+                <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: '#F0EDE6' }}>
                   {s.label}
                 </span>
-                <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 12, color: 'rgba(240,237,230,0.5)' }}>
+                <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'rgba(240,237,230,0.5)' }}>
                   {s.desc}
                 </span>
               </span>
@@ -858,12 +858,12 @@ function ContinueScreen({ excludeIds, onContinue, onSkip }) {
         </div>
 
         {notice && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'rgba(230,126,34,0.85)', textAlign: 'center', margin: '0 0 16px' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'rgba(230,126,34,0.85)', textAlign: 'center', margin: '0 0 16px' }}>
             {notice}
           </p>
         )}
 
-        <button onClick={onSkip} disabled={!!loadingSource} style={{ width: '100%', padding: '14px 0', borderRadius: 50, border: '1.5px solid rgba(255,255,255,0.15)', backgroundColor: 'transparent', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'rgba(240,237,230,0.6)', cursor: loadingSource ? 'default' : 'pointer' }}>{t('Fertig')}</button>
+        <button onClick={onSkip} disabled={!!loadingSource} style={{ width: '100%', padding: '14px 0', borderRadius: 50, border: '1.5px solid rgba(255,255,255,0.15)', backgroundColor: 'transparent', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'rgba(240,237,230,0.6)', cursor: loadingSource ? 'default' : 'pointer' }}>{t('Fertig')}</button>
       </div>
     </div>
   )

@@ -10,6 +10,7 @@ import ProgressBar from './ProgressBar'
 import PrayedBySheet from './PrayedBySheet'
 import EditPrayerSheet from './EditPrayerSheet'
 import CommentInput from './CommentInput'
+import { haptic } from '../../lib/haptics'
 import MediaPlayer from '../common/MediaPlayer'
 import { useToast } from '../../context/ToastContext'
 import { summarizeLogs } from '../../hooks/usePrayerEngagement'
@@ -40,17 +41,17 @@ import { useT, tr } from '../../i18n'
 // notes   – Kommentare
 // goal    – optionales verknüpftes Gebetsziel
 
-function AvatarBubble({ name, size = 42, isChristian, avatarUrl }) {
+function AvatarBubble({ name, size = 42, isChristian, avatarUrl, fill = false }) {
   if (avatarUrl) {
     return <img src={avatarUrl} alt="" style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
   }
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
-      backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
+      backgroundColor: isChristian ? 'var(--color-accent)' : fill ? 'var(--color-fill)' : 'var(--color-bg-secondary)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: isChristian ? '#fff' : 'var(--color-text-secondary)',
-      fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: isChristian ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
+      fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
     }}>{getInitials(name)}</div>
   )
 }
@@ -63,14 +64,14 @@ function OverlappingPrayerAvatars({ prayersByUser, currentUserId }) {
         const name = p.userId === currentUserId ? tr('Du') : (p.profile?.full_name || p.profile?.username || '?')
         return (
           <div key={p.userId} style={{
-            width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
+            overflow: 'hidden', width: 26, height: 26, boxSizing: 'border-box', borderRadius: '50%', flexShrink: 0,
             backgroundColor: p.profile?.is_christian ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: p.profile?.is_christian ? '#fff' : 'var(--color-text-secondary)',
-            fontFamily: 'Lora, serif', fontSize: 8, fontWeight: 700,
+            color: p.profile?.is_christian ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
+            fontFamily: 'var(--font-ui)', fontSize: 8, fontWeight: 700,
             border: '2px solid var(--color-white)', marginLeft: i > 0 ? -8 : 0,
             position: 'relative', zIndex: 3 - i,
-          }}>{getInitials(name)}</div>
+          }}>{p.profile?.avatar_url ? <img src={p.profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : getInitials(name)}</div>
         )
       })}
     </div>
@@ -127,19 +128,22 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
     }
     return (
       <div style={{ display: 'flex', gap: 8 }}>
-        <AvatarBubble name={n.profiles?.full_name || n.profiles?.username || tr('Du')} size={isReply ? 24 : 28} avatarUrl={n.profiles?.avatar_url} />
+        <AvatarBubble name={n.profiles?.full_name || n.profiles?.username || tr('Du')} size={isReply ? 26 : 32} fill avatarUrl={n.profiles?.avatar_url} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ backgroundColor: 'var(--color-bg-secondary)', borderRadius: 10, padding: '8px 10px' }}>
+          <div style={{ backgroundColor: 'var(--color-fill)', borderRadius: '4px 16px 16px 16px', padding: '9px 13px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text)' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {isOwn ? t('Du') : (n.profiles?.full_name || n.profiles?.username || t('Unbekannt'))}
               </span>
               {n.is_public === false && (
-                <span style={{ fontSize: 10, color: 'var(--color-text-tertiary)', border: '1px solid var(--color-border)', borderRadius: 4, padding: '1px 5px' }}>{t('nur Ersteller')}</span>
+                <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--color-accent-dark)', backgroundColor: 'var(--color-accent-light)', borderRadius: 999, padding: '1px 7px', whiteSpace: 'nowrap' }}>{t('nur Ersteller')}</span>
               )}
+              <span style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 11, color: 'var(--color-text-tertiary)', whiteSpace: 'nowrap' }}>
+                {formatNoteTime(n.created_at)}{n.edited_at ? ` (${t('bearbeitet')})` : ''}
+              </span>
             </div>
             {n.text && (
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text)', lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 <VerseInlineText text={n.text} attachments={n.bible_verses} />
               </p>
             )}
@@ -154,25 +158,22 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
               </div>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, paddingLeft: 2 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 3, paddingLeft: 13 }}>
             {!isReply && (
               <button onClick={() => setReplyingTo(isReplying ? null : n.id)} style={commentActionLink}>
-                <CornerUpLeft size={11} />{' '}{t('Antworten')}</button>
+                {t('Antworten')}</button>
             )}
             {!isOwn && (
               <button onClick={() => onPrivateReply(n)} style={commentActionLink}>{t('Privat antworten')}</button>
             )}
             {isOwn && (
               <button onClick={() => setEditingId(n.id)} style={commentActionLink}>
-                <Pencil size={11} />{' '}{t('Bearbeiten')}</button>
+                {t('Bearbeiten')}</button>
             )}
             {isOwn && (
               <button onClick={() => onDelete(n)} style={{ ...commentActionLink, color: 'var(--color-error)' }}>
-                <Trash2 size={11} />{' '}{t('Löschen')}</button>
+                {t('Löschen')}</button>
             )}
-            <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--color-text-tertiary)' }}>
-              {formatNoteTime(n.created_at)}{n.edited_at ? ` (${t('bearbeitet')})` : ''}
-            </span>
           </div>
         </div>
       </div>
@@ -259,6 +260,7 @@ export default function PrayerCard({
   const context = showContext ? prayerContext(prayer) : null
 
   async function handlePray() {
+    haptic('success')
     try {
       await onPray?.(prayer)
       showToast(t('🙏 Gebet wurde notiert'))
@@ -282,7 +284,7 @@ export default function PrayerCard({
         id={'prayer-' + prayer.id}
         style={{
           backgroundColor: 'var(--color-white)',
-          borderRadius: 16, padding: '16px 18px',
+          borderRadius: 20, padding: '16px 18px',
           border: isAnswered ? '1.5px solid var(--color-accent)' : '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-sm)',
           marginBottom: 2,
@@ -310,12 +312,12 @@ export default function PrayerCard({
                   onClick={() => navigate(`/user/${prayer.ownerId}`)}
                   style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
                 >
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: 0, lineHeight: 1.2 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: 0, lineHeight: 1.2 }}>
                     {name}
                   </p>
                 </button>
               ) : (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: 0, lineHeight: 1.2 }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: 0, lineHeight: 1.2 }}>
                   {name}
                 </p>
               )}
@@ -353,7 +355,7 @@ export default function PrayerCard({
 
         {/* Titel */}
         <h3 style={{
-          fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700,
           color: isAnswered ? 'var(--color-text-secondary)' : 'var(--color-text)',
           margin: `0 0 ${desc ? 8 : 0}px`, lineHeight: 1.3,
           textDecoration: isAnswered ? 'line-through' : 'none',
@@ -366,7 +368,7 @@ export default function PrayerCard({
           <div style={{ marginBottom: 4 }}>
             <Translatable text={desc}>
               {shown => (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
                   <VerseInlineText text={shown === desc ? (expanded ? desc : shortDesc) : (expanded || shown.length <= 120 ? shown : shown.slice(0, 120) + '…')} attachments={prayer.bibleVerses} />
                 </p>
               )}
@@ -392,7 +394,7 @@ export default function PrayerCard({
               display: 'flex', alignItems: 'center', gap: 6, marginTop: 10,
               border: 'none', background: 'none', padding: 0, textAlign: 'left',
               cursor: context.to ? 'pointer' : 'default',
-              fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-secondary)',
+              fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)',
             }}
           >
             <span style={{ flexShrink: 0 }}>{context.icon}</span>
@@ -440,7 +442,7 @@ export default function PrayerCard({
             {peopleCount > 0 ? (
               <>
                 <OverlappingPrayerAvatars prayersByUser={prayersByUser} currentUserId={currentUserId} />
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 500, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 500, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
                   {peopleCount} {peopleCount === 1 ? t('Person') : t('Personen')} · {totalCount} {totalCount === 1 ? t('Gebet') : t('Gebete')}
                 </span>
               </>
@@ -448,7 +450,7 @@ export default function PrayerCard({
               // Platzhalter statt „Noch keine Gebete", solange die Zahlen laden
               <span aria-hidden="true" className="animate-pulse" style={{ display: 'inline-block', width: 150, height: 26, borderRadius: 20, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }} />
             ) : (
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-tertiary)', fontStyle: 'italic', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', whiteSpace: 'nowrap' }}>{t('Noch keine Gebete')}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-tertiary)', whiteSpace: 'nowrap' }}>{t('Noch keine Gebete')}</span>
             )}
           </button>
 
@@ -457,9 +459,9 @@ export default function PrayerCard({
 
         {/* Letztes Gebet – eigenes und fremdes */}
         <div style={{ display: 'flex', gap: 14, marginTop: 8, flexWrap: 'wrap', visibility: engagementPending ? 'hidden' : 'visible' }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('Du:')}{' '}{formatLastPrayed(myLastPrayedAt)}
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('Du:')}{' '}{formatLastPrayed(myLastPrayedAt)}
           </span>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('Andere:')}{' '}{formatLastPrayed(othersLastPrayedAt)}
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('Andere:')}{' '}{formatLastPrayed(othersLastPrayedAt)}
           </span>
         </div>
 
@@ -586,36 +588,36 @@ export default function PrayerCard({
 }
 
 const genderBadge = {
-  fontFamily: 'Lora, serif', fontSize: 10, padding: '1px 8px', borderRadius: 20,
-  backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)',
-  fontWeight: 600, border: '1px solid var(--color-border)',
+  fontFamily: 'var(--font-ui)', fontSize: 11, padding: '2px 8px', borderRadius: 20,
+  backgroundColor: 'var(--color-fill)', color: 'var(--color-text-secondary)',
+  fontWeight: 600, border: '1px solid transparent',
 }
 const iconBtn = color => ({
   border: 'none', background: 'none', cursor: 'pointer', padding: 6,
   borderRadius: '50%', color, display: 'flex',
 })
 const linkBtn = {
-  border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif',
+  border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)',
   fontSize: 13, color: 'var(--color-accent-dark)', fontWeight: 600, padding: '4px 0', marginTop: 2,
 }
 const prayBtn = {
-  display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 20,
-  border: '1.5px solid var(--color-accent)', backgroundColor: 'transparent',
-  color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
-  cursor: 'pointer', transition: 'all 0.2s', flexShrink: 0, whiteSpace: 'nowrap',
+  display: 'flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 999,
+  border: 'none', backgroundColor: 'var(--color-accent)',
+  color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
+  cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
 }
 const actionBtn = {
-  display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 999,
-  border: '1px solid var(--color-border)', background: 'var(--color-bg)',
+  display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999,
+  border: 'none', background: 'var(--color-fill)',
   color: 'var(--color-text-secondary)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
 }
 const commentActionLink = {
-  display: 'flex', alignItems: 'center', gap: 3, border: 'none', background: 'none',
-  cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 600,
-  color: 'var(--color-text-tertiary)', padding: 0,
+  display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', whiteSpace: 'nowrap',
+  cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600,
+  color: 'var(--color-text-secondary)', padding: '3px 0',
 }
 const menuItem = {
   display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '11px 16px',
-  border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 14,
+  border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14,
   color: 'var(--color-text)', cursor: 'pointer', textAlign: 'left',
 }

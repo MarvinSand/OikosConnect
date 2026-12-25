@@ -18,7 +18,7 @@ function Av({ profile, size }) {
   if (profile?.avatar_url) return <img src={profile.avatar_url} alt={name} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
   const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
-    <div style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, background: C.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.floor(size * 0.35), fontWeight: 700 }}>
+    <div style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, background: C.accent, color: 'var(--color-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.floor(size * 0.35), fontWeight: 700 }}>
       {initials}
     </div>
   )

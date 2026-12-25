@@ -33,25 +33,24 @@ export default function WelcomeBanner() {
     <div
       style={{
         position: 'relative',
-        borderRadius: 18,
-        padding: '18px 16px 16px',
-        background: 'linear-gradient(150deg, var(--color-accent-light) 0%, var(--color-bg) 78%)',
-        border: '1px solid var(--color-accent)',
-        boxShadow: '0 6px 20px rgba(58,46,36,0.06)',
+        borderRadius: 20,
+        padding: 18,
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
         overflow: 'hidden',
       }}
     >
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 800, color: 'var(--color-text)', margin: '0 0 4px' }}>{t('Willkommen bei Oikos Connect! 🌱')}</p>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: '0 0 14px' }}>{t('Schön, dass du da bist. Das kannst du hier entdecken:')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, letterSpacing: '-0.2px', color: 'var(--color-text)', margin: '0 0 4px' }}>{t('Willkommen bei Oikos Connect! 🌱')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: '0 0 14px' }}>{t('Schön, dass du da bist. Das kannst du hier entdecken:')}</p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {visible.map(({ icon: Icon, title, text, target }) => (
           <button
             key={title}
             onClick={() => navigate(target)}
             aria-label={t('{title} öffnen', { title })}
             style={{
-              display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left',
+              display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left',
               padding: 6, margin: -6, borderRadius: 12, border: 'none', background: 'none',
               cursor: 'pointer', transition: 'background-color 0.15s',
             }}
@@ -60,18 +59,18 @@ export default function WelcomeBanner() {
             onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent' }}
           >
             <div style={{
-              width: 34, height: 34, borderRadius: 10, flexShrink: 0,
+              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'var(--color-bg)', border: '1px solid var(--color-border)',
+              background: 'var(--color-accent-light)',
               color: 'var(--color-accent-dark)',
             }}>
-              <Icon size={17} strokeWidth={2.2} />
+              <Icon size={19} strokeWidth={2.1} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 1px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>
                 {title}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.45, margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.45, margin: 0 }}>
                 {text}
               </p>
             </div>
@@ -87,7 +86,7 @@ export default function WelcomeBanner() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             width: '100%', marginTop: 12, padding: '8px 0', borderRadius: 10,
             border: 'none', background: 'none', cursor: 'pointer',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
           }}
         >
           {expanded ? <>{t('Weniger anzeigen')}{' '}<ChevronUp size={15} /></> : <>{t('Alle Funktionen anzeigen')}{' '}<ChevronDown size={15} /></>}

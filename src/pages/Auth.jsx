@@ -248,13 +248,13 @@ export default function Auth() {
 
       {/* Logo Section */}
       <div className="text-center relative z-10 animate-fade-in mb-10">
-        <h1 className="font-serif text-4xl font-bold text-warm-1 tracking-tight leading-none mb-2 drop-shadow-sm">
+        <h1 className="text-4xl font-bold text-warm-1 tracking-tight leading-none mb-2 drop-shadow-sm">
           Oikos Connect
         </h1>
         <div className="flex justify-center mb-2">
           <Cross size={22} className="text-warm-2" strokeWidth={2.5} />
         </div>
-        <p className="font-serif italic text-sm text-dark-muted leading-relaxed">
+        <p className="italic text-sm text-dark-muted leading-relaxed">
           {t('„Dein Umfeld. Dein Gebet. Deine Mission."')}
         </p>
       </div>
@@ -320,7 +320,7 @@ export default function Auth() {
                           onClick={() => setGender(val)}
                           className={`flex-1 py-3 px-2 rounded-xl text-sm font-medium transition-all border ${
                             gender === val 
-                              ? 'bg-accent text-white border-accent shadow-md shadow-accent/20' 
+                              ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-md shadow-accent/20' 
                               : 'bg-paper text-dark-muted border-warm-3 hover:border-warm-2/50'
                           }`}
                         >
@@ -419,7 +419,7 @@ export default function Auth() {
               <button
                 type="submit" 
                 disabled={isLoading || (view === 'register' && (!gender || !username.trim() || !acceptedTerms))}
-                className="w-full py-3.5 mt-2 rounded-xl font-semibold text-white bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                className="w-full py-3.5 mt-2 rounded-xl font-semibold text-[var(--color-on-accent)] bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
               >
                 {isLoading ? t('Einen Moment...') : view === 'login' ? t('Anmelden') : t('Konto erstellen')}
               </button>
@@ -493,7 +493,7 @@ export default function Auth() {
               <button
                 type="submit"
                 disabled={resetFlow.isLoading || !email.trim()}
-                className="w-full py-3.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                className="w-full py-3.5 rounded-xl font-semibold text-[var(--color-on-accent)] bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
               >
                 {resetFlow.isLoading ? t('Sende…') : t('Code senden')}
               </button>
@@ -561,7 +561,7 @@ export default function Auth() {
               <button
                 type="submit"
                 disabled={resetFlow.isLoading}
-                className="w-full py-3.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                className="w-full py-3.5 rounded-xl font-semibold text-[var(--color-on-accent)] bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
               >
                 {resetFlow.isLoading ? t('Speichere…') : t('Passwort ändern')}
               </button>
@@ -626,7 +626,7 @@ export default function Auth() {
               <button
                 type="submit"
                 disabled={isLoading || code.length !== CODE_LENGTH}
-                className="w-full py-3.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                className="w-full py-3.5 rounded-xl font-semibold text-[var(--color-on-accent)] bg-accent hover:bg-accent-dark hover:shadow-lg hover:shadow-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
               >
                 {isLoading ? t('Prüfe…') : t('Konto aktivieren')}
               </button>

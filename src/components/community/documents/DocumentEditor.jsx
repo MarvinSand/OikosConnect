@@ -88,7 +88,7 @@ export default function DocumentEditor({ doc, canEdit, onClose, onSaved }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid var(--color-border)' }}>
         <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 6, color: 'var(--color-text)' }}><X size={20} /></button>
         <input value={title} onChange={e => setTitle(e.target.value)} onBlur={saveTitle} readOnly={!canEdit} maxLength={200}
-          style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }} />
+          style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }} />
         <span style={{ fontSize: 11.5, color: saveState === 'error' ? 'var(--color-error, #c0392b)' : 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
           {!canEdit ? t('Nur lesen') : saveState === 'saved' ? t('Gespeichert') : saveState === 'error' ? t('Fehler beim Speichern') : t('Speichert …')}
         </span>

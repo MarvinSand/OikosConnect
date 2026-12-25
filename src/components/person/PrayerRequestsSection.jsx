@@ -29,13 +29,13 @@ function AddRequestForm({ onSave, onCancel }) {
       <input autoFocus type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('Titel des Anliegens *')} style={inputStyle} onKeyDown={e => e.key === 'Enter' && handleSave()} />
       <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('Beschreibung (optional)')} rows={2} style={{ ...inputStyle, marginTop: 8, resize: 'vertical' }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
-        <button onClick={() => setIsPublic(!isPublic)} style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+        <button onClick={() => setIsPublic(!isPublic)} style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
           {isPublic ? <Globe size={13} color="var(--color-accent)" /> : <Lock size={13} />}
           {isPublic ? t('Öffentlich') : t('Privat')}
         </button>
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onCancel} style={{ ...smallBtn, backgroundColor: 'transparent', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}>{t('Abbrechen')}</button>
-          <button onClick={handleSave} disabled={!title.trim() || saving} style={{ ...smallBtn, backgroundColor: title.trim() ? 'var(--color-accent)' : 'var(--color-border)', color: '#fff', border: 'none' }}>{t('Speichern')}</button>
+          <button onClick={handleSave} disabled={!title.trim() || saving} style={{ ...smallBtn, backgroundColor: title.trim() ? 'var(--color-accent)' : 'var(--color-border)', color: title.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', border: 'none' }}>{t('Speichern')}</button>
         </div>
       </div>
     </div>
@@ -175,7 +175,7 @@ export default function PrayerRequestsSection({ personId, isOwner }) {
                 style={{
                   ...filterChip,
                   backgroundColor: filterMode === opt.value ? 'var(--color-accent)' : 'transparent',
-                  color: filterMode === opt.value ? '#fff' : 'var(--color-text-secondary)',
+                  color: filterMode === opt.value ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
                   borderColor: filterMode === opt.value ? 'var(--color-accent)' : 'var(--color-border)',
                 }}
               >
@@ -203,13 +203,13 @@ export default function PrayerRequestsSection({ personId, isOwner }) {
 
           {answered.length > 0 && (
             <div style={{ marginTop: 4 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-tertiary)', fontStyle: 'italic', marginBottom: 8 }}>{t('Erhört ✓')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-tertiary)', fontStyle: 'italic', marginBottom: 8 }}>{t('Erhört ✓')}</p>
               <PrayerCardList prayers={answered} onChanged={handleChanged} onPrayed={loadPrayerData} showContext={false} />
             </div>
           )}
 
           {requests.length === 0 && !showAddForm && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>
               {isOwner ? t('Füge dein erstes Gebetsanliegen hinzu.') : t('Noch keine öffentlichen Anliegen.')}
             </p>
           )}
@@ -219,12 +219,12 @@ export default function PrayerRequestsSection({ personId, isOwner }) {
   )
 }
 
-const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', display: 'block' }
-const smallBtn = { padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500 }
+const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', display: 'block' }
+const smallBtn = { padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500 }
 const sectionHeader = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }
-const sectionTitle = { fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, color: 'var(--color-text)' }
-const addBtn = { display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-accent-dark)', cursor: 'pointer' }
-const statChip = { flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 10px', borderRadius: 10, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-secondary)' }
-const filterChip = { padding: '4px 10px', borderRadius: 20, border: '1px solid var(--color-border)', fontFamily: 'Lora, serif', fontSize: 11.5, cursor: 'pointer', transition: 'all 0.15s' }
-const sortSelect = { marginLeft: 'auto', padding: '5px 8px', borderRadius: 8, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 11.5, color: 'var(--color-text-secondary)' }
+const sectionTitle = { fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: 'var(--color-text)' }
+const addBtn = { display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-accent-dark)', cursor: 'pointer' }
+const statChip = { flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 10px', borderRadius: 10, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-secondary)' }
+const filterChip = { padding: '4px 10px', borderRadius: 20, border: '1px solid var(--color-border)', fontFamily: 'var(--font-ui)', fontSize: 11.5, cursor: 'pointer', transition: 'all 0.15s' }
+const sortSelect = { marginLeft: 'auto', padding: '5px 8px', borderRadius: 8, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-secondary)' }
 const skeleton = { height: 60, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }

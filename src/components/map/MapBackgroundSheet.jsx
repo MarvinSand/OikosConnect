@@ -157,8 +157,8 @@ export function MapBackgroundControls({ map, updateMap }) {
         disabled={busy}
         style={{
           flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', cursor: busy ? 'default' : 'pointer',
-          backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)',
-          fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, opacity: busy ? 0.6 : 1,
+          backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+          fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, opacity: busy ? 0.6 : 1,
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}
       >
@@ -171,14 +171,14 @@ export function MapBackgroundControls({ map, updateMap }) {
           style={{
             padding: '12px 14px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none',
             cursor: busy ? 'default' : 'pointer', color: 'var(--color-text-muted)',
-            fontFamily: 'Lora, serif', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6,
+            fontFamily: 'var(--font-ui)', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6,
           }}
         >
           <Trash2 size={15} /> {t('Zurücksetzen')}
         </button>
       )}
     </div>
-    <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
+    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
       {t('Das Foto wird automatisch verkleinert, damit die Karte flüssig bleibt. Wer deine Map sehen darf, sieht auch den Hintergrund.')}
     </p>
     </div>
@@ -201,7 +201,7 @@ export default function MapBackgroundSheet({ map, updateMap, onClose }) {
       }}>
         <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
             {t('Hintergrund')}
           </h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, display: 'flex' }}>
@@ -214,4 +214,4 @@ export default function MapBackgroundSheet({ map, updateMap, onClose }) {
   )
 }
 
-const label = { fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 10px' }
+const label = { fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 10px' }

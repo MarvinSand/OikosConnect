@@ -41,7 +41,7 @@ function timeAgo(iso) {
   return d.toLocaleDateString(getLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
-function UserAvatar({ profile, size = 36 }) {
+function UserAvatar({ profile, size = 40 }) {
   const name = profile?.full_name || profile?.username || '?'
   const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
@@ -49,7 +49,7 @@ function UserAvatar({ profile, size = 36 }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
       overflow: 'hidden',
     }}>
       {profile?.avatar_url
@@ -217,7 +217,7 @@ export default function FeedPostView() {
   if (!post) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center">
-        <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Post nicht gefunden.')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Post nicht gefunden.')}</p>
       </div>
     )
   }
@@ -240,19 +240,19 @@ export default function FeedPostView() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px 10px' }}>
             <UserAvatar profile={post.profiles} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
                 {post.profiles?.full_name || post.profiles?.username || t('Geschwister')}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
             </div>
             {(() => {
               const catCfg = FEED_CATEGORIES.find(c => c.key === post.category)
               return catCfg ? (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'Lora, serif', fontWeight: 700, color: 'var(--color-accent-dark)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', border: '1px solid var(--color-accent)', whiteSpace: 'nowrap' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--font-ui)', fontWeight: 700, color: 'var(--color-accent-dark)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', border: 'none', whiteSpace: 'nowrap' }}>
                   <span style={{ fontSize: 13 }}>{catCfg.emoji}</span> {catCfg.label}
                 </span>
               ) : (
-                <span style={{ fontSize: 10, fontFamily: 'Lora, serif', color: cfg.color, padding: '2px 8px', borderRadius: 20, border: `1px solid ${cfg.color}20`, backgroundColor: `${cfg.color}10`, fontWeight: 600 }}>
+                <span style={{ fontSize: 10, fontFamily: 'var(--font-ui)', color: cfg.color, padding: '2px 8px', borderRadius: 20, border: `1px solid ${cfg.color}20`, backgroundColor: `${cfg.color}10`, fontWeight: 600 }}>
                   {cfg.label}
                 </span>
               )
@@ -277,7 +277,7 @@ export default function FeedPostView() {
           {/* Content */}
           <div style={{ padding: '0 16px 14px' }}>
             {post.title && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 8px' }}>{post.title}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 8px' }}>{post.title}</p>
             )}
             {verseBlocks(post).map(att => (
               <BibleReferenceChip key={att.referenceLabel} attachment={att} variant="block" openAsSheet />
@@ -292,7 +292,7 @@ export default function FeedPostView() {
               <ZoomImage src={post.photo_url} style={{ width: '100%', maxHeight: 480, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}
             <Translatable text={post.body}>
-              {shown => <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={shown} attachments={versesFromRow(post)} /></p>}
+              {shown => <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={shown} attachments={versesFromRow(post)} /></p>}
             </Translatable>
           </div>
 
@@ -319,11 +319,10 @@ export default function FeedPostView() {
 
         {/* ── Abschnittsüberschrift für die Antworten ── */}
         <div className="feed-card-frame" style={{
-          padding: '10px 16px',
-          backgroundColor: 'var(--color-warm-4)',
+          padding: '12px 16px',
           borderBottom: '1px solid var(--color-warm-3)',
         }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontWeight: 700, letterSpacing: 0.2 }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontWeight: 700, letterSpacing: 0.2 }}>
             {comments.length} {comments.length === 1 ? t('Antwort') : t('Antworten')}
           </span>
         </div>
@@ -334,7 +333,7 @@ export default function FeedPostView() {
             textAlign: 'center', padding: '24px 16px',
             borderBottom: '1px solid var(--color-warm-3)',
           }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
           </div>
         )}
 
@@ -366,12 +365,12 @@ export default function FeedPostView() {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendComment() } }}
             placeholder={t('Schreib eine Antwort…')}
             rows={1}
-            style={{ flex: 1, padding: '10px 14px', borderRadius: 20, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', resize: 'none', outline: 'none', lineHeight: 1.4 }}
+            style={{ flex: 1, padding: '10px 14px', borderRadius: 20, border: '1.5px solid transparent', backgroundColor: 'var(--color-bg-secondary)', fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', resize: 'none', outline: 'none', lineHeight: 1.4 }}
           />
           <button
             onClick={sendComment}
             disabled={!draft.trim() || sending}
-            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', backgroundColor: draft.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', cursor: draft.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 0.2s' }}
+            style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', backgroundColor: draft.trim() ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: draft.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', cursor: draft.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 0.2s' }}
           >
             <Send size={16} />
           </button>

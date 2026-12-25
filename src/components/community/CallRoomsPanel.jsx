@@ -51,7 +51,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
           <button style={chip(kind === 'video')} onClick={() => setKind('video')}>{t('Video')}</button>
           <button style={chip(kind === 'audio')} onClick={() => setKind('audio')}>{t('Nur Audio')}</button>
           <button onClick={create} disabled={!name.trim() || busy}
-            style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: '#fff', opacity: name.trim() ? 1 : .5 }}>
+            style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: name.trim() ? 1 : .5 }}>
             <Plus size={16} /> {t('Erstellen')}
           </button>
         </div>
@@ -66,7 +66,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
           {(isAdmin || r.created_by === user?.id) && (
             <button aria-label={t('Löschen')} onClick={() => remove(r.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}><Trash2 size={18} /></button>
           )}
-          <button onClick={() => navigate(`/call/${r.id}`)} style={{ padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: '#fff' }}>{t('Beitreten')}</button>
+          <button onClick={() => navigate(`/call/${r.id}`)} style={{ padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700, background: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>{t('Beitreten')}</button>
         </div>
       ))}
     </div>

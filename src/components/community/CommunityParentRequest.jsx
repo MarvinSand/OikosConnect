@@ -32,9 +32,9 @@ export default function CommunityParentRequest({ communityId, links }) {
   const [inviteResults, setInviteResults] = useCommunitySearch(qi, communityId)
   const { parent, children, request, invite, addSub, remove } = links
 
-  const box = 'w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 font-serif text-[15px] focus:outline-none focus:border-warm-1'
-  const hint = { fontFamily: 'Lora, serif', fontSize: 12.5, color: 'var(--color-text-muted)', margin: '4px 0 8px', lineHeight: 1.4 }
-  const pill = { padding: '6px 14px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 13, cursor: 'pointer' }
+  const box = 'w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 text-[15px] focus:outline-none focus:border-warm-1'
+  const hint = { fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)', margin: '4px 0 8px', lineHeight: 1.4 }
+  const pill = { padding: '6px 14px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }
   const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 4px' }
 
   async function send(p) {
@@ -63,14 +63,14 @@ export default function CommunityParentRequest({ communityId, links }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Als Untergruppe anzeigen')}</label>
+        <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Als Untergruppe anzeigen')}</label>
         {parent ? (
           <div>
             <p style={hint}>
               {parent.status === 'approved' ? t('Untergruppe von') : parent.direction === 'invite' ? t('Eingeladen von') : t('Anfrage offen bei')} <strong>{parent.name}</strong>
             </p>
             {!(parent.status === 'pending' && parent.direction === 'invite') && (
-              <button onClick={unlink} className="font-serif text-sm font-semibold text-red-600 bg-transparent border-none cursor-pointer p-0">
+              <button onClick={unlink} className="text-sm font-semibold text-red-600 bg-transparent border-none cursor-pointer p-0">
                 {parent.status === 'approved' ? t('Verbindung lösen') : t('Anfrage zurückziehen')}
               </button>
             )}
@@ -83,7 +83,7 @@ export default function CommunityParentRequest({ communityId, links }) {
             <input type="text" value={q} onChange={e => setQ(e.target.value)} placeholder={t('Community suchen…')} className={box} />
             {results.map(r => (
               <div key={r.id} style={row}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 14.5, color: 'var(--color-text)' }}>{r.name}</span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, color: 'var(--color-text)' }}>{r.name}</span>
                 <button disabled={busy} onClick={() => send(r)} style={pill}>{t('Anfragen')}</button>
               </div>
             ))}
@@ -94,19 +94,19 @@ export default function CommunityParentRequest({ communityId, links }) {
       {!parent && (
         <>
           <div>
-            <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Community als Untergruppe einladen')}</label>
+            <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Community als Untergruppe einladen')}</label>
             <p style={hint}>{t('Die Admins der eingeladenen öffentlichen Community nehmen an oder lehnen ab.')}</p>
             <input type="text" value={qi} onChange={e => setQi(e.target.value)} placeholder={t('Community suchen…')} className={box} />
             {inviteResults.map(r => (
               <div key={r.id} style={row}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 14.5, color: 'var(--color-text)' }}>{r.name}</span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, color: 'var(--color-text)' }}>{r.name}</span>
                 <button disabled={busy} onClick={() => sendInvite(r)} style={pill}>{t('Einladen')}</button>
               </div>
             ))}
           </div>
 
           <div>
-            <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Eigene Untergruppe erstellen')}</label>
+            <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Eigene Untergruppe erstellen')}</label>
             <p style={hint}>{t('Legt eine neue Community an und zeigt sie direkt als Untergruppe hier an.')}</p>
             <button onClick={() => setShowCreate(true)} style={pill}>{t('Untergruppe erstellen')}</button>
           </div>

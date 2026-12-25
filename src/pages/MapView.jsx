@@ -50,13 +50,13 @@ function ColorFilterPanel({ hiddenColors, onToggle, onShowAll, onClose, top = 11
       width: 200,
       backgroundColor: 'var(--color-white)',
       borderRadius: 16,
-      boxShadow: '0 4px 20px rgba(58,46,36,0.15)',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
       border: '1px solid var(--color-warm-3)',
       zIndex: 30,
       padding: '12px 14px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
           {t('Nach Farbe filtern')}
         </p>
         <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 2, color: 'var(--color-text-light)', display: 'flex' }}>
@@ -72,7 +72,7 @@ function ColorFilterPanel({ hiddenColors, onToggle, onShowAll, onClose, top = 11
           onChange={onShowAll}
           style={{ accentColor: 'var(--color-warm-1)', width: 15, height: 15, cursor: 'pointer', flexShrink: 0 }}
         />
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>
           {t('Alle einblenden')}
         </span>
       </label>
@@ -88,7 +88,7 @@ function ColorFilterPanel({ hiddenColors, onToggle, onShowAll, onClose, top = 11
               style={{ accentColor: 'var(--color-warm-1)', width: 15, height: 15, cursor: 'pointer', flexShrink: 0 }}
             />
             <div style={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: c.hex, border: '1.5px solid rgba(0,0,0,0.12)', flexShrink: 0 }} />
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)' }}>
               {t(c.label)}
             </span>
           </label>
@@ -195,7 +195,7 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
       width: 264,
       backgroundColor: 'var(--color-white)',
       borderRadius: 16,
-      boxShadow: '0 4px 20px rgba(58,46,36,0.15)',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
       border: '1px solid var(--color-warm-3)',
       zIndex: 30,
       padding: '12px 14px',
@@ -203,7 +203,7 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
       overflowY: 'auto',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
           {t('Generationen-Ansicht')}
         </p>
         <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 2, color: 'var(--color-text-light)', display: 'flex' }}>
@@ -212,16 +212,16 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
       </div>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-        <button onClick={allOn} style={{ flex: 1, padding: '5px 0', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-warm-1)', cursor: 'pointer' }}>
+        <button onClick={allOn} style={{ flex: 1, padding: '5px 0', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-warm-1)', cursor: 'pointer' }}>
           {t('Alle ein')}
         </button>
-        <button onClick={allOff} style={{ flex: 1, padding: '5px 0', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', cursor: 'pointer' }}>
+        <button onClick={allOff} style={{ flex: 1, padding: '5px 0', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', cursor: 'pointer' }}>
           {t('Alle aus')}
         </button>
       </div>
 
       {persons.length === 0 && (
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '8px 0', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '8px 0', margin: 0 }}>
           {t('Noch keine verknüpften Personen.')}
         </p>
       )}
@@ -239,16 +239,16 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
                 onChange={() => !busyIds.has(person.id) && toggleOverlay(person)}
                 style={{ accentColor: 'var(--color-warm-1)', width: 15, height: 15, cursor: 'pointer', flexShrink: 0 }}
               />
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {person.name}
               </span>
             </div>
             {isOn && (
               <div style={{ paddingLeft: 23, paddingBottom: 6 }}>
                 {loadingMaps ? (
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0' }}>…</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0' }}>…</p>
                 ) : maps.length === 0 ? (
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '2px 0' }}>{t('Keine Maps verfügbar')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0' }}>{t('Keine Maps verfügbar')}</p>
                 ) : (
                   maps.map(map => (
                     <label key={map.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 0', cursor: 'pointer' }}>
@@ -258,7 +258,7 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
                         onChange={() => toggleMap(person, map.id)}
                         style={{ accentColor: 'var(--color-warm-1)', width: 13, height: 13, cursor: 'pointer', flexShrink: 0 }}
                       />
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {map.name}
                       </span>
                     </label>
@@ -580,13 +580,13 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
           <div style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 50, display: 'flex', background: 'var(--color-bg)', borderRadius: 12, padding: 3, border: '1px solid var(--color-border)' }}>
             <button
               onClick={() => setActiveTab('oikos')}
-              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: activeTab === 'oikos' ? 'var(--color-accent)' : 'transparent', color: activeTab === 'oikos' ? '#fff' : 'var(--color-text-secondary)', fontSize: 13, fontWeight: activeTab === 'oikos' ? 600 : 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: activeTab === 'oikos' ? 'var(--color-accent)' : 'transparent', color: activeTab === 'oikos' ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', fontSize: 13, fontWeight: activeTab === 'oikos' ? 600 : 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               {t('Mein OIKOS')}
             </button>
             <button
               onClick={() => setActiveTab('world')}
-              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: activeTab === 'world' ? 'var(--color-accent)' : 'transparent', color: activeTab === 'world' ? '#fff' : 'var(--color-text-secondary)', fontSize: 13, fontWeight: activeTab === 'world' ? 600 : 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: activeTab === 'world' ? 'var(--color-accent)' : 'transparent', color: activeTab === 'world' ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', fontSize: 13, fontWeight: activeTab === 'world' ? 600 : 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               {t('Weltkarte')}
             </button>
@@ -618,7 +618,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
         )}
         <button
           onClick={() => setShowMapMenu(!showMapMenu)}
-          className="flex items-center gap-2 border-none bg-transparent cursor-pointer font-serif text-[16px] font-semibold text-dark rounded-lg min-w-0 flex-1 mr-2 text-left hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2 border-none bg-transparent cursor-pointer text-[16px] font-semibold text-dark rounded-lg min-w-0 flex-1 mr-2 text-left hover:opacity-80 transition-opacity"
         >
           <span className="overflow-hidden text-ellipsis whitespace-nowrap">
             {siblingsMapTitle(activeMap)}
@@ -671,13 +671,13 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
             {showCleanupConfirm && (
               <AnchoredMenu anchorRef={cleanupBtnRef} onClose={() => setShowCleanupConfirm(false)} minWidth={240}>
                 <div style={{ padding: '12px 14px 10px' }}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.5, margin: '0 0 10px' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', lineHeight: 1.5, margin: '0 0 10px' }}>
                     {t('Alle Personen wieder sauber im Kreis anordnen? Manuell verschobene Positionen gehen dabei verloren.')}
                   </p>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                     <button
                       onClick={() => setShowCleanupConfirm(false)}
-                      style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}
+                      style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}
                     >
                       {t('Abbrechen')}
                     </button>
@@ -692,7 +692,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                         setExpandedOverlayBoxKeys([])
                         setSelectedOverlayBoxOd(null)
                       }}
-                      style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: 'var(--color-warm-1)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-bg)', cursor: cleaningUp ? 'default' : 'pointer', opacity: cleaningUp ? 0.7 : 1 }}
+                      style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: 'var(--color-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-on-accent)', cursor: cleaningUp ? 'default' : 'pointer', opacity: cleaningUp ? 0.7 : 1 }}
                     >
                       {cleaningUp ? t('Räume auf…') : t('Ja, aufräumen')}
                     </button>
@@ -705,7 +705,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                 ref={addMenuBtnRef}
                 onClick={() => setShowAddMenu(v => !v)}
                 aria-label={t('Hinzufügen')}
-                className="flex items-center gap-1 bg-warm-1 hover:opacity-90 text-bg border-none rounded-xl px-3 py-1.5 font-serif text-[13px] font-medium cursor-pointer shrink-0 shadow-sm transition-all active:scale-95"
+                className="flex items-center gap-1 bg-accent hover:opacity-90 text-[color:var(--color-on-accent)] border-none rounded-xl px-3 py-1.5 text-[13px] font-medium cursor-pointer shrink-0 shadow-sm transition-all active:scale-95"
               >
                 {/* Text erst ab ~420px: auf iPhone-Breite (390–402px) schob er
                     die Leiste sonst über den rechten Bildschirmrand hinaus. */}
@@ -739,8 +739,8 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
           onClick={startMapPrayerMode}
           disabled={loadingPrayerMode}
           aria-label={t('Gebetsmodus starten')}
-          className="absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full border-none px-4 py-2 font-serif text-[13px] font-semibold text-white cursor-pointer shadow-md transition-all active:scale-95 disabled:opacity-60"
-          style={{ top: 114 - shiftUp, backgroundColor: '#5AC8FA' }}
+          className="absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full border-none px-4 py-2 text-[13px] font-semibold cursor-pointer shadow-md transition-all active:scale-95 disabled:opacity-60"
+          style={{ top: 114 - shiftUp, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
         >
           <HandHeart size={16} /> {loadingPrayerMode ? t('Lädt…') : t('Gebetsmodus')}
         </button>
@@ -774,7 +774,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                   padding: '13px 16px',
                   border: 'none',
                   background: m.id === activeMapId ? 'var(--color-warm-4)' : 'transparent',
-                  fontFamily: 'Lora, serif', fontSize: 15,
+                  fontFamily: 'var(--font-ui)', fontSize: 15,
                   color: m.id === activeMapId ? 'var(--color-warm-1)' : 'var(--color-text)',
                   fontWeight: m.id === activeMapId ? 600 : 400,
                   cursor: 'pointer',
@@ -793,7 +793,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                 {!isSiblingsMap && (<>
                 <button
                   onClick={() => { setShowMapMenu(false); setShowSettings(true) }}
-                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 font-serif text-[13px] text-dark-muted font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 text-[13px] text-dark-muted font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5"
                 >
                   <SlidersHorizontal size={13} /> {t('Einstellungen')}
                 </button>
@@ -802,7 +802,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                 {activeMap && isSiblingsMap && (<>
                 <button
                   onClick={() => { setShowMapMenu(false); setShowBackground(true) }}
-                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 font-serif text-[13px] text-dark-muted font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 text-[13px] text-dark-muted font-medium cursor-pointer transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Palette size={13} /> {t('Hintergrund')}
                 </button>
@@ -810,7 +810,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                 </>)}
                 <button
                   onClick={() => { setShowMapMenu(false); setShowNewMap(true) }}
-                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 font-serif text-[13px] text-warm-1 font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3 border-none bg-transparent hover:bg-black/5 text-[13px] text-warm-1 font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Plus size={14} /> {t('Neue Map')}
                 </button>
@@ -823,15 +823,15 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
       <div style={{ flex: 1, minHeight: 0, display: activeTab === 'oikos' ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center', padding: 8, overflow: 'hidden', position: 'relative', touchAction: 'none', overscrollBehavior: 'none', ...mapBackgroundStyle(activeMap) }}>
         {!activeMap ? (
           <div style={{ textAlign: 'center', padding: 32 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 17, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 24, lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 24, lineHeight: 1.6 }}>
               {t('Du hast noch keine Oikos Map.')}
             </p>
             <button
               onClick={() => setShowNewMap(true)}
               style={{
-                backgroundColor: 'var(--color-warm-1)', color: 'var(--color-white)',
+                backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
                 border: 'none', borderRadius: 14, padding: '14px 32px',
-                fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 600,
+                fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600,
                 cursor: 'pointer',
               }}
             >

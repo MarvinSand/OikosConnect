@@ -25,7 +25,7 @@ function msgPreview(m, t) {
   if (m.is_deleted) return t('(Nachricht gelöscht)')
   if (m.type === 'prayer_request') return '🙏 ' + t('Gebetsanliegen')
   if (m.type === 'bible_verse') return '📖 ' + t('Bibelvers')
-  if (m.type === 'audio') return '🎤 ' + t('Audionachricht')
+  if (m.type === 'audio') return t('🎤 Sprachnachricht')
   if (m.type === 'video') return '🎬 ' + t('Videonachricht')
   if (m.type === 'photo') return '📷 ' + t('Foto')
   if (m.type === 'file') return '📎 ' + t('Dokument')
@@ -164,7 +164,7 @@ export default function StudyDetail() {
                     </div>
                   )}
                   {room.description && <div style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginTop: 6 }}>{room.description}</div>}
-                  <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '12px 0 4px' }}>{t('Nächster Termin')}</h4>
+                  <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '12px 0 4px' }}>{t('Nächster Termin')}</h4>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-accent-dark)', fontWeight: 700, fontSize: 14 }}>
                     <CalendarDays size={16} /> {next ? formatStudyDate(next, lang) : t('Kein fester Termin')}
                   </div>
@@ -179,7 +179,7 @@ export default function StudyDetail() {
                 {passages.length > 0 && (
                   <div style={{ ...card, padding: 14, marginBottom: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                      <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zuletzt besprochen')}</h4>
+                      <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zuletzt besprochen')}</h4>
                       <button onClick={() => setTab('meetings')} style={{ border: 'none', background: 'none', color: 'var(--color-accent-dark)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{t('Alle')}</button>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -197,8 +197,8 @@ export default function StudyDetail() {
                     <button key={key} onClick={() => setTab(key)} className={wide ? 'tile-wide' : undefined} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: wide ? 0 : 104, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
-                        <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{label}</span>
-                        {badge > 0 && <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: 'var(--color-accent)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{badge}</span>}
+                        <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{label}</span>
+                        {badge > 0 && <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{badge}</span>}
                         <ChevronRight size={14} color="var(--color-text-secondary)" />
                       </div>
                       <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.35, color: strong ? 'var(--color-text)' : 'var(--color-text-secondary)', fontWeight: strong ? 600 : 400, display: '-webkit-box', WebkitLineClamp: wide ? 2 : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{text}</p>

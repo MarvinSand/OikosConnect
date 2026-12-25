@@ -58,7 +58,7 @@ export default function BookChapterPicker({ currentBook, currentChapter, bibleId
                   className="aspect-square rounded-lg flex items-center justify-center font-medium"
                   style={{
                     backgroundColor: isCurrent ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-                    color: isCurrent ? 'white' : 'var(--color-text)',
+                    color: isCurrent ? 'var(--color-on-accent)' : 'var(--color-text)',
                   }}
                 >
                   {ch}

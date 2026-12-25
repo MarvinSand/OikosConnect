@@ -56,7 +56,7 @@ const plainHeaderBtn = {
 }
 const metaChip = {
   display: 'inline-flex', alignItems: 'center', gap: 5,
-  fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 600,
+  fontFamily: 'var(--font-ui)', fontSize: 11.5, fontWeight: 600,
   color: 'var(--color-text-secondary)', backgroundColor: 'var(--color-bg-secondary)',
   border: '1px solid var(--color-border)', padding: '4px 10px', borderRadius: 999,
 }
@@ -86,7 +86,7 @@ function Avatar({ name, size = 38, isChristian, avatarUrl }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.33, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.33, fontWeight: 700,
     }}>
       {initials}
     </div>
@@ -155,7 +155,7 @@ function CommunityReportsTab({ communityId }) {
     // Gleiches Muster wie die leeren Zustände der anderen Tabs
     <div style={{ textAlign: 'center', padding: '30px 16px' }}>
       <p style={{ fontSize: 32, margin: '0 0 8px' }}>🛡️</p>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>{t('Keine offenen Meldungen in dieser Community.')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>{t('Keine offenen Meldungen in dieser Community.')}</p>
     </div>
   )
 
@@ -170,7 +170,7 @@ function CommunityReportsTab({ communityId }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             <button disabled={busy} onClick={() => act(r, 'dismiss')} style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'var(--color-bg)', cursor: 'pointer' }}>{t('Verwerfen')}</button>
             <button disabled={busy} onClick={() => act(r, 'hide')} style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'var(--color-bg)', cursor: 'pointer' }}>{t('Verstecken')}</button>
-            <button disabled={busy} onClick={() => act(r, 'delete')} style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'var(--color-bg)', color: '#C0392B', cursor: 'pointer' }}>{t('Löschen')}</button>
+            <button disabled={busy} onClick={() => act(r, 'delete')} style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-error)', cursor: 'pointer' }}>{t('Löschen')}</button>
           </div>
         </div>
       ))}
@@ -195,34 +195,34 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
   const rsvpOptions = [
     { status: 'going', label: t('✓ Dabei'), activeColor: 'var(--color-accent)' },
     { status: 'maybe', label: t('? Vielleicht'), activeColor: 'var(--color-accent)' },
-    { status: 'not_going', label: t('✗ Absagen'), activeColor: '#C0392B' },
+    { status: 'not_going', label: t('✗ Absagen'), activeColor: 'var(--color-error)' },
   ]
 
   return (
-    <div style={{ backgroundColor: 'var(--color-white)', borderRadius: 16, marginBottom: 12, border: '1px solid var(--color-warm-3)', overflow: 'hidden', opacity: isPast ? 0.65 : 1, boxShadow: '0 2px 8px rgba(58,46,36,0.07)' }}>
+    <div style={{ backgroundColor: 'var(--color-white)', borderRadius: 16, marginBottom: 12, border: '1px solid var(--color-warm-3)', overflow: 'hidden', opacity: isPast ? 0.65 : 1, boxShadow: '0 2px 8px rgba(0,0,0,0.07)' }}>
       <div style={{ display: 'flex', alignItems: 'stretch', padding: '14px 14px 10px' }}>
         {/* Date block */}
         <div style={{ width: 54, backgroundColor: 'var(--color-warm-4)', borderRadius: 12, padding: '8px 4px', textAlign: 'center', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 24, fontWeight: 700, color: 'var(--color-warm-1)', margin: 0, lineHeight: 1 }}>{dayNum}</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 10, color: 'var(--color-text-muted)', margin: '2px 0 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{monthStr}</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 9, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{weekdayStr.slice(0, 2)}.</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 24, fontWeight: 700, color: 'var(--color-warm-1)', margin: 0, lineHeight: 1 }}>{dayNum}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: 'var(--color-text-muted)', margin: '2px 0 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{monthStr}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 9, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{weekdayStr.slice(0, 2)}.</p>
         </div>
 
         {/* Event info */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.title}</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.title}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
             <Clock size={11} />{' '}{t('{weekdayStr}, {timeStr} Uhr', { weekdayStr, timeStr })}</p>
           {recurLabel && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', margin: '0 0 3px', fontWeight: 600 }}>🔁 {recurLabel}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-accent-dark)', margin: '0 0 3px', fontWeight: 600 }}>🔁 {recurLabel}</p>
           )}
           {event.location && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', display: 'flex', alignItems: 'center', gap: 5 }}>
               <MapPin size={11} /> {event.location}
             </p>
           )}
           {event.description && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', margin: '4px 0 0', fontStyle: 'italic', lineHeight: 1.5 }}>{event.description}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: '4px 0 0', fontStyle: 'italic', lineHeight: 1.5 }}>{event.description}</p>
           )}
         </div>
 
@@ -233,7 +233,7 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
             </button>
           )}
           {!isOwn && (
-            <button onClick={() => setShowModeration(true)} aria-label={t('Melden')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', fontSize: 11, fontFamily: 'Lora, serif' }}>{t('Melden')}</button>
+            <button onClick={() => setShowModeration(true)} aria-label={t('Melden')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', fontSize: 11, fontFamily: 'var(--font-ui)' }}>{t('Melden')}</button>
           )}
         </div>
         {showModeration && (
@@ -259,7 +259,7 @@ function EventCard({ event, myStatus, onRsvp, currentUserId, isAdmin, onDelete }
                 borderRight: i < 2 ? '1px solid var(--color-warm-3)' : 'none',
                 backgroundColor: myStatus === status ? activeColor : 'transparent',
                 color: myStatus === status ? 'white' : 'var(--color-text-muted)',
-                fontFamily: 'Lora, serif', fontSize: 12,
+                fontFamily: 'var(--font-ui)', fontSize: 12,
                 fontWeight: myStatus === status ? 600 : 400,
                 transition: 'all 0.15s',
               }}
@@ -295,7 +295,7 @@ function CreateEventForm({ onClose, onSubmit }) {
   const canSubmit = title.trim() && !scheduleInvalid(sched)
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px calc(48px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.25s ease-out' }}>
         <div data-sheet-drag style={{ touchAction: 'none', margin: '-16px -20px 0', padding: '16px 20px 0' }}>
           <SheetHandle onClose={onClose} margin="0 auto 18px" />
@@ -310,7 +310,7 @@ function CreateEventForm({ onClose, onSubmit }) {
         <input type="text" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('z.B. Gemeindehaus')} style={inp} />
         <label style={{ ...lbl, marginTop: 12 }}>{t('Beschreibung')}</label>
         <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('Was erwartet euch?')} rows={2} style={{ ...inp, resize: 'none' }} />
-        <button onClick={handleSubmit} disabled={!canSubmit || saving} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 18, backgroundColor: canSubmit ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>
+        <button onClick={handleSubmit} disabled={!canSubmit || saving} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 18, backgroundColor: canSubmit ? 'var(--color-accent)' : 'var(--color-fill)', color: canSubmit ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: canSubmit ? 'pointer' : 'not-allowed' }}>
           {saving ? t('Erstelle…') : t('Termin erstellen')}
         </button>
       </div>
@@ -336,7 +336,7 @@ function AddPrayerSheet({ onClose, onSubmit }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 70, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.25s ease-out' }}>
         <SheetHandle onClose={onClose} margin="0 auto 18px" />
         <h3 style={sheetTitle}>{t('🙏 Gebet teilen')}</h3>
@@ -344,7 +344,7 @@ function AddPrayerSheet({ onClose, onSubmit }) {
         <input autoFocus type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder={t('z.B. Heilung für meine Mutter')} style={inp} onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSubmit()} />
         <label style={{ ...lbl, marginTop: 12 }}>{t('Beschreibung (optional)')}</label>
         <textarea value={description} onChange={e => setDescription(e.target.value.slice(0, 500))} placeholder={t('Mehr Details…')} rows={3} style={{ ...inp, resize: 'none' }} />
-        <button onClick={handleSubmit} disabled={!title.trim() || saving} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 18, backgroundColor: title.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: title.trim() ? 'pointer' : 'not-allowed' }}>
+        <button onClick={handleSubmit} disabled={!title.trim() || saving} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 18, backgroundColor: title.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: title.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: title.trim() ? 'pointer' : 'not-allowed' }}>
           {saving ? t('Teile…') : t('Gebet teilen 🙏')}
         </button>
       </div>
@@ -413,29 +413,29 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0 10px' }}>
       <div style={{ width: '88%', backgroundColor: 'var(--color-white)', border: '1.5px solid var(--color-warm-3)', borderRadius: 16, padding: '12px 14px' }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-accent-dark)', margin: '0 0 4px' }}>{t('🙋 Beitrittsanfrage')}</p>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('{name} möchte beitreten', { name })}</p>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{t('Gesendet am {time}', { time: formatDateTime(req?.created_at || msg.created_at) })}</p>
-        {text && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', margin: '6px 0 0', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>}
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-accent-dark)', margin: '0 0 4px' }}>{t('🙋 Beitrittsanfrage')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('{name} möchte beitreten', { name })}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>{t('Gesendet am {time}', { time: formatDateTime(req?.created_at || msg.created_at) })}</p>
+        {text && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-secondary)', margin: '6px 0 0', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text}</p>}
 
         {status === 'pending' && isAdmin && !declining && !approving && (
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button disabled={busy} onClick={() => setDeclining(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Ablehnen')}</button>
-            <button disabled={busy} onClick={() => setApproving(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Annehmen')}</button>
+            <button disabled={busy} onClick={() => setDeclining(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Ablehnen')}</button>
+            <button disabled={busy} onClick={() => setApproving(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Annehmen')}</button>
           </div>
         )}
         {status === 'pending' && isAdmin && approving && (
           <div style={{ marginTop: 10 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Welchen Chatverlauf soll {name} sehen?', { name })}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Welchen Chatverlauf soll {name} sehen?', { name })}</p>
             {[['none', 'Kein Verlauf (ab jetzt)'], ['7d', 'Letzte 7 Tage'], ['30d', 'Letzte 30 Tage'], ['all', 'Gesamter Verlauf']].map(([val, label]) => (
-              <label key={val} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
+              <label key={val} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
                 <input type="radio" name={`hist-${msg.id}`} checked={history === val} onChange={() => setHistory(val)} style={{ accentColor: 'var(--color-accent)' }} />
                 {t(label)}
               </label>
             ))}
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <button disabled={busy} onClick={() => setApproving(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
-              <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
+              <button disabled={busy} onClick={() => setApproving(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
+              <button disabled={busy} onClick={() => decide(true)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Annehmen')}</button>
             </div>
           </div>
         )}
@@ -443,19 +443,19 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
           <div style={{ marginTop: 10 }}>
             <textarea autoFocus value={note} onChange={e => setNote(e.target.value.slice(0, 500))} rows={2} placeholder={t('Begründung (optional)')} style={{ ...inp, resize: 'none' }} />
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <button disabled={busy} onClick={() => setDeclining(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
-              <button disabled={busy} onClick={() => decide(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: '#C0392B', color: '#fff', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Ablehnen')}</button>
+              <button disabled={busy} onClick={() => setDeclining(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Zurück')}</button>
+              <button disabled={busy} onClick={() => decide(false)} style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-error)', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{busy ? '…' : t('Ablehnen')}</button>
             </div>
           </div>
         )}
         {status === 'pending' && !isAdmin && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontStyle: 'italic', color: 'var(--color-text-muted)', margin: '8px 0 0' }}>{t('Wartet auf Entscheidung der Admins')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontStyle: 'italic', color: 'var(--color-text-muted)', margin: '8px 0 0' }}>{t('Wartet auf Entscheidung der Admins')}</p>
         )}
         {status === 'approved' && (
           <div style={{ margin: '8px 0 0' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)', margin: 0 }}>{t('✓ Angenommen')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-accent-dark)', margin: 0 }}>{t('✓ Angenommen')}</p>
             {(deciderName || req?.decided_at) && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>
                 {deciderName ? t('von {name}', { name: deciderName }) : ''}{deciderName && req?.decided_at ? ' · ' : ''}{req?.decided_at ? formatDateTime(req.decided_at) : ''}
               </p>
             )}
@@ -463,13 +463,13 @@ function JoinRequestCard({ msg, isAdmin, onDecide }) {
         )}
         {status === 'declined' && (
           <div style={{ margin: '8px 0 0' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: '#C0392B', margin: 0 }}>{t('✕ Abgelehnt')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-error)', margin: 0 }}>{t('✕ Abgelehnt')}</p>
             {(deciderName || req?.decided_at) && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: '2px 0 0' }}>
                 {deciderName ? t('von {name}', { name: deciderName }) : ''}{deciderName && req?.decided_at ? ' · ' : ''}{req?.decided_at ? formatDateTime(req.decided_at) : ''}
               </p>
             )}
-            {req?.decision_note && <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-secondary)', margin: '3px 0 0', fontStyle: 'italic' }}>„{req.decision_note}“</p>}
+            {req?.decision_note && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-secondary)', margin: '3px 0 0', fontStyle: 'italic' }}>„{req.decision_note}“</p>}
           </div>
         )}
       </div>
@@ -494,27 +494,27 @@ function QuestionCard({ q, currentUserId, onAnswer }) {
   }
 
   return (
-    <div style={{ backgroundColor: 'var(--color-white)', borderRadius: 14, padding: '14px 16px', marginBottom: 12, border: '1px solid var(--color-warm-3)', boxShadow: '0 1px 4px rgba(58,46,36,0.06)' }}>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: '0 0 4px' }}>{askerName} · {timeAgo(q.created_at)}</p>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 8px', lineHeight: 1.5 }}>{q.question}</p>
+    <div style={{ backgroundColor: 'var(--color-white)', borderRadius: 14, padding: '14px 16px', marginBottom: 12, border: '1px solid var(--color-warm-3)', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: '0 0 4px' }}>{askerName} · {timeAgo(q.created_at)}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 8px', lineHeight: 1.5 }}>{q.question}</p>
 
       {q.status === 'answered' ? (
         <div style={{ padding: '10px 12px', borderRadius: 10, backgroundColor: 'var(--color-warm-4)', border: '1px solid var(--color-warm-3)' }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '0 0 3px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t('Antwort')}</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{q.answer}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '0 0 3px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t('Antwort')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{q.answer}</p>
         </div>
       ) : answering ? (
         <div>
           <textarea autoFocus value={text} onChange={e => setText(e.target.value.slice(0, 500))} placeholder={t('Antwort schreiben…')} rows={3} style={{ ...inp, resize: 'none' }} />
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button onClick={() => setAnswering(false)} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Abbrechen')}</button>
-            <button onClick={handleSubmit} disabled={!text.trim() || saving} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: text.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: text.trim() ? 'pointer' : 'not-allowed' }}>
+            <button onClick={() => setAnswering(false)} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Abbrechen')}</button>
+            <button onClick={handleSubmit} disabled={!text.trim() || saving} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: text.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: text.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: text.trim() ? 'pointer' : 'not-allowed' }}>
               {saving ? t('Sende…') : t('Antworten')}
             </button>
           </div>
         </div>
       ) : (
-        <button onClick={() => setAnswering(true)} style={{ padding: '7px 14px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-warm-1)', cursor: 'pointer' }}>{t('Antworten')}</button>
+        <button onClick={() => setAnswering(true)} style={{ padding: '7px 14px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600, color: 'var(--color-warm-1)', cursor: 'pointer' }}>{t('Antworten')}</button>
       )}
     </div>
   )
@@ -555,19 +555,19 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
         <div className="flex items-center gap-4 mb-5">
           <Avatar name={name} size={64} isChristian={profile.is_christian} avatarUrl={profile.avatar_url} />
           <div>
-            <h3 className="font-serif text-[20px] font-bold text-dark m-0 leading-tight flex items-center gap-2">
+            <h3 className="text-[20px] font-bold text-dark m-0 leading-tight flex items-center gap-2">
               {name} {isSelf && <span className="text-xs text-dark-light font-normal">{t('(Du)')}</span>}
               {member.role === 'admin' && <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold-light text-yellow-900 border border-gold">{t('ADMIN')}</span>}
             </h3>
-            <p className="font-serif text-[14px] text-dark-muted m-0">@{profile.username || '—'}</p>
-            <p className="font-serif text-[12.5px] font-semibold text-accent-dark m-0 mt-1">{identityLabel}</p>
+            <p className="text-[14px] text-dark-muted m-0">@{profile.username || '—'}</p>
+            <p className="text-[12.5px] font-semibold text-accent-dark m-0 mt-1">{identityLabel}</p>
           </div>
         </div>
 
         {profile.bio && (
           <div className="bg-bg border border-warm-3 rounded-xl p-4 mb-5">
             <p className="font-sans text-[11px] font-bold text-dark-muted uppercase tracking-wider mb-1">{t('Über mich')}</p>
-            <p className="font-serif text-[14px] text-dark leading-relaxed m-0 italic">"{profile.bio}"</p>
+            <p className="text-[14px] text-dark leading-relaxed m-0 italic">"{profile.bio}"</p>
           </div>
         )}
 
@@ -576,12 +576,12 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
             <div className="flex gap-3">
               <button
                 onClick={startChat} disabled={chatBusy}
-                className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl bg-warm-1 text-bg font-serif font-bold text-[15px] shadow-sm hover:bg-warm-2 transition-colors"
+                className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl bg-warm-1 text-bg font-bold text-[15px] shadow-sm hover:bg-warm-2 transition-colors"
               >
                 <MessageSquare size={18} />{' '}{t('Nachricht senden')}</button>
               <button
                 onClick={() => { onClose(); navigate(`/user/${member.user_id}`) }}
-                className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-warm-3 text-dark font-serif font-bold text-[15px] transition-colors"
+                className="flex-1 py-3.5 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-warm-3 text-dark font-bold text-[15px] transition-colors"
               >
                 <User size={18} />{' '}{t('Profil anzeigen')}</button>
             </div>
@@ -594,7 +594,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
               {!isLastAdmin && (
                 <button
                   onClick={() => { onClose(); onRoleChange(member.user_id, member.role === 'admin' ? 'member' : 'admin') }}
-                  className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-warm-3 text-dark font-serif font-bold text-[14px] hover:bg-warm-4 transition-colors"
+                  className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-warm-3 text-dark font-bold text-[14px] hover:bg-warm-4 transition-colors"
                 >
                   {member.role === 'admin' ? <ShieldOff size={16} /> : <Shield size={16} />}
                   {member.role === 'admin' ? t('Admin-Rechte entziehen') : t('Zum Admin machen')}
@@ -604,7 +604,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
               <button
                 onClick={() => { onClose(); onRemove(member.user_id) }}
                 style={{ backgroundColor: 'rgba(239,68,68,0.12)', borderColor: 'rgba(239,68,68,0.35)', color: 'var(--color-error)' }}
-                className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border font-serif font-bold text-[14px] transition-colors"
+                className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border font-bold text-[14px] transition-colors"
               >
                 <UserMinus size={16} />{' '}{t('Mitglied entfernen')}</button>
             </div>
@@ -613,7 +613,7 @@ function MemberProfileSheet({ member, isSelf, isAdmin, adminCount, onClose, onRo
           {isSelf && (
             <button
               onClick={() => { onClose(); navigate(`/profile`) }}
-              className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-serif font-bold text-[14px]"
+              className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-bold text-[14px]"
             >
               <User size={16} />{' '}{t('Mein Profil bearbeiten')}</button>
           )}
@@ -791,32 +791,32 @@ function SettingsSheet({
         <SheetHandle onClose={onClose} margin="0 auto 20px" />
         
         <div className="flex items-center justify-between mb-6">
-          <h3 className="font-serif text-[22px] font-bold text-dark m-0">{t('Community Einstellungen')}</h3>
+          <h3 className="text-[22px] font-bold text-dark m-0">{t('Community Einstellungen')}</h3>
         </div>
 
         {isAdmin ? (
           <div className="flex flex-col gap-4">
             <div>
-              <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Name')}</label>
-              <input type="text" value={name} onChange={e => setName(e.target.value)} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 font-serif text-[15px] focus:outline-none focus:border-warm-1" />
+              <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Name')}</label>
+              <input type="text" value={name} onChange={e => setName(e.target.value)} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 text-[15px] focus:outline-none focus:border-warm-1" />
             </div>
             
             <div>
-              <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Beschreibung')}</label>
-              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 font-serif text-[15px] resize-none focus:outline-none focus:border-warm-1" />
+              <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Beschreibung')}</label>
+              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 text-[15px] resize-none focus:outline-none focus:border-warm-1" />
             </div>
 
             {isGemeinde && (
               <>
                 <div>
-                  <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Standort')}</label>
+                  <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Standort')}</label>
                   <Suspense fallback={<div style={{ height: 44, borderRadius: 10, background: 'var(--color-bg-secondary)' }} />}>
                     <AddressAutocomplete value={location} onChange={setLocation} placeholder={t('Adresse der Gemeinde…')} showMapPreview />
                   </Suspense>
                 </div>
                 <div>
-                  <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Treffzeit')}</label>
-                  <input type="text" value={meetingInfo} onChange={e => setMeetingInfo(e.target.value.slice(0, 120))} placeholder={t('z.B. Wöchentlich, Mittwoch 19 Uhr')} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 font-serif text-[15px] focus:outline-none focus:border-warm-1" />
+                  <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Treffzeit')}</label>
+                  <input type="text" value={meetingInfo} onChange={e => setMeetingInfo(e.target.value.slice(0, 120))} placeholder={t('z.B. Wöchentlich, Mittwoch 19 Uhr')} className="w-full bg-bg border-[1.5px] border-warm-3 rounded-xl px-4 py-2.5 text-[15px] focus:outline-none focus:border-warm-1" />
                 </div>
                 <CommunityLocationsEditor communityId={community.id} />
               </>
@@ -826,7 +826,7 @@ function SettingsSheet({
 
             {/* Profilbild */}
             <div>
-              <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Profilbild')}</label>
+              <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Profilbild')}</label>
               <div className="flex items-center gap-3">
                 <div
                   className="w-16 h-16 rounded-2xl border border-warm-3 bg-warm-4 overflow-hidden flex-shrink-0 flex items-center justify-center"
@@ -839,7 +839,7 @@ function SettingsSheet({
                   <button
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={avatarBusy}
-                    className="flex-1 py-2.5 rounded-xl border border-warm-3 font-serif text-[14px] text-dark disabled:opacity-50"
+                    className="flex-1 py-2.5 rounded-xl border border-warm-3 text-[14px] text-dark disabled:opacity-50"
                   >
                     {avatarBusy ? t('Lädt…') : community.avatar_url ? t('Ändern') : t('Hochladen')}
                   </button>
@@ -847,7 +847,7 @@ function SettingsSheet({
                     <button
                       onClick={handleAvatarRemove}
                       disabled={avatarBusy}
-                      className="px-4 py-2.5 rounded-xl border border-warm-3 font-serif text-[14px] text-dark-muted disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl border border-warm-3 text-[14px] text-dark-muted disabled:opacity-50"
                     >{t('Entfernen')}</button>
                   )}
                 </div>
@@ -856,13 +856,13 @@ function SettingsSheet({
 
             {/* Banner */}
             <div>
-              <label className="font-serif text-sm font-semibold text-dark-muted mb-1.5 block">{t('Banner')}</label>
+              <label className="text-sm font-semibold text-dark-muted mb-1.5 block">{t('Banner')}</label>
               <div
                 className="w-full h-[104px] rounded-xl border border-warm-3 bg-warm-4 overflow-hidden flex items-center justify-center"
                 style={community.banner_url ? { backgroundImage: `url(${community.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
               >
                 {!community.banner_url && (
-                  <p className="font-serif text-[13px] text-dark-light italic m-0">{t('Kein Banner – der Kopf bleibt schlicht.')}</p>
+                  <p className="text-[13px] text-dark-light italic m-0">{t('Kein Banner – der Kopf bleibt schlicht.')}</p>
                 )}
               </div>
               <input ref={bannerInputRef} type="file" accept="image/*" onChange={handleBannerPick} className="hidden" />
@@ -870,7 +870,7 @@ function SettingsSheet({
                 <button
                   onClick={() => bannerInputRef.current?.click()}
                   disabled={bannerBusy}
-                  className="flex-1 py-2.5 rounded-xl border border-warm-3 font-serif text-[14px] text-dark disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-warm-3 text-[14px] text-dark disabled:opacity-50"
                 >
                   {bannerBusy ? t('Lädt…') : community.banner_url ? t('Banner ändern') : t('Banner hochladen')}
                 </button>
@@ -878,7 +878,7 @@ function SettingsSheet({
                   <button
                     onClick={handleBannerRemove}
                     disabled={bannerBusy}
-                    className="px-4 py-2.5 rounded-xl border border-warm-3 font-serif text-[14px] text-dark-muted disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-xl border border-warm-3 text-[14px] text-dark-muted disabled:opacity-50"
                   >{t('Entfernen')}</button>
                 )}
               </div>
@@ -906,8 +906,8 @@ function SettingsSheet({
                     >
                       <opt.Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-muted)'} />
                       <span className="flex-1 min-w-0">
-                        <span className="block font-serif text-[14px] font-bold text-dark">{opt.label}</span>
-                        <span className="block font-serif text-[12px] text-dark-muted leading-tight">{opt.hint}</span>
+                        <span className="block text-[14px] font-bold text-dark">{opt.label}</span>
+                        <span className="block text-[12px] text-dark-muted leading-tight">{opt.hint}</span>
                       </span>
                       {active && <Check size={16} color="var(--color-accent)" />}
                     </button>
@@ -926,14 +926,14 @@ function SettingsSheet({
                     return (
                       <div key={r.id} className="flex items-center gap-3">
                         <Avatar name={reqName} size={36} isChristian={r.profile?.is_christian} avatarUrl={r.profile?.avatar_url} />
-                        <p className="flex-1 min-w-0 font-serif text-[14px] font-semibold text-dark m-0 truncate">{reqName}</p>
+                        <p className="flex-1 min-w-0 text-[14px] font-semibold text-dark m-0 truncate">{reqName}</p>
                         <button
                           onClick={() => onRespondJoinRequest(r.id, false)}
-                          className="px-3 py-2 rounded-lg border border-warm-3 text-dark-muted font-serif text-[13px] font-semibold"
+                          className="px-3 py-2 rounded-lg border border-warm-3 text-dark-muted text-[13px] font-semibold"
                         >{t('Ablehnen')}</button>
                         <button
                           onClick={() => onRespondJoinRequest(r.id, true)}
-                          className="px-3 py-2 rounded-lg bg-warm-1 text-bg font-serif text-[13px] font-semibold"
+                          className="px-3 py-2 rounded-lg bg-warm-1 text-bg text-[13px] font-semibold"
                         >{t('Annehmen')}</button>
                       </div>
                     )
@@ -944,7 +944,7 @@ function SettingsSheet({
 
             <button
               onClick={() => setShowQr(true)}
-              className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-serif font-bold text-[14px] mt-2"
+              className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-bold text-[14px] mt-2"
             >
               <QrCode size={16} />{' '}{t('QR-Code teilen')}</button>
 
@@ -953,7 +953,7 @@ function SettingsSheet({
                 <p className="font-sans text-[11px] font-bold text-dark-muted uppercase tracking-widest mb-3 flex items-center gap-1.5">
                   <Shield size={12} />{' '}{t('Einladungscode')}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-[20px] font-bold text-dark tracking-[0.12em]">{community.invite_code}</span>
+                  <span className="text-[20px] font-bold text-dark tracking-[0.12em]">{community.invite_code}</span>
                   <div className="flex gap-2">
                     <button onClick={generateNewCode} className="p-2 border border-warm-3 rounded-lg text-dark-muted hover:bg-black/5" title={t('Code erneuern')}>
                       <RefreshCw size={16} />
@@ -965,18 +965,18 @@ function SettingsSheet({
               </div>
             )}
 
-            <button onClick={handleSave} disabled={!isChanged || saving} className={`w-full py-3.5 rounded-xl font-serif text-[15px] font-bold mt-2 transition-all ${isChanged ? 'bg-warm-1 text-bg shadow-md' : 'bg-warm-3 text-dark-muted'}`}>
+            <button onClick={handleSave} disabled={!isChanged || saving} className={`w-full py-3.5 rounded-xl text-[15px] font-bold mt-2 transition-all ${isChanged ? 'bg-warm-1 text-bg shadow-md' : 'bg-warm-3 text-dark-muted'}`}>
               {saving ? t('Speichere...') : t('Änderungen speichern')}
             </button>
           </div>
         ) : (
           <div className="mb-6">
-            <p className="font-serif text-[15px] text-dark-muted italic">{t('Nur Administratoren können die Einstellungen dieser Community bearbeiten.')}</p>
+            <p className="text-[15px] text-dark-muted italic">{t('Nur Administratoren können die Einstellungen dieser Community bearbeiten.')}</p>
             {/* Öffentliche / „Mit Anfrage“-Communities: jedes Mitglied darf den QR-Code teilen */}
             {community.is_public && (
               <button
                 onClick={() => setShowQr(true)}
-                className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-serif font-bold text-[14px] mt-4"
+                className="w-full py-3 flex items-center justify-center gap-2 rounded-xl border border-warm-3 text-dark font-bold text-[14px] mt-4"
               >
                 <QrCode size={16} />{' '}{t('QR-Code teilen')}</button>
             )}
@@ -985,14 +985,14 @@ function SettingsSheet({
 
         {isMember && <div className="mt-8 pt-6 border-t border-warm-3">
           {!showLeaveConfirm ? (
-            <button onClick={() => setShowLeaveConfirm(true)} className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border-[1.5px] border-red-200 text-red-600 font-serif text-[15px] font-bold hover:bg-red-50 transition-colors">
+            <button onClick={() => setShowLeaveConfirm(true)} className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border-[1.5px] border-red-200 text-red-600 text-[15px] font-bold hover:bg-red-50 transition-colors">
               <LogOut size={18} />{' '}{t('Community verlassen')}</button>
           ) : (
             <div className="bg-red-50 rounded-xl p-5 border border-red-200">
-              <p className="font-serif text-[15px] text-red-900 text-center mb-4">{t('Wirklich')}{' '}<strong>{community.name}</strong>{t(' verlassen?')}</p>
+              <p className="text-[15px] text-red-900 text-center mb-4">{t('Wirklich')}{' '}<strong>{community.name}</strong>{t(' verlassen?')}</p>
               <div className="flex gap-3">
-                <button onClick={() => setShowLeaveConfirm(false)} className="flex-1 py-3 rounded-xl bg-surface border border-red-200 text-dark-muted font-bold font-serif">{t('Abbrechen')}</button>
-                <button onClick={onLeave} className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold font-serif shadow-sm">{t('Verlassen')}</button>
+                <button onClick={() => setShowLeaveConfirm(false)} className="flex-1 py-3 rounded-xl bg-surface border border-red-200 text-dark-muted font-bold">{t('Abbrechen')}</button>
+                <button onClick={onLeave} className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold shadow-sm">{t('Verlassen')}</button>
               </div>
             </div>
           )}
@@ -1004,27 +1004,27 @@ function SettingsSheet({
             {!showDeleteConfirm ? (
               <button
                 onClick={() => setShowDeleteConfirm(true)}
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border-[1.5px] border-red-300 bg-red-50 text-red-700 font-serif text-[15px] font-bold hover:bg-red-100 transition-colors"
+                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border-[1.5px] border-red-300 bg-red-50 text-red-700 text-[15px] font-bold hover:bg-red-100 transition-colors"
               >
                 <Trash2 size={18} />{' '}{t('Community löschen')}</button>
             ) : (
               <div className="bg-red-50 rounded-xl p-5 border border-red-300">
-                <p className="font-serif text-[15px] text-red-900 mb-2">{t('Löscht')}{' '}<strong>{community.name}</strong>{t(' endgültig – Chat, Beiträge, Events und Gebete aller Mitglieder gehen unwiderruflich verloren.')}</p>
-                <p className="font-serif text-[13px] text-red-800 mb-3">{t('Gib zum Bestätigen den Namen')}{' '}<strong>{community.name}</strong>{t(' ein:')}</p>
+                <p className="text-[15px] text-red-900 mb-2">{t('Löscht')}{' '}<strong>{community.name}</strong>{t(' endgültig – Chat, Beiträge, Events und Gebete aller Mitglieder gehen unwiderruflich verloren.')}</p>
+                <p className="text-[13px] text-red-800 mb-3">{t('Gib zum Bestätigen den Namen')}{' '}<strong>{community.name}</strong>{t(' ein:')}</p>
                 <input
                   type="text" value={deleteTyped} onChange={e => setDeleteTyped(e.target.value)}
                   placeholder={community.name}
-                  className="w-full bg-surface border-[1.5px] border-red-300 rounded-xl px-4 py-2.5 font-serif text-[15px] mb-3 focus:outline-none"
+                  className="w-full bg-surface border-[1.5px] border-red-300 rounded-xl px-4 py-2.5 text-[15px] mb-3 focus:outline-none"
                 />
                 <div className="flex gap-3">
                   <button
                     onClick={() => { setShowDeleteConfirm(false); setDeleteTyped('') }}
-                    className="flex-1 py-3 rounded-xl bg-surface border border-red-300 text-dark-muted font-bold font-serif"
+                    className="flex-1 py-3 rounded-xl bg-surface border border-red-300 text-dark-muted font-bold"
                   >{t('Abbrechen')}</button>
                   <button
                     onClick={handleDeleteCommunity}
                     disabled={deleteTyped !== community.name || deleting}
-                    className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold font-serif shadow-sm disabled:opacity-40"
+                    className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold shadow-sm disabled:opacity-40"
                   >
                     {deleting ? t('Löscht…') : t('Endgültig löschen')}
                   </button>
@@ -1039,9 +1039,9 @@ function SettingsSheet({
 }
 
 // ─── Shared styles ────────────────────────────────────────────
-const sheetTitle = { fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '10px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const sheetTitle = { fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '10px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }
 
 const TAB_KEYS = ['home', 'chat', 'documents', 'events', 'prayers', 'studies', 'rooms', 'challenges', 'groups', 'questions', 'reports']
 
@@ -1229,7 +1229,7 @@ export default function CommunityDetail() {
       <div style={{ backgroundColor: 'var(--color-bg)', height: '100%' }}>
         <div style={{ backgroundColor: 'var(--color-white)', borderBottom: '1px solid var(--color-warm-3)', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
           <button onClick={() => navigate(-1)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4 }}><ArrowLeft size={20} /></button>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 600, color: 'var(--color-text)' }}>{t('Nicht gefunden')}</span>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)' }}>{t('Nicht gefunden')}</span>
         </div>
       </div>
     )
@@ -1256,7 +1256,7 @@ export default function CommunityDetail() {
         <div style={{
           position: 'relative',
           height: hasBanner ? 132 : 56,
-          backgroundColor: hasBanner ? 'transparent' : 'var(--color-header-wash)',
+          backgroundColor: hasBanner ? 'transparent' : 'var(--color-bg)',
           backgroundImage: hasBanner ? `url(${community.banner_url})` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
@@ -1281,7 +1281,7 @@ export default function CommunityDetail() {
                 {isAdmin && joinRequests.length > 0 && (
                   <span style={{
                     position: 'absolute', top: 2, right: 2, minWidth: 15, height: 15, padding: '0 3px',
-                    borderRadius: 999, backgroundColor: 'var(--color-accent)', color: '#fff',
+                    borderRadius: 999, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
                     fontSize: 9.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     border: '1.5px solid var(--color-bg)',
                   }}>
@@ -1304,13 +1304,13 @@ export default function CommunityDetail() {
               border: '4px solid var(--color-bg)',
               boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#fff', fontFamily: 'Lora, serif', fontSize: 27, fontWeight: 800,
+              color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 27, fontWeight: 800,
             }}>
               {!community.avatar_url && initials}
             </div>
           </div>
 
-          <h2 style={{ fontFamily: 'Lora, serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
+          <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', margin: '12px 0 2px', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
             {community.name}
           </h2>
           {links.parent?.status === 'approved' && (
@@ -1319,7 +1319,7 @@ export default function CommunityDetail() {
                 <button onClick={() => navigate(`/community/${links.parent.id}`)} style={{
                   display: 'flex', alignItems: 'center', gap: 6, padding: '4px 11px 4px 5px', borderRadius: 999, cursor: 'pointer',
                   border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)',
-                  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-text)',
+                  fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600, color: 'var(--color-text)',
                 }}>
                   <span style={{
                     width: 20, height: 20, borderRadius: 7, flexShrink: 0,
@@ -1332,7 +1332,7 @@ export default function CommunityDetail() {
             </div>
           )}
           {community.description && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '0 0 10px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               {community.description}
             </p>
           )}
@@ -1370,17 +1370,17 @@ export default function CommunityDetail() {
             <div style={{ width: 56, height: 56, borderRadius: '50%', backgroundColor: 'var(--color-bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
               <Lock size={24} color="var(--color-text-muted)" />
             </div>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Chat und Inhalte sind nur für Mitglieder')}</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 18px', lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Chat und Inhalte sind nur für Mitglieder')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 18px', lineHeight: 1.5 }}>
               {needsRequest ? t('Sende eine Beitrittsanfrage – die Admins entscheiden darüber.') : t('Tritt bei, um den Chat und alle Inhalte zu sehen.')}
             </p>
             <button
               onClick={handleJoinFromGate}
               disabled={joining || requestPending}
               style={{
-                padding: '12px 28px', borderRadius: 999, border: 'none', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700,
+                padding: '12px 28px', borderRadius: 999, border: 'none', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700,
                 backgroundColor: requestPending ? 'var(--color-bg-secondary)' : 'var(--color-accent)',
-                color: requestPending ? 'var(--color-text-secondary)' : '#fff',
+                color: requestPending ? 'var(--color-text-secondary)' : 'var(--color-on-accent)',
                 cursor: (joining || requestPending) ? 'default' : 'pointer', opacity: joining ? 0.6 : 1,
               }}
             >
@@ -1443,7 +1443,7 @@ export default function CommunityDetail() {
               {isMember && (
                 <button
                   onClick={() => setShowCreateEvent(true)}
-                  style={{ width: '100%', padding: '11px 0', borderRadius: 12, border: '1.5px dashed var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 16 }}
+                  style={{ width: '100%', padding: '11px 0', borderRadius: 12, border: '1.5px dashed var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 16 }}
                 >
                   <Plus size={14} />{' '}{t('Termin erstellen')}</button>
               )}
@@ -1451,7 +1451,7 @@ export default function CommunityDetail() {
               {upcomingEvents.length === 0 && (
                 <div style={{ textAlign: 'center', padding: '30px 16px' }}>
                   <p style={{ fontSize: 32, margin: '0 0 8px' }}>📅</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>{t('Keine anstehenden Termine.')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>{t('Keine anstehenden Termine.')}</p>
                 </div>
               )}
               {upcomingEvents.map(ev => (
@@ -1462,7 +1462,7 @@ export default function CommunityDetail() {
                 <div style={{ marginTop: 16 }}>
                   <button
                     onClick={() => setShowPastEvents(v => !v)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', padding: '4px 0', marginBottom: 8 }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', padding: '4px 0', marginBottom: 8 }}
                   >
                     {showPastEvents ? '▲' : '▼'}{' '}{t('Vergangene Termine ({length})', { length: pastEvents.length })}</button>
                   {showPastEvents && pastEvents.map(ev => (
@@ -1482,10 +1482,10 @@ export default function CommunityDetail() {
           {shownTab === 'prayers' && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h4 style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>{t('Gebetsanliegen')}</h4>
+                <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>{t('Gebetsanliegen')}</h4>
                 <button
                   onClick={() => setShowAddPrayer(true)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                 >
                   <Plus size={12} />{' '}{t('Gebet hinzufügen')}</button>
               </div>
@@ -1495,8 +1495,8 @@ export default function CommunityDetail() {
               ) : prayers.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 16px' }}>
                   <p style={{ fontSize: 36, margin: '0 0 10px' }}>🙏</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Noch keine Gebetsanliegen')}</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Teile ein Anliegen mit der Community.')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Noch keine Gebetsanliegen')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Teile ein Anliegen mit der Community.')}</p>
                 </div>
               ) : (
                 <PrayerCardList prayers={prayers} onChanged={reloadPrayers} showContext={false} />
@@ -1521,8 +1521,8 @@ export default function CommunityDetail() {
               {questions.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 16px' }}>
                   <p style={{ fontSize: 36, margin: '0 0 10px' }}>❓</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Noch keine Fragen')}</p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Fragen von Besuchern der Karte erscheinen hier.')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Noch keine Fragen')}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{t('Fragen von Besuchern der Karte erscheinen hier.')}</p>
                 </div>
               ) : (
                 questions.map(q => (

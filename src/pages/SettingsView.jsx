@@ -3,8 +3,7 @@ import PageHeader from '../components/layout/PageHeader'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, MailWarning, User, ShieldCheck, Shield, ChevronRight,
-  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail,
-} from 'lucide-react'
+  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle } from 'lucide-react'
 import { LEGAL, TERMS_PATH, PRIVACY_PATH, IMPRINT_PATH } from '../lib/legal'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -95,23 +94,11 @@ function ToggleRow({ label, checked, onChange }) {
 function SettingToggle({ icon: Icon, title, desc, checked, onChange }) {
   return (
     <div
-      style={{
-        display: 'flex', alignItems: 'center', gap: 14,
-        padding: '14px 16px', borderRadius: 14,
-        border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)',
-        marginBottom: 10,
-      }}
+      className="set-row"
     >
-      <div style={{
-        width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-        backgroundColor: 'var(--color-bg-secondary)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--color-accent-dark)',
-      }}>
-        <Icon size={19} />
-      </div>
+      <span className="set-icon"><Icon size={18} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{title}</p>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'var(--color-text)' }}>{title}</p>
         {desc && <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>{desc}</p>}
       </div>
       <Toggle checked={checked} onChange={onChange} />
@@ -126,22 +113,13 @@ function MenuRow({ icon: Icon, title, desc, onClick, disabled }) {
       onClick={onClick}
       disabled={disabled}
       style={{
-        display: 'flex', alignItems: 'center', gap: 14, width: '100%',
-        padding: '16px', borderRadius: 14, cursor: disabled ? 'wait' : 'pointer', textAlign: 'left',
-        border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)',
-        marginBottom: 10, opacity: disabled ? 0.6 : 1,
+        cursor: disabled ? 'wait' : 'pointer', opacity: disabled ? 0.6 : 1,
       }}
+      className="set-row"
     >
-      <div style={{
-        width: 40, height: 40, borderRadius: 11, flexShrink: 0,
-        backgroundColor: 'var(--color-bg-secondary)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--color-accent-dark)',
-      }}>
-        <Icon size={20} />
-      </div>
+      <span className="set-icon"><Icon size={18} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--color-text)' }}>{title}</p>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'var(--color-text)' }}>{title}</p>
         {desc && <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--color-text-secondary)' }}>{desc}</p>}
       </div>
       <ChevronRight size={18} color="var(--color-text-tertiary)" />
@@ -291,7 +269,7 @@ function ChangePasswordModal({ email, onClose }) {
               <button type="button" onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: '1px solid var(--color-border)', background: 'none', fontSize: 14, color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
                 {t('Abbrechen')}
               </button>
-              <button type="submit" disabled={flow.isLoading} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+              <button type="submit" disabled={flow.isLoading} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
                 {flow.isLoading ? t('Speichere…') : t('Ändern')}
               </button>
             </div>
@@ -374,7 +352,7 @@ function ChangeEmailModal({ currentEmail, onClose }) {
             <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', lineHeight: 1.55, marginBottom: 20 }}>
               {withEmail(t('Wir haben einen Bestätigungslink an {email} geschickt. Die Änderung wird wirksam, sobald du ihn öffnest.'), <strong key="e">{pendingEmail}</strong>)}
             </p>
-            <button onClick={onClose} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={onClose} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
               {t('Okay')}
             </button>
           </>
@@ -396,7 +374,7 @@ function ChangeEmailModal({ currentEmail, onClose }) {
               <button type="button" onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: '1px solid var(--color-border)', background: 'none', fontSize: 14, color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
                 {t('Abbrechen')}
               </button>
-              <button type="submit" disabled={busy} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+              <button type="submit" disabled={busy} style={{ flex: 1, padding: '12px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
                 {busy ? t('Speichere…') : t('Ändern')}
               </button>
             </div>
@@ -652,6 +630,7 @@ export default function SettingsView() {
           )}
 
           <div style={{ padding: '20px 16px' }}>
+          <div className="set-group">
             <MenuRow
               icon={User}
               title={t('Profil bearbeiten')}
@@ -686,10 +665,8 @@ export default function SettingsView() {
           </div>
 
           {/* Account */}
-          <div style={{ padding: '0 16px 32px' }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)', marginBottom: 16 }}>
-              {t('Account')}
-            </h3>
+          <h3 className="set-title">{t('Account')}</h3>
+          <div className="set-group">
             <MenuRow
               icon={Mail}
               title={t('E-Mail-Adresse')}
@@ -708,21 +685,29 @@ export default function SettingsView() {
               desc={t('Blockierungen ansehen und aufheben')}
               onClick={() => setShowBlocked(true)}
             />
-            <MenuRow icon={FileText} title={t('Nutzungsbedingungen')} onClick={() => navigate(TERMS_PATH)} />
-            <MenuRow icon={Lock} title={t('Datenschutzerklärung')} onClick={() => navigate(PRIVACY_PATH)} />
-            <MenuRow icon={FileText} title={t('Impressum')} onClick={() => navigate(IMPRINT_PATH)} />
+          </div>
+
+          <h3 className="set-title">{t('Hilfe & Rechtliches')}</h3>
+          <div className="set-group">
             <MenuRow
-              icon={Mail}
+              icon={HelpCircle}
               title={t('Kontakt & Hilfe')}
               desc={t('Nachricht direkt in der App senden')}
               onClick={() => setShowContact(true)}
             />
-            <button onClick={() => logout().catch(() => supabase.auth.signOut({ scope: 'local' }))} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: '1px solid var(--color-border)', background: 'none', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer', marginBottom: 10 }}>
+            <MenuRow icon={FileText} title={t('Nutzungsbedingungen')} onClick={() => navigate(TERMS_PATH)} />
+            <MenuRow icon={Lock} title={t('Datenschutzerklärung')} onClick={() => navigate(PRIVACY_PATH)} />
+            <MenuRow icon={FileText} title={t('Impressum')} onClick={() => navigate(IMPRINT_PATH)} />
+          </div>
+
+          <div className="set-group" style={{ marginTop: 26 }}>
+            <button onClick={() => logout().catch(() => supabase.auth.signOut({ scope: 'local' }))} className="set-row" style={{ justifyContent: 'center', fontSize: 15, fontWeight: 600 }}>
               {t('Ausloggen')}
             </button>
-            <button onClick={() => setShowDelete(true)} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', background: 'none', fontSize: 14, color: 'var(--color-error)', cursor: 'pointer' }}>
+            <button onClick={() => setShowDelete(true)} className="set-row" style={{ justifyContent: 'center', fontSize: 15, fontWeight: 500, color: 'var(--color-error)' }}>
               {t('Account löschen')}
             </button>
+          </div>
           </div>
         </>
       )}
@@ -742,7 +727,7 @@ export default function SettingsView() {
                   aria-label={t('Profilbild ändern')}
                   style={{
                     position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: '50%',
-                    backgroundColor: 'var(--color-accent)', color: 'white', border: '2px solid var(--color-bg)',
+                    backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', border: '2px solid var(--color-bg)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                   }}
                 >
@@ -840,7 +825,7 @@ export default function SettingsView() {
               <ToggleRow label={t('Öffentlich anzeigen')} checked={form.show_city} onChange={() => setField('show_city', !form.show_city)} />
             </FieldRow>
 
-            <div style={{ marginBottom: 18 }}>
+            <div className="set-group" style={{ marginBottom: 18 }}>
               <SettingToggle
                 icon={Globe}
                 title={t('Auf der Weltkarte sichtbar')}
@@ -872,7 +857,7 @@ export default function SettingsView() {
             </FieldRow>
           </AnchorSection>
 
-          <button onClick={handleSave} disabled={saving} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', marginTop: 8, backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 15, fontWeight: 600, cursor: saving ? 'wait' : 'pointer' }}>
+          <button onClick={handleSave} disabled={saving} style={{ width: '100%', padding: '14px 0', borderRadius: 999, border: 'none', marginTop: 8, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 15, fontWeight: 600, cursor: saving ? 'wait' : 'pointer' }}>
             {saving ? t('Wird gespeichert…') : t('Änderungen speichern')}
           </button>
         </div>
@@ -887,7 +872,7 @@ export default function SettingsView() {
           <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 12 }}>
             {t('Nachrichten')}
           </h3>
-          <div style={{ marginBottom: 22 }}>
+          <div className="set-group" style={{ marginBottom: 22 }}>
             <SettingToggle
               icon={MessageCircle}
               title={t('Nur Geschwister dürfen mir schreiben')}
@@ -899,12 +884,14 @@ export default function SettingsView() {
           <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 12 }}>
             {t('Darstellung')}
           </h3>
-          <SettingToggle
-            icon={Moon}
-            title={t('Dark Mode')}
-            checked={theme === 'dark'}
-            onChange={toggleTheme}
-          />
+          <div className="set-group">
+            <SettingToggle
+              icon={Moon}
+              title={t('Dark Mode')}
+              checked={theme === 'dark'}
+              onChange={toggleTheme}
+            />
+          </div>
         </div>
       )}
 

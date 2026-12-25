@@ -78,7 +78,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
       {/* Backdrop */}
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.3)', backdropFilter: 'blur(3px)', zIndex: 40 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)', zIndex: 40 }}
       />
 
       {/* Sheet */}
@@ -94,7 +94,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
         zIndex: 50,
         maxHeight: 'calc(90vh - 24px)',
         display: 'flex', flexDirection: 'column',
-        boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
+        boxShadow: '0 24px 48px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
         animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       }}>
         {/* Handle */}
@@ -105,10 +105,10 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
         {/* Kopfzeile */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '4px 20px 12px', flexShrink: 0 }}>
           <div>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', marginBottom: 2 }}>
               {od.mapName || t('Map')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
               {persons.length === 1 ? t('1 Person') : t('{n} Personen', { n: persons.length })}
             </p>
           </div>
@@ -133,10 +133,10 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
           }}
         >
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>
+            <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)' }}>
               {t('Auf der Karte anzeigen')}
             </span>
-            <span style={{ display: 'block', marginTop: 2, fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+            <span style={{ display: 'block', marginTop: 2, fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
               {t('Personen dieser Map um das Kästchen herum einblenden')}
             </span>
           </span>
@@ -146,7 +146,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
         {/* Scrollbare Liste */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0 12px calc(24px + env(safe-area-inset-bottom, 0px))' }}>
           {persons.length === 0 && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', padding: '8px 8px 16px' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', padding: '8px 8px 16px' }}>
               {t('Keine Personen in dieser Map.')}
             </p>
           )}
@@ -165,7 +165,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
                   width: 42, height: 42, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
                   backgroundColor: person.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: person.is_christian ? '#fff' : 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+                  color: person.is_christian ? 'var(--color-on-accent)' : 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
                 }}>
                   {profile?.avatar_url
                     ? <img src={profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -173,17 +173,17 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
                   }
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {displayName}
                   </p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 3 }}>
                     {person.relationship_type && (
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 10.5, fontWeight: 600, padding: '2px 7px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10.5, fontWeight: 600, padding: '2px 7px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
                         {t(person.relationship_type)}
                       </span>
                     )}
                     {names.length > 0 && (
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 11.5, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                         ↔ {names.slice(0, 2).join(', ')}{names.length > 2 ? ` +${names.length - 2}` : ''}
                       </span>
                     )}
@@ -191,7 +191,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
                 </div>
                 {person.linked_user_id && (
                   <span style={{
-                    flexShrink: 0, fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700,
+                    flexShrink: 0, fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700,
                     padding: '4px 9px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)',
                   }}>
                     {t('Account ✓')}

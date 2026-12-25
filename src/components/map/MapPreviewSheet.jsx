@@ -55,7 +55,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
     <>
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.3)', backdropFilter: 'blur(3px)', zIndex: 40 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)', zIndex: 40 }}
       />
       <div style={{
         position: 'fixed', bottom: 12,
@@ -69,7 +69,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
         zIndex: 50,
         height: '70vh',
         display: 'flex', flexDirection: 'column',
-        boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
+        boxShadow: '0 24px 48px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
         animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         overflow: 'hidden',
       }}>
@@ -80,7 +80,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 16px 10px', flexShrink: 0 }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {ownerName ? t('{name}s Map', { name: ownerName }) : t('Map')}
           </span>
           <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
@@ -113,9 +113,9 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
                 style={{
                   padding: '5px 12px', borderRadius: 20, whiteSpace: 'nowrap', flexShrink: 0,
                   border: `1.5px solid ${selectedMapId === m.id ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
-                  backgroundColor: selectedMapId === m.id ? 'var(--color-warm-1)' : 'transparent',
-                  color: selectedMapId === m.id ? 'var(--color-bg)' : 'var(--color-text-muted)',
-                  fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                  backgroundColor: selectedMapId === m.id ? 'var(--color-accent)' : 'transparent',
+                  color: selectedMapId === m.id ? 'var(--color-on-accent)' : 'var(--color-text-muted)',
+                  fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, cursor: 'pointer',
                 }}
               >
                 {m.name}
@@ -128,7 +128,7 @@ export default function MapPreviewSheet({ userId, initialMapId, onClose }) {
         <div data-no-sheet-drag style={{ flex: 1, minHeight: 0, position: 'relative', borderTop: '1px solid var(--color-warm-3)' }}>
           {showEmpty ? (
             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>
                 {t('Keine öffentliche Map verfügbar.')}
               </p>
             </div>

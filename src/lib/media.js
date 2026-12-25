@@ -27,8 +27,6 @@ export function extFor(mime) {
   return 'webm'
 }
 
-export function limitFor(kind) { return kind === 'video' ? MAX_VIDEO_SEC : MAX_AUDIO_SEC }
-
 export function fmtDuration(sec) {
   const s = Math.max(0, Math.round(sec || 0))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

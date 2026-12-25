@@ -46,7 +46,7 @@ export default function GoalCard({ goal, onOpenDetail, onPrayHours }) {
       onClick={() => onOpenDetail?.(goal)}
       style={{
         backgroundColor: 'var(--color-white)', borderRadius: 16, padding: '16px 18px',
-        border: '1px solid var(--color-warm-3)', boxShadow: '0 2px 12px rgba(58,46,36,0.08)',
+        border: '1px solid var(--color-warm-3)', boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
         cursor: 'pointer',
       }}
     >
@@ -60,15 +60,15 @@ export default function GoalCard({ goal, onOpenDetail, onPrayHours }) {
           {goal.icon || '🙏'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 2px' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 2px' }}>
             {goal.title}
           </p>
-          <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
+          <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
             <TypeIcon size={11} />
             {typeLabel}
           </p>
           {authorLabel && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>{t('Gepostet von {authorLabel} ·', { authorLabel })}{' '}{timeAgo(goal.created_at)}
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>{t('Gepostet von {authorLabel} ·', { authorLabel })}{' '}{timeAgo(goal.created_at)}
             </p>
           )}
         </div>
@@ -80,15 +80,15 @@ export default function GoalCard({ goal, onOpenDetail, onPrayHours }) {
 
       {/* Footer */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
           🙏 {count} {count === 1 ? t('Person betet') : t('Personen beten')}{' '}{t('mit')}</span>
         {isTimeBased ? (
           <button
             onClick={(e) => { e.stopPropagation(); onPrayHours?.(goal) }}
             style={{
               padding: '8px 16px', borderRadius: 20, border: 'none',
-              backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)',
-              fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+              backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+              fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
             }}
           >{t('🙏 Mitbeten')}</button>
         ) : (
@@ -100,7 +100,7 @@ export default function GoalCard({ goal, onOpenDetail, onPrayHours }) {
               border: joined ? 'none' : '1.5px solid var(--color-warm-1)',
               backgroundColor: joined ? 'var(--color-gold-light)' : 'transparent',
               color: joined ? 'var(--color-gold-text)' : 'var(--color-warm-1)',
-              fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
+              fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600,
               cursor: joined ? 'default' : 'pointer',
             }}
           >
