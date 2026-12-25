@@ -20,7 +20,6 @@ let counts = EMPTY
 const listeners = new Set()
 const viewing = new Map() // Bereich → wie oft er gerade sichtbar ist
 let timer = null
-let rpcMissing = false
 
 function setCounts(next) {
   if (Object.keys(EMPTY).every(k => next[k] === counts[k])) return
@@ -44,34 +43,11 @@ function writeSeen(k) {
   try { localStorage.setItem(seenKey(k), new Date().toISOString()) } catch { /* ignore */ }
 }
 
-// Solange phase146 nicht eingespielt ist: dieselben Zahlen aus Einzelabfragen.
-async function loadSingly(seen) {
-  const count = (table, owner, key) => supabase.from(table)
-    .select('id', { count: 'exact', head: true }).gt('created_at', seen[key]).neq(owner, uid)
-  const [highlights, feed, prayers, events, studies, requests, chats] = await Promise.all([
-    supabase.rpc('get_home_highlights'),
-    count('feed_posts', 'author_id', 'feed').is('moderation_hidden_at', null),
-    count('personal_prayer_requests', 'owner_id', 'prayers').eq('visibility', 'public').is('moderation_hidden_at', null),
-    count('world_map_activities', 'author_id', 'events').or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`),
-    count('call_rooms', 'created_by', 'studies').eq('is_study', true),
-    supabase.from('friendships').select('id', { count: 'exact', head: true }).eq('addressee_id', uid).eq('status', 'pending'),
-    supabase.rpc('get_my_conversations'),
-  ])
-  return {
-    highlights: (highlights.data || []).filter(h => Date.parse(h.created_at) > Date.parse(seen.highlights)).length,
-    feed: feed.count || 0, prayers: prayers.count || 0, events: events.count || 0,
-    studies: studies.count || 0, requests: requests.count || 0,
-    chats: (chats.data || []).filter(c => c.unread).length,
-  }
-}
-
 async function load() {
   if (!uid) return
   const forUid = uid
   const seen = Object.fromEntries(SEEN_KEYS.map(k => [k, readSeen(k)]))
-  let { data, error } = rpcMissing ? {} : await supabase.rpc('get_nav_counts', { p_seen: seen })
-  if (error?.code === 'PGRST202') { rpcMissing = true; error = null }
-  if (rpcMissing) data = await loadSingly(seen)
+  const { data, error } = await supabase.rpc('get_nav_counts', { p_seen: seen })
   if (error || !data || uid !== forUid) return // alten Stand behalten
   const next = { ...EMPTY, ...data }
   for (const k of SEEN_KEYS) {

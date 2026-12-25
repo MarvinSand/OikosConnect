@@ -29,7 +29,7 @@
 
 - **Ein Store für alle Zahlen:** `hooks/useNavCounts.js` (`useNavCounts()`, `useMarkSeen(key)`, `useNavCountsSync()` nur einmal in `AppShellInner`). Bereiche `highlights|feed|prayers|events|studies` = neu seit dem letzten Ansehen (localStorage `oikos_seen:<uid>:<key>`), `requests|chats` = offen bis erledigt. Zuordnung Tab → Bereiche in `components/layout/navTabs.js` (Handy + PC). Neue Zahl = Schlüssel in `EMPTY`/`SEEN_KEYS` + RPC + `useMarkSeen` auf der Seite, die es zeigt. Anzeige immer `components/common/CountBadge.jsx` (blau = Neues, rot nur Kopfleiste: Nachrichten/Glocke).
 - **Nachrichten** (`components/chat/ChatList.jsx`): eine Liste nach Zeit, nie wieder nach Art getrennte Blöcke; Reiter filtern nur. Art = rundes Bild (Person) bzw. Kachel mit Symbol + Zeile „Community/Gemeinde/Event“ (`KINDS`). Im UI heißt es „Event“, nie „Aktivität“.
-- **phase146 noch NICHT live eingespielt** (nur im PR-Branch, beim Mergen einspielen): `get_nav_counts(p_seen)`, `get_unread_conversation_count()`, `get_my_conversations()` mit Zusatz-Schlüsseln (Bild, Absendername, `unread_count`). Bis dahin zählt `loadSingly` per Einzelabfragen und die Liste zeigt Punkt statt Zahl; danach `loadSingly` + `rpcMissing` entfernen.
+- **phase146 live eingespielt** (25.12.2026, per `execute_sql`; Rollback-Test mit Wegwerf-Nutzern ok): `get_nav_counts(p_seen)` (SECURITY INVOKER, RLS entscheidet), `get_unread_conversation_count()`, `get_my_conversations()` mit Zusatz-Schlüsseln (Bild, Absendername, `unread_count`). `security_regression.sql` lief danach nicht durch: Das enthaltene `delete` löst im Supabase-MCP eine Rückfrage aus, die in Cloud-Sitzungen nicht ankommt.
 
 ## Dauerregel: Bilder immer komprimieren
 
