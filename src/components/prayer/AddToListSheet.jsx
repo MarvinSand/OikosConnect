@@ -77,7 +77,7 @@ export default function AddToListSheet({ prayer, onClose }) {
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -87,13 +87,13 @@ export default function AddToListSheet({ prayer, onClose }) {
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zu Liste hinzufügen')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zu Liste hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
         </div>
         {prayer?.title && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             „{prayer.title}“
           </p>
         )}
@@ -104,15 +104,15 @@ export default function AddToListSheet({ prayer, onClose }) {
             value={newName}
             onChange={e => setNewName(e.target.value)}
             placeholder={t('Neue Liste erstellen…')}
-            style={{ flex: 1, padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', outline: 'none' }}
+            style={{ flex: 1, padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', outline: 'none' }}
           />
           <button
             onClick={handleCreateAndAdd}
             disabled={!newName.trim() || creating}
             style={{
               width: 46, borderRadius: 12, flexShrink: 0, border: 'none',
-              backgroundColor: newName.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-              color: 'var(--color-bg)', cursor: newName.trim() ? 'pointer' : 'default',
+              backgroundColor: newName.trim() ? 'var(--color-accent)' : 'var(--color-fill)',
+              color: newName.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', cursor: newName.trim() ? 'pointer' : 'default',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
@@ -124,7 +124,7 @@ export default function AddToListSheet({ prayer, onClose }) {
         {loading && <div style={{ height: 56, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
 
         {!loading && lists.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0', margin: 0 }}>{t('Noch keine Liste – erstelle oben deine erste.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0', margin: 0 }}>{t('Noch keine Liste – erstelle oben deine erste.')}</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -150,10 +150,10 @@ export default function AddToListSheet({ prayer, onClose }) {
                   {l.icon || '🙏'}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {l.name}
                   </p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
                     {t('{itemCount} Anliegen', { itemCount: l.itemCount })}</p>
                 </div>
                 <div style={{
@@ -161,7 +161,7 @@ export default function AddToListSheet({ prayer, onClose }) {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   backgroundColor: added ? 'var(--color-accent)' : 'transparent',
                   border: added ? 'none' : '1.5px solid var(--color-border)',
-                  color: '#fff',
+                  color: added ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)',
                 }}>
                   {added ? <Check size={15} /> : <Plus size={15} color="var(--color-text-muted)" />}
                 </div>

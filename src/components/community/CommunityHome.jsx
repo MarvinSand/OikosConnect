@@ -17,7 +17,7 @@ function msgPreview(m, t) {
   if (!m) return null
   if (m.type === 'prayer_request') return '🙏 ' + t('Gebetsanliegen')
   if (m.type === 'bible_verse') return '📖 ' + t('Bibelvers')
-  if (m.type === 'audio') return '🎤 ' + t('Audionachricht')
+  if (m.type === 'audio') return t('🎤 Sprachnachricht')
   if (m.type === 'video') return '🎬 ' + t('Videonachricht')
   if (m.type === 'image' || m.type === 'photo') return '📷 ' + t('Foto')
   return m.text || null
@@ -111,7 +111,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
       {/* Nächste Termine */}
       <div style={{ ...card, padding: 14, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <h4 style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Nächste Termine')}</h4>
+          <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Nächste Termine')}</h4>
           <button onClick={() => onOpen('events')} style={{ border: 'none', background: 'none', color: 'var(--color-accent-dark)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{t('Alle')}</button>
         </div>
         {upcomingEvents.length === 0 && !liveStudy && !nextStudy ? (
@@ -156,8 +156,8 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
             <button key={tab.key} onClick={() => onOpen(tab.key)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minHeight: tab.key === 'chat' ? 0 : 104, minWidth: 0 }} className={tab.key === 'chat' ? 'tile-wide' : undefined}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color="var(--color-accent-dark)" /></span>
-                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{tab.label}</span>
-                {badge > 0 && <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: 'var(--color-accent)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{badge}</span>}
+                <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{tab.label}</span>
+                {badge > 0 && <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{badge}</span>}
                 <ChevronRight size={14} color="var(--color-text-secondary)" />
               </div>
               {p && (

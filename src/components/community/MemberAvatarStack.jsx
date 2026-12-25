@@ -20,7 +20,7 @@ export default function MemberAvatarStack({ members = [], count = 0, size = 26, 
             border: `2px solid ${ring}`, overflow: 'hidden',
             backgroundColor: 'var(--color-accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#fff', fontFamily: 'Lora, serif', fontSize: size * 0.4, fontWeight: 700,
+            color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: size * 0.4, fontWeight: 700,
             zIndex: max - i,
           }}
         >
@@ -37,7 +37,7 @@ export default function MemberAvatarStack({ members = [], count = 0, size = 26, 
             border: `2px solid ${ring}`,
             backgroundColor: 'var(--color-bg-secondary)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: size * 0.38, fontWeight: 700,
+            color: 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: size * 0.38, fontWeight: 700,
             zIndex: 0,
           }}
         >

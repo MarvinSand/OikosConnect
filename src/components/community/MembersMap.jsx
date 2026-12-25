@@ -206,7 +206,7 @@ export default function MembersMap({ members }) {
           background: 'var(--color-bg)', paddingTop: 'env(safe-area-inset-top, 0px)',
         }}>
           <div style={{ flexShrink: 0, padding: '12px 16px', borderBottom: '1px solid var(--color-border)' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder auf der Karte')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder auf der Karte')}</p>
             <p style={{ ...hintStyle, textAlign: 'left', fontSize: 12.5, marginTop: 2 }}>{summary}</p>
           </div>
           <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
@@ -238,13 +238,13 @@ export default function MembersMap({ members }) {
 }
 
 const hintStyle = {
-  fontFamily: 'Lora, serif', fontSize: 14, lineHeight: 1.45, textAlign: 'center',
+  fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.45, textAlign: 'center',
   color: 'var(--color-text-secondary)', margin: 0,
 }
 const actionStyle = {
   flexShrink: 0, padding: '7px 13px', borderRadius: 999, cursor: 'pointer',
   border: '1px solid var(--color-accent)', background: 'none', color: 'var(--color-accent-dark)',
-  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700,
+  fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700,
 }
 const mapBtnStyle = {
   width: 40, height: 40, borderRadius: 12, padding: 0, cursor: 'pointer',

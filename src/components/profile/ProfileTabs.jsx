@@ -96,7 +96,7 @@ function TabEmptyState({ emoji, title, subtitle, buttonLabel, onClick }) {
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 6, padding: '11px 20px',
             borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)',
-            color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 700, cursor: 'pointer',
           }}
         >
           {buttonLabel}

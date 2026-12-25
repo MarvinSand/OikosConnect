@@ -53,7 +53,7 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
         <div data-sheet-drag style={{ flexShrink: 0, paddingTop: 10, touchAction: 'none' }}>
           <SheetHandle onClose={onClose} onExpand={detent === 'half' ? () => setDetent('full') : undefined} margin="0 auto 10px" />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px 10px', borderBottom: '1px solid var(--color-border)' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder — {length}', { length: members.length })}
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Mitglieder — {length}', { length: members.length })}
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button onClick={toggleMap} aria-pressed={showMap} style={{
@@ -62,7 +62,7 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
               border: `1px solid ${showMap ? 'var(--color-accent)' : 'var(--color-border)'}`,
               background: showMap ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)',
               color: showMap ? 'var(--color-accent-dark)' : 'var(--color-text)',
-              fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+              fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
             }}>
               <MapIcon size={15} />{t('Karte')}
             </button>
@@ -96,17 +96,17 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
                   width: 42, height: 42, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
                   backgroundColor: m.profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: m.profile?.is_christian ? '#fff' : 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700,
+                  color: m.profile?.is_christian ? 'var(--color-on-accent)' : 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700,
                 }}>
                   {m.profile?.avatar_url
                     ? <img src={m.profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     : getInitials(name)}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {name}{isSelf ? t(' (Du)') : ''}
                   </p>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: m.role === 'admin' ? 'var(--color-gold-text)' : 'var(--color-text-muted)', fontWeight: m.role === 'admin' ? 700 : 400, margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: m.role === 'admin' ? 'var(--color-gold-text)' : 'var(--color-text-muted)', fontWeight: m.role === 'admin' ? 700 : 400, margin: 0 }}>
                     {m.role === 'admin' ? t('Admin') : `@${m.profile?.username || 'user'}`}
                   </p>
                 </div>
@@ -129,10 +129,10 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
 
 const connectBtnStyle = {
   flexShrink: 0, padding: '8px 15px', borderRadius: 999, border: 'none',
-  backgroundColor: 'var(--color-accent)', color: '#fff',
-  fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+  backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+  fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
 }
 const badgeStyle = {
-  flexShrink: 0, fontFamily: 'Lora, serif', fontSize: 11.5,
+  flexShrink: 0, fontFamily: 'var(--font-ui)', fontSize: 11.5,
   color: 'var(--color-text-muted)', fontStyle: 'italic',
 }

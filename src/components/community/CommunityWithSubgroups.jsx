@@ -11,7 +11,7 @@ function MiniAvatar({ c, size = 36 }) {
       width: size, height: size, borderRadius: 11, flexShrink: 0,
       background: c.avatar_url ? `url(${c.avatar_url}) center/cover` : cover.gradient,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: '#fff', fontFamily: 'Lora, serif', fontSize: size * 0.38, fontWeight: 800,
+      color: '#fff', fontFamily: 'var(--font-ui)', fontSize: size * 0.38, fontWeight: 800,
     }}>{!c.avatar_url && getInitials(c.name)}</span>
   )
 }
@@ -34,7 +34,7 @@ export default function CommunityWithSubgroups({ subgroups = [], children }) {
           padding: '10px 14px', borderRadius: '0 0 18px 18px', cursor: 'pointer',
           border: '1px solid var(--color-border)', borderTop: '1px solid var(--color-border)',
           backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)',
-          fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
         }}
       >
         <Network size={15} color="var(--color-accent)" />
@@ -56,8 +56,8 @@ export default function CommunityWithSubgroups({ subgroups = [], children }) {
               >
                 <MiniAvatar c={c} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'Lora, serif', fontSize: 11.5, color: 'var(--color-text-muted)' }}><Users size={11} /> {c.memberCount}</span>
+                  <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-muted)' }}><Users size={11} /> {c.memberCount}</span>
                 </span>
                 <ChevronRight size={16} color="var(--color-text-tertiary)" />
               </button>

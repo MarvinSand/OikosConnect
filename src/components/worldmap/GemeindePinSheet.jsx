@@ -198,7 +198,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
                 width: 30, height: 30, borderRadius: '50%', overflow: 'hidden',
                 border: `2px solid ${C.bg}`, marginLeft: i > 0 ? -10 : 0,
                 background: C.accent, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 700, color: '#fff', flexShrink: 0,
+                fontSize: 11, fontWeight: 700, color: 'var(--color-on-accent)', flexShrink: 0,
               }}>
                 {m.avatar_url
                   ? <img src={m.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -228,7 +228,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
                 const name = m.full_name || m.username || '?'
                 return (
                   <div key={m.id} onClick={() => openProfile(m.user_id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', cursor: 'pointer' }}>
-                    <div style={{ width: 42, height: 42, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: C.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700 }}>
+                    <div style={{ width: 42, height: 42, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: C.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-on-accent)', fontWeight: 700 }}>
                       {m.avatar_url ? <img src={m.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : name.trim()[0]?.toUpperCase()}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -250,7 +250,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
                 {myQuestions.map(q => (
                   <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ alignSelf: 'flex-end', maxWidth: '82%', padding: '9px 13px', borderRadius: '18px 18px 5px 18px', background: C.accent, color: '#fff', fontSize: 14, lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                    <div style={{ alignSelf: 'flex-end', maxWidth: '82%', padding: '9px 13px', borderRadius: '18px 18px 5px 18px', background: C.accent, color: 'var(--color-on-accent)', fontSize: 14, lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                       {q.question}
                     </div>
                     {q.status === 'answered' && q.answer ? (
@@ -284,7 +284,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
                   <button
                     onClick={handleSendQuestion}
                     disabled={!question.trim() || sending}
-                    style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: 'none', background: question.trim() ? C.accent : C.border, color: '#fff', fontSize: 13, fontWeight: 600, cursor: question.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                    style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: 'none', background: question.trim() ? C.accent : C.border, color: question.trim() ? 'var(--color-on-accent)' : C.textTer, fontSize: 13, fontWeight: 600, cursor: question.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   >
                     <Send size={13} /> {sending ? t('Sende…') : t('Senden')}
                   </button>
@@ -306,7 +306,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
             onClick={() => { onClose(); navigate(`/community/${gemeinde.id}`) }}
             style={{
               width: '100%', padding: '13px 0', border: 'none',
-              borderRadius: 14, background: C.accent, color: '#fff',
+              borderRadius: 14, background: C.accent, color: 'var(--color-on-accent)',
               fontSize: 14, fontWeight: 600, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}

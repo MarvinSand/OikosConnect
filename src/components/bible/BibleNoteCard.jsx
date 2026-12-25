@@ -16,7 +16,7 @@ function Avatar({ profile, size = 28 }) {
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
-      backgroundColor: 'var(--color-accent)', color: '#fff', fontSize: 10, fontWeight: 700,
+      backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 10, fontWeight: 700,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {profile?.avatar_url ? <img src={profile.avatar_url} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials}
@@ -148,7 +148,7 @@ export default function BibleNoteCard({ note, onRemove }) {
               disabled={!draft.trim() || sending}
               aria-label={t('Senden')}
               className="flex items-center justify-center flex-shrink-0"
-              style={{ width: 34, height: 34, borderRadius: '50%', color: '#fff', backgroundColor: draft.trim() ? 'var(--color-accent)' : 'var(--color-border)' }}
+              style={{ width: 34, height: 34, borderRadius: '50%', color: draft.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', backgroundColor: draft.trim() ? 'var(--color-accent)' : 'var(--color-border)' }}
             >
               <Send size={14} />
             </button>

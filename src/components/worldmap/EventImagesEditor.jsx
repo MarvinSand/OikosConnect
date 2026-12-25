@@ -95,7 +95,7 @@ export default function EventImagesEditor({ urls, onChange, C }) {
               )
             })}
             {i === 0 && urls.length > 1 && (
-              <span style={{ position: 'absolute', top: 3, left: 3, fontSize: 9, fontWeight: 700, background: C.accent, color: '#fff', borderRadius: 4, padding: '1px 4px' }}>1</span>
+              <span style={{ position: 'absolute', top: 3, left: 3, fontSize: 9, fontWeight: 700, background: C.accent, color: 'var(--color-on-accent)', borderRadius: 4, padding: '1px 4px' }}>1</span>
             )}
           </div>
         ))}

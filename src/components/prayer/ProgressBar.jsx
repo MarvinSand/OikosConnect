@@ -21,10 +21,10 @@ export default function ProgressBar({ value = 0, target = 1, color = 'var(--colo
     <div style={{ width: '100%' }}>
       {showLabel && (
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
             {formatAmount(value, unitLabel)} / {formatAmount(safeTarget, unitLabel)}
           </span>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color }}>
             {pct}%
           </span>
         </div>

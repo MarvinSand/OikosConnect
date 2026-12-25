@@ -42,7 +42,7 @@ export default function ViralPostsCarousel() {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
         <Flame size={14} color="var(--color-accent)" />
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Diese Woche im Feed')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Diese Woche im Feed')}</p>
       </div>
 
       <div
@@ -93,7 +93,7 @@ export default function ViralPostsCarousel() {
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3,
           width: '100%', marginTop: 10, padding: '6px 0', border: 'none', background: 'none',
-          cursor: 'pointer', color: 'var(--color-text-muted)', fontFamily: 'Lora, serif',
+          cursor: 'pointer', color: 'var(--color-text-muted)', fontFamily: 'var(--font-ui)',
           fontSize: 12, fontWeight: 600,
         }}
       >{t('Feed öffnen')}{' '}<ChevronRight size={13} />

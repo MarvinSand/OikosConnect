@@ -19,8 +19,8 @@ function Avatar({ profile, size = 28 }) {
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
-      backgroundColor: 'var(--color-accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'Lora, serif', fontSize: size * 0.4, fontWeight: 700,
+      backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'var(--font-ui)', fontSize: size * 0.4, fontWeight: 700,
     }}>
       {profile?.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : getInitials(name)}
     </div>
@@ -52,7 +52,7 @@ function ChallengeForm({ initial, members, isAdmin, userId, onSave, onClose }) {
         <div onClick={e => e.stopPropagation()} style={{ ...card, borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', maxHeight: '90dvh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <SheetHandle onClose={onClose} margin="0 auto 4px" />
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <h3 style={{ flex: 1, margin: 0, fontFamily: 'Lora, serif', fontSize: 17, color: 'var(--color-text)' }}>{initial ? t('Challenge bearbeiten') : t('Neue Challenge')}</h3>
+            <h3 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text)' }}>{initial ? t('Challenge bearbeiten') : t('Neue Challenge')}</h3>
             <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)' }}><X size={20} /></button>
           </div>
           <input style={inputStyle} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} placeholder={t('Titel der Challenge')} autoFocus />
@@ -69,7 +69,7 @@ function ChallengeForm({ initial, members, isAdmin, userId, onSave, onClose }) {
           ) : (
             <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-secondary)' }}>{t('Die Challenge gehört dir. Admins können Challenges auch anderen Mitgliedern zuweisen.')}</p>
           )}
-          <button onClick={submit} disabled={!title.trim() || saving} style={{ padding: '12px', borderRadius: 12, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: '#fff', fontWeight: 700, fontSize: 14, opacity: !title.trim() || saving ? 0.5 : 1 }}>
+          <button onClick={submit} disabled={!title.trim() || saving} style={{ padding: '12px', borderRadius: 12, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 700, fontSize: 14, opacity: !title.trim() || saving ? 0.5 : 1 }}>
             {saving ? '…' : t('Speichern')}
           </button>
         </div>
@@ -131,12 +131,12 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
             <button
               onClick={isOwner ? toggle : undefined} disabled={!isOwner} aria-label={t('Erledigt')}
               style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, marginTop: 2, cursor: isOwner ? 'pointer' : 'default', border: '2px solid var(--color-accent)', background: c.status === 'done' ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >{c.status === 'done' && <Check size={16} color="#fff" strokeWidth={3} />}</button>
+            >{c.status === 'done' && <Check size={16} color="var(--color-on-accent)" strokeWidth={3} />}</button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ margin: 0, fontFamily: 'Lora, serif', fontSize: 17, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</h3>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 12, color: 'var(--color-text-secondary)', flexWrap: 'wrap' }}>
                 <Avatar profile={owner} size={18} /><span>{nameOf(owner) || t('Mitglied')}</span>
-                {c.due_date && <span style={{ color: isOverdue(c) ? '#c0392b' : undefined }}>· {fmtDue(c.due_date)}</span>}
+                {c.due_date && <span style={{ color: isOverdue(c) ? 'var(--color-error)' : undefined }}>· {fmtDue(c.due_date)}</span>}
               </div>
             </div>
             {canManage && <button onClick={() => onEdit(c)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-accent-dark)', fontSize: 12, fontWeight: 600 }}>{t('Bearbeiten')}</button>}
@@ -146,17 +146,17 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
           <div style={{ flex: 1, overflowY: 'auto', padding: '0 16px 12px' }}>
             {c.description && <p style={{ fontSize: 14, color: 'var(--color-text)', whiteSpace: 'pre-wrap', margin: '4px 0 12px' }}>{c.description}</p>}
 
-            <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, margin: '8px 0 6px', color: 'var(--color-text)' }}>{t('Notizen')}</h4>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, margin: '8px 0 6px', color: 'var(--color-text)' }}>{t('Notizen')}</h4>
             {isOwner ? (
               <>
                 <textarea style={{ ...inputStyle, minHeight: 70, resize: 'vertical' }} value={notes} maxLength={4000} onChange={e => setNotes(e.target.value)} placeholder={t('Deine Notizen zur Challenge …')} />
-                {notes !== (c.notes || '') && <button onClick={saveNotes} style={{ marginTop: 6, padding: '8px 14px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: '#fff', fontWeight: 600, fontSize: 13 }}>{t('Notizen speichern')}</button>}
+                {notes !== (c.notes || '') && <button onClick={saveNotes} style={{ marginTop: 6, padding: '8px 14px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 600, fontSize: 13 }}>{t('Notizen speichern')}</button>}
               </>
             ) : (
               <p style={{ fontSize: 13.5, margin: 0, whiteSpace: 'pre-wrap', color: c.notes ? 'var(--color-text)' : 'var(--color-text-secondary)' }}>{c.notes || t('Noch keine Notizen')}</p>
             )}
 
-            <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, margin: '16px 0 6px', color: 'var(--color-text)' }}>{t('Kommentare')} ({comments.length})</h4>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, margin: '16px 0 6px', color: 'var(--color-text)' }}>{t('Kommentare')} ({comments.length})</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {comments.length === 0 && <p style={{ fontSize: 13, margin: 0, color: 'var(--color-text-secondary)' }}>{t('Noch keine Kommentare')}</p>}
               {comments.map(cm => {
@@ -178,13 +178,13 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
               })}
             </div>
             {(canManage || isOwner) && (
-              <button onClick={remove} style={{ marginTop: 18, border: 'none', background: 'none', cursor: 'pointer', color: '#c0392b', fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 5 }}><Trash2 size={14} />{t('Challenge löschen')}</button>
+              <button onClick={remove} style={{ marginTop: 18, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-error)', fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 5 }}><Trash2 size={14} />{t('Challenge löschen')}</button>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: 8, padding: '10px 12px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid var(--color-warm-3)' }}>
             <input style={{ ...inputStyle, flex: 1 }} value={text} maxLength={1000} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} placeholder={t('Kommentar schreiben …')} />
-            <button onClick={send} disabled={!text.trim()} aria-label={t('Senden')} style={{ width: 42, borderRadius: 12, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: text.trim() ? 1 : 0.5 }}><Send size={17} /></button>
+            <button onClick={send} disabled={!text.trim()} aria-label={t('Senden')} style={{ width: 42, borderRadius: 12, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: text.trim() ? 1 : 0.5 }}><Send size={17} /></button>
           </div>
         </div>
       </div>
@@ -244,10 +244,10 @@ export default function ChallengesPanel({ community, room, members, isAdmin, foc
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 6, flex: 1, overflowX: 'auto', scrollbarWidth: 'none' }} data-no-swipe-back>
           {filters.map(([k, label]) => (
-            <button key={k} onClick={() => setFilter(k)} style={{ flexShrink: 0, padding: '6px 13px', borderRadius: 999, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, border: '1px solid var(--color-warm-3)', background: filter === k ? 'var(--color-accent)' : 'var(--color-white)', color: filter === k ? '#fff' : 'var(--color-text-secondary)' }}>{label}</button>
+            <button key={k} onClick={() => setFilter(k)} style={{ flexShrink: 0, padding: '6px 13px', borderRadius: 999, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, border: '1px solid var(--color-warm-3)', background: filter === k ? 'var(--color-accent)' : 'var(--color-white)', color: filter === k ? 'var(--color-on-accent)' : 'var(--color-text-secondary)' }}>{label}</button>
           ))}
         </div>
-        <button onClick={() => setForm({})} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: '#fff', fontWeight: 700, fontSize: 13 }}><Plus size={15} />{t('Neue Challenge')}</button>
+        <button onClick={() => setForm({})} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 700, fontSize: 13 }}><Plus size={15} />{t('Neue Challenge')}</button>
       </div>
 
       {loading ? null : shown.length === 0 ? (
@@ -261,12 +261,12 @@ export default function ChallengesPanel({ community, room, members, isAdmin, foc
             return (
               <button key={c.id} onClick={() => setOpenId(c.id)} style={{ ...card, padding: 12, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, opacity: c.status === 'done' ? 0.72 : 1 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                  <span style={{ width: 22, height: 22, borderRadius: 7, flexShrink: 0, border: '2px solid var(--color-accent)', background: c.status === 'done' ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{c.status === 'done' && <Check size={13} color="#fff" strokeWidth={3} />}</span>
-                  <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</span>
+                  <span style={{ width: 22, height: 22, borderRadius: 7, flexShrink: 0, border: '2px solid var(--color-accent)', background: c.status === 'done' ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{c.status === 'done' && <Check size={13} color="var(--color-on-accent)" strokeWidth={3} />}</span>
+                  <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-text-secondary)' }}>
                   <Avatar profile={p} size={20} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{c.owner_id === user.id ? t('Du') : (nameOf(p) || t('Mitglied'))}</span>
-                  {c.due_date && <span style={{ display: 'flex', alignItems: 'center', gap: 3, color: isOverdue(c) ? '#c0392b' : undefined, flexShrink: 0 }}><CalendarDays size={12} />{fmtDue(c.due_date)}</span>}
+                  {c.due_date && <span style={{ display: 'flex', alignItems: 'center', gap: 3, color: isOverdue(c) ? 'var(--color-error)' : undefined, flexShrink: 0 }}><CalendarDays size={12} />{fmtDue(c.due_date)}</span>}
                   {counts[c.id] > 0 && <span style={{ display: 'flex', alignItems: 'center', gap: 3, marginLeft: 'auto', flexShrink: 0 }}><MessageCircle size={12} />{counts[c.id]}</span>}
                 </div>
               </button>

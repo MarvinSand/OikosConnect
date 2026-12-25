@@ -107,7 +107,7 @@ export default function ClusterListSheet({ items, onClose, onSelect }) {
                     ? <img src={v.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     : v.emoji
                       ? <span style={{ fontSize: 22 }}>{v.emoji}</span>
-                      : <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{v.initials}</span>}
+                      : <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-on-accent-dark)' }}>{v.initials}</span>}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ fontSize: 15, fontWeight: 600, color: C.text, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title}</p>

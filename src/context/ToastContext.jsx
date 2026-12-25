@@ -11,11 +11,11 @@ function ToastContainer({ toasts }) {
     }}>
       {toasts.map(t => (
         <div key={t.id} style={{
-          backgroundColor: t.type === 'error' ? '#C0392B' : t.type === 'info' ? 'var(--color-text)' : '#0B6BCB' /* fest statt --color-accent-dark: im Dark Mode war Weiß auf Hellblau kaum lesbar */,
+          backgroundColor: t.type === 'error' ? 'var(--color-error)' : t.type === 'info' ? 'var(--color-text)' : '#0B6BCB' /* fest statt --color-accent-dark: im Dark Mode war Weiß auf Hellblau kaum lesbar */,
           color: t.type === 'info' ? 'var(--color-bg)' : 'white',
           padding: '12px 16px',
           borderRadius: 12,
-          fontFamily: 'Lora, serif', fontSize: 14,
+          fontFamily: 'var(--font-ui)', fontSize: 14,
           boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
           animation: 'toastIn 0.25s ease-out',
           lineHeight: 1.4,

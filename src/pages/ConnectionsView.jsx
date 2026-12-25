@@ -210,7 +210,7 @@ export default function ConnectionsView() {
                     flexShrink: 0, padding: '6px 12px', borderRadius: 16, fontSize: 12, fontWeight: 600,
                     opacity: busyId === c.id ? 0.5 : 1,
                     background: active ? 'var(--color-accent)' : 'transparent',
-                    color: active ? '#fff' : 'var(--color-text-secondary)',
+                    color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
                     border: active ? 'none' : '1px solid var(--color-border)',
                   }}
                 >

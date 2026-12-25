@@ -105,7 +105,7 @@ export default function ChurchPicker({ value, onChange, inputStyle }) {
           >
             <SheetHandle onClose={() => setMembersOf(null)} margin="-4px auto 10px" />
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
-              <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text-primary)' }}>{membersOf.name}</h3>
+              <h3 style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text-primary)' }}>{membersOf.name}</h3>
               <button type="button" onClick={() => setMembersOf(null)} aria-label={t('Schließen')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)' }}>
                 <X size={20} />
               </button>
@@ -118,7 +118,7 @@ export default function ChurchPicker({ value, onChange, inputStyle }) {
                 onClick={() => navigate(`/user/${m.id}`)}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', cursor: 'pointer' }}
               >
-                <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: 14 }}>
+                <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14 }}>
                   {m.avatar_url ? <img src={m.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : getInitials(m.full_name || m.username)}
                 </div>
                 <div style={{ minWidth: 0 }}>

@@ -16,7 +16,7 @@ function FreezeConfirmSheet({ streak, freezeDaysRemaining, onConfirm, onClose })
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -27,18 +27,18 @@ function FreezeConfirmSheet({ streak, freezeDaysRemaining, onConfirm, onClose })
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('❄️ Freeze Day')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('❄️ Freeze Day')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
         </div>
 
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.65, marginBottom: 20 }}>{t('Du hast heute noch nicht gebetet.')}<br />{t('Möchtest du deinen Freeze Day nutzen, um deinen Streak zu schützen?')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.65, marginBottom: 20 }}>{t('Du hast heute noch nicht gebetet.')}<br />{t('Möchtest du deinen Freeze Day nutzen, um deinen Streak zu schützen?')}</p>
 
         <div style={{ backgroundColor: 'var(--color-warm-4)', borderRadius: 14, padding: '14px 16px', marginBottom: 20 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('🔥 Dein Streak:')}{' '}<strong>{t('{streak} Tage', { streak })}</strong>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('🔥 Dein Streak:')}{' '}<strong>{t('{streak} Tage', { streak })}</strong>
           </p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', margin: 0 }}>{t('❄️ Freeze Days übrig:')}{' '}<strong>{freezeDaysRemaining}</strong>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', margin: 0 }}>{t('❄️ Freeze Days übrig:')}{' '}<strong>{freezeDaysRemaining}</strong>
           </p>
         </div>
 
@@ -48,7 +48,7 @@ function FreezeConfirmSheet({ streak, freezeDaysRemaining, onConfirm, onClose })
           style={{
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
             backgroundColor: '#4B9ED6', color: 'white',
-            fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: 'pointer',
+            fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
             marginBottom: 10,
           }}
         >
@@ -59,7 +59,7 @@ function FreezeConfirmSheet({ streak, freezeDaysRemaining, onConfirm, onClose })
           style={{
             width: '100%', padding: '12px 0', borderRadius: 14,
             border: '1.5px solid var(--color-warm-3)', background: 'none',
-            fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-warm-1)', cursor: 'pointer',
+            fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-warm-1)', cursor: 'pointer',
             fontWeight: 500,
           }}
         >{t('Lieber heute noch beten')}</button>
@@ -93,8 +93,8 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
         backgroundColor: 'var(--color-warm-4)',
         border: '1px solid var(--color-warm-3)',
       }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 4px' }}>{t('🕊 Starte heute deine Gebetsserie')}</p>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.5 }}>{t('Bete für mindestens ein Anliegen')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 4px' }}>{t('🕊 Starte heute deine Gebetsserie')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.5 }}>{t('Bete für mindestens ein Anliegen')}</p>
       </div>
     )
   }
@@ -110,7 +110,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
         borderRadius: 16,
         backgroundColor: 'var(--color-white)',
         border: '1px solid var(--color-warm-3)',
-        boxShadow: '0 2px 8px rgba(58,46,36,0.07)',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
       }}>
         {/* Top row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
@@ -118,18 +118,18 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
             <span style={{ fontSize: 22 }}>🔥</span>
             <div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 24, fontWeight: 700, color: '#E67E22', lineHeight: 1 }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 24, fontWeight: 700, color: '#E67E22', lineHeight: 1 }}>
                   {streak}
                 </span>
                 {isNewRecord && (
                   <span style={{
-                    fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700,
+                    fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700,
                     backgroundColor: '#FEF3C7', color: '#92400E',
                     padding: '2px 7px', borderRadius: 20, marginLeft: 4,
                   }}>{t('🏆 Neuer Rekord!')}</span>
                 )}
               </div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
                 {streak === 1 ? t('Tag – ein guter Start!') : t('Tage in Folge gebetet')}
               </p>
             </div>
@@ -140,7 +140,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
               onClick={onStatsClick}
               style={{
                 border: 'none', background: 'none',
-                fontFamily: 'Lora, serif', fontSize: 12,
+                fontFamily: 'var(--font-ui)', fontSize: 12,
                 color: 'var(--color-warm-1)', cursor: 'pointer',
                 fontWeight: 500, padding: '4px 0',
               }}
@@ -164,7 +164,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
               }} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)' }}>{t('Längste: {longest} Tage', { longest })}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>{t('Längste: {longest} Tage', { longest })}</span>
             </div>
           </div>
         )}
@@ -178,7 +178,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
               padding: '7px 12px', borderRadius: 10,
               border: '1.5px solid #4B9ED6',
               backgroundColor: '#EFF8FF',
-              fontFamily: 'Lora, serif', fontSize: 12,
+              fontFamily: 'var(--font-ui)', fontSize: 12,
               color: '#2B6CB0', cursor: 'pointer', fontWeight: 500,
               marginTop: 4,
             }}
@@ -186,7 +186,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
         )}
 
         {streak === 1 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0', fontStyle: 'italic' }}>{t('Bete auch morgen um den Streak zu halten.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0', fontStyle: 'italic' }}>{t('Bete auch morgen um den Streak zu halten.')}</p>
         )}
       </div>
 

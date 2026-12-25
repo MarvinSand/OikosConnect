@@ -1,9 +1,10 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Compass, Hash, Search, X, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Compass, Hash, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 import { useCommunities } from '../../hooks/useCommunities'
 import { useCommunityMembersPreview } from '../../hooks/useCommunityMembersPreview'
 import { useAuth } from '../../hooks/useAuth'
+import SearchField from '../common/SearchField'
 import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
 import { readCache, writeCache } from '../../lib/swrCache'
@@ -20,7 +21,7 @@ const JoinCommunityModal = lazy(() => import('../community/CommunitySheets').the
 const RequestJoinSheet = lazy(() => import('../community/CommunitySheets').then(m => ({ default: m.RequestJoinSheet })))
 
 const sectionLabel = {
-  fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)',
+  fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)',
   textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0,
 }
 
@@ -40,14 +41,14 @@ function RegionRow({ community, joining, onOpen, onJoin }) {
           <MapPin size={18} color="var(--color-accent-dark)" />
         </span>
         <span style={{ minWidth: 0 }}>
-          <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{community.name}</span>
-          <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 11.5, color: 'var(--color-text-muted)' }}>{t('{n} Mitglieder', { n: community.memberCount ?? 0 })}</span>
+          <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{community.name}</span>
+          <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-muted)' }}>{t('{n} Mitglieder', { n: community.memberCount ?? 0 })}</span>
         </span>
       </button>
       <button
         onClick={onJoin}
         disabled={joining}
-        style={{ padding: '8px 14px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, cursor: joining ? 'default' : 'pointer', opacity: joining ? 0.6 : 1, flexShrink: 0 }}
+        style={{ padding: '8px 14px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700, cursor: joining ? 'default' : 'pointer', opacity: joining ? 0.6 : 1, flexShrink: 0 }}
       >{joining ? '…' : t('Beitreten')}</button>
     </div>
   )
@@ -58,7 +59,7 @@ function ToggleMore({ open, count, onClick }) {
   return (
     <button
       onClick={onClick}
-      style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+      style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
     >
       {open ? <><ChevronUp size={15} />{' '}{t('Weniger anzeigen')}</> : <><ChevronDown size={15} />{' '}{t('Alle anzeigen ({n})', { n: count })}</>}
     </button>
@@ -181,39 +182,18 @@ export default function HomeCommunityTab() {
       <div style={{ display: 'flex', gap: 10 }}>
         <button
           onClick={() => setShowCreate(true)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}
+          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
         >
           <Plus size={15} />{' '}{t('Erstellen')}</button>
         <button
           onClick={() => setShowJoin(true)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}
+          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 999, border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
         >
           <Hash size={15} />{' '}{t('Beitreten')}</button>
       </div>
 
       {/* Suche */}
-      <div style={{ position: 'relative' }}>
-        <Search size={16} color="var(--color-text-muted)" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-        <input
-          type="search"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder={t('Communities suchen…')}
-          aria-label={t('Communities suchen…')}
-          style={{
-            width: '100%', boxSizing: 'border-box', padding: '12px 40px 12px 38px', borderRadius: 14,
-            border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)',
-            fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', outline: 'none',
-          }}
-        />
-        {query && (
-          <button
-            onClick={() => setQuery('')}
-            aria-label={t('Löschen')}
-            style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', width: 32, height: 32, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-muted)' }}
-          ><X size={16} /></button>
-        )}
-      </div>
+      <SearchField value={query} onChange={setQuery} placeholder={t('Communities suchen…')} />
 
       {/* Meine Communities */}
       <div>
@@ -224,11 +204,11 @@ export default function HomeCommunityTab() {
         )}
 
         {!loading && myCommunities.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Du bist noch in keiner Community – erstelle eine oder tritt per Code bei.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Du bist noch in keiner Community – erstelle eine oder tritt per Code bei.')}</p>
         )}
 
         {!loading && myCommunities.length > 0 && shownMine.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Keine passende eigene Community.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Keine passende eigene Community.')}</p>
         )}
 
         {!loading && shownMine.length > 0 && (
@@ -258,7 +238,7 @@ export default function HomeCommunityTab() {
         )}
 
         {!loadingPublic && manualAll.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0', margin: 0 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0', margin: 0 }}>
             {q ? t('Keine passenden Communities gefunden.') : t('Aktuell keine öffentlichen Communities verfügbar.')}
           </p>
         )}
@@ -295,7 +275,7 @@ export default function HomeCommunityTab() {
           <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
             {[['countries', t('Länder'), countryList.length], ['states', t('Bundesländer'), stateList.length]].map(([k, label, n]) => (
               <button key={k} onClick={() => { setRegionTab(k); setShowAllRegions(false) }}
-                style={{ padding: '7px 14px', borderRadius: 999, border: regionTab === k ? 'none' : '1.5px solid var(--color-border)', backgroundColor: regionTab === k ? 'var(--color-accent)' : 'var(--color-bg)', color: regionTab === k ? '#fff' : 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                style={{ padding: '7px 14px', borderRadius: 999, border: regionTab === k ? 'none' : '1.5px solid var(--color-border)', backgroundColor: regionTab === k ? 'var(--color-accent)' : 'var(--color-bg)', color: regionTab === k ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                 {label} · {n}
               </button>
             ))}
@@ -314,7 +294,7 @@ export default function HomeCommunityTab() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {stateGroups.map(g => (
                 <div key={g.code}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '0 2px 6px' }}>{g.label}</p>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text-secondary)', margin: '0 2px 6px' }}>{g.label}</p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {g.items.map(c => (
                       <RegionRow key={c.id} community={c} joining={joining === c.id}

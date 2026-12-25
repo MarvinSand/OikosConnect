@@ -1155,4 +1155,16 @@ export default {
   'Mit Zusage erinnern wir dich kurz vor Beginn (einstellbar in den Benachrichtigungen).': 'If you RSVP, we remind you shortly before it starts (adjustable in notification settings).',
   'Zuletzt besprochen': 'Last discussed',
   'bearbeitet': 'edited',
+
+  // Sprachnachrichten & Einstellungen
+  'Tempo': 'Speed',
+  'Abspielen': 'Play',
+  'Pause': 'Pause',
+  'Position': 'Position',
+  'Nicht abspielbar': 'Cannot be played',
+  'Aufnahme verwerfen': 'Discard recording',
+  'Aufnahme zu kurz': 'Recording too short',
+  'Sprachnachricht aufnehmen': 'Record a voice message',
+  'Kein Zugriff auf das Mikrofon. Bitte in den Einstellungen erlauben.': 'No access to the microphone. Please allow it in your settings.',
+  'Hilfe & Rechtliches': 'Help & legal',
 }

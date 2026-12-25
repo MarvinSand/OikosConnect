@@ -9,7 +9,7 @@ import BodyPortal from '../common/BodyPortal'
 import { useT } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
 
-const LIST_COLORS = ['#7A9E7E', '#D4A853', '#C0392B', '#2980B9', '#8E44AD', '#E67E22', '#5A6B7A', '#16A085']
+const LIST_COLORS = ['#7A9E7E', '#D4A853', 'var(--color-error)', '#2980B9', '#8E44AD', '#E67E22', '#5A6B7A', '#16A085']
 const LIST_EMOJIS = ['🙏', '👨‍👩‍👧', '🌍', '🏥', '💼', '🛡️', '💔', '➕', '🌅', '⭐', '🕊️', '🔥', '💡', '🌿', '🎯', '❤️', '🌸', '📖', '🌟', '🤲']
 
 // ─── CreateListSheet ──────────────────────────────────────────
@@ -38,7 +38,7 @@ function CreateListSheet({ onClose, onCreate }) {
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -48,7 +48,7 @@ function CreateListSheet({ onClose, onCreate }) {
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Neue Gebetsliste')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Neue Gebetsliste')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -108,8 +108,8 @@ function CreateListSheet({ onClose, onCreate }) {
           disabled={!name.trim() || saving}
           style={{
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
-            backgroundColor: name.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-            color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+            backgroundColor: name.trim() ? 'var(--color-accent)' : 'var(--color-fill)',
+            color: name.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
             cursor: name.trim() ? 'pointer' : 'not-allowed',
           }}
         >
@@ -146,13 +146,13 @@ function ListTile({ list, onClick }) {
         {list.icon}
       </div>
       <p style={{
-        fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+        fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
         color: 'var(--color-text)', margin: '0 0 4px', overflow: 'hidden',
         textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       }}>
         {list.name}
       </p>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-tertiary)', margin: 0 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-tertiary)', margin: 0 }}>
         {list.itemCount} {list.itemCount === 1 ? t('Anliegen') : t('Anliegen')}
       </p>
     </button>
@@ -201,10 +201,10 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t('Meine Listen')}</span>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t('Meine Listen')}</span>
           {!loading && lists.length > 0 && (
             <span style={{
-              fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-tertiary)',
+              fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-tertiary)',
               backgroundColor: 'var(--color-bg-secondary)', borderRadius: 20, padding: '1px 7px',
             }}>
               {lists.length}
@@ -221,7 +221,7 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
           <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 16px 8px' }}>
             <button
               onClick={() => setShowCreate(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, padding: '4px 0' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-accent-dark)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, padding: '4px 0' }}
             >
               <Plus size={14} />{' '}{t('Neue Liste')}</button>
           </div>
@@ -241,7 +241,7 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
                 }}
               >
                 <Plus size={20} color="var(--color-accent)" />
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-accent-dark)', fontWeight: 600 }}>{t('Liste erstellen')}</span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-accent-dark)', fontWeight: 600 }}>{t('Liste erstellen')}</span>
               </button>
             )}
 
@@ -262,17 +262,17 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   width: '100%', padding: '11px 14px', borderRadius: 12,
-                  backgroundColor: '#DFF5E8', border: '1px solid #B2E0C4',
+                  backgroundColor: 'color-mix(in srgb, var(--color-success) 14%, transparent)', border: '1px solid transparent',
                   cursor: 'pointer', transition: 'opacity 0.15s',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 16 }}>🎉</span>
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: '#1E8449' }}>{t('Erhörte Gebete')}</span>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-success)' }}>{t('Erhörte Gebete')}</span>
                 </div>
                 <span style={{
-                  fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700,
-                  backgroundColor: '#27AE60', color: 'white',
+                  fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700,
+                  backgroundColor: 'var(--color-success)', color: 'white',
                   borderRadius: 20, padding: '2px 8px',
                 }}>
                   {answeredCount} ✓
@@ -293,5 +293,5 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
   )
 }
 
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }

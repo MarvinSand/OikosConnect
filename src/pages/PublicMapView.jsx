@@ -74,7 +74,7 @@ export default function PublicMapView() {
           <span style={headerTitle}>{t('Nicht gefunden')}</span>
           <div style={{ width: 36 }} />
         </div>
-        <p style={{ padding: 24, fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>
+        <p style={{ padding: 24, fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>
           {t('Diese Map ist nicht verfügbar.')}
         </p>
       </div>
@@ -203,4 +203,4 @@ const headerStyle = {
   position: 'sticky', top: 0, zIndex: 5, flexShrink: 0,
 }
 const backBtn = { border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text)', display: 'flex', alignItems: 'center' }
-const headerTitle = { fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, textAlign: 'center', margin: '0 8px' }
+const headerTitle = { fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, textAlign: 'center', margin: '0 8px' }

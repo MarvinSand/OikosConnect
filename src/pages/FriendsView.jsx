@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } fro
 import MediaPlayer from '../components/common/MediaPlayer'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { Search, Users, Plus, Hash, Check, X, MoreVertical, Copy, ChevronRight, MessageCircle, Bell, Globe, BookOpen, HandHeart, HelpCircle, Image, MessageSquare, MoreHorizontal, Newspaper, Send, Trash2, UserCheck, Loader2, SlidersHorizontal, Bookmark, ArrowLeft } from 'lucide-react'
+import { Search, Users, Plus, Hash, Check, X, MoreVertical, Copy, ChevronRight, MessageCircle, Bell, Globe, BookOpen, HandHeart, HelpCircle, Image, MessageSquare, MoreHorizontal, Newspaper, Send, Trash2, UserCheck, Loader2, SlidersHorizontal, Bookmark } from 'lucide-react'
 import ShareSheet from '../components/feed/ShareSheet'
 import SavePostSheet from '../components/feed/SavePostSheet'
 import PostEngagementBar from '../components/feed/PostEngagementBar'
@@ -27,7 +27,8 @@ import { useNewCounts } from '../hooks/useNewCounts'
 import SwipePager from '../components/layout/SwipePager'
 import { isPrayerFeedRoute } from '../lib/prayerFeedRoute'
 import DateFilterControl from '../components/ui/DateFilterControl'
-import ExpandableSearch from '../components/common/ExpandableSearch'
+import PageHeader from '../components/layout/PageHeader'
+import SearchField, { toolbarBtn } from '../components/common/SearchField'
 import { EMPTY_DATE_FILTER, matchesDateFilter, isDateFilterActive } from '../lib/dateFilter'
 import { CreateCommunitySheet, JoinCommunityModal, RequestJoinSheet } from '../components/community/CommunitySheets'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
@@ -70,7 +71,7 @@ function Avatar({ name, size = 40, isChristian, avatarUrl }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
     }}>{initials}</div>
   )
 }
@@ -107,17 +108,17 @@ function NotificationsSheet({ onClose }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', maxHeight: '75vh', overflowY: 'auto', animation: 'sheetSlideUp 0.3s ease-out' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', marginBottom: 16 }}>{t('Benachrichtigungen')}</h3>
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', marginBottom: 16 }}>{t('Benachrichtigungen')}</h3>
 
         {loading && <div style={{ height: 60, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
 
         {!loading && notifications.length === 0 && (
           <div style={{ textAlign: 'center', padding: '30px 0' }}>
             <p style={{ fontSize: 32, margin: '0 0 10px' }}>🔔</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>{t('Noch keine Benachrichtigungen.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>{t('Noch keine Benachrichtigungen.')}</p>
           </div>
         )}
 
@@ -136,9 +137,9 @@ function NotificationsSheet({ onClose }) {
               {icons[n.type] || '🔔'}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: n.is_read ? 400 : 600, color: 'var(--color-text)', margin: '0 0 3px' }}>{n.title}</p>
-              {n.body && <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', lineHeight: 1.4 }}>{n.body}</p>}
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>{formatDate(n.created_at)}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: n.is_read ? 400 : 600, color: 'var(--color-text)', margin: '0 0 3px' }}>{n.title}</p>
+              {n.body && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 3px', lineHeight: 1.4 }}>{n.body}</p>}
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>{formatDate(n.created_at)}</p>
             </div>
             {!n.is_read && (
               <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', flexShrink: 0, marginTop: 6 }} />
@@ -323,23 +324,14 @@ function FriendsTab() {
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           width: '100%', padding: '12px', marginBottom: 14, borderRadius: 12,
-          border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff',
-          fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+          border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+          fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer',
         }}
       >
         <Globe size={17} />{' '}{t('Auf der Map suchen')}</button>
 
       {/* Suchfeld */}
-      <div style={{ position: 'relative', marginBottom: 12 }}>
-        <Search size={15} color="var(--color-text-light)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-        <input
-          type="text"
-          value={query}
-          onChange={e => handleQuery(e.target.value)}
-          placeholder={t('Name oder Username suchen…')}
-          style={{ width: '100%', padding: '11px 12px 11px 36px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
-        />
-      </div>
+      <div style={{ marginBottom: 12 }}><SearchField value={query} onChange={handleQuery} placeholder={t('Name oder Username suchen…')} /></div>
 
       {/* Filter Chips */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 20, overflowX: 'auto', paddingBottom: 4 }} className="hide-scrollbar">
@@ -358,7 +350,7 @@ function FriendsTab() {
                 setActiveFilter(activeFilter === f.key ? null : f.key)
               }
             }}
-            style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${(f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: (f.key === null && !hasAnyFilter) || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'rgba(74,103,65,0.1)' : 'transparent', color: (f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-text-muted)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+            style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${(f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: (f.key === null && !hasAnyFilter) || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'rgba(90,200,250,0.1)' : 'transparent', color: (f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-text-muted)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
             {f.label}
           </button>
@@ -374,7 +366,7 @@ function FriendsTab() {
             value={cityFilter}
             onChange={e => setCityFilter(e.target.value)}
             placeholder={t('Stadt eingeben…')}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
           />
         </div>
       )}
@@ -384,7 +376,7 @@ function FriendsTab() {
             autoFocus
             value={countryFilter}
             onChange={e => { setCountryFilter(e.target.value); setActiveFilter(null) }}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
           >
             <option value="">{t('— Land wählen —')}</option>
             <option value="DE">{t('🇩🇪 Deutschland')}</option>
@@ -401,7 +393,7 @@ function FriendsTab() {
             value={churchFilter}
             onChange={e => setChurchFilter(e.target.value)}
             placeholder={t('Gemeinde suchen…')}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--color-warm-1)', backgroundColor: 'var(--color-white)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
           />
         </div>
       )}
@@ -449,10 +441,10 @@ function FriendsTab() {
                 style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '12px 10px', borderRadius: 14, backgroundColor: p.daysUntil === 0 ? '#FFF8E1' : 'var(--color-white)', border: `1.5px solid ${p.daysUntil === 0 ? '#F9A825' : 'var(--color-warm-3)'}`, cursor: 'pointer', minWidth: 80, textAlign: 'center' }}
               >
                 <Avatar name={p.full_name || p.username} isChristian={p.is_christian} avatarUrl={p.avatar_url} size={44} />
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-text)', margin: 0, maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-text)', margin: 0, maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {(p.full_name || p.username || '').split(' ')[0]}
                 </p>
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: p.daysUntil === 0 ? '#F9A825' : 'var(--color-text-muted)', margin: 0, fontWeight: p.daysUntil === 0 ? 700 : 400 }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: p.daysUntil === 0 ? '#F9A825' : 'var(--color-text-muted)', margin: 0, fontWeight: p.daysUntil === 0 ? 700 : 400 }}>
                   {p.daysUntil === 0 ? t('Heute! 🎂') : (p.daysUntil === 1 ? t('in 1 Tag') : t('in {daysUntil} Tagen', { daysUntil: p.daysUntil }))}
                 </p>
               </button>
@@ -473,7 +465,7 @@ function FriendsTab() {
                 style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '12px 10px', borderRadius: 14, backgroundColor: 'var(--color-white)', border: '1.5px solid var(--color-warm-3)', cursor: 'pointer', minWidth: 80, textAlign: 'center' }}
               >
                 <Avatar name={u.full_name || u.username} isChristian={u.is_christian} avatarUrl={u.avatar_url} size={44} />
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-text)', margin: 0, maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-text)', margin: 0, maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {(u.full_name || u.username || '').split(' ')[0]}
                 </p>
               </button>
@@ -494,10 +486,10 @@ function FriendsTab() {
                 <p style={usernameText}>@{f.otherUser?.username}</p>
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button onClick={() => handleAccept(f.id)} style={{ ...actionBtn, backgroundColor: 'var(--color-accent)', color: 'white', border: 'none' }}>
+                <button onClick={() => handleAccept(f.id)} style={{ ...actionBtn, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', border: 'none' }}>
                   <Check size={14} />
                 </button>
-                <button onClick={() => handleDecline(f.id)} style={{ ...actionBtn, backgroundColor: 'transparent', color: '#C0392B', border: '1px solid #E8C0B8' }}>
+                <button onClick={() => handleDecline(f.id)} style={{ ...actionBtn, backgroundColor: 'transparent', color: 'var(--color-error)', border: '1px solid #E8C0B8' }}>
                   <X size={14} />
                 </button>
               </div>
@@ -548,7 +540,7 @@ function FriendsTab() {
                   onClose={() => setOpenMenu(null)}
                   minWidth={180}
                 >
-                  <button onClick={() => { setOpenMenu(null); handleRemove(f.id) }} style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}>{t('Verbindung entfernen')}</button>
+                  <button onClick={() => { setOpenMenu(null); handleRemove(f.id) }} style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}>{t('Verbindung entfernen')}</button>
                 </AnchoredMenu>
               )}
             </div>
@@ -662,9 +654,9 @@ function CommunitiesTab({ onCreateOpen, onJoinOpen }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-        <button onClick={onCreateOpen} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <button onClick={onCreateOpen} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <Plus size={15} />{' '}{t('Erstellen')}</button>
-        <button onClick={onJoinOpen} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'transparent', color: 'var(--color-warm-1)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <button onClick={onJoinOpen} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'transparent', color: 'var(--color-warm-1)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <Hash size={15} />{' '}{t('Per Code')}</button>
       </div>
 
@@ -737,7 +729,7 @@ function ChatsAvatar({ name, size = 40, isChristian, avatarUrl }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
     }}>{initials}</div>
   )
 }
@@ -774,6 +766,10 @@ function ChatsTab() {
     if (msg.is_deleted) return tr('(Nachricht gelöscht)')
     if (msg.type === 'prayer_request') return tr('🙏 Gebetsanliegen')
     if (msg.type === 'bible_verse') return tr('📖 Bibelvers')
+    if (msg.type === 'audio') return tr('🎤 Sprachnachricht')
+    if (msg.type === 'video') return tr('🎥 Videonachricht')
+    if (msg.type === 'photo') return tr('📷 Foto')
+    if (msg.type === 'file') return `📎 ${msg.file_name || tr('Dokument')}`
     return msg.text || ''
   }
 
@@ -814,16 +810,7 @@ function ChatsTab() {
   return (
     <div style={{ paddingBottom: 20 }}>
       {/* Search */}
-      <div style={{ position: 'relative', marginBottom: 16 }}>
-        <Search size={15} color="var(--color-text-light)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-        <input
-          type="text"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder={t('Geschwister oder Community suchen...')}
-          style={{ width: '100%', padding: '10px 12px 10px 36px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }}
-        />
-      </div>
+      <div style={{ marginBottom: 16 }}><SearchField value={query} onChange={setQuery} placeholder={t('Geschwister oder Community suchen...')} /></div>
 
       {loading && (
         <div>
@@ -841,8 +828,8 @@ function ChatsTab() {
 
       {!loading && !hasAny && (
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-          <MessageCircle size={40} color="var(--color-warm-3)" style={{ marginBottom: 12 }} />
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6 }}>{t('Noch keine Nachrichten. Starte ein Gespräch! 💬')}</p>
+          <MessageCircle size={52} color="var(--color-warm-3)" style={{ marginBottom: 12 }} />
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6 }}>{t('Noch keine Nachrichten. Starte ein Gespräch! 💬')}</p>
         </div>
       )}
 
@@ -855,15 +842,15 @@ function ChatsTab() {
             const preview = lastMessagePreview(conv.lastMessage)
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
-              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                <ChatsAvatar name={name} size={40} isChristian={isDirect ? conv.otherUser?.is_christian : false} avatarUrl={isDirect ? conv.otherUser?.avatar_url : null} />
+              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
+                <ChatsAvatar name={name} size={52} isChristian={isDirect ? conv.otherUser?.is_christian : false} avatarUrl={isDirect ? conv.otherUser?.avatar_url : null} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
                       {preview || t('Noch keine Nachrichten')}
                     </p>
                     {conv.unread && <UnreadDot />}
@@ -883,15 +870,15 @@ function ChatsTab() {
             const preview = lastMessagePreview(conv.lastMessage)
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
-              <button key={conv.id} onClick={() => navigate(conv.community?.id ? `/community/${conv.community.id}?tab=chat` : `/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                <ChatsAvatar name={name} size={40} isChristian={false} avatarUrl={null} />
+              <button key={conv.id} onClick={() => navigate(conv.community?.id ? `/community/${conv.community.id}?tab=chat` : `/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
+                <ChatsAvatar name={name} size={52} isChristian={false} avatarUrl={null} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
                       {preview || t('Noch keine Nachrichten')}
                     </p>
                     {conv.unread && <UnreadDot />}
@@ -913,17 +900,17 @@ function ChatsTab() {
             const preview = lastMessagePreview(conv.lastMessage)
             const time = timeAgo(conv.lastMessage?.created_at)
             return (
-              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left', position: 'relative' }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>
+              <button key={conv.id} onClick={() => navigate(`/chat/${conv.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', position: 'relative' }}>
+                <div style={{ width: 52, height: 52, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>
                   {emoji}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: conv.unread ? 700 : 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-light)', fontWeight: conv.unread ? 700 : 400, flexShrink: 0 }}>{time}</span>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, letterSpacing: '-0.1px', fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{name}</p>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: conv.unread ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)', fontWeight: conv.unread ? 600 : 400, flexShrink: 0 }}>{time}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-light)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: conv.unread ? 'var(--color-text)' : 'var(--color-text-secondary)', margin: 0, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: conv.unread ? 500 : 400 }}>
                       {preview || (subLabel ? t('Aktivität · {subLabel}', { subLabel }) : t('Noch keine Nachrichten'))}
                     </p>
                     {conv.unread && <UnreadDot />}
@@ -940,24 +927,24 @@ function ChatsTab() {
         onClick={() => setShowNewChat(true)}
         disabled={starting}
         aria-label={t('Neue Nachricht')}
-        style={{ position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16, width: 48, height: 48, borderRadius: '50%', backgroundColor: 'var(--color-accent)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(90,200,250,0.45)', zIndex: 10, color: '#fff' }}
+        style={{ position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16, width: 48, height: 48, borderRadius: '50%', backgroundColor: 'var(--color-accent)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(90,200,250,0.45)', zIndex: 10, color: 'var(--color-on-accent)' }}
       >
         <Plus size={24} />
       </button>
 
       {showNewChat && (
         <>
-          <div onClick={() => setShowNewChat(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+          <div onClick={() => setShowNewChat(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
           <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px 0', animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '70vh', display: 'flex', flexDirection: 'column' }}>
             <SheetHandle onClose={() => setShowNewChat(false)} margin="0 auto 16px" />
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 14 }}>{t('Neue Nachricht')}</h3>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 14 }}>{t('Neue Nachricht')}</h3>
             <div style={{ position: 'relative', marginBottom: 14 }}>
               <Search size={14} color="var(--color-text-light)" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }} />
-              <input type="text" value={friendQuery} onChange={e => setFriendQuery(e.target.value)} placeholder={t('Geschwister suchen…')} style={{ width: '100%', padding: '10px 12px 10px 32px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }} />
+              <input type="text" value={friendQuery} onChange={e => setFriendQuery(e.target.value)} placeholder={t('Geschwister suchen…')} style={{ width: '100%', padding: '10px 12px 10px 32px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }} />
             </div>
             <div style={{ overflowY: 'auto', flex: 1, paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))' }}>
               {filteredFriends.length === 0 && (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>{t('Keine Geschwister gefunden.')}</p>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', textAlign: 'center', padding: '20px 0' }}>{t('Keine Geschwister gefunden.')}</p>
               )}
               {filteredFriends.map(f => {
                 const other = f.otherUser
@@ -965,10 +952,10 @@ function ChatsTab() {
                   <button key={f.id} onClick={() => handleSelectFriend(other?.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 0', border: 'none', background: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-warm-3)', textAlign: 'left' }}>
                     <ChatsAvatar name={other?.full_name || other?.username} size={38} isChristian={other?.is_christian} avatarUrl={other?.avatar_url} />
                     <div style={{ minWidth: 0 }}>
-                      <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {other?.full_name || other?.username || '…'}
                       </p>
-                      <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
+                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
                         @{other?.username}
                       </p>
                     </div>
@@ -993,7 +980,7 @@ function UnreadDot() {
 const TYPE_CONFIG = {
   text:      { icon: MessageSquare, get label() { return tr('Gedanke') },    bg: 'var(--color-warm-4)',   border: 'var(--color-warm-3)' },
   bible:     { icon: BookOpen,      get label() { return tr('Bibelstelle') }, bg: 'rgba(196,151,74,0.08)', border: 'rgba(196,151,74,0.3)' },
-  testimony: { icon: HandHeart,     get label() { return tr('Zeugnis') },    bg: 'rgba(74,103,65,0.07)',  border: 'rgba(74,103,65,0.25)' },
+  testimony: { icon: HandHeart,     get label() { return tr('Zeugnis') },    bg: 'rgba(90,200,250,0.07)',  border: 'rgba(90,200,250,0.25)' },
   question:  { icon: HelpCircle,    get label() { return tr('Frage') },      bg: 'rgba(59,130,246,0.06)', border: 'rgba(59,130,246,0.25)' },
   photo:     { icon: Image,         get label() { return tr('Foto') },       bg: 'var(--color-warm-4)',   border: 'var(--color-warm-3)' },
 }
@@ -1027,7 +1014,7 @@ function FeedAvatar({ profile, size = 36 }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: profile?.is_christian ? 'var(--color-on-accent)' : 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
       overflow: 'hidden',
     }}>
       {profile?.avatar_url
@@ -1077,31 +1064,26 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 8px' }}>
         <button onClick={() => navigate(`/user/${post.author_id}`)} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer' }}>
-          <FeedAvatar profile={author} />
+          <FeedAvatar profile={author} size={40} />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, letterSpacing: '-0.1px', color: 'var(--color-text)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {author?.full_name || author?.username || t('Geschwister')}
             </span>
             {author?.is_christian && (
-              <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 6px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'Lora, serif', letterSpacing: 0.3 }}>{t('Geschwister')}</span>
+              <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'var(--font-ui)' }}>{t('Geschwister')}</span>
             )}
           </div>
-          <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 1, fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
             {timeAgoFeed(post.created_at)}
+            <span aria-hidden>·</span>
+            {catCfg
+              ? <span style={{ fontWeight: 600 }}>{catCfg.emoji} {catCfg.label}</span>
+              : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><TypeIcon size={12} /> {cfg.label}</span>}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          {catCfg ? (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'Lora, serif', fontWeight: 700, color: 'var(--color-accent-dark)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', border: '1px solid var(--color-accent)', whiteSpace: 'nowrap' }}>
-              <span style={{ fontSize: 13 }}>{catCfg.emoji}</span> {catCfg.label}
-            </span>
-          ) : (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'Lora, serif', fontWeight: 700, color: 'var(--color-text-secondary)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-warm-4)', border: '1px solid var(--color-warm-3)', whiteSpace: 'nowrap' }}>
-              <TypeIcon size={11} /> {cfg.label}
-            </span>
-          )}
           {!isOwn && (
             <>
               <button ref={postMenuBtnRef} onClick={() => setShowMenu(v => !v)} aria-label={t('Optionen')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', display: 'flex' }}>
@@ -1147,7 +1129,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
                   )}
                   <button
                     onClick={() => { setShowMenu(false); onDelete?.(post.id) }}
-                    style={{ ...anchoredMenuItemStyle, color: '#C0392B' }}
+                    style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}
                   >
                     <Trash2 size={14} />{' '}{t('Löschen')}</button>
                 </AnchoredMenu>
@@ -1160,7 +1142,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
       {/* Content – links auf Höhe des Namens eingerückt (Avatar-Spalte bleibt für die Linie frei) */}
       <div onClick={() => onClick(post)} style={{ padding: `0 16px 10px ${CONTENT_INSET}px`, cursor: 'pointer' }}>
         {post.title && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{post.title}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{post.title}</p>
         )}
 
         {verseBlocks(post).map(att => (
@@ -1179,7 +1161,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
 
         <Translatable text={post.body}>
           {shown => (
-            <p style={{ fontFamily: 'Lora, serif', color: 'var(--color-text)', margin: 0, lineHeight: 1.6, fontSize: post.type === 'question' ? 15 : 14, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text)', margin: 0, lineHeight: 1.5, fontSize: 15, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
               <VerseInlineText text={shown === post.body ? displayBody : (bodyLong && !expanded ? shown.slice(0, 240) + '…' : shown)} attachments={versesFromRow(post)} />
             </p>
           )}
@@ -1187,7 +1169,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
         {bodyLong && (
           <button
             onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}
-            style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0', fontWeight: 600 }}
+            style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-secondary)', padding: '4px 0 0', fontWeight: 600 }}
           >
             {expanded ? t('Weniger lesen') : t('Mehr lesen')}
           </button>
@@ -1304,30 +1286,22 @@ function FeedTab() {
       {/* Search + filter – immer sichtbar, auch beim Runterscrollen */}
       <div style={{
         backgroundColor: 'var(--color-bg)',
-        padding: '12px 16px 8px',
+        padding: '10px 16px',
         borderBottom: '1px solid var(--color-border)',
       }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
-          <ExpandableSearch value={searchQuery} onChange={setSearchQuery} placeholder={t('Post suchen…')} />
+          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder={t('Post suchen…')} />
           <button
             onClick={() => setShowFilters(v => !v)}
             aria-label={t('Filter')}
-            style={{
-              position: 'relative',
-              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-              border: `1.5px solid ${showFilters || filterFacetCount ? 'var(--color-accent)' : 'var(--color-border)'}`,
-              backgroundColor: showFilters || filterFacetCount ? 'rgba(90,200,250,0.12)' : 'var(--color-bg-secondary)',
-              color: showFilters || filterFacetCount ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
-              cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
+            style={toolbarBtn(showFilters || !!filterFacetCount)}
           >
             <SlidersHorizontal size={17} />
             {filterFacetCount > 0 && (
               <span style={{
                 position: 'absolute', top: -4, right: -4,
                 minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8,
-                backgroundColor: 'var(--color-accent)', color: '#fff',
+                backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
                 fontSize: 10, fontWeight: 700,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 border: '1.5px solid var(--color-bg)',
@@ -1339,14 +1313,7 @@ function FeedTab() {
           <button
             onClick={() => navigate('/feed/saved')}
             aria-label={t('Gespeicherte Beiträge')}
-            style={{
-              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-              border: '1.5px solid var(--color-border)',
-              backgroundColor: 'var(--color-bg-secondary)',
-              color: 'var(--color-text-secondary)',
-              cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
+            style={toolbarBtn()}
           >
             <Bookmark size={17} />
           </button>
@@ -1371,7 +1338,7 @@ function FeedTab() {
                     style={{
                       padding: '6px 11px', borderRadius: 999,
                       border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                      backgroundColor: active ? 'rgba(74,103,65,0.12)' : 'var(--color-bg-secondary)',
+                      backgroundColor: active ? 'var(--color-accent-light)' : 'var(--color-bg-secondary)',
                       color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
                       fontSize: 12, fontWeight: 600, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', gap: 5,
@@ -1426,14 +1393,14 @@ function FeedTab() {
       {!loading && filteredPosts.length === 0 && posts.length === 0 && (
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
           <p style={{ fontSize: 32, margin: '0 0 10px' }}>🌱</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>{t('Noch keine Posts. Sei die Erste, die etwas teilt!')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>{t('Noch keine Posts. Sei die Erste, die etwas teilt!')}</p>
         </div>
       )}
 
       {!loading && filteredPosts.length === 0 && posts.length > 0 && hasActiveFilter && (
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
           <p style={{ fontSize: 28, margin: '0 0 10px' }}>🔍</p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>{t('Keine Posts gefunden. Versuche andere Filter.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>{t('Keine Posts gefunden. Versuche andere Filter.')}</p>
         </div>
       )}
 
@@ -1479,7 +1446,7 @@ function FeedTab() {
           height: 48,
           borderRadius: '50%',
           backgroundColor: 'var(--color-accent)',
-          color: '#fff',
+          color: 'var(--color-on-accent)',
           border: 'none',
           cursor: 'pointer',
           display: 'flex',
@@ -1578,23 +1545,10 @@ export default function FriendsView() {
   return (
     <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {activeTab !== 'feed' && (
-        <div className="bg-bg border-b border-warm-3 px-4 sticky top-0 z-10 flex items-center gap-2" style={{ paddingTop: 16, paddingBottom: 14 }}>
-          {(activeTab === 'friends' || activeTab === 'chats') && (
-            <button
-              onClick={() => navigate(-1)}
-              aria-label={t('Zurück')}
-              style={{ width: 32, height: 32, marginLeft: -6, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-            >
-              <ArrowLeft size={22} />
-            </button>
-          )}
-          <h2 className="text-[22px] font-bold text-dark m-0">
-            {headerTitle}
-          </h2>
-        </div>
+        <PageHeader title={headerTitle} />
       )}
 
-      <div style={activeTab === 'feed' ? { padding: 0 } : { padding: '20px 16px' }}>
+      <div style={activeTab === 'feed' ? { padding: 0 } : { padding: '14px 16px' }}>
         {activeTab === 'feed' && <FeedTab />}
         {activeTab === 'friends' && <FriendsTab />}
         {activeTab === 'communities' && <CommunitiesTab onCreateOpen={() => setShowCreate(true)} onJoinOpen={() => setShowJoin(true)} />}
@@ -1612,17 +1566,17 @@ export default function FriendsView() {
 
 // ─── Styles ──────────────────────────────────────────────────
 const personRow = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--color-warm-3)' }
-const nameText = { fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-const usernameText = { fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }
-const sectionLabel = { fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }
-const mutedText = { fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }
-const connectBtn = { padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, cursor: 'pointer', flexShrink: 0 }
-const pendingBadge = { fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic', flexShrink: 0 }
-const friendsBadge = { fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, flexShrink: 0 }
+const nameText = { fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+const usernameText = { fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }
+const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }
+const mutedText = { fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }
+const connectBtn = { padding: '6px 12px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer', flexShrink: 0 }
+const pendingBadge = { fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic', flexShrink: 0 }
+const friendsBadge = { fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, flexShrink: 0 }
 const actionBtn = { width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }
 const skeleton = { height: 56, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }
-const backdrop = { position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }
+const backdrop = { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }
 const bottomSheet = { position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px 48px', animation: 'sheetSlideUp 0.3s ease-out' }
-const sheetTitleStyle = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const sheetTitleStyle = { fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }

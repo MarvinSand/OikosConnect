@@ -199,7 +199,7 @@ export default function CreedsTab() {
         {!loading && (
           <>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-bold" style={{ fontFamily: 'Lora, serif', fontSize: 18, color: 'var(--color-text)' }}>{t('Meine Bekenntnisse')}</h2>
+              <h2 className="font-bold" style={{ fontFamily: 'var(--font-ui)', fontSize: 18, color: 'var(--color-text)' }}>{t('Meine Bekenntnisse')}</h2>
               <button onClick={() => { setEditorInitial(undefined); setShowEditor(true) }} className="flex items-center gap-1 text-sm font-medium" style={{ color: 'var(--color-accent-dark)' }}>
                 <Plus size={16} /> {t('Neu')}
               </button>
@@ -221,7 +221,7 @@ export default function CreedsTab() {
                         padding: '6px 12px', borderRadius: 999,
                         border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
                         backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-                        color: active ? '#fff' : 'var(--color-text-secondary)',
+                        color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
                         fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap',
                       }}
                     >
@@ -250,7 +250,7 @@ export default function CreedsTab() {
               ))}
             </div>
 
-            <h2 className="font-bold mb-3" style={{ fontFamily: 'Lora, serif', fontSize: 18, color: 'var(--color-text)' }}>{t('Öffentliche Bekenntnisse entdecken')}</h2>
+            <h2 className="font-bold mb-3" style={{ fontFamily: 'var(--font-ui)', fontSize: 18, color: 'var(--color-text)' }}>{t('Öffentliche Bekenntnisse entdecken')}</h2>
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl mb-3" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
               <Search size={15} style={{ color: 'var(--color-text-tertiary)' }} />
               <input

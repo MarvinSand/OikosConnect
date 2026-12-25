@@ -21,7 +21,7 @@ export const FEEDBACK_CATEGORIES = [
 ]
 const FEEDBACK_CHOICES = FEEDBACK_CATEGORIES.filter(c => c.key !== 'contact')
 
-const fieldStyle = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
+const fieldStyle = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
 
 // Feedback / Ideen / Verbesserungen / Fehlermeldungen an die Moderatoren, optional mit Bildern.
 // `contact` = Kontaktformular (Einstellungen): Betreff + Antwort-E-Mail, Kategorie 'contact'.
@@ -114,23 +114,23 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
       }}>
         <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
-          <h3 style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{contact ? t('Kontakt & Hilfe') : t('Feedback senden')}</h3>
+          <h3 style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{contact ? t('Kontakt & Hilfe') : t('Feedback senden')}</h3>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4, display: 'flex' }}><X size={18} /></button>
         </div>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
           {contact
             ? t('Fragen, Hilfe oder ein anderes Anliegen? Schreib uns – wir melden uns bei dir.')
             : t('Teile uns Feedback, Ideen oder Verbesserungsvorschläge mit – oder melde, wenn etwas nicht funktioniert.')}
         </p>
         {contact && contactEmail && (
-          <a href={`mailto:${contactEmail}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: '0 0 12px', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-accent-dark)', textDecoration: 'none' }}>
+          <a href={`mailto:${contactEmail}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, margin: '0 0 12px', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-accent-dark)', textDecoration: 'none' }}>
             <Mail size={14} /> {t('Oder per E-Mail:')} {contactEmail}
           </a>
         )}
 
         {!contact && openItems.length > 0 && (
           <div style={{ marginBottom: 14 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>{t('Offene Anfragen')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>{t('Offene Anfragen')}</p>
             {openItems.map(it => (
               <div key={it.id} style={{ border: '1px solid var(--color-border)', borderRadius: 12, padding: '8px 10px', marginBottom: 6 }}>
                 <button onClick={() => setExpanded(expanded === it.id ? null : it.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: 'none', background: 'none', cursor: 'pointer', padding: 0, textAlign: 'left', color: 'var(--color-text)' }}>
@@ -146,14 +146,14 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
         {contact && (
           <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
             {[['new', t('Neue Nachricht')], ['tickets', `${t('Meine Anfragen')} (${tickets.length})`]].map(([k, label]) => (
-              <button key={k} onClick={() => setTab(k)} style={{ flex: 1, border: 'none', cursor: 'pointer', padding: '8px 6px', borderRadius: 10, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, backgroundColor: tab === k ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: tab === k ? '#000' : 'var(--color-text-secondary)' }}>{label}</button>
+              <button key={k} onClick={() => setTab(k)} style={{ flex: 1, border: 'none', cursor: 'pointer', padding: '8px 6px', borderRadius: 10, fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, backgroundColor: tab === k ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: tab === k ? '#000' : 'var(--color-text-secondary)' }}>{label}</button>
             ))}
           </div>
         )}
 
         {contact && tab === 'tickets' && (
           <div>
-            {tickets.length === 0 && <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Noch keine Anfragen.')}</p>}
+            {tickets.length === 0 && <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--color-text-muted)', }}>{t('Noch keine Anfragen.')}</p>}
             {tickets.map(it => (
               <div key={it.id} style={{ border: '1px solid var(--color-border)', borderRadius: 12, padding: '10px 12px', marginBottom: 8 }}>
                 <button onClick={() => setExpanded(expanded === it.id ? null : it.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: 'none', background: 'none', cursor: 'pointer', padding: 0, textAlign: 'left', color: 'var(--color-text)' }}>
@@ -180,7 +180,7 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
         {!contact && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {FEEDBACK_CHOICES.map(c => (
             <button key={c.key} onClick={() => setCategory(c.key)} style={{
-              border: 'none', cursor: 'pointer', padding: '6px 14px', borderRadius: 20, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600,
+              border: 'none', cursor: 'pointer', padding: '6px 14px', borderRadius: 20, fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600,
               backgroundColor: category === c.key ? 'var(--color-accent)' : 'var(--color-accent-light)', color: category === c.key ? '#000' : 'var(--color-text)',
             }}>{t(c.label)}</button>
           ))}
@@ -208,7 +208,7 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
 
         {contact && (
           <div style={{ marginTop: 14 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', cursor: 'pointer' }}>
               <input type="checkbox" checked={emailReply} onChange={e => setEmailReply(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--color-accent)' }} />
               {t('Antwort zusätzlich per E-Mail erhalten')}
             </label>
@@ -218,7 +218,7 @@ export default function FeedbackSheet({ onClose, contact = false, contactEmail =
 
         <button onClick={send} disabled={!message.trim() || sending} style={{
           marginTop: 16, width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer',
-          backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700,
+          backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
           opacity: !message.trim() || sending ? 0.5 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}>
           <Send size={15} /> {sending ? t('Senden …') : t('Senden')}

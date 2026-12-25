@@ -14,7 +14,7 @@ function Avatar({ profile }) {
   return (
     <div style={{
       width: 28, height: 28, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
-      backgroundColor: 'var(--color-accent)', color: '#fff', fontSize: 10, fontWeight: 700,
+      backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 10, fontWeight: 700,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {profile?.avatar_url ? <img src={profile.avatar_url} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials}
@@ -207,7 +207,7 @@ export default function CreedComments({ creedId, onCountChange }) {
           aria-label={t('Senden')}
           className="flex items-center justify-center flex-shrink-0"
           style={{
-            width: 36, height: 36, borderRadius: '50%', border: 'none', color: '#fff',
+            width: 36, height: 36, borderRadius: '50%', border: 'none', color: draft.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)',
             backgroundColor: draft.trim() ? 'var(--color-accent)' : 'var(--color-border)',
           }}
         >

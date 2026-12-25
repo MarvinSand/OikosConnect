@@ -56,8 +56,8 @@ export default function CommunityTabs({ tabs, active, onSelect }) {
               padding: '9px 15px', borderRadius: 999, cursor: 'pointer',
               border: isActive ? '1.5px solid var(--color-accent)' : '1.5px solid var(--color-border)',
               backgroundColor: isActive ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-              color: isActive ? '#fff' : 'var(--color-text-secondary)',
-              fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: isActive ? 700 : 600,
+              color: isActive ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
+              fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: isActive ? 700 : 600,
               boxShadow: isActive ? '0 3px 10px rgba(0,0,0,0.18)' : 'none',
               transition: 'background-color 0.2s, color 0.2s, box-shadow 0.2s',
             }}
@@ -68,8 +68,8 @@ export default function CommunityTabs({ tabs, active, onSelect }) {
               <span style={{
                 minWidth: 18, height: 18, padding: '0 5px', borderRadius: 999, boxSizing: 'border-box',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backgroundColor: isActive ? 'rgba(255,255,255,0.28)' : 'var(--color-accent)',
-                color: '#fff', fontSize: 10.5, fontWeight: 700,
+                backgroundColor: isActive ? 'rgba(4,34,47,0.16)' : 'var(--color-accent)',
+                color: 'var(--color-on-accent)', fontSize: 10.5, fontWeight: 700,
               }}>{t.badge}</span>
             )}
           </button>

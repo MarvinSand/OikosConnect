@@ -24,8 +24,8 @@ export default function FeedbackButton() {
       }}>
         <MessageSquarePlus size={18} color="var(--color-text)" />
         <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{t('Feedback senden')}</span>
-          <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Ideen, Verbesserungen oder Fehler melden')}</span>
+          <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{t('Feedback senden')}</span>
+          <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Ideen, Verbesserungen oder Fehler melden')}</span>
         </span>
       </button>
       {open && <FeedbackSheet onClose={() => setOpen(false)} />}

@@ -16,8 +16,8 @@ export default function HomeCommunitySection() {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Deine Community')}</p>
-        <button onClick={() => navigate('/friends?tab=communities')} style={{ display: 'flex', alignItems: 'center', gap: 2, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-warm-1)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600 }}>{t('Alle ansehen')}{' '}<ChevronRight size={14} />
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>{t('Deine Community')}</p>
+        <button onClick={() => navigate('/friends?tab=communities')} style={{ display: 'flex', alignItems: 'center', gap: 2, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-warm-1)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600 }}>{t('Alle ansehen')}{' '}<ChevronRight size={14} />
         </button>
       </div>
 
@@ -37,8 +37,8 @@ export default function HomeCommunitySection() {
             <Users size={20} color="#fff" />
           </div>
           <div style={{ flex: 1 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px' }}>{t('Community beitreten')}</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>{t('Finde Geschwister und betet gemeinsam')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px' }}>{t('Community beitreten')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>{t('Finde Geschwister und betet gemeinsam')}</p>
           </div>
           <Plus size={18} color="var(--color-warm-1)" />
         </button>
@@ -53,17 +53,17 @@ export default function HomeCommunitySection() {
               style={{
                 width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px',
                 borderRadius: 14, border: '1px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)',
-                cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 6px rgba(58,46,36,0.05)',
+                cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700 }}>
                 {getInitials(c.name)}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {c.name}
                 </p>
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>
                   {c.memberCount} {c.memberCount === 1 ? t('Mitglied') : t('Mitglieder')}
                 </p>
               </div>

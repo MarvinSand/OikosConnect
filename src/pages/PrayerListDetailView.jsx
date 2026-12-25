@@ -24,7 +24,7 @@ function AmpelLabel({ ampel }) {
   if (ampel.status === 'green') return null
   return (
     <span style={{
-      fontFamily: 'Lora, serif', fontSize: 10, fontWeight: ampel.status === 'red' ? 700 : 400,
+      fontFamily: 'var(--font-ui)', fontSize: 10, fontWeight: ampel.status === 'red' ? 700 : 400,
       color: ampel.color, display: 'block', marginTop: 2,
     }}>
       {ampel.label}
@@ -78,33 +78,33 @@ function AddItemSheet({ listId, existingIds, onClose, onAdded }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', maxHeight: '80vh', overflowY: 'auto', animation: 'sheetSlideUp 0.3s ease-out' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Anliegen hinzufügen')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Anliegen hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>
         </div>
         <input
           autoFocus type="text" value={search} onChange={e => doSearch(e.target.value)}
           placeholder={t('Anliegen suchen...')}
-          style={{ width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', marginBottom: 12 }}
+          style={{ width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block', marginBottom: 12 }}
         />
-        {loading && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center' }}>{t('Suche…')}</p>}
+        {loading && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center' }}>{t('Suche…')}</p>}
         {!loading && search && results.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', fontStyle: 'italic' }}>{t('Keine Ergebnisse')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', }}>{t('Keine Ergebnisse')}</p>
         )}
         {results.map(req => (
           <div key={req.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--color-warm-3)' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.title}</p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.title}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
                 {req.profiles?.full_name || req.profiles?.username || t('Unbekannt')} · {req._type === 'personal' ? t('Persönlich') : t('Oikos')}
               </p>
             </div>
             <button
               onClick={() => handleAdd(req)} disabled={adding === req.id}
-              style={{ padding: '6px 14px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, cursor: 'pointer', flexShrink: 0, marginLeft: 10 }}
+              style={{ padding: '6px 14px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, cursor: 'pointer', flexShrink: 0, marginLeft: 10 }}
             >
               {adding === req.id ? '…' : t('+ Hinzufügen')}
             </button>
@@ -116,7 +116,7 @@ function AddItemSheet({ listId, existingIds, onClose, onAdded }) {
 }
 
 // ─── Edit-Liste Sheet ─────────────────────────────────────────
-const LIST_COLORS = ['#7A9E7E', '#D4A853', '#C0392B', '#2980B9', '#8E44AD', '#2C3E50', '#ECF0F1', '#E67E22']
+const LIST_COLORS = ['#7A9E7E', '#D4A853', 'var(--color-error)', '#2980B9', '#8E44AD', '#2C3E50', '#ECF0F1', '#E67E22']
 const LIST_EMOJIS = ['🙏', '👨‍👩‍👧', '🌍', '🏥', '💼', '🛡️', '💔', '➕', '🌅', '⭐', '🕊️', '🔥', '💡', '🌿', '🎯', '❤️', '🌸', '📖', '🌟', '🤲']
 
 function EditListSheet({ list, onClose, onSave, onDelete }) {
@@ -142,11 +142,11 @@ function EditListSheet({ list, onClose, onSave, onDelete }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', maxHeight: '90vh', overflowY: 'auto', animation: 'sheetSlideUp 0.3s ease-out' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Liste bearbeiten')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Liste bearbeiten')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>
         </div>
 
@@ -173,17 +173,17 @@ function EditListSheet({ list, onClose, onSave, onDelete }) {
         </div>
 
         <button onClick={handleSave} disabled={!name.trim() || saving}
-          style={{ width: '100%', padding: '13px 0', borderRadius: 12, border: 'none', backgroundColor: name.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: name.trim() ? 'pointer' : 'not-allowed', marginBottom: 10 }}>
+          style={{ width: '100%', padding: '13px 0', borderRadius: 12, border: 'none', backgroundColor: name.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: name.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: name.trim() ? 'pointer' : 'not-allowed', marginBottom: 10 }}>
           {saving ? t('Speichere…') : t('Änderungen speichern')}
         </button>
 
         {!confirmDelete ? (
           <button onClick={() => setConfirmDelete(true)}
-            style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: '1.5px solid #E8C0B8', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, color: '#C0392B', cursor: 'pointer' }}>{t('Liste löschen')}</button>
+            style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: '1.5px solid #E8C0B8', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-error)', cursor: 'pointer' }}>{t('Liste löschen')}</button>
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Abbrechen')}</button>
-            <button onClick={onDelete} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: '#C0392B', color: 'white', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{t('Ja, löschen')}</button>
+            <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer' }}>{t('Abbrechen')}</button>
+            <button onClick={onDelete} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-error)', color: 'white', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{t('Ja, löschen')}</button>
           </div>
         )}
       </div>
@@ -209,14 +209,14 @@ function AnsweredSheet({ item, onClose, onConfirm }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '80vh', overflowY: 'auto' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('🎉 Gebet erhört!')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('🎉 Gebet erhört!')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>
         </div>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 20px', lineHeight: 1.5 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 20px', lineHeight: 1.5 }}>
           „{item.request?.title}"
         </p>
 
@@ -228,7 +228,7 @@ function AnsweredSheet({ item, onClose, onConfirm }) {
             rows={3}
             style={{ ...inp, resize: 'none' }}
           />
-          <span style={{ position: 'absolute', bottom: 8, right: 12, fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)' }}>
+          <span style={{ position: 'absolute', bottom: 8, right: 12, fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)' }}>
             {note.length}/500
           </span>
         </div>
@@ -239,21 +239,21 @@ function AnsweredSheet({ item, onClose, onConfirm }) {
           style={{
             display: 'flex', alignItems: 'center', gap: 12,
             width: '100%', padding: '12px 14px', borderRadius: 12,
-            border: `1.5px solid ${share ? '#27AE60' : 'var(--color-warm-3)'}`,
-            backgroundColor: share ? '#DFF5E8' : 'var(--color-bg)',
+            border: `1.5px solid ${share ? 'var(--color-success)' : 'var(--color-warm-3)'}`,
+            backgroundColor: share ? 'color-mix(in srgb, var(--color-success) 14%, transparent)' : 'var(--color-bg)',
             cursor: 'pointer', marginBottom: 24, textAlign: 'left',
           }}
         >
           <div style={{
             width: 24, height: 24, borderRadius: 6,
-            backgroundColor: share ? '#27AE60' : 'var(--color-warm-3)',
+            backgroundColor: share ? 'var(--color-success)' : 'var(--color-warm-3)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
             {share && <Check size={14} color="white" />}
           </div>
           <div>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: share ? '#1E8449' : 'var(--color-text)', margin: 0 }}>{t('Mit der Community teilen')}</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0', lineHeight: 1.4 }}>{t('Erscheint im Feed als Lobpreis')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: share ? 'var(--color-success)' : 'var(--color-text)', margin: 0 }}>{t('Mit der Community teilen')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0', lineHeight: 1.4 }}>{t('Erscheint im Feed als Lobpreis')}</p>
           </div>
         </button>
 
@@ -262,8 +262,8 @@ function AnsweredSheet({ item, onClose, onConfirm }) {
           disabled={saving}
           style={{
             width: '100%', padding: '14px 0', borderRadius: 12, border: 'none',
-            backgroundColor: '#27AE60', color: 'white',
-            fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+            backgroundColor: 'var(--color-success)', color: 'white',
+            fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
             cursor: saving ? 'default' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
           }}
@@ -309,14 +309,14 @@ function UpdateSheet({ item, onClose, onSave }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: 50, padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '85vh', overflowY: 'auto' }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Update hinzufügen')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Update hinzufügen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>
         </div>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 16px' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 16px' }}>
           „{item.request?.title}"
         </p>
 
@@ -331,7 +331,7 @@ function UpdateSheet({ item, onClose, onSave }) {
                 padding: '8px 12px', borderRadius: 20, cursor: 'pointer',
                 border: `1.5px solid ${updateType === t.key ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
                 backgroundColor: updateType === t.key ? 'var(--color-warm-4)' : 'transparent',
-                fontFamily: 'Lora, serif', fontSize: 13,
+                fontFamily: 'var(--font-ui)', fontSize: 13,
                 color: updateType === t.key ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
                 fontWeight: updateType === t.key ? 600 : 400,
               }}
@@ -349,7 +349,7 @@ function UpdateSheet({ item, onClose, onSave }) {
             rows={3}
             style={{ ...inp, resize: 'none' }}
           />
-          <span style={{ position: 'absolute', bottom: 8, right: 12, fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)' }}>
+          <span style={{ position: 'absolute', bottom: 8, right: 12, fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)' }}>
             {content.length}/500
           </span>
         </div>
@@ -366,7 +366,7 @@ function UpdateSheet({ item, onClose, onSave }) {
                 flex: 1, padding: '10px 8px', borderRadius: 10, cursor: 'pointer',
                 border: `1.5px solid ${isPublic === val ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
                 backgroundColor: isPublic === val ? 'var(--color-warm-4)' : 'var(--color-bg)',
-                fontFamily: 'Lora, serif', fontSize: 12,
+                fontFamily: 'var(--font-ui)', fontSize: 12,
                 color: isPublic === val ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
                 fontWeight: isPublic === val ? 600 : 400,
               }}
@@ -379,17 +379,17 @@ function UpdateSheet({ item, onClose, onSave }) {
         {/* Previous updates */}
         {!updatesLoading && updates.length > 0 && (
           <div style={{ marginBottom: 16, padding: '12px 0', borderTop: '1px solid var(--color-warm-3)' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>{t('Bisheriger Verlauf ({length})', { length: updates.length })}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>{t('Bisheriger Verlauf ({length})', { length: updates.length })}</p>
             {updates.slice(0, 3).map(u => {
               const typeInfo = UPDATE_TYPES.find(t => t.key === u.update_type) || UPDATE_TYPES[0]
               return (
                 <div key={u.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--color-warm-3)', display: 'flex', gap: 8 }}>
                   <span style={{ fontSize: 14, flexShrink: 0, marginTop: 1 }}>{typeInfo.emoji}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', margin: '0 0 2px', lineHeight: 1.45 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', margin: '0 0 2px', lineHeight: 1.45 }}>
                       {u.content}
                     </p>
-                    <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', margin: 0 }}>
                       {new Date(u.created_at).toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })}
                     </p>
                   </div>
@@ -404,8 +404,8 @@ function UpdateSheet({ item, onClose, onSave }) {
           disabled={!content.trim() || saving}
           style={{
             width: '100%', padding: '13px 0', borderRadius: 12, border: 'none',
-            backgroundColor: content.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-            color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600,
+            backgroundColor: content.trim() ? 'var(--color-accent)' : 'var(--color-fill)',
+            color: content.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600,
             cursor: content.trim() ? 'pointer' : 'not-allowed',
           }}
         >
@@ -504,7 +504,7 @@ export default function PrayerListDetailView() {
   if (!list) {
     return (
       <div className="bg-bg min-h-full flex items-center justify-center">
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Liste nicht gefunden.')}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Liste nicht gefunden.')}</p>
       </div>
     )
   }
@@ -522,12 +522,12 @@ export default function PrayerListDetailView() {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 22 }}>{list.icon}</span>
-              <h1 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <h1 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {list.name}
               </h1>
             </div>
             {list.description && (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
                 {list.description}
               </p>
             )}
@@ -536,7 +536,7 @@ export default function PrayerListDetailView() {
             <Pencil size={18} />
           </button>
         </div>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '8px 0 0 44px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '8px 0 0 44px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
           {items.length} {items.length === 1 ? t('Anliegen') : t('Anliegen')}
         </p>
       </div>
@@ -549,8 +549,8 @@ export default function PrayerListDetailView() {
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               padding: '16px 20px', borderRadius: 16, border: 'none',
-              background: 'linear-gradient(135deg, #4A6741 0%, #395132 100%)',
-              cursor: 'pointer', boxShadow: '0 4px 16px rgba(74,103,65,0.25)',
+              background: 'linear-gradient(135deg, #1C6E96 0%, #0E3E57 100%)',
+              cursor: 'pointer', boxShadow: '0 4px 16px rgba(90,200,250,0.25)',
               transition: 'transform 0.15s, box-shadow 0.15s',
             }}
             onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.98)' }}
@@ -558,8 +558,8 @@ export default function PrayerListDetailView() {
             onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)' }}
           >
             <div style={{ textAlign: 'left' }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, color: 'white', margin: '0 0 2px' }}>{t('🕊 Gebetszeit starten')}</p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'rgba(255,255,255,0.65)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'white', margin: '0 0 2px' }}>{t('🕊 Gebetszeit starten')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'rgba(255,255,255,0.65)', margin: 0 }}>
                 {t(activeItems.length === 1 ? '{length} Anliegen · ca. {length2} Minute' : '{length} Anliegen · ca. {length2} Minuten', { length: activeItems.length, length2: activeItems.length })}</p>
             </div>
             <div style={{
@@ -579,7 +579,7 @@ export default function PrayerListDetailView() {
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: '48px 20px' }}>
             <span style={{ fontSize: 48, display: 'block', marginBottom: 16 }}>🔖</span>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.7 }}>{t('Diese Liste ist noch leer.')}{'\n'}{t('Füge Anliegen hinzu indem du auf das +-Symbol tippst.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.7 }}>{t('Diese Liste ist noch leer.')}{'\n'}{t('Füge Anliegen hinzu indem du auf das +-Symbol tippst.')}</p>
           </div>
         )}
 
@@ -613,7 +613,7 @@ export default function PrayerListDetailView() {
         style={{
           position: 'fixed', bottom: 'calc(var(--bottom-nav-h, 64px) + 16px)', right: 16,
           width: 48, height: 48, borderRadius: '50%', border: 'none',
-          backgroundColor: 'var(--color-accent)', color: '#fff',
+          backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer', boxShadow: '0 4px 16px rgba(90,200,250,0.45)', zIndex: 20,
         }}
@@ -668,5 +668,5 @@ export default function PrayerListDetailView() {
   )
 }
 
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }

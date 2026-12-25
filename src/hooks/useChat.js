@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { uploadMedia } from '../lib/media'
+import { rememberPeaks } from '../lib/waveform'
 import { compressImage } from '../lib/image'
 import { useAuth } from './useAuth'
 
@@ -390,18 +391,38 @@ export function useChat(conversationId) {
   }
 
   // ── Audio-/Videonachricht senden (Audio ≤ 3 Min., Video ≤ 1 Min.) ──
-  async function sendMedia(blob, kind, duration) {
+  // Sprachnachrichten erscheinen sofort (Uhr = wird gesendet) und bleiben dabei abspielbar.
+  async function sendMedia(blob, kind, duration, { peaks = null } = {}) {
     if (!blob || !user || !conversationId) return { error: new Error('missing') }
+    const tempId = `temp-${Date.now()}`
+    const localUrl = kind === 'audio' ? URL.createObjectURL(blob) : null
+    const drop = () => {
+      if (!localUrl) return
+      setMessages(prev => prev.filter(m => m.id !== tempId))
+      URL.revokeObjectURL(localUrl)
+    }
+    if (localUrl) {
+      setMessages(prev => [...prev, {
+        id: tempId, _optimistic: true, _localUrl: localUrl, _peaks: peaks, conversation_id: conversationId, sender_id: user.id,
+        type: kind, media_duration: duration, is_deleted: false, created_at: new Date().toISOString(), profiles: null, reactions: [],
+      }])
+    }
     let up
-    try { up = await uploadMedia(blob, user.id, conversationId, kind) } catch (e) { return { error: e } }
+    try { up = await uploadMedia(blob, user.id, conversationId, kind) } catch (e) { drop(); return { error: e } }
+    if (peaks) rememberPeaks(up.url, peaks)
     const { data, error } = await supabase
       .from('messages')
       .insert({ conversation_id: conversationId, sender_id: user.id, type: kind, media_path: up.path, media_duration: duration })
       .select(MSG_SELECT)
       .single()
     if (!error && data) {
-      setMessages(prev => prev.find(m => m.id === data.id) ? prev : [...prev, { ...data, profiles: null, reactions: [] }])
-    } else if (error) {
+      const saved = { ...data, profiles: null, reactions: [] }
+      setMessages(prev => prev.some(m => m.id === data.id)
+        ? prev.filter(m => m.id !== tempId)
+        : prev.some(m => m.id === tempId) ? prev.map(m => m.id === tempId ? saved : m) : [...prev, saved])
+      if (localUrl) setTimeout(() => URL.revokeObjectURL(localUrl), 60000)
+    } else {
+      drop()
       try { await supabase.storage.from('media').remove([up.path]) } catch {}
     }
     return { error }

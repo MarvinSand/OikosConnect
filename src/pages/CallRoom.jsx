@@ -258,7 +258,7 @@ export default function CallRoom() {
       paddingTop: 'env(safe-area-inset-top)',
     }}>
       <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontFamily: 'Lora, serif', fontWeight: 600, fontSize: 16, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.meta?.name || t('Raum')}</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 16, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.meta?.name || t('Raum')}</span>
         <button onClick={toggleSpeakerView} aria-pressed={speakerView}
           title={t('Sprecher automatisch groß zeigen, sobald jemand 3 Sekunden am Stück spricht')}
           style={{ background: speakerView ? '#3A5F8A' : '#26323f', border: 'none', borderRadius: 999, padding: '5px 10px', color: '#fff', cursor: 'pointer', display: 'flex', gap: 5, alignItems: 'center', fontSize: 12, whiteSpace: 'nowrap' }}>

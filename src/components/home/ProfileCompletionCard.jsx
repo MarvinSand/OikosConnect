@@ -26,33 +26,18 @@ export default function ProfileCompletionCard() {
   return (
     <div
       style={{
-        borderRadius: 18,
-        padding: '18px 16px 16px',
-        background: 'linear-gradient(150deg, var(--color-accent-light) 0%, var(--color-bg) 78%)',
-        border: '1px solid var(--color-accent)',
-        boxShadow: '0 6px 20px rgba(58,46,36,0.06)',
+        borderRadius: 20,
+        padding: 18,
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 800, color: 'var(--color-text)', margin: 0 }}>{t('Profil vervollständigen')}</p>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 800, color: 'var(--color-accent-dark)', margin: 0 }}>
-          {percent}%
-        </p>
-      </div>
-
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: '0 0 12px' }}>{t('Nur noch ein paar Schritte, bis dein Profil vollständig ist.')}</p>
-
-      {/* Fortschrittsbalken */}
-      <div style={{ height: 8, borderRadius: 4, backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-border)', overflow: 'hidden', marginBottom: 14 }}>
-        <div
-          style={{
-            height: '100%',
-            width: `${percent}%`,
-            borderRadius: 4,
-            background: 'var(--color-accent)',
-            transition: 'width 0.4s ease',
-          }}
-        />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+        <ProgressRing percent={percent} />
+        <div style={{ minWidth: 0 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, letterSpacing: '-0.2px', color: 'var(--color-text)', margin: '0 0 2px' }}>{t('Profil vervollständigen')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.45, margin: 0 }}>{t('Nur noch ein paar Schritte, bis dein Profil vollständig ist.')}</p>
+        </div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -75,14 +60,14 @@ export default function ProfileCompletionCard() {
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{
-                fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, margin: '0 0 1px',
+                fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, margin: '0 0 1px',
                 color: step.isDone ? 'var(--color-text-muted)' : 'var(--color-text)',
                 textDecoration: step.isDone ? 'line-through' : 'none',
               }}>
                 {step.title}
               </p>
               {!step.isDone && (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.45, margin: 0 }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.45, margin: 0 }}>
                   {step.text}
                 </p>
               )}
@@ -98,12 +83,25 @@ export default function ProfileCompletionCard() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             width: '100%', marginTop: 12, padding: '8px 0', borderRadius: 10,
             border: 'none', background: 'none', cursor: 'pointer',
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
           }}
         >
           {expanded ? <>{t('Weniger anzeigen')}{' '}<ChevronUp size={15} /></> : <>{t('Alle Schritte anzeigen')}{' '}<ChevronDown size={15} /></>}
         </button>
       )}
+    </div>
+  )
+}
+
+function ProgressRing({ percent }) {
+  const r = 23, len = 2 * Math.PI * r
+  return (
+    <div style={{ position: 'relative', width: 54, height: 54, flexShrink: 0 }}>
+      <svg width="54" height="54" viewBox="0 0 54 54" style={{ transform: 'rotate(-90deg)', display: 'block' }} aria-hidden>
+        <circle cx="27" cy="27" r={r} fill="none" stroke="var(--color-border)" strokeWidth="5" />
+        <circle cx="27" cy="27" r={r} fill="none" stroke="var(--color-accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(len * percent) / 100} ${len}`} style={{ transition: 'stroke-dasharray 0.6s ease' }} />
+      </svg>
+      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text)' }}>{percent}%</span>
     </div>
   )
 }

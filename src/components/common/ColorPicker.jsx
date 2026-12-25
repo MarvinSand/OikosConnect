@@ -128,7 +128,7 @@ export default function ColorPicker({ value = '#4A7C59', onChange }) {
           border: '1.5px solid rgba(0,0,0,0.12)',
           flexShrink: 0,
         }} />
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', letterSpacing: '0.05em' }}>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', letterSpacing: '0.05em' }}>
           {hex.toUpperCase()}
         </span>
       </div>

@@ -32,7 +32,7 @@ function CrossRefItem({ item, bibleId, onJump, load }) {
     >
       <div className="flex-1 min-w-0">
         <p className="text-xs font-semibold mb-0.5" style={{ color: 'var(--color-accent-dark, var(--color-accent))' }}>{item.label}</p>
-        <p className="text-sm" style={{ color: 'var(--color-text)', fontFamily: 'Lora, serif', lineHeight: 1.5, minHeight: 20 }}>
+        <p className="text-sm" style={{ color: 'var(--color-text)', fontFamily: 'var(--font-ui)', lineHeight: 1.5, minHeight: 20 }}>
           {text == null ? <span style={{ color: 'var(--color-text-tertiary)' }}>…</span> : (text || '')}
         </p>
       </div>
@@ -89,7 +89,7 @@ function CompareItem({ id, ref_, meta, onRemove }) {
         <p className="text-xs font-semibold" style={{ color: 'var(--color-accent-dark, var(--color-accent))' }}>{meta?.abbreviation || meta?.localized_abbreviation || meta?.title || id}</p>
         <button onClick={onRemove} aria-label="Entfernen" style={{ color: 'var(--color-text-tertiary)' }}><X size={14} /></button>
       </div>
-      <p className="text-sm" style={{ color: 'var(--color-text)', fontFamily: 'Lora, serif', lineHeight: 1.5, minHeight: 20 }}>
+      <p className="text-sm" style={{ color: 'var(--color-text)', fontFamily: 'var(--font-ui)', lineHeight: 1.5, minHeight: 20 }}>
         {text == null ? <span style={{ color: 'var(--color-text-tertiary)' }}>…</span> : (text || '–')}
       </p>
     </div>
@@ -136,7 +136,7 @@ function ActionChip({ icon: Icon, label, count, active, onClick }) {
       className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap flex-shrink-0"
       style={{
         backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)',
-        color: active ? '#fff' : 'var(--color-text-secondary)',
+        color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
         border: active ? '1px solid var(--color-accent)' : '1px solid var(--color-border)',
         transition: 'background-color 160ms, color 160ms',
       }}
@@ -300,7 +300,7 @@ export default function VerseSheet({
         </button>
 
         <div className="flex items-center justify-between mb-3">
-          <p className="font-bold text-base truncate pr-2" style={{ color: 'var(--color-text)', fontFamily: 'Lora, serif' }}>{referenceLabel}</p>
+          <p className="font-bold text-base truncate pr-2" style={{ color: 'var(--color-text)', fontFamily: 'var(--font-ui)' }}>{referenceLabel}</p>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {showBookmark && (
               <IconBtn onClick={onBookmark} label={t('Lesezeichen')}>
@@ -506,7 +506,7 @@ export default function VerseSheet({
             onClick={onSaveNote}
             disabled={!noteDraft.trim()}
             className="w-full px-3 py-2.5 rounded-xl text-sm font-semibold"
-            style={{ backgroundColor: noteDraft.trim() ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: noteDraft.trim() ? 'white' : 'var(--color-text-tertiary)' }}
+            style={{ backgroundColor: noteDraft.trim() ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: noteDraft.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)' }}
           >
             {t('Notiz sichern')}
           </button>

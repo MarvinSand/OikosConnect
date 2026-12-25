@@ -17,11 +17,11 @@ const AddressAutocomplete = lazy(() => import('../common/AddressAutocomplete'))
 // bei jedem App-Start, unabhängig vom aktiven Tab. Eigene, kleine Datei
 // statt eines Re-Exports, damit der Import-Graph wirklich getrennt bleibt.
 
-const overlay = { position: 'fixed', inset: 0, zIndex: 50, backgroundColor: 'rgba(58,46,36,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 16px' }
-const modal = { backgroundColor: 'var(--color-white)', borderRadius: 20, padding: '24px 20px', width: '100%', maxWidth: 380, boxShadow: '0 8px 32px rgba(58,46,36,0.15)' }
-const sheetTitleStyle = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const overlay = { position: 'fixed', inset: 0, zIndex: 50, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 16px' }
+const modal = { backgroundColor: 'var(--color-white)', borderRadius: 20, padding: '24px 20px', width: '100%', maxWidth: 380, boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }
+const sheetTitleStyle = { fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 600, color: 'var(--color-text)', marginBottom: 16 }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }
 
 // ─── Zugang: Öffentlich / Mit Anfrage / Privat ───────────────
 function AccessPicker({ value, onChange, allowPrivate = true }) {
@@ -45,8 +45,8 @@ function AccessPicker({ value, onChange, allowPrivate = true }) {
             }}>
               <o.Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-muted)'} />
               <span style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 600, color: 'var(--color-text)' }}>{o.label}</span>
-                <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)' }}>{o.hint}</span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 600, color: 'var(--color-text)' }}>{o.label}</span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>{o.hint}</span>
               </span>
             </button>
           )
@@ -81,12 +81,12 @@ export function RequestJoinSheet({ community, onClose, onSent }) {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface rounded-t-[32px] z-50 pt-4 px-6 shadow-glass animate-[sheetSlideUp_0.3s_ease-out]" style={{ paddingBottom: 'calc(88px + env(safe-area-inset-bottom, 0px))' }}>
         <SheetHandle onClose={onClose} margin="0 auto 18px" />
         <h3 style={sheetTitleStyle}>{t('Beitritt anfragen')}</h3>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '-8px 0 14px' }}>{t('Deine Anfrage geht an die Admins von „{name}“.', { name: community.name })}</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '-8px 0 14px' }}>{t('Deine Anfrage geht an die Admins von „{name}“.', { name: community.name })}</p>
         <label style={lbl}>{t('Nachricht (optional)')}</label>
         <textarea autoFocus value={message} onChange={e => setMessage(e.target.value.slice(0, 500))} rows={3} placeholder={t('Wer bist du, warum möchtest du beitreten?')} style={{ ...inp, resize: 'none' }} />
         <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-          <button onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
-          <button onClick={handleSend} disabled={sending} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
+          <button onClick={handleSend} disabled={sending} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {sending ? t('Sende…') : t('Anfrage senden')}
           </button>
         </div>
@@ -161,7 +161,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
                 flex: 1, padding: '9px 6px', borderRadius: 12,
                 border: communityType === opt.key ? '1.5px solid var(--color-accent)' : '1.5px solid var(--color-warm-3)',
                 backgroundColor: communityType === opt.key ? 'var(--color-warm-4)' : 'transparent',
-                fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600,
+                fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600,
                 color: communityType === opt.key ? 'var(--color-accent-dark)' : 'var(--color-text-muted)',
                 cursor: 'pointer',
               }}
@@ -176,7 +176,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
 
         <label style={{ ...lbl, marginTop: 14 }}>{t('Beschreibung')}</label>
         <textarea value={description} onChange={e => setDescription(e.target.value.slice(0, 200))} placeholder={t('Worum geht es in eurer Community?')} rows={3} style={{ ...inp, resize: 'none' }} />
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-light)', textAlign: 'right', marginTop: 2 }}>{description.length}/200</p>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-light)', textAlign: 'right', marginTop: 2 }}>{description.length}/200</p>
 
         {isGemeinde ? (
           <>
@@ -186,7 +186,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
             <label style={{ ...lbl, marginTop: 14 }}>{t('Treffzeit (optional)')}</label>
             <input type="text" value={meetingInfo} onChange={e => setMeetingInfo(e.target.value.slice(0, 120))} placeholder={t('z.B. Wöchentlich, Mittwoch 19 Uhr')} style={inp} />
 
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', marginTop: 10 }}>{t('Gemeinden erscheinen als Pin auf der Karte, damit sie gefunden werden können.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', marginTop: 10 }}>{t('Gemeinden erscheinen als Pin auf der Karte, damit sie gefunden werden können.')}</p>
           </>
         ) : null}
 
@@ -195,7 +195,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
         <button
           onClick={handleCreate}
           disabled={!name.trim() || saving || (isGemeinde && !location?.lat)}
-          style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 20, backgroundColor: (name.trim() && !(isGemeinde && !location?.lat)) ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600, cursor: (name.trim() && !(isGemeinde && !location?.lat)) ? 'pointer' : 'not-allowed' }}
+          style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 20, backgroundColor: (name.trim() && !(isGemeinde && !location?.lat)) ? 'var(--color-accent)' : 'var(--color-fill)', color: (name.trim() && !(isGemeinde && !location?.lat)) ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: (name.trim() && !(isGemeinde && !location?.lat)) ? 'pointer' : 'not-allowed' }}
         >
           {saving ? t('Erstelle…') : isGemeinde ? t('Gemeinde erstellen') : t('Community erstellen')}
         </button>
@@ -237,10 +237,10 @@ export function JoinCommunityModal({ onClose }) {
         <h3 style={sheetTitleStyle}>{t('Community beitreten')}</h3>
         <label style={lbl}>{t('Einladungscode')}</label>
         <input autoFocus type="text" value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setError('') }} placeholder={t('z.B. 550E8400')} onKeyDown={e => e.key === 'Enter' && handleJoin()} style={{ ...inp, letterSpacing: 2, textTransform: 'uppercase' }} />
-        {error && <p style={{ color: '#C0392B', fontFamily: 'Lora, serif', fontSize: 13, marginTop: 6, fontStyle: 'italic' }}>{error}</p>}
+        {error && <p style={{ color: 'var(--color-error)', fontFamily: 'var(--font-ui)', fontSize: 13, marginTop: 6, fontStyle: 'italic' }}>{error}</p>}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
-          <button onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
-          <button onClick={handleJoin} disabled={!code.trim() || loading} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: code.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
+          <button onClick={handleJoin} disabled={!code.trim() || loading} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: code.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: code.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {loading ? t('Beitrete…') : t('Beitreten')}
           </button>
         </div>

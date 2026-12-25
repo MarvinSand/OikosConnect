@@ -60,7 +60,7 @@ export default function SavedVersesSheet({ onClose, onOpen }) {
                 key={tb.key}
                 onClick={() => setTab(tb.key)}
                 className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold"
-                style={{ backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: active ? '#fff' : 'var(--color-text-secondary)' }}
+                style={{ backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)' }}
               >
                 <Icon size={14} /> {t(tb.label)}
               </button>

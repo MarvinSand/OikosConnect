@@ -45,7 +45,7 @@ export default function BiblePassageSheet({ label, parsed, onClose, bibleId, onC
           </div>
         )}
         {parsed && !loading && !error && html && (
-          <div style={{ fontFamily: 'Lora, serif', fontSize: 16, lineHeight: 1.8, color: 'var(--color-text)' }} dangerouslySetInnerHTML={{ __html: html }} />
+          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 16, lineHeight: 1.8, color: 'var(--color-text)' }} dangerouslySetInnerHTML={{ __html: html }} />
         )}
 
         {parsed && (

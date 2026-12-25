@@ -1518,9 +1518,9 @@ export default function MapCanvas({
               border: '1.5px solid var(--color-warm-3)',
               backgroundColor: 'var(--color-white)',
               color: 'var(--color-text)',
-              fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600,
+              fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 600,
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(58,46,36,0.10)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
               lineHeight: 1,
             }}
           >{label}</button>
@@ -1538,11 +1538,11 @@ export default function MapCanvas({
         }}>
           {/* "Aktiv" banner — fades out after 2s */}
           <span style={{
-            fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
             color: 'var(--color-bg)',
             backgroundColor: 'var(--color-warm-1)',
             padding: '6px 16px', borderRadius: 20,
-            boxShadow: '0 2px 10px rgba(58,46,36,0.20)',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.20)',
             opacity: showActiveBanner ? 1 : 0,
             transition: 'opacity 0.5s ease',
             pointerEvents: 'none',
@@ -1551,10 +1551,10 @@ export default function MapCanvas({
           </span>
           {/* Ongoing hint */}
           <span style={{
-            fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)',
+            fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)',
             fontStyle: 'italic', backgroundColor: 'var(--color-surface-blur)',
             padding: '4px 12px', borderRadius: 12,
-            boxShadow: '0 1px 6px rgba(58,46,36,0.10)',
+            boxShadow: '0 1px 6px rgba(0,0,0,0.10)',
             pointerEvents: 'none',
           }}>
             {firstSelectedType === 'place' ? t('Wähle eine Person zum verbinden') : firstSelected ? t('Wähle eine zweite Person oder einen Ort') : t('Tippe Personen oder Orte an um sie zu verbinden')}
@@ -1570,10 +1570,10 @@ export default function MapCanvas({
               }}
               style={{
                 padding: '7px 18px', borderRadius: 10,
-                border: 'none', backgroundColor: 'var(--color-warm-1)',
-                color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                border: 'none', backgroundColor: 'var(--color-accent)',
+                color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                 fontWeight: 600, cursor: 'pointer',
-                boxShadow: '0 2px 10px rgba(58,46,36,0.22)',
+                boxShadow: '0 2px 10px rgba(0,0,0,0.22)',
               }}
             >
               + Person
@@ -1706,14 +1706,14 @@ export default function MapCanvas({
                 />
                 <text
                   x={boxPos.x} y={boxPos.y - 7} textAnchor="middle" dominantBaseline="middle"
-                  fill="white" fontSize={10} fontWeight="700" fontFamily="Lora, Georgia, serif"
+                  fill="white" fontSize={10} fontWeight="700" fontFamily="var(--font-ui)"
                   style={{ pointerEvents: 'none' }}
                 >
                   {shortLabel}
                 </text>
                 <text
                   x={boxPos.x} y={boxPos.y + 9} textAnchor="middle" dominantBaseline="middle"
-                  fill="rgba(255,255,255,0.8)" fontSize={9} fontFamily="Lora, Georgia, serif"
+                  fill="rgba(255,255,255,0.8)" fontSize={9} fontFamily="var(--font-ui)"
                   style={{ pointerEvents: 'none' }}
                 >
                   {count === 1 ? t('1 Person') : t('{n} Personen', { n: count })}
@@ -1817,14 +1817,14 @@ export default function MapCanvas({
                   fill={pl.color || '#8A7060'}
                   stroke="rgba(255,255,255,0.35)"
                   strokeWidth={1.5}
-                  style={{ filter: 'drop-shadow(0 2px 4px rgba(58,46,36,0.15))' }}
+                  style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))' }}
                 />
                 <text x={pos.x - w / 2 + 12} y={pos.y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={13} style={{ pointerEvents: 'none', userSelect: 'none' }}>
                   {emoji}
                 </text>
                 <text
                   x={pos.x + 4} y={pos.y} textAnchor="middle" dominantBaseline="middle"
-                  fill="white" fontSize={9} fontWeight="600" fontFamily="Lora, Georgia, serif"
+                  fill="white" fontSize={9} fontWeight="600" fontFamily="var(--font-ui)"
                   style={{ pointerEvents: 'none' }}
                 >
                   {plName}
@@ -1896,7 +1896,7 @@ export default function MapCanvas({
                 )}
                 {/* Drop shadow when dragging */}
                 {isDraggingThis && (
-                  <circle cx={ox} cy={oy} r={personR * 1.15} fill="rgba(58,46,36,0.10)" />
+                  <circle cx={ox} cy={oy} r={personR * 1.15} fill="rgba(0,0,0,0.10)" />
                 )}
                 {/* Person circle — same styling as own-map people */}
                 <circle
@@ -1907,7 +1907,7 @@ export default function MapCanvas({
                   opacity={0.9}
                   style={{
                     transition: 'r 0.15s ease',
-                    filter: isDraggingThis ? 'drop-shadow(0 4px 8px rgba(58,46,36,0.20))' : 'none',
+                    filter: isDraggingThis ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.20))' : 'none',
                   }}
                 />
                 {/* Impact stage arc */}
@@ -1931,7 +1931,7 @@ export default function MapCanvas({
                   dy="0.35em"
                   fill={op.name_color || '#3A2E24'}
                   fontSize={10}
-                  fontFamily="Lora, Georgia, serif"
+                  fontFamily="var(--font-ui)"
                   style={{ pointerEvents: 'none' }}
                 >
                   {shortName(op.name)}
@@ -2036,7 +2036,7 @@ export default function MapCanvas({
                   dy="-4"
                   fill={connColor}
                   fontSize={9}
-                  fontFamily="Lora, Georgia, serif"
+                  fontFamily="var(--font-ui)"
                   fontStyle="italic"
                   style={{ pointerEvents: 'none' }}
                 >
@@ -2054,7 +2054,7 @@ export default function MapCanvas({
           textAnchor="middle"
           fill={centerColor ? (isDark(centerColor) ? '#FFFFFF' : '#111111') : 'var(--color-bg)'}
           fontSize={13}
-          fontFamily="Lora, Georgia, serif"
+          fontFamily="var(--font-ui)"
           fontWeight="600"
         >
           {(() => {
@@ -2170,7 +2170,7 @@ export default function MapCanvas({
               onClick={e => { e.stopPropagation(); if (!dragging?.moved) handlePlaceTap(pl) }}
             >
               {isDraggingThis && (
-                <rect x={pos.x - w / 2 - 4} y={pos.y - h / 2 - 4} width={w + 8} height={h + 8} rx={rx + 4} fill="rgba(58,46,36,0.10)" />
+                <rect x={pos.x - w / 2 - 4} y={pos.y - h / 2 - 4} width={w + 8} height={h + 8} rx={rx + 4} fill="rgba(0,0,0,0.10)" />
               )}
               {isPlaceSelected && (
                 <rect x={pos.x - w / 2 - 5} y={pos.y - h / 2 - 5} width={w + 10} height={h + 10} rx={rx + 5} fill="none" stroke="var(--color-gold)" strokeWidth={3} />
@@ -2181,7 +2181,7 @@ export default function MapCanvas({
                 fill={pl.color || '#8A7060'}
                 stroke="rgba(255,255,255,0.35)"
                 strokeWidth={1.5}
-                style={{ filter: isDraggingThis ? 'drop-shadow(0 4px 10px rgba(58,46,36,0.25))' : 'drop-shadow(0 2px 4px rgba(58,46,36,0.15))' }}
+                style={{ filter: isDraggingThis ? 'drop-shadow(0 4px 10px rgba(0,0,0,0.25))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))' }}
               />
               {/* Emoji icon left */}
               <text x={pos.x - w / 2 + 12} y={pos.y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={13} style={{ pointerEvents: 'none', userSelect: 'none' }}>
@@ -2192,7 +2192,7 @@ export default function MapCanvas({
                 x={pos.x + 4} y={pos.y}
                 textAnchor="middle" dominantBaseline="middle"
                 fill="white" fontSize={9}
-                fontFamily="Lora, Georgia, serif"
+                fontFamily="var(--font-ui)"
                 fontWeight="600"
                 style={{ pointerEvents: 'none' }}
               >
@@ -2202,7 +2202,7 @@ export default function MapCanvas({
               {connCount > 0 && (
                 <g>
                   <circle cx={pos.x + w / 2 - 1} cy={pos.y + h / 2 - 1} r={8} fill="white" stroke={pl.color || '#8A7060'} strokeWidth={1.5} />
-                  <text x={pos.x + w / 2 - 1} y={pos.y + h / 2 - 1} textAnchor="middle" dominantBaseline="middle" fill={pl.color || '#8A7060'} fontSize={7} fontFamily="Lora, Georgia, serif" fontWeight="700" style={{ pointerEvents: 'none' }}>
+                  <text x={pos.x + w / 2 - 1} y={pos.y + h / 2 - 1} textAnchor="middle" dominantBaseline="middle" fill={pl.color || '#8A7060'} fontSize={7} fontFamily="var(--font-ui)" fontWeight="700" style={{ pointerEvents: 'none' }}>
                     {connCount}
                   </text>
                 </g>
@@ -2239,7 +2239,7 @@ export default function MapCanvas({
                 <circle
                   cx={pos.x} cy={pos.y}
                   r={personR * 1.15}
-                  fill="rgba(58,46,36,0.10)"
+                  fill="rgba(0,0,0,0.10)"
                 />
               )}
               <circle
@@ -2250,7 +2250,7 @@ export default function MapCanvas({
                 strokeWidth={isFirstSelected ? 4 : 1.5}
                 style={{
                   transition: 'r 0.15s ease',
-                  filter: isDraggingThis ? 'drop-shadow(0 4px 8px rgba(58,46,36,0.20))' : 'none',
+                  filter: isDraggingThis ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.20))' : 'none',
                 }}
               />
               {/* Stufen-Bogen */}
@@ -2271,7 +2271,7 @@ export default function MapCanvas({
                 dy="0.35em"
                 fill={p.name_color || '#3A2E24'}
                 fontSize={10}
-                fontFamily="Lora, Georgia, serif"
+                fontFamily="var(--font-ui)"
               >
                 {shortName(p.name)}
               </text>
@@ -2312,7 +2312,7 @@ export default function MapCanvas({
             textAnchor="middle"
             fill="var(--color-text-light)"
             fontSize={12}
-            fontFamily="Lora, Georgia, serif"
+            fontFamily="var(--font-ui)"
             fontStyle="italic"
           >
             Tippe „+ Person" um zu beginnen
@@ -2325,19 +2325,19 @@ export default function MapCanvas({
         <>
           <div
             onClick={() => { setLabelModal(null); setLabelInput('') }}
-            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }}
+            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }}
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
             transform: 'translate(-50%, -50%)',
             backgroundColor: 'var(--color-white)',
             borderRadius: 16, padding: 24, width: 300, maxWidth: '90vw',
-            zIndex: 70, boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+            zIndex: 70, boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
               {t('Verbindung hinzufügen')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
               {people.find(p => p.id === labelModal.sourceId)?.name} ↔ {people.find(p => p.id === labelModal.targetId)?.name}
             </p>
             <input
@@ -2350,7 +2350,7 @@ export default function MapCanvas({
                 width: '100%', padding: '10px 12px', borderRadius: 10,
                 border: '1.5px solid var(--color-warm-3)',
                 backgroundColor: 'var(--color-white)',
-                fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
+                fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
                 display: 'block', boxSizing: 'border-box', marginBottom: 14,
               }}
             />
@@ -2360,7 +2360,7 @@ export default function MapCanvas({
                 style={{
                   flex: 1, padding: '10px 0', borderRadius: 10,
                   border: '1px solid var(--color-warm-3)', background: 'none',
-                  fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer',
+                  fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer',
                   color: 'var(--color-text-muted)',
                 }}
               >
@@ -2370,8 +2370,8 @@ export default function MapCanvas({
                 onClick={() => handleCreateConnectionWithLabel(labelInput.trim())}
                 style={{
                   flex: 2, padding: '10px 0', borderRadius: 10,
-                  border: 'none', backgroundColor: 'var(--color-warm-1)',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                  border: 'none', backgroundColor: 'var(--color-accent)',
+                  color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2387,19 +2387,19 @@ export default function MapCanvas({
         <>
           <div
             onClick={() => { setAddPersonModal(null); setAddPersonName('') }}
-            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }}
+            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }}
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
             transform: 'translate(-50%, -50%)',
             backgroundColor: 'var(--color-white)',
             borderRadius: 16, padding: 24, width: 300, maxWidth: '90vw',
-            zIndex: 70, boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+            zIndex: 70, boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
               {t('Person hinzufügen')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
               Wird verbunden mit: <strong>{resolvePersonName(addPersonModal.connectedToId)}</strong>
             </p>
             <input
@@ -2412,7 +2412,7 @@ export default function MapCanvas({
                 width: '100%', padding: '10px 12px', borderRadius: 10,
                 border: '1.5px solid var(--color-warm-3)',
                 backgroundColor: 'var(--color-white)',
-                fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
+                fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
                 display: 'block', boxSizing: 'border-box', marginBottom: 14,
               }}
               onKeyDown={e => { if (e.key === 'Enter' && addPersonName.trim()) handleAddPersonFromMode() }}
@@ -2423,7 +2423,7 @@ export default function MapCanvas({
                 style={{
                   flex: 1, padding: '10px 0', borderRadius: 10,
                   border: '1px solid var(--color-warm-3)', background: 'none',
-                  fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer',
+                  fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer',
                   color: 'var(--color-text-muted)',
                 }}
               >
@@ -2435,8 +2435,8 @@ export default function MapCanvas({
                 style={{
                   flex: 2, padding: '10px 0', borderRadius: 10,
                   border: 'none',
-                  backgroundColor: addPersonName.trim() && !addingPersonBusy ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                  backgroundColor: addPersonName.trim() && !addingPersonBusy ? 'var(--color-accent)' : 'var(--color-fill)',
+                  color: addPersonName.trim() && !addingPersonBusy ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2452,19 +2452,19 @@ export default function MapCanvas({
         <>
           <div
             onClick={() => setRemoveModal(null)}
-            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }}
+            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }}
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
             transform: 'translate(-50%, -50%)',
             backgroundColor: 'var(--color-white)',
             borderRadius: 16, padding: 24, width: 300, maxWidth: '90vw',
-            zIndex: 70, boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+            zIndex: 70, boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
               {t('Bereits verbunden')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 18, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 18, lineHeight: 1.5 }}>
               {t('{a} und {b} sind bereits verbunden. Verbindung entfernen?', { a: removeModal.nameA, b: removeModal.nameB })}
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -2473,7 +2473,7 @@ export default function MapCanvas({
                 style={{
                   flex: 1, padding: '10px 0', borderRadius: 10,
                   border: '1px solid var(--color-warm-3)', background: 'none',
-                  fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer',
+                  fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer',
                   color: 'var(--color-text-muted)',
                 }}
               >
@@ -2487,7 +2487,7 @@ export default function MapCanvas({
                 style={{
                   flex: 2, padding: '10px 0', borderRadius: 10,
                   border: 'none', backgroundColor: '#C0392B',
-                  color: 'white', fontFamily: 'Lora, serif', fontSize: 13,
+                  color: 'white', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2518,13 +2518,13 @@ export default function MapCanvas({
                 width: pickerW, zIndex: 51,
                 backgroundColor: 'var(--color-white)',
                 borderRadius: 16,
-                boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
                 border: '1px solid var(--color-warm-3)',
                 padding: 16,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
                   {t('Verbindungsfarbe')}
                 </span>
                 <button onClick={() => setConnColorPicker(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', display: 'flex', padding: 2, color: 'var(--color-text-muted)' }}>
@@ -2559,8 +2559,8 @@ export default function MapCanvas({
                 style={{
                   width: '100%',
                   padding: '10px 0', borderRadius: 10,
-                  border: 'none', backgroundColor: 'var(--color-warm-1)',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                  border: 'none', backgroundColor: 'var(--color-accent)',
+                  color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2576,7 +2576,7 @@ export default function MapCanvas({
                   marginTop: 8, width: '100%',
                   padding: '9px 0', borderRadius: 10,
                   border: '1px solid #E8C0B8', backgroundColor: 'transparent',
-                  color: '#C0392B', fontFamily: 'Lora, serif', fontSize: 13,
+                  color: '#C0392B', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2604,13 +2604,13 @@ export default function MapCanvas({
                 width: pickerW, zIndex: 51,
                 backgroundColor: 'var(--color-white)',
                 borderRadius: 16,
-                boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
                 border: '1px solid var(--color-warm-3)',
                 padding: 16,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
                   {t('Verbindungsfarbe')}
                 </span>
                 <button onClick={() => setPlaceConnColorPicker(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', display: 'flex', padding: 2, color: 'var(--color-text-muted)' }}>
@@ -2642,8 +2642,8 @@ export default function MapCanvas({
                 style={{
                   width: '100%',
                   padding: '10px 0', borderRadius: 10,
-                  border: 'none', backgroundColor: 'var(--color-warm-1)',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                  border: 'none', backgroundColor: 'var(--color-accent)',
+                  color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2660,7 +2660,7 @@ export default function MapCanvas({
                   marginTop: 8, width: '100%',
                   padding: '9px 0', borderRadius: 10,
                   border: '1px solid #E8C0B8', backgroundColor: 'transparent',
-                  color: '#C0392B', fontFamily: 'Lora, serif', fontSize: 13,
+                  color: '#C0392B', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -2688,13 +2688,13 @@ export default function MapCanvas({
                 width: pickerW, zIndex: 51,
                 backgroundColor: 'var(--color-white)',
                 borderRadius: 16,
-                boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
                 border: '1px solid var(--color-warm-3)',
                 padding: 16,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
                   {t('Linienfarbe')}
                 </span>
                 <button onClick={() => setCenterLinePicker(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', display: 'flex', padding: 2, color: 'var(--color-text-muted)' }}>
@@ -2734,8 +2734,8 @@ export default function MapCanvas({
                 }}
                 style={{
                   width: '100%', padding: '10px 0', borderRadius: 10,
-                  border: 'none', backgroundColor: 'var(--color-warm-1)',
-                  color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                  border: 'none', backgroundColor: 'var(--color-accent)',
+                  color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >

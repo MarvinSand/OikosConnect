@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { X, Globe, Users, UserCheck, Search, Image, Loader2, Mic } from 'lucide-react'
+import { X, Globe, Users, UserCheck, Search, Image, Loader2, Mic, Video, BookOpen } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunities } from '../../hooks/useCommunities'
 import { supabase } from '../../lib/supabase'
@@ -7,7 +7,12 @@ import BibleReferenceChip from '../bible/BibleReferenceChip'
 import VersePickerSheet from '../bible/VersePickerSheet'
 import { insertVerseIntoText, setVerseQuoteInText, removeVerseFromText } from '../../lib/bibleLink'
 import { useT, tr } from '../../i18n'
-import MediaRecorderSheet from '../common/MediaRecorderSheet'
+import VideoRecorderSheet from '../common/VideoRecorderSheet'
+import VoiceRecorderBar from '../common/VoiceRecorderBar'
+import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
+import { mediaSupported } from '../../lib/media'
+import { haptic } from '../../lib/haptics'
+import { useToast } from '../../context/ToastContext'
 import MediaPlayer from '../common/MediaPlayer'
 import SheetHandle from '../common/SheetHandle'
 
@@ -114,7 +119,7 @@ function fPrimaryBtn(enabled) {
   return {
     width: '100%', padding: '14px', borderRadius: 12, border: 'none',
     background: enabled ? 'var(--color-accent)' : 'var(--color-border)',
-    color: '#fff', fontSize: 15, fontWeight: 700,
+    color: enabled ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontSize: 15, fontWeight: 700,
     cursor: enabled ? 'pointer' : 'default',
   }
 }
@@ -147,7 +152,10 @@ export default function FeedPostSheet({
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [mediaDraft, setMediaDraft] = useState(null) // { blob, kind, duration, url }
-  const [showMedia, setShowMedia] = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
+  const { showToast } = useToast()
+  const voice = useVoiceRecorder()
+  const recording = voice.state !== 'idle'
   const [submitting, setSubmitting] = useState(false)
   // Mehrere Stellen: { att, quote } – ein Zitat steht als Text direkt hinter dem Stellennamen im Beitrag.
   const [verses, setVerses] = useState(() => initialVerse ? [{ att: initialVerse, quote: false }] : [])
@@ -174,6 +182,23 @@ export default function FeedPostSheet({
     const v = verses[i]
     setVerses(prev => prev.filter((_, j) => j !== i))
     setBody(prev => removeVerseFromText(prev, v.att))
+  }
+
+  function setMedia(m) {
+    if (mediaDraft) URL.revokeObjectURL(mediaDraft.url)
+    setMediaDraft(m && { ...m, url: URL.createObjectURL(m.blob) })
+  }
+  async function startVoice() {
+    if (!mediaSupported()) { showToast(t('Aufnahme wird auf diesem Gerät nicht unterstützt.'), 'error'); return }
+    haptic('medium') // vor dem Öffnen des Mikrofons, siehe lib/haptics
+    if (await voice.start() === 'denied') showToast(t('Kein Zugriff auf das Mikrofon. Bitte in den Einstellungen erlauben.'), 'error')
+  }
+  async function stopVoice() {
+    const r = voice.state === 'review' ? voice.takeResult() : await voice.finish()
+    if (!r) return
+    if (r.duration < 0.8) { haptic('warning'); showToast(t('Aufnahme zu kurz'), 'info'); return }
+    haptic('success')
+    setMedia({ blob: r.blob, kind: 'audio', duration: Math.max(1, Math.round(r.duration)), peaks: r.peaks })
   }
 
   useEffect(() => {
@@ -261,29 +286,34 @@ export default function FeedPostSheet({
                 </button>
               </div>
             )}
-            <button onClick={() => fileRef.current?.click()}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 10, border: '1px dashed var(--color-border)', background: 'var(--color-bg-secondary)', cursor: 'pointer', marginTop: 10, width: '100%' }}
-            >
-              <Image size={16} color="var(--color-text-secondary)" />
-              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
-                {photoFile ? photoFile.name : t('Bild hinzufügen')}
-              </span>
-            </button>
-            {mediaDraft && (
-              <div style={{ position: 'relative', marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)' }}>
-                <MediaPlayer src={mediaDraft.url} kind={mediaDraft.kind} duration={mediaDraft.duration} maxWidth={360} />
-                <button onClick={() => { URL.revokeObjectURL(mediaDraft.url); setMediaDraft(null) }} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: '50%', backgroundColor: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={13} /></button>
+            {mediaDraft && !recording && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '6px 6px 6px 10px', borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)' }}>
+                <div style={{ flex: 1, minWidth: 0 }}><MediaPlayer src={mediaDraft.url} kind={mediaDraft.kind} duration={mediaDraft.duration} peaks={mediaDraft.peaks} maxWidth="100%" /></div>
+                <button onClick={() => setMedia(null)} aria-label={t('Entfernen')} style={{ width: 36, height: 36, borderRadius: '50%', background: 'none', color: 'var(--color-text-secondary)', border: 'none', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={17} /></button>
               </div>
             )}
-            <button onClick={() => setShowMedia(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 10, border: '1px dashed var(--color-border)', background: 'var(--color-bg-secondary)', cursor: 'pointer', marginTop: 10, width: '100%' }}
-            >
-              <Mic size={16} color="var(--color-text-secondary)" />
-              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontWeight: 500 }}>{mediaDraft ? t('Audio/Video ersetzen') : t('Audio / Video hinzufügen')}</span>
-            </button>
-            {showMedia && <MediaRecorderSheet onClose={() => setShowMedia(false)} onDone={({ blob, kind, duration }) => {
-              if (mediaDraft) URL.revokeObjectURL(mediaDraft.url)
-              setMediaDraft({ blob, kind, duration, url: URL.createObjectURL(blob) }); setShowMedia(false)
+            {recording ? (
+              <div style={{ marginTop: 10 }}>
+                <VoiceRecorderBar voice={voice} onCancel={() => { voice.cancel(); haptic('warning') }} onStop={stopVoice} onDone={stopVoice} />
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 10 }}>
+                {[
+                  [Image, t('Bild'), () => fileRef.current?.click()],
+                  [Mic, t('Audio'), startVoice],
+                  [Video, t('Video'), () => setShowVideo(true)],
+                  [BookOpen, t('Bibelstelle'), () => setShowVersePicker(true)],
+                ].map(([Icon, label, onClick]) => (
+                  <button key={label} type="button" onClick={onClick} className="press-scale"
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, padding: '11px 2px 9px', borderRadius: 14, border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text)', cursor: 'pointer', minWidth: 0 }}>
+                    <Icon size={20} strokeWidth={1.9} color="var(--color-accent-dark)" />
+                    <span style={{ fontSize: 11.5, fontWeight: 600, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {showVideo && <VideoRecorderSheet onClose={() => setShowVideo(false)} onDone={({ blob, duration }) => {
+              setMedia({ blob, kind: 'video', duration }); setShowVideo(false)
             }} />}
             <input ref={fileRef} type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setPhotoFile(f); e.target.value = '' }} style={{ display: 'none' }} />
 
@@ -298,12 +328,6 @@ export default function FeedPostSheet({
                 </p>
               </div>
             ))}
-            <button onClick={() => setShowVersePicker(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 10, border: '1px dashed var(--color-border)', background: 'var(--color-bg-secondary)', cursor: 'pointer', marginTop: 10, width: '100%' }}
-            >
-              <span style={{ fontSize: 16 }}>📖</span>
-              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontWeight: 500 }}>{verses.length ? t('Weitere Bibelstelle hinzufügen') : t('Bibelstelle verknüpfen')}</span>
-            </button>
 
             {/* 2) Kategorie */}
             <p style={fSecTitle}>{t('2 · Kategorie')}</p>

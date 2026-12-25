@@ -669,11 +669,11 @@ function NotConnectedRow({ profile, status, busy, onProfile, onConnect, onAccept
       {status === 'sent' ? (
         <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontWeight: 600, padding: '8px 12px' }}>{t('Angefragt')}</span>
       ) : status === 'received' ? (
-        <button onClick={onAccept} disabled={busy} style={{ ...btnBase, backgroundColor: 'var(--color-accent)', color: '#fff' }}>
+        <button onClick={onAccept} disabled={busy} style={{ ...btnBase, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>
           {busy ? '…' : t('Annehmen')}
         </button>
       ) : (
-        <button onClick={onConnect} disabled={busy} style={{ ...btnBase, backgroundColor: 'var(--color-accent)', color: '#fff' }}>
+        <button onClick={onConnect} disabled={busy} style={{ ...btnBase, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}>
           {busy ? '…' : t('Verbinden')}
         </button>
       )}

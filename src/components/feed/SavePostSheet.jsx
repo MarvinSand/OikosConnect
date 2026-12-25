@@ -54,7 +54,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -64,7 +64,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{commentId ? t('Kommentar speichern') : t('Post speichern')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{commentId ? t('Kommentar speichern') : t('Post speichern')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -79,7 +79,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
             <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Bookmark size={16} color="var(--color-accent-dark)" />
             </div>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Ohne Kategorie speichern')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Ohne Kategorie speichern')}</p>
           </button>
 
           {collections.map(c => (
@@ -92,7 +92,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
               <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Folder size={16} color="var(--color-warm-1)" />
               </div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{c.name}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{c.name}</p>
             </button>
           ))}
 
@@ -104,7 +104,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
               <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: 'var(--color-bg)', border: '1.5px solid var(--color-warm-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Plus size={16} color="var(--color-text-muted)" />
               </div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text-muted)', margin: 0 }}>{t('Neue Kategorie')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text-muted)', margin: 0 }}>{t('Neue Kategorie')}</p>
             </button>
           ) : (
             <div style={{ display: 'flex', gap: 8, padding: '4px 0' }}>
@@ -114,12 +114,12 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
                 onChange={e => setNewName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleCreateAndSave() }}
                 placeholder={t('Name der Kategorie…')}
-                style={{ flex: 1, padding: '11px 14px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', outline: 'none' }}
+                style={{ flex: 1, padding: '11px 14px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', outline: 'none' }}
               />
               <button
                 onClick={handleCreateAndSave}
                 disabled={!newName.trim() || saving}
-                style={{ width: 44, borderRadius: 12, border: 'none', backgroundColor: newName.trim() ? 'var(--color-accent)' : 'var(--color-warm-3)', color: '#fff', cursor: newName.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                style={{ width: 44, borderRadius: 12, border: 'none', backgroundColor: newName.trim() ? 'var(--color-accent)' : 'var(--color-warm-3)', color: newName.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', cursor: newName.trim() ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
               >
                 <Check size={16} />
               </button>

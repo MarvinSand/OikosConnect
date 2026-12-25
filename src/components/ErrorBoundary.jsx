@@ -30,13 +30,13 @@ export class ErrorBoundary extends React.Component {
             <div className="w-16 h-16 bg-error-bg text-error rounded-full flex items-center justify-center mb-6">
               <AlertTriangle size={32} />
             </div>
-            <h2 className="text-2xl font-serif font-bold text-warm-1 mb-2">Ups, da ist etwas schiefgelaufen</h2>
+            <h2 className="text-2xl font-bold text-warm-1 mb-2">Ups, da ist etwas schiefgelaufen</h2>
             <p className="text-dark-muted text-sm mb-6">
               Die App hat ein unerwartetes Problem festgestellt. Lade sie einfach neu – deine Daten sind sicher.
             </p>
             <button
               onClick={() => window.location.href = '/'}
-              className="w-full flex items-center justify-center gap-2 bg-accent text-white py-3 px-6 rounded-xl font-semibold hover:bg-accent-dark transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-accent text-[var(--color-on-accent)] py-3 px-6 rounded-xl font-semibold hover:bg-accent-dark transition-colors"
             >
               <RefreshCw size={18} /> App neu laden
             </button>

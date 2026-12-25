@@ -58,7 +58,7 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
       }}>
         <SheetHandle onClose={onClose} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Anliegen bearbeiten')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Anliegen bearbeiten')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -80,7 +80,7 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
                 return (
                   <button key={o.key} onClick={() => setVisibility(o.key)} style={rowStyle(active)}>
                     <Icon size={16} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
-                    <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
+                    <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
                   </button>
                 )
               })}
@@ -95,8 +95,8 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
                     return (
                       <button key={c.id} onClick={() => setCommunityIds(checked ? communityIds.filter(x => x !== c.id) : [...communityIds, c.id])} style={rowStyle(checked)}>
                         <span style={{ fontSize: 16 }}>{c.icon || '🏠'}</span>
-                        <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{c.name}</span>
-                        <span style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${checked ? 'var(--color-accent)' : 'var(--color-border)'}`, background: checked ? 'var(--color-accent)' : 'transparent', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{checked && '✓'}</span>
+                        <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{c.name}</span>
+                        <span style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${checked ? 'var(--color-accent)' : 'var(--color-border)'}`, background: checked ? 'var(--color-accent)' : 'transparent', color: checked ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{checked && '✓'}</span>
                       </button>
                     )
                   })}
@@ -114,12 +114,12 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
         {!isOikos && !isCommunity && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, padding: '10px 12px', borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}>
             <div>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>
                 {isPublic
                   ? <><Globe size={12} style={{ display: 'inline', marginRight: 4 }} />{t('Öffentlich')}</>
                   : <><Lock size={12} style={{ display: 'inline', marginRight: 4 }} />{t('Privat')}</>}
               </p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-secondary)', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-secondary)', margin: 0 }}>
                 {isPublic ? t('Für andere sichtbar') : t('Nur für dich')}
               </p>
             </div>
@@ -138,7 +138,7 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
           style={{
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 16,
             backgroundColor: title.trim() && visOk ? 'var(--color-accent)' : 'var(--color-border)',
-            color: '#fff', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+            color: title.trim() && visOk ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
             cursor: title.trim() && visOk ? 'pointer' : 'not-allowed',
           }}
         >
@@ -149,8 +149,8 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
   )
 }
 
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: 6 }
-const inp = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: 6 }
+const inp = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }
 function rowStyle(active) {
   return {
     display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, width: '100%', textAlign: 'left', cursor: 'pointer',

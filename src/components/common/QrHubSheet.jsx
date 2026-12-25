@@ -30,21 +30,21 @@ function MyCodePane({ user, profile }) {
     catch { showToast(url, 'info') }
   }
   const share = () => setSharing(true)
-  const btn = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, cursor: 'pointer' }
+  const btn = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }
 
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 28px calc(24px + env(safe-area-inset-bottom, 0px))', textAlign: 'center' }}>
-      <div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden', backgroundColor: 'var(--color-accent)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Lora, serif', fontSize: 26, fontWeight: 700, marginBottom: 12 }}>
+      <div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden', backgroundColor: 'var(--color-accent)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-ui)', fontSize: 26, fontWeight: 700, marginBottom: 12 }}>
         {profile?.avatar_url
           ? <img src={profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : getInitials(name || '?')}
       </div>
-      <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name || ' '}</h3>
-      {profile?.username && <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>@{profile.username}</p>}
+      <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name || ' '}</h3>
+      {profile?.username && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>@{profile.username}</p>}
       <div style={{ padding: 16, backgroundColor: '#fff', borderRadius: 20, margin: '22px 0 16px' }}>
         <QRCodeSVG value={url} size={230} level="M" bgColor="#ffffff" fgColor="#000000" />
       </div>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 20px', maxWidth: 260 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 20px', maxWidth: 260 }}>
         {t('Zeig diesen Code, damit andere dich in Oikos Connect finden. Wische nach links zum Scannen.')}
       </p>
       <div style={{ display: 'flex', gap: 10, width: '100%', maxWidth: 300 }}>
@@ -71,7 +71,7 @@ function ScanPane({ active, onClose }) {
   return (
     <div style={{ position: 'relative', height: '100%', backgroundColor: '#000' }}>
       <video ref={videoRef} playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 32px)', textAlign: 'center', color: '#fff', fontFamily: 'Lora, serif', fontSize: 14, padding: '0 24px' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 32px)', textAlign: 'center', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 14, padding: '0 24px' }}>
         {error ? t(error) : t('QR-Code von Profil oder Community in den Rahmen halten')}
       </div>
     </div>

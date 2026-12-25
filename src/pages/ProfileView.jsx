@@ -248,7 +248,7 @@ export default function ProfileView() {
                 height: 26,
                 borderRadius: '50%',
                 backgroundColor: 'var(--color-accent)',
-                color: 'white',
+                color: 'var(--color-on-accent)',
                 border: '2px solid var(--color-bg)',
                 display: 'flex',
                 alignItems: 'center',
@@ -303,12 +303,12 @@ export default function ProfileView() {
             {displayName}
           </span>
           {profile?.gender === 'brother' && (
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#DBEAFE', color: '#1E40AF' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#DBEAFE', color: '#1E40AF' }}>
               {t('🙋‍♂️ Bruder in Christus')}
             </span>
           )}
           {profile?.gender === 'sister' && (
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#FCE7F3', color: '#9D174D' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#FCE7F3', color: '#9D174D' }}>
               {t('🙋‍♀️ Schwester in Christus')}
             </span>
           )}

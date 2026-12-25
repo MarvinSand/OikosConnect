@@ -56,7 +56,7 @@ function PrivacyBanner({ onClose, hasLocation, onSetLocation }) {
         </p>
         <button
           onClick={onClose}
-          style={{ width: '100%', padding: '14px', border: 'none', borderRadius: 14, background: C.accent, color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+          style={{ width: '100%', padding: '14px', border: 'none', borderRadius: 14, background: C.accent, color: 'var(--color-on-accent)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
         >
           {t('Verstanden ✓')}
         </button>
@@ -392,7 +392,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
         <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)' }}>{t('Bitte prüfe deine Internetverbindung und versuche es erneut.')}</p>
         <button
           onClick={() => window.location.reload()}
-          style={{ padding: '10px 20px', borderRadius: 24, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+          style={{ padding: '10px 20px', borderRadius: 24, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
         >
           {t('Erneut versuchen')}
         </button>
@@ -509,7 +509,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
             onClick={() => setShowCreateSheet(true)}
             style={{
               width: 56, height: 56, borderRadius: '50%', flexShrink: 0,
-              background: C.accent, border: 'none', color: '#fff',
+              background: C.accent, border: 'none', color: 'var(--color-on-accent)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: '0 4px 16px rgba(90,200,250,0.5)', cursor: 'pointer',
             }}
@@ -536,7 +536,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
                 {t('Hinterlege deine Adresse in den Einstellungen.')}
               </p>
             </div>
-            <button onClick={() => setShowLocationSettings(true)} style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: C.accent, color: '#fff', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={() => setShowLocationSettings(true)} style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: C.accent, color: 'var(--color-on-accent)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
               {t('Standort')}
             </button>
             <button onClick={() => { setHideLocationHint(true); try { localStorage.setItem('oikos_hide_location_hint', '1') } catch { /* ignore */ } }} aria-label={t('Schließen')} style={{ padding: 4, border: 'none', background: 'transparent', color: C.textTer, cursor: 'pointer', display: 'flex' }}>

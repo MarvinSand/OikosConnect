@@ -23,7 +23,7 @@ function OwnerBadge({ isOwn, ownerName, ownerId }) {
       <span style={{
         width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
         backgroundColor: isOwn ? 'var(--color-accent)' : ownerColor(ownerId),
-        color: '#fff', fontSize: 8, fontWeight: 700,
+        color: isOwn ? 'var(--color-on-accent)' : '#fff', fontSize: 8, fontWeight: 700,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
         {isOwn ? '' : getInitials(ownerName)}
@@ -92,7 +92,7 @@ export default function OikosFilterSheet({ source, onClose }) {
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Oikos-Gebete auswählen')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Oikos-Gebete auswählen')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -155,7 +155,7 @@ export default function OikosFilterSheet({ source, onClose }) {
             </div>
             <div style={{ border: '1px solid var(--color-border)', borderRadius: 14, padding: '4px 12px', marginBottom: 18, maxHeight: 220, overflowY: 'auto' }}>
               {availableMaps.length === 0 ? (
-                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '10px 0' }}>{t('Keine Maps in dieser Auswahl.')}</p>
+                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', margin: '10px 0' }}>{t('Keine Maps in dieser Auswahl.')}</p>
               ) : (
                 availableMaps.map((m, i) => (
                   <div key={m.id}>
@@ -180,7 +180,7 @@ export default function OikosFilterSheet({ source, onClose }) {
             </div>
             <div style={{ border: '1px solid var(--color-border)', borderRadius: 14, padding: '4px 12px', marginBottom: 8, maxHeight: 220, overflowY: 'auto' }}>
               {availablePeople.length === 0 ? (
-                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '10px 0' }}>{t('Keine Personen in den ausgewählten Maps.')}</p>
+                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', margin: '10px 0' }}>{t('Keine Personen in den ausgewählten Maps.')}</p>
               ) : (
                 availablePeople.map((p, i) => (
                   <div key={p.id}>
@@ -204,8 +204,8 @@ export default function OikosFilterSheet({ source, onClose }) {
           onClick={onClose}
           style={{
             width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 8,
-            backgroundColor: 'var(--color-accent)', color: '#fff',
-            fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700, cursor: 'pointer',
+            backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+            fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, cursor: 'pointer',
           }}
         >{t('Fertig')}</button>
       </div>
@@ -214,10 +214,10 @@ export default function OikosFilterSheet({ source, onClose }) {
 }
 
 const sectionLabel = {
-  fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)',
+  fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)',
   textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 6px',
 }
 const bulkBtn = {
   padding: '4px 10px', borderRadius: 8, border: '1px solid var(--color-border)', background: 'none',
-  fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 600, color: 'var(--color-accent-dark)', cursor: 'pointer',
+  fontFamily: 'var(--font-ui)', fontSize: 11.5, fontWeight: 600, color: 'var(--color-accent-dark)', cursor: 'pointer',
 }

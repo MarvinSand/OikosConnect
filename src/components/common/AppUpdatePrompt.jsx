@@ -65,22 +65,22 @@ export default function AppUpdatePrompt() {
         <div style={{ width: 52, height: 52, borderRadius: '50%', margin: '0 auto 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' }}>
           <Sparkles size={24} />
         </div>
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>
           {t('Neue Version verfügbar')}
         </h3>
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
           {message}
         </p>
         <button
           onClick={() => { window.location.href = info.storeUrl }}
-          style={{ width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700 }}
+          style={{ width: '100%', padding: '12px 0', border: 'none', borderRadius: 12, cursor: 'pointer', backgroundColor: 'var(--color-accent)', color: '#000', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700 }}
         >
           {t('Jetzt aktualisieren')}
         </button>
         {!info.forced && (
           <button
             onClick={later}
-            style={{ width: '100%', padding: '10px 0', marginTop: 6, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text-secondary)' }}
+            style={{ width: '100%', padding: '10px 0', marginTop: 6, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-secondary)' }}
           >
             {t('Später')}
           </button>

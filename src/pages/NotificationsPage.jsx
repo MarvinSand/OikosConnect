@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import PageHeader from '../components/layout/PageHeader'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Trash2, Check, X, User, Settings } from 'lucide-react'
+import { Check, X, User, Settings } from 'lucide-react'
 import { useNotifications } from '../hooks/useNotifications'
 import { useAuth } from '../hooks/useAuth'
 import { useFriendships } from '../hooks/useFriendships'
@@ -32,26 +32,25 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
   return (
     <div
       onClick={onClick}
-      className={`group flex items-start gap-3.5 p-4 border-b border-warm-3 transition-all duration-200 cursor-pointer active:scale-[0.99] ${
-        n.is_read ? 'bg-transparent hover:bg-surface' : 'bg-accent-light'
-      }`}
+      className={`group relative flex items-start gap-3.5 px-4 py-3.5 transition-colors duration-200 cursor-pointer hover:bg-[var(--color-bg-secondary)]`}
+      style={{ background: n.is_read ? undefined : 'linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 85%)' }}
     >
       {/* Icon bubble */}
-      <div className="w-11 h-11 shrink-0 rounded-full bg-warm-4 border border-warm-3 flex items-center justify-center text-xl relative">
+      <div className="w-11 h-11 shrink-0 rounded-full bg-warm-4 flex items-center justify-center text-xl">
         {NOTIFICATION_TYPE_META[n.type]?.icon || '🔔'}
       </div>
 
       {/* Text */}
       <div className="flex-1 min-w-0 pt-0.5">
-        <p className={`font-serif text-[15px] leading-snug mb-1 ${n.is_read ? 'font-medium text-dark' : 'font-bold text-dark'}`}>
+        <p className={`text-[15px] leading-snug mb-0.5 ${n.is_read ? 'font-medium text-dark' : 'font-semibold text-dark'}`}>
           {n.title}
         </p>
         {n.body && (
-          <p className="font-serif text-[13.5px] text-dark-muted leading-relaxed mb-1.5 opacity-90 line-clamp-2">
+          <p className="text-[13.5px] text-dark-muted leading-snug mb-1 line-clamp-2">
             {n.body}
           </p>
         )}
-        <p className="font-sans text-[11px] font-medium text-dark-muted mt-0.5">
+        <p className={`text-[12px] font-medium mt-0.5 ${n.is_read ? 'text-dark-muted' : 'text-accent-dark'}`}>
           {formatTime(n.created_at)}
         </p>
 
@@ -60,19 +59,19 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
           <div className="flex items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={onViewProfile}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-warm-3 text-[12px] font-semibold text-dark hover:bg-surface active:scale-95 transition-all duration-150"
+              className="flex items-center gap-1 px-3.5 py-2 rounded-full border border-warm-3 text-[12px] font-semibold text-dark hover:bg-surface active:scale-95 transition-all duration-150"
             >
               <User size={12} /> {t('Profil')}
             </button>
             <button
               onClick={onAccept}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-accent text-white text-[12px] font-semibold hover:opacity-90 active:scale-95 transition-all duration-150"
+              className="flex items-center gap-1 px-3.5 py-2 rounded-full bg-accent text-[var(--color-on-accent)] text-[12px] font-semibold hover:opacity-90 active:scale-95 transition-all duration-150"
             >
               <Check size={12} /> {t('Annehmen')}
             </button>
             <button
               onClick={onDecline}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-warm-3 text-[12px] font-semibold text-dark-muted hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-95 transition-all duration-150"
+              className="flex items-center gap-1 px-3.5 py-2 rounded-full border border-warm-3 text-[12px] font-semibold text-dark-muted hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-95 transition-all duration-150"
             >
               <X size={12} /> {t('Ablehnen')}
             </button>
@@ -80,18 +79,13 @@ function NotificationItem({ n, onClick, onDelete, onViewProfile, onAccept, onDec
         )}
       </div>
 
-      {/* Unread dot */}
-      {!n.is_read && (
-        <div className="w-2.5 h-2.5 shrink-0 rounded-full bg-accent mt-[15px]" />
-      )}
-
-      {/* Delete box */}
+      {/* Löschen */}
       <button
         onClick={(e) => { e.stopPropagation(); onDelete() }}
         aria-label={t('Benachrichtigung löschen')}
-        className="w-8 h-8 shrink-0 rounded-lg border border-warm-3 flex items-center justify-center text-dark-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all duration-150 mt-1"
+        className="w-9 h-9 -mr-2 shrink-0 rounded-full border-none bg-transparent flex items-center justify-center text-[var(--color-text-tertiary)] hover:text-red-600 transition-colors duration-150"
       >
-        <Trash2 size={15} />
+        <X size={16} />
       </button>
     </div>
   )
@@ -214,7 +208,7 @@ export default function NotificationsPage() {
         <div style={{ textAlign: 'center', padding: '60px 24px' }}>
           <p style={{ fontSize: 40, margin: '0 0 14px' }}>🔔</p>
           <p style={{
-            fontFamily: 'Lora, serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 15,
             color: 'var(--color-text-muted)',
             fontStyle: 'italic',
@@ -228,7 +222,7 @@ export default function NotificationsPage() {
       {/* Eine durchgehende Liste, neueste zuerst (die Query liefert bereits
           created_at absteigend sortiert). */}
       {!loading && notifications.length > 0 && (
-        <div style={{ backgroundColor: 'var(--color-white)', borderTop: '1px solid var(--color-warm-3)', borderBottom: '1px solid var(--color-warm-3)' }}>
+        <div style={{ paddingTop: 4 }}>
           {notifications.map(n => (
             <NotificationItem
               key={n.id}

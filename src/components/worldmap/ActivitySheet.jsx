@@ -78,7 +78,7 @@ function ParticipantAvatar({ profile, size = 32 }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       background: C.accent, border: '2px solid #fff',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: Math.floor(size * 0.35), fontWeight: 700, color: '#fff',
+      fontSize: Math.floor(size * 0.35), fontWeight: 700, color: 'var(--color-on-accent)',
     }}>
       {initials}
     </div>
@@ -131,7 +131,7 @@ function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, a
                   style={{
                     border: 'none', cursor: 'pointer', borderRadius: 10, padding: '6px 10px', fontSize: 12, fontWeight: 700,
                     display: 'flex', alignItems: 'center', gap: 5,
-                    background: p.is_admin ? C.accent : C.accentLight, color: p.is_admin ? '#fff' : C.accentDark,
+                    background: p.is_admin ? C.accent : C.accentLight, color: p.is_admin ? 'var(--color-on-accent)' : C.accentDark,
                   }}
                 >
                   <Shield size={13} />{p.is_admin ? t('Admin') : t('Zum Admin machen')}
@@ -401,7 +401,7 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
               style={{
                 width: '100%', padding: '14px 0', borderRadius: 14, marginBottom: 10,
                 background: isJoined ? C.accentLight : (isFull ? C.bgSec : C.accent),
-                color: isJoined ? C.accentDark : (isFull ? C.textTer : '#fff'),
+                color: isJoined ? C.accentDark : (isFull ? C.textTer : 'var(--color-on-accent)'),
                 border: 'none',
                 fontSize: 15, fontWeight: 700,
                 cursor: (joining || (isFull && !isJoined)) ? 'not-allowed' : 'pointer',
@@ -563,7 +563,7 @@ function EditActivityPanel({ activity, onSave, onCancel }) {
     flex: 1, padding: '8px 0', borderRadius: 10, cursor: 'pointer',
     border: `1.5px solid ${active ? C.accent : C.border}`,
     background: active ? C.accent : C.bg,
-    color: active ? '#fff' : C.textSec,
+    color: active ? 'var(--color-on-accent)' : C.textSec,
     fontSize: 12, fontWeight: active ? 700 : 500,
   })
 
@@ -626,7 +626,7 @@ function EditActivityPanel({ activity, onSave, onCancel }) {
                   padding: '8px 14px', borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
                   border: `1.5px solid ${active ? C.accent : C.border}`,
                   background: active ? C.accent : C.bg,
-                  color: active ? '#fff' : C.text,
+                  color: active ? 'var(--color-on-accent)' : C.text,
                   fontSize: 13, fontWeight: active ? 700 : 500,
                 }}
               >
@@ -675,7 +675,7 @@ function EditActivityPanel({ activity, onSave, onCancel }) {
                         width: 34, height: 34, borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: 'pointer',
                         border: `1.5px solid ${sel ? C.accent : C.border}`,
                         background: sel ? C.accent : C.bg,
-                        color: sel ? '#fff' : C.textSec,
+                        color: sel ? 'var(--color-on-accent)' : C.textSec,
                       }}
                     >
                       {t(w.label)}
@@ -713,7 +713,7 @@ function EditActivityPanel({ activity, onSave, onCancel }) {
           <button onClick={onCancel} disabled={saving} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: `1.5px solid ${C.border}`, background: 'none', color: C.textSec, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {t('Abbrechen')}
           </button>
-          <button onClick={handleSave} disabled={saving} style={{ flex: 2, padding: '12px 0', borderRadius: 12, border: 'none', background: C.accent, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={handleSave} disabled={saving} style={{ flex: 2, padding: '12px 0', borderRadius: 12, border: 'none', background: C.accent, color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
             {saving ? t('Speichern…') : t('Speichern')}
           </button>
         </div>

@@ -51,7 +51,7 @@ export default function OikosPersonPinSheet({ person, onClose }) {
             background: C.accent, border: `2.5px dashed ${C.accentDark}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <span style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{getInitials(person.name)}</span>
+            <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-on-accent)' }}>{getInitials(person.name)}</span>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 17, fontWeight: 700, color: C.text, margin: 0 }}>
@@ -78,7 +78,7 @@ export default function OikosPersonPinSheet({ person, onClose }) {
             onClick={() => { onClose(); navigate(`/user/${person.linked_user_id}`) }}
             style={{
               width: '100%', padding: '13px 0', border: 'none',
-              borderRadius: 14, background: C.accent, color: '#fff',
+              borderRadius: 14, background: C.accent, color: 'var(--color-on-accent)',
               fontSize: 14, fontWeight: 600, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}

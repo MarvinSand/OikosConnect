@@ -30,7 +30,7 @@ function Avatar({ name, size, avatarUrl, isChristian }) {
       width: size, height: size, borderRadius: '50%',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
-      color: isChristian ? '#fff' : 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.32, fontWeight: 700,
+      color: isChristian ? 'var(--color-on-accent)' : 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
     }}>{initials}</div>
   )
 }
@@ -91,7 +91,7 @@ export default function PeopleYouMayKnow() {
 
   return (
     <div>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 12px' }}>{t('Neue Geschwister, die du kennen könntest')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 12px' }}>{t('Neue Geschwister, die du kennen könntest')}</p>
 
       {loading && (
         <div style={{ display: 'flex', gap: 12, overflow: 'hidden' }}>
@@ -114,7 +114,7 @@ export default function PeopleYouMayKnow() {
                   borderRadius: 18, padding: '14px 12px 12px',
                   backgroundColor: 'var(--color-bg-secondary)',
                   border: '1px solid var(--color-border)',
-                  boxShadow: '0 4px 14px rgba(58,46,36,0.05)',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.05)',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
                 }}
               >
@@ -136,7 +136,7 @@ export default function PeopleYouMayKnow() {
                   style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, width: '100%' }}
                 >
                   <Avatar name={name} size={56} avatarUrl={p.avatar_url} isChristian={p.is_christian} />
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0, width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', margin: 0, width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {name}
                   </p>
                 </button>
@@ -144,12 +144,12 @@ export default function PeopleYouMayKnow() {
                 {p.mutualCount > 0 ? (
                   <button
                     onClick={() => setMutualSheetFor(p)}
-                    style={{ background: 'none', border: 'none', padding: 0, margin: '2px 0 0', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 2 }}
+                    style={{ background: 'none', border: 'none', padding: 0, margin: '2px 0 0', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-accent-dark)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 2 }}
                   >
                     {p.mutualCount === 1 ? t('1 gemeinsamer Freund') : t('{mutualCount} gemeinsame Freunde', { mutualCount: p.mutualCount })}
                   </button>
                 ) : (
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0' }}>
                     {p.city || t('Neu hier')}
                   </p>
                 )}
@@ -161,8 +161,8 @@ export default function PeopleYouMayKnow() {
                     marginTop: 10, width: '100%', padding: '7px 0', borderRadius: 10,
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                     backgroundColor: sent ? 'var(--color-bg)' : 'var(--color-accent)',
-                    color: sent ? 'var(--color-text-muted)' : '#fff',
-                    fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600,
+                    color: sent ? 'var(--color-text-muted)' : 'var(--color-on-accent)',
+                    fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600,
                     cursor: sent ? 'default' : 'pointer',
                     border: sent ? '1px solid var(--color-border)' : 'none',
                   }}

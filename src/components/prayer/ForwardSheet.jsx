@@ -115,7 +115,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: layer }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: layer }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -130,13 +130,13 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
               <ChevronLeft size={20} />
             </button>
           )}
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{heading || t('Weiterleiten')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{heading || t('Weiterleiten')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
         </div>
         {previewTitle && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '0 0 14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             „{previewTitle}“
           </p>
         )}
@@ -155,7 +155,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
         {loading && <div style={{ height: 56, borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
 
         {!loading && friends.length === 0 && communities.length === 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '16px 0', margin: 0 }}>{resolvedMode === 'communities' ? t('Du bist noch in keiner Community mit Chat.') : t('Du hast noch keine verbundenen Geschwister.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '16px 0', margin: 0 }}>{resolvedMode === 'communities' ? t('Du bist noch in keiner Community mit Chat.') : t('Du hast noch keine verbundenen Geschwister.')}</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '42vh', overflowY: 'auto' }}>
@@ -175,7 +175,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
                 }}
               >
                 <Avatar profile={row.profile} size={36} />
-                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
+                <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
                   {row.community ? '👥 ' : ''}{row.label}
                 </span>
                 <div style={{
@@ -184,7 +184,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
                   backgroundColor: checked ? 'var(--color-accent)' : 'transparent',
                   border: checked ? 'none' : '1.5px solid var(--color-border)',
                 }}>
-                  {checked && <Check size={13} color="#fff" />}
+                  {checked && <Check size={13} color="var(--color-on-accent)" />}
                 </div>
               </button>
             )
@@ -198,7 +198,7 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 16,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             backgroundColor: selected.length > 0 ? 'var(--color-accent)' : 'var(--color-warm-3)',
-            color: '#fff', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 700,
+            color: selected.length > 0 ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700,
             cursor: selected.length > 0 ? 'pointer' : 'not-allowed',
           }}
         >

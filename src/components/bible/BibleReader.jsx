@@ -478,7 +478,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             <button
               onClick={retryChapter}
               className="block mt-3 px-4 py-2 rounded-full text-sm font-semibold"
-              style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}
+              style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
             >
               {t('Erneut versuchen')}
             </button>
@@ -492,7 +492,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             ref={contentRef}
             className="bible-passage-content"
             onClick={handleContentClick}
-            style={{ fontFamily: 'Lora, serif', fontSize: embedded ? 16 : 17, lineHeight: embedded ? 1.8 : 1.9, color: 'var(--color-text)' }}
+            style={{ fontFamily: 'var(--font-ui)', fontSize: embedded ? 16 : 17, lineHeight: embedded ? 1.8 : 1.9, color: 'var(--color-text)' }}
             dangerouslySetInnerHTML={{ __html: html }}
           />
         )}
@@ -656,7 +656,7 @@ function YouVersionBadge({ yv }) {
       onClick={yv.connect}
       disabled={yv.connecting}
       className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium"
-      style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}
+      style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
     >
       <BookMarked size={12} /> {yv.connecting ? '…' : t('Mit YouVersion verbinden')}
     </button>

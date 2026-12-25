@@ -109,7 +109,7 @@ function EditPersonForm({ person, onSave, onCancel }) {
         {RELATIONSHIP_TYPES.map(rt => (
           <button
             key={rt} onClick={() => setRelType(relType === rt ? '' : rt)}
-            style={{ padding: '5px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, backgroundColor: relType === rt ? 'var(--color-warm-1)' : 'var(--color-white)', color: relType === rt ? 'var(--color-bg)' : 'var(--color-text-muted)' }}
+            style={{ padding: '5px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, backgroundColor: relType === rt ? 'var(--color-accent)' : 'var(--color-white)', color: relType === rt ? 'var(--color-on-accent)' : 'var(--color-text-muted)' }}
           >
             {t(rt)}
           </button>
@@ -127,10 +127,10 @@ function EditPersonForm({ person, onSave, onCancel }) {
       <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3} style={{ ...inp, resize: 'vertical' }} placeholder={t('Wer ist diese Person?')} />
 
       <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-        <button onClick={onCancel} style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer' }}>
+        <button onClick={onCancel} style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer' }}>
           {t('Abbrechen')}
         </button>
-        <button onClick={handleSave} disabled={!name.trim() || saving} style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: name.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={handleSave} disabled={!name.trim() || saving} style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: name.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: name.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
           {saving ? t('Gespeichert ✓') : t('Speichern')}
         </button>
       </div>
@@ -214,7 +214,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
         {t('Verbindungen')}
       </h4>
 
@@ -224,10 +224,10 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' }}>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: ownerColor, flexShrink: 0, border: '1px solid rgba(0,0,0,0.1)' }} />
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                 ↔ {mapOwnerName}
               </span>
-              <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {t('(Map-Besitzer)')}
               </span>
             </div>
@@ -263,7 +263,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
               <ColorSwatches colors={CONN_COLORS} selected={ownerColorDraft} onSelect={hex => setOwnerColorDraft(hex)} />
               <button
                 onClick={() => { setOwnerColor(ownerColorDraft); setOwnerPickerOpen(false) }}
-                style={{ marginTop: 12, width: '100%', padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                style={{ marginTop: 12, width: '100%', padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
               >
                 {t('Speichern')}
               </button>
@@ -273,7 +273,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
       )}
 
       {myConnections.length === 0 && (!mapOwnerName || ownerDisconnected) && (
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
           {t('Keine Verbindungen.')}
         </p>
       )}
@@ -283,31 +283,31 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
         <>
           <div
             onClick={() => setShowOwnerDisconnectConfirm(false)}
-            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }}
+            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }}
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
             transform: 'translate(-50%, -50%)',
             backgroundColor: 'var(--color-white)',
             borderRadius: 16, padding: 24, width: 300, maxWidth: '90vw',
-            zIndex: 70, boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+            zIndex: 70, boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 10 }}>
               {t('Einzige Verbindung')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 20, lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 20, lineHeight: 1.6 }}>
               {t('Du bist die einzige Verbindung von')} <strong>{person.name}</strong>{t('. Möchtest du diese Person von der Map entfernen?')}
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 onClick={() => setShowOwnerDisconnectConfirm(false)}
-                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
+                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
               >
                 {t('Abbrechen')}
               </button>
               <button
                 onClick={() => { setShowOwnerDisconnectConfirm(false); onDeletePerson?.() }}
-                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: '#C0392B', color: 'white', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: '#C0392B', color: 'white', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
               >
                 {t('Von Map entfernen')}
               </button>
@@ -327,11 +327,11 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
               <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                 {/* Color dot */}
                 <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: connColor, flexShrink: 0, border: '1px solid rgba(0,0,0,0.1)' }} />
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                   ↔ {other.name}
                 </span>
                 {conn.label && (
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                     {conn.label}
                   </span>
                 )}
@@ -377,8 +377,8 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
                   style={{
                     marginTop: 12, width: '100%',
                     padding: '10px 0', borderRadius: 10,
-                    border: 'none', backgroundColor: colorSaving ? 'var(--color-warm-3)' : 'var(--color-warm-1)',
-                    color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                    border: 'none', backgroundColor: colorSaving ? 'var(--color-fill)' : 'var(--color-accent)',
+                    color: colorSaving ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                     fontWeight: 600, cursor: colorSaving ? 'default' : 'pointer',
                   }}
                 >
@@ -393,7 +393,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
       {/* Connected places */}
       {myPlaceConnections.length > 0 && (
         <div style={{ marginTop: 8 }}>
-          <h5 style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8, marginTop: 4 }}>
+          <h5 style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8, marginTop: 4 }}>
             {t('Orte')}
           </h5>
           {myPlaceConnections.map(c => {
@@ -406,11 +406,11 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
                   <div style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: pl.color || '#8A7060', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, flexShrink: 0 }}>
                     {TYPE_EMOJIS[pl.type] || '📍'}
                   </div>
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                     {pl.name}
                   </span>
                   {c.context && (
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                       {c.context}
                     </span>
                   )}
@@ -435,13 +435,13 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <button
             onClick={() => setShowAddSearch(true)}
-            style={{ padding: '8px 14px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600 }}
+            style={{ padding: '8px 14px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600 }}
           >
             {t('+ Verbindung')}
           </button>
           <button
             onClick={() => { setShowNewPersonForm(true); setNewPersonName('') }}
-            style={{ padding: '8px 14px', borderRadius: 10, border: '1.5px solid var(--color-warm-1)', background: 'var(--color-warm-1)', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-bg)', cursor: 'pointer', fontWeight: 600 }}
+            style={{ padding: '8px 14px', borderRadius: 10, border: '1.5px solid transparent', background: 'var(--color-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-on-accent)', cursor: 'pointer', fontWeight: 600 }}
           >
             {t('+ Person hinzufügen')}
           </button>
@@ -451,7 +451,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
       {/* New person inline form */}
       {isOwner && showNewPersonForm && (
         <div style={{ marginTop: 10, backgroundColor: 'var(--color-warm-4)', borderRadius: 12, padding: 12 }}>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 8, lineHeight: 1.5 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 8, lineHeight: 1.5 }}>
             {t('Neue Person wird direkt mit')} <strong>{person.name}</strong>{t(' verbunden.')}
           </p>
           <input
@@ -466,14 +466,14 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               onClick={() => { setShowNewPersonForm(false); setNewPersonName('') }}
-              style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
+              style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
             >
               {t('Abbrechen')}
             </button>
             <button
               onClick={handleAddNewPerson}
               disabled={!newPersonName.trim() || addingNewPerson}
-              style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: newPersonName.trim() && !addingNewPerson ? 'var(--color-warm-1)' : 'var(--color-warm-3)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+              style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', backgroundColor: newPersonName.trim() && !addingNewPerson ? 'var(--color-accent)' : 'var(--color-fill)', color: newPersonName.trim() && !addingNewPerson ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
             >
               {addingNewPerson ? t('Wird hinzugefügt…') : t('Hinzufügen')}
             </button>
@@ -493,7 +493,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
             style={{ ...inp, marginBottom: 8 }}
           />
           {filteredPeople.length === 0 ? (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
               {t('Keine weiteren Personen.')}
             </p>
           ) : (
@@ -501,7 +501,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
               <button
                 key={p.id}
                 onClick={() => handleAddPerson(p)}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-white)', marginBottom: 4, fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer' }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-white)', marginBottom: 4, fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', cursor: 'pointer' }}
               >
                 {p.name}
               </button>
@@ -509,7 +509,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
           )}
           <button
             onClick={() => { setShowAddSearch(false); setSearchQuery('') }}
-            style={{ marginTop: 4, padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}
+            style={{ marginTop: 4, padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}
           >
             {t('Abbrechen')}
           </button>
@@ -521,19 +521,19 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
         <>
           <div
             onClick={() => { setLabelModal(null); setLabelInput('') }}
-            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 60 }}
+            style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }}
           />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
             transform: 'translate(-50%, -50%)',
             backgroundColor: 'var(--color-white)',
             borderRadius: 16, padding: 24, width: 300, maxWidth: '90vw',
-            zIndex: 70, boxShadow: '0 8px 32px rgba(58,46,36,0.18)',
+            zIndex: 70, boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>
-            <h3 style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
+            <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6 }}>
               {t('Verbindung hinzufügen')}
             </h3>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
               {person.name} ↔ {people.find(p => p.id === labelModal.targetId)?.name}
             </p>
             <input
@@ -547,13 +547,13 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 onClick={() => handleCreateWithLabel(null)}
-                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
+                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, cursor: 'pointer', color: 'var(--color-text-muted)' }}
               >
                 {t('Überspringen')}
               </button>
               <button
                 onClick={() => handleCreateWithLabel(labelInput.trim())}
-                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
               >
                 {t('Verbinden')}
               </button>
@@ -619,21 +619,21 @@ function LocationSection({ person, onUpdate }) {
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
         {t('Standort')}
       </h4>
 
       <LazyAddressAutocomplete value={addrValue} onChange={handleSelectAddress} placeholder={t('Adresse eingeben…')} />
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '6px 2px 14px' }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '6px 2px 14px' }}>
         {savingAddr ? t('Wird gespeichert…') : t('Wird per Google-Suche automatisch erkannt und gespeichert.')}
       </p>
 
       <div style={{ backgroundColor: 'var(--color-warm-4)', borderRadius: 12, padding: '10px 14px', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>
             {t('Oikos Verbinden')}
           </p>
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0', lineHeight: 1.4 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: '2px 0 0', lineHeight: 1.4 }}>
             {t('Schaltet den Standort für „Oikos Verbindungen anzeigen" auf der Weltkarte frei.')}
           </p>
         </div>
@@ -642,7 +642,7 @@ function LocationSection({ person, onUpdate }) {
         </button>
       </div>
 
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 8px' }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 8px' }}>
         {t('Wer darf den Standort sehen?')}
       </p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -657,7 +657,7 @@ function LocationSection({ person, onUpdate }) {
                 padding: '9px 12px', borderRadius: 10, cursor: 'pointer',
                 border: `1.5px solid ${active ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
                 backgroundColor: active ? 'var(--color-warm-4)' : 'var(--color-white)',
-                fontFamily: 'Lora, serif', fontSize: 13, textAlign: 'left',
+                fontFamily: 'var(--font-ui)', fontSize: 13, textAlign: 'left',
                 color: active ? 'var(--color-warm-1)' : 'var(--color-text)',
                 fontWeight: active ? 600 : 400,
               }}
@@ -673,7 +673,7 @@ function LocationSection({ person, onUpdate }) {
       {visibility === 'specific_include' && (
         <div style={{ marginTop: 10 }}>
           {friends.length === 0 ? (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
               {t('Noch keine verbundenen Geschwister.')}
             </p>
           ) : (
@@ -689,7 +689,7 @@ function LocationSection({ person, onUpdate }) {
                       onChange={() => toggleFriendId(uid)}
                       style={{ width: 16, height: 16, accentColor: 'var(--color-warm-1)', cursor: 'pointer' }}
                     />
-                    <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)' }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)' }}>
                       {f.otherUser?.full_name || f.otherUser?.username}
                     </span>
                   </label>
@@ -790,29 +790,29 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
   if (person.linked_user_id && linkedProfile) {
     return (
       <div style={{ marginBottom: 8 }}>
-        <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {t('Oikos Connect Account')}
         </h4>
 
         {/* Profile row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
+          <div style={{ width: 32, height: 32, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
             {linkedProfile.avatar_url
               ? <img src={linkedProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : getInitials(linkedProfile.full_name || linkedProfile.username || '?')
             }
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
               {linkedProfile.full_name || linkedProfile.username}
             </div>
             {linkedProfile.username && (
-              <div style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>@{linkedProfile.username}</div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>@{linkedProfile.username}</div>
             )}
           </div>
           <button
             onClick={() => navigate(`/user/${person.linked_user_id}`)}
-            style={{ padding: '7px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}
+            style={{ padding: '7px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}
           >
             {t('Profil →')}
           </button>
@@ -830,7 +830,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
         {isOwner && (
         <div style={{ backgroundColor: 'var(--color-warm-4)', borderRadius: 12, padding: '10px 14px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: overlayEnabled ? 10 : 0 }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>
               {t('Oikos Connect einblenden')}
             </span>
             <button onClick={() => handleToggleOverlay(!overlayEnabled)} style={toggleTrack(overlayEnabled)}>
@@ -842,18 +842,18 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
           {overlayEnabled && (
             <div>
               {loadingMaps && (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
                   {t('Lade Maps…')}
                 </p>
               )}
               {!loadingMaps && jimMaps.length === 0 && (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
                   {t('Keine öffentlichen Maps verfügbar.')}
                 </p>
               )}
               {!loadingMaps && jimMaps.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: selectedMapIds.length > 0 ? 10 : 0 }}>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 4px' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 4px' }}>
                     {t('Maps auswählen')}
                   </p>
                   {jimMaps.map(m => {
@@ -866,9 +866,9 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
                           display: 'flex', alignItems: 'center', gap: 8,
                           padding: '8px 12px', borderRadius: 10,
                           border: `1.5px solid ${isSelected ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
-                          backgroundColor: isSelected ? 'var(--color-warm-1)' : 'var(--color-white)',
-                          color: isSelected ? 'var(--color-bg)' : 'var(--color-text)',
-                          fontFamily: 'Lora, serif', fontSize: 13,
+                          backgroundColor: isSelected ? 'var(--color-accent)' : 'var(--color-white)',
+                          color: isSelected ? 'var(--color-on-accent)' : 'var(--color-text)',
+                          fontFamily: 'var(--font-ui)', fontSize: 13,
                           fontWeight: isSelected ? 600 : 400,
                           cursor: 'pointer', textAlign: 'left',
                         }}
@@ -885,7 +885,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
               {/* Christ / Nicht Christ filter */}
               {selectedMapIds.length > 0 && (
                 <div>
-                  <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 8px' }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', margin: '0 0 8px' }}>
                     {t('Anzeigen')}
                   </p>
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -897,7 +897,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
                         border: `1.5px solid ${showChristian ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                         backgroundColor: showChristian ? 'var(--color-accent-light)' : 'var(--color-white)',
                         color: showChristian ? 'var(--color-accent-dark)' : 'var(--color-text-muted)',
-                        fontFamily: 'Lora, serif', fontSize: 12, fontWeight: showChristian ? 600 : 400,
+                        fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: showChristian ? 600 : 400,
                       }}
                     >
                       <span style={{ fontSize: 16 }}>{showChristian ? '✓' : '○'}</span>
@@ -911,7 +911,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
                         border: `1.5px solid ${showNonChristian ? 'var(--color-gold)' : 'var(--color-warm-3)'}`,
                         backgroundColor: showNonChristian ? 'var(--color-gold-light)' : 'var(--color-white)',
                         color: showNonChristian ? 'var(--color-gold-text)' : 'var(--color-text-muted)',
-                        fontFamily: 'Lora, serif', fontSize: 12, fontWeight: showNonChristian ? 600 : 400,
+                        fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: showNonChristian ? 600 : 400,
                       }}
                     >
                       <span style={{ fontSize: 16 }}>{showNonChristian ? '✓' : '○'}</span>
@@ -929,22 +929,22 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
         {isOwner && (!confirmUnlink ? (
           <button
             onClick={() => setConfirmUnlink(true)}
-            style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: '#C0392B', cursor: 'pointer' }}
+            style={{ padding: '5px 10px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: '#C0392B', cursor: 'pointer' }}
           >
             {t('Verknüpfung aufheben')}
           </button>
         ) : (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Wirklich aufheben?')}</span>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Wirklich aufheben?')}</span>
             <button
               onClick={() => { onUnlinkAccount?.(person.id); setConfirmUnlink(false); setOverlayEnabled(false); setSelectedMapIds([]) }}
-              style={{ padding: '5px 10px', borderRadius: 8, border: 'none', backgroundColor: '#C0392B', color: 'white', fontFamily: 'Lora, serif', fontSize: 12, cursor: 'pointer' }}
+              style={{ padding: '5px 10px', borderRadius: 8, border: 'none', backgroundColor: '#C0392B', color: 'white', fontFamily: 'var(--font-ui)', fontSize: 12, cursor: 'pointer' }}
             >
               {t('Ja')}
             </button>
             <button
               onClick={() => setConfirmUnlink(false)}
-              style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, cursor: 'pointer' }}
+              style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, cursor: 'pointer' }}
             >
               {t('Nein')}
             </button>
@@ -959,16 +959,16 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <h4 style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
         {t('Oikos Connect Account')}
       </h4>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', marginBottom: 10 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', marginBottom: 10 }}>
         {t('Hat {name} einen Oikos-Connect-Account?', { name: person.name })}
       </p>
       {!showSearch ? (
         <button
           onClick={() => setShowSearch(true)}
-          style={{ padding: '8px 16px', borderRadius: 10, border: '1.5px solid var(--color-warm-1)', background: 'none', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600 }}
+          style={{ padding: '8px 16px', borderRadius: 10, border: '1.5px solid var(--color-warm-1)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', fontWeight: 600 }}
         >
           {t('Account verknüpfen')}
         </button>
@@ -983,7 +983,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
             style={{ ...inp, marginBottom: 8 }}
           />
           {searching && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Suche…')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Suche…')}</p>
           )}
           {!searching && searchResults.map(profile => (
             <button
@@ -991,18 +991,18 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
               onClick={() => handleSelectProfile(profile)}
               style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 10px', borderRadius: 8, border: 'none', backgroundColor: 'var(--color-white)', marginBottom: 4, cursor: 'pointer', textAlign: 'left' }}
             >
-              <div style={{ width: 28, height: 28, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
+              <div style={{ width: 28, height: 28, borderRadius: '50%', backgroundColor: 'var(--color-warm-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, flexShrink: 0, overflow: 'hidden' }}>
                 {profile.avatar_url
                   ? <img src={profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   : getInitials(profile.full_name || profile.username || '?')
                 }
               </div>
               <div>
-                <div style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text)', fontWeight: 600 }}>
+                <div style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text)', fontWeight: 600 }}>
                   {profile.full_name || profile.username}
                 </div>
                 {profile.username && (
-                  <div style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)' }}>
+                  <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>
                     @{profile.username}
                   </div>
                 )}
@@ -1011,7 +1011,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
           ))}
           <button
             onClick={() => { setShowSearch(false); setSearchQuery(''); setSearchResults([]) }}
-            style={{ marginTop: 4, padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}
+            style={{ marginTop: 4, padding: '6px 12px', borderRadius: 8, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', cursor: 'pointer' }}
           >
             {t('Abbrechen')}
           </button>
@@ -1128,25 +1128,25 @@ export default function PersonDetailSheet({
               width: 52, height: 52, borderRadius: '50%', flexShrink: 0,
               backgroundColor: person.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 700,
+              color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700,
             }}>
               {getInitials(person.name)}
             </div>
 
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6, lineHeight: 1.2 }}>
+              <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginBottom: 6, lineHeight: 1.2 }}>
                 {person.name}
               </h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {person.relationship_type && (
-                  <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: relBadge?.bg || 'var(--color-warm-4)', color: relBadge?.color || 'var(--color-text-muted)' }}>
                     {t(person.relationship_type)}
                   </span>
                 )}
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: person.is_christian ? 'var(--color-accent-light)' : 'var(--color-warm-4)', color: person.is_christian ? 'var(--color-accent-dark)' : 'var(--color-text-muted)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: person.is_christian ? 'var(--color-accent-light)' : 'var(--color-warm-4)', color: person.is_christian ? 'var(--color-accent-dark)' : 'var(--color-text-muted)' }}>
                   {person.is_christian ? t('Christ 🌿') : t('Noch nicht 🌱')}
                 </span>
-                <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-gold-light)', color: 'var(--color-gold-text)' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 20, backgroundColor: 'var(--color-gold-light)', color: 'var(--color-gold-text)' }}>
                   {t('Stufe {n}', { n: currentStageNum })} – {stageName}
                 </span>
               </div>
@@ -1185,7 +1185,7 @@ export default function PersonDetailSheet({
           <div style={{ backgroundColor: 'var(--color-warm-4)', borderRadius: 16, padding: 16, marginBottom: 16 }}>
             {/* Kreisfarbe */}
             <div style={{ marginBottom: 16 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 10px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 10px' }}>
                 {t('Kreisfarbe')}
               </p>
               <ColorSwatches
@@ -1199,7 +1199,7 @@ export default function PersonDetailSheet({
             </div>
             {/* Namensfarbe */}
             <div style={{ marginBottom: 16 }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 10px' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 10px' }}>
                 {t('Namensfarbe')}
               </p>
               <ColorSwatches
@@ -1216,8 +1216,8 @@ export default function PersonDetailSheet({
               disabled={colorSaving}
               style={{
                 width: '100%', padding: '11px 0', borderRadius: 10,
-                border: 'none', backgroundColor: colorSaving ? 'var(--color-warm-3)' : 'var(--color-warm-1)',
-                color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 13,
+                border: 'none', backgroundColor: colorSaving ? 'var(--color-fill)' : 'var(--color-accent)',
+                color: colorSaving ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 13,
                 fontWeight: 600, cursor: colorSaving ? 'default' : 'pointer',
               }}
             >
@@ -1233,7 +1233,7 @@ export default function PersonDetailSheet({
 
         {/* Beschreibung */}
         {!editMode && person.notes && (
-          <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontStyle: 'italic', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: 20, padding: '10px 14px', backgroundColor: 'var(--color-warm-4)', borderRadius: 12 }}>
             {person.notes}
           </p>
         )}
@@ -1326,7 +1326,7 @@ export default function PersonDetailSheet({
 
         {/* Person löschen */}
         {isOwner && (
-          <button onClick={handleDelete} style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: '1px solid #E8C0B8', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, color: '#C0392B', cursor: 'pointer', marginTop: 8 }}>
+          <button onClick={handleDelete} style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: '1px solid #E8C0B8', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, color: '#C0392B', cursor: 'pointer', marginTop: 8 }}>
             {t('Person aus Map entfernen')}
           </button>
         )}
@@ -1335,7 +1335,7 @@ export default function PersonDetailSheet({
   )
 }
 
-const backdrop = { position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.3)', backdropFilter: 'blur(3px)', zIndex: 40 }
+const backdrop = { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)', zIndex: 40 }
 const sheet = {
   position: 'fixed', bottom: 12,
   left: '50%', transform: 'translateX(-50%)',
@@ -1347,11 +1347,11 @@ const sheet = {
   borderRadius: 32,
   zIndex: 50, maxHeight: 'calc(90dvh - 24px - env(safe-area-inset-top, 0px))', overflowY: 'auto',
   padding: '20px 24px calc(80px + env(safe-area-inset-bottom, 0px))',
-  boxShadow: '0 24px 48px -12px rgba(58,46,36,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
+  boxShadow: '0 24px 48px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(232, 213, 183, 0.3)',
   animation: 'sheetSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
 }
 const iconBtn = { border: 'none', background: 'none', cursor: 'pointer', padding: 6, borderRadius: 8 }
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-white)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block', boxSizing: 'border-box' }
 const toggleTrack = (on) => ({ width: 42, height: 24, borderRadius: 12, backgroundColor: on ? 'var(--color-accent)' : 'var(--color-warm-3)', border: 'none', cursor: 'pointer', position: 'relative', transition: 'background-color 0.2s' })
 const toggleThumb = (on) => ({ position: 'absolute', top: 2, left: on ? 20 : 2, width: 20, height: 20, borderRadius: '50%', backgroundColor: 'white', transition: 'left 0.2s' })

@@ -144,7 +144,7 @@ export default function PushBroadcastPanel() {
       ) : history === null ? (
         <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>{t('Laden…')}</p>
       ) : history.length === 0 ? (
-        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>{t('Noch kein Push gesendet.')}</p>
+        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', }}>{t('Noch kein Push gesendet.')}</p>
       ) : history.map(h => (
         <div key={h.id} style={{ marginBottom: 8, padding: 12, borderRadius: 12, border: '1px solid var(--color-border)', background: 'var(--color-white)' }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--color-text)' }}>{h.title}</div>

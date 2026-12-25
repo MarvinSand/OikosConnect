@@ -7,7 +7,7 @@ import BodyPortal from '../common/BodyPortal'
 import { useT, tr } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
 
-const GOAL_COLORS = ['#5AC8FA', '#7A9E7E', '#D4A853', '#C0392B', '#8E44AD', '#2980B9', '#E67E22', '#2C3E50']
+const GOAL_COLORS = ['#5AC8FA', '#7A9E7E', '#D4A853', 'var(--color-error)', '#8E44AD', '#2980B9', '#E67E22', '#2C3E50']
 const GOAL_EMOJIS = ['🙏', '🌍', '🇩🇪', '🔥', '🕊️', '❤️', '✝️', '🌅', '🛡️', '🤲', '⛪', '🌿']
 
 export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', successMessage = tr('Gebetsziel erstellt ✓') }) {
@@ -55,7 +55,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -65,7 +65,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Neues Gebetsziel')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Neues Gebetsziel')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -89,10 +89,10 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
                 backgroundColor: goalType === t.val ? 'var(--color-warm-4)' : 'var(--color-bg)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', marginBottom: 2 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', marginBottom: 2 }}>
                 {t.icon} {t.label}
               </div>
-              <div style={{ fontFamily: 'Lora, serif', fontSize: 10, color: 'var(--color-text-muted)' }}>{t.hint}</div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: 'var(--color-text-muted)' }}>{t.hint}</div>
             </button>
           ))}
         </div>
@@ -148,7 +148,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
               padding: '10px', borderRadius: 10, cursor: 'pointer',
               border: `1.5px solid ${visibility === v.val ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
               backgroundColor: visibility === v.val ? 'var(--color-warm-4)' : 'var(--color-bg)',
-              fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: visibility === v.val ? 600 : 400,
+              fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: visibility === v.val ? 600 : 400,
               color: visibility === v.val ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
               textAlign: 'left', lineHeight: 1.3,
             }}>{v.icon} {v.label}</button>
@@ -157,7 +157,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
 
         {visibility === 'community' && (
           myCommunities.length === 0 ? (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 12 }}>{t('Du bist noch in keiner Community.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 12 }}>{t('Du bist noch in keiner Community.')}</p>
           ) : (
             <select value={communityId} onChange={e => setCommunityId(e.target.value)} style={{ ...inp, appearance: 'none', marginBottom: 12 }}>
               <option value="">{t('— Community auswählen —')}</option>
@@ -177,8 +177,8 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
           disabled={!valid || saving}
           style={{
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 8,
-            backgroundColor: valid ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-            color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+            backgroundColor: valid ? 'var(--color-accent)' : 'var(--color-fill)',
+            color: valid ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
             cursor: valid ? 'pointer' : 'not-allowed',
           }}
         >
@@ -189,5 +189,5 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
   )
 }
 
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }

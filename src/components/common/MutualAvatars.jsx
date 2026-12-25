@@ -36,7 +36,7 @@ export default function MutualAvatars({ people = [], count = people.length, size
               style={{
                 width: size, height: size, borderRadius: '50%', flexShrink: 0,
                 border: '1.5px solid var(--color-bg)', marginLeft: i === 0 ? 0 : -6,
-                backgroundColor: 'var(--color-accent)', color: '#fff',
+                backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: size * 0.42, fontWeight: 700,
               }}
@@ -46,7 +46,7 @@ export default function MutualAvatars({ people = [], count = people.length, size
           )
         ))}
       </div>
-      <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)' }}>
+      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>
         {count === 1 ? t('{n} gemeinsamer Freund', { n: count }) : t('{n} gemeinsame Freunde', { n: count })}
       </span>
     </div>

@@ -17,6 +17,14 @@
 - **Fixe Eingabeleisten** auf Seiten mit Bottom-Nav: Klasse `chat-input-bar` (bei `bottom: 0` lag die Antwortleiste unter Beiträgen/Kommentaren unsichtbar hinter der Nav). Schwebende „+“-Knöpfe einheitlich: 48 px, `--color-accent`, `right: 16`, `bottom: calc(var(--bottom-nav-h, 64px) + 16px)`.
 - **Ganze App ohne Backend prüfen:** Vite mit `VITE_SUPABASE_URL=https://mock.supabase.co` starten, in Playwright alle Anfragen dorthin per `page.route` mit Testdaten beantworten und eine Session in localStorage legen; Touch-Gesten über CDP `Input.dispatchTouchEvent`.
 
+## Dauerregel: Premium-Design, Sprachnachrichten & Vibration (Dez. 2026)
+
+- **Farben:** Haupt-Knöpfe immer `--color-accent` mit Schrift `--color-on-accent` (nie weiß, nie schwarze/weiße `warm-1`-Knöpfe). Füllung *auf* einer Karte = `--color-fill` (Chips, Eingabefelder, zweitrangige und inaktive Knöpfe), aktiver Reiter = `--color-seg-thumb`. Schrift der Oberfläche `var(--font-ui)`, Serifen nur für Bibeltext. Leere Zustände nicht kursiv.
+- **Bausteine:** Suche = `components/common/SearchField.jsx` (runde Knöpfe daneben: `toolbarBtn(active)`), gruppierte Listen = `.set-group`/`.set-row`/`.set-icon`/`.set-title` in `index.css`.
+- **Vibration:** nur über `haptic('light'|'medium'|'heavy'|'success'|'warning')` aus `lib/haptics.js` (nativ `@capacitor/haptics`, sonst `navigator.vibrate`). iOS vibriert nicht, solange das Mikrofon läuft: vor dem Öffnen bzw. nach dem Schließen auslösen. iPhone-Browser können gar nicht vibrieren, in der App greift es erst mit einem neuen Store-Build.
+- **Sprachnachrichten:** Aufnahme `useVoiceRecorder` + `VoiceRecorderBar`, Wiedergabe `VoicePlayer` (Wellenform, Vorspulen, Tempo, nächste Nachricht spielt automatisch weiter). Wellenform wird im Client berechnet und lokal gemerkt (`lib/waveform.js`), keine DB-Spalte. Chat: halten = aufnehmen, loslassen = senden, nach links = verwerfen, nach oben = freihändig; kurz tippen startet gleich freihändig (`lockHandsFree`, sperrt den Senden-Knopf 450 ms gegen den Geister-Klick).
+- **Kommentare (Gebete, Beiträge):** Mikrofon nimmt nur Audio auf, direkt im Eingabefeld (`CommentInput`). Videos aufnehmen geht nur im Feed-Beitrag (`VideoRecorderSheet`), im Chat Videos über „Datei“.
+
 ## Dauerregel: Bilder immer komprimieren
 
 **Jeder Bild-Upload** (Avatar, Feed, Chat, Community, Events, Karten-Hintergrund, alles Neue) läuft vor `storage.upload` durch `compressImage()` aus `src/lib/image.js` (Richtwerte: Avatare/Community-Logo 400 px, alles andere max. 1080 px, Qualität 0,6–0,8, WebP/JPEG). Nie Originaldateien hochladen – Speicher/DB sollen klein und die App schnell bleiben. Bei neuen Upload-Stellen immer mitprüfen (`grep -rn "\.upload(" src`). Stand Nov. 2026: alle 7 Upload-Stellen komprimieren.
@@ -430,7 +438,7 @@ useEffect(() => {
 
 ## Audio-/Videonachrichten (Dez. 2026, phase132)
 
-- Chat (`ConversationView`, Plus-Menü „Audio / Video“) und Feed (`FeedPostSheet`): Audio max. 3 Min., Video max. 1 Min. Aufnahme in `MediaRecorderSheet` (Video 720p, ~1 Mbit/s direkt bei der Aufnahme; Galerie-Videos werden geprüft und per Canvas neu kodiert), Wiedergabe `MediaPlayer`. Helfer `lib/media.js`. Bucket `media` (öffentlich, 15 MB/Datei, nur audio/video-MIME; Upload nur in `<user>/…`). Spalten `messages.media_path/media_duration` (Typ `audio|video`), `feed_posts.media_url/media_type/media_duration`. phase132 live eingespielt (10.12.2026). Belegter Speicher damals ~21 MB (Storage) / 87 MB (DB); Plan nicht abrufbar. Nicht auf echtem iOS-Gerät getestet.
+- Chat (`ConversationView`, Mikrofon-Knopf; Videos über „Datei“) und Feed (`FeedPostSheet`): Audio max. 3 Min., Video max. 1 Min. Aufnahme Audio per `useVoiceRecorder`, Video im Feed in `VideoRecorderSheet` (Video 720p, ~1 Mbit/s direkt bei der Aufnahme; Galerie-Videos werden geprüft und per Canvas neu kodiert), Wiedergabe `MediaPlayer`. Helfer `lib/media.js`. Bucket `media` (öffentlich, 15 MB/Datei, nur audio/video-MIME; Upload nur in `<user>/…`). Spalten `messages.media_path/media_duration` (Typ `audio|video`), `feed_posts.media_url/media_type/media_duration`. phase132 live eingespielt (10.12.2026). Belegter Speicher damals ~21 MB (Storage) / 87 MB (DB); Plan nicht abrufbar. Nicht auf echtem iOS-Gerät getestet.
 
 ## Dokumentenbibliothek in Communities (Dez. 2026, phase133, Prototyp)
 

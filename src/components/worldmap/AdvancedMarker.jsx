@@ -47,7 +47,7 @@ export default function AdvancedMarker({ map, position, onClick, zIndex, onReady
     if (onReady) onReady(marker)
 
     return () => {
-      listener.remove()
+      listener?.remove()
       detachMarkers([marker])
       // Defer unmount to avoid React warning about unmounting during render
       const root = rootRef.current

@@ -86,7 +86,7 @@ function CenterControls({ map, updateMap }) {
       {hasCustom && (
         <button
           onClick={() => { setCenterName(''); save({ center_name: null, center_color: null }) }}
-          style={{ border: '1.5px solid var(--color-warm-3)', background: 'none', borderRadius: 12, padding: '10px 14px', cursor: 'pointer', color: 'var(--color-text-muted)', fontFamily: 'Lora, serif', fontSize: 13 }}
+          style={{ border: '1.5px solid var(--color-warm-3)', background: 'none', borderRadius: 12, padding: '10px 14px', cursor: 'pointer', color: 'var(--color-text-muted)', fontFamily: 'var(--font-ui)', fontSize: 13 }}
         >
           {t('Auf Standard zurücksetzen')}
         </button>
@@ -156,7 +156,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
 
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 40 }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
@@ -168,7 +168,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 700, color: 'var(--color-text)' }}>
             {t('Map-Einstellungen')}
           </h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
@@ -202,7 +202,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
                 padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
                 border: `1.5px solid ${visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
                 backgroundColor: visibility === opt.value ? 'var(--color-warm-4)' : 'var(--color-bg)',
-                fontFamily: 'Lora, serif', fontSize: 14, textAlign: 'left',
+                fontFamily: 'var(--font-ui)', fontSize: 14, textAlign: 'left',
                 color: visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-text)',
                 fontWeight: visibility === opt.value ? 600 : 400,
                 transition: 'all 0.15s',
@@ -222,7 +222,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
               {visibility === 'specific_include' ? t('Sichtbar für:') : t('Ausgenommen:')}
             </label>
             {friends.length === 0 ? (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {t('Noch keine verbundenen Geschwister.')}
               </p>
             ) : (
@@ -238,10 +238,10 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
                         onChange={() => toggleId(uid)}
                         style={{ width: 16, height: 16, accentColor: 'var(--color-warm-1)', cursor: 'pointer' }}
                       />
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', flex: 1 }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', flex: 1 }}>
                         {f.otherUser?.full_name || f.otherUser?.username}
                       </span>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
                         @{f.otherUser?.username}
                       </span>
                     </label>
@@ -257,7 +257,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
           <div style={{ marginBottom: 14 }}>
             <label style={lbl}>{t('Community auswählen')}</label>
             {myCommunities.length === 0 ? (
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
                 {t('Du bist noch in keiner Community.')}
               </p>
             ) : (
@@ -281,8 +281,8 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
           style={{
             width: '100%', padding: '14px 0', borderRadius: 14, border: 'none', marginTop: 8,
             cursor: (!name.trim() || saving || !isDirty) ? 'not-allowed' : 'pointer',
-            backgroundColor: isDirty && name.trim() ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-            color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+            backgroundColor: isDirty && name.trim() ? 'var(--color-accent)' : 'var(--color-fill)',
+            color: isDirty && name.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
           }}
         >
           {saving ? t('Speichere…') : t('Speichern')}
@@ -307,7 +307,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
             onClick={() => setConfirmDelete(true)}
             style={{
               width: '100%', padding: '12px 0', borderRadius: 12, border: '1.5px solid #E8C0B8',
-              background: 'none', cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 14,
+              background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14,
               color: '#C0392B', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
           >
@@ -315,23 +315,23 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
           </button>
         ) : (
           <div style={{ backgroundColor: '#FEF2F2', borderRadius: 12, padding: '14px 16px', border: '1.5px solid #FECACA' }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: '#991B1B', fontWeight: 600, marginBottom: 4 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: '#991B1B', fontWeight: 600, marginBottom: 4 }}>
               {t('Map wirklich löschen?')}
             </p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: '#B91C1C', marginBottom: 14, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#B91C1C', marginBottom: 14, lineHeight: 1.5 }}>
               {t('Alle Personen, Verbindungen und Gebetsanliegen auf dieser Map werden unwiderruflich gelöscht.')}
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 onClick={() => setConfirmDelete(false)}
-                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid #FECACA', background: 'white', fontFamily: 'Lora, serif', fontSize: 13, color: '#991B1B', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid #FECACA', background: 'white', fontFamily: 'var(--font-ui)', fontSize: 13, color: '#991B1B', cursor: 'pointer' }}
               >
                 {t('Abbrechen')}
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: '#DC2626', color: 'white', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, cursor: deleting ? 'not-allowed' : 'pointer', opacity: deleting ? 0.7 : 1 }}
+                style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', backgroundColor: '#DC2626', color: 'white', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, cursor: deleting ? 'not-allowed' : 'pointer', opacity: deleting ? 0.7 : 1 }}
               >
                 {deleting ? t('Lösche…') : t('Ja, endgültig löschen')}
               </button>
@@ -345,6 +345,6 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
   )
 }
 
-const sectionLabel = { fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }
-const lbl = { display: 'block', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
-const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', display: 'block' }
+const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }
+const lbl = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const inp = { width: '100%', padding: '11px 13px', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', display: 'block' }

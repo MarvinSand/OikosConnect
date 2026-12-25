@@ -48,7 +48,7 @@ export default function AddPersonModal({ onClose, onAdd, people = [], places = [
         </div>
 
         {addedCount > 0 && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-accent-dark)', fontStyle: 'italic', marginBottom: 12 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-accent-dark)', fontStyle: 'italic', marginBottom: 12 }}>
             {addedCount === 1 ? t('✓ 1 Person hinzugefügt') : t('✓ {n} Personen hinzugefügt', { n: addedCount })}
           </p>
         )}
@@ -121,7 +121,7 @@ export default function AddPersonModal({ onClose, onAdd, people = [], places = [
 
 function SectionLabel({ text }) {
   return (
-    <p style={{ fontFamily: 'Lora, serif', fontSize: 10, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0, padding: '8px 12px 4px', backgroundColor: 'var(--color-bg-secondary)' }}>{text}</p>
+    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0, padding: '8px 12px 4px', backgroundColor: 'var(--color-bg-secondary)' }}>{text}</p>
   )
 }
 
@@ -133,7 +133,7 @@ function TargetRow({ active, onClick, icon, labelText }) {
       style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 12px', border: 'none', background: active ? 'var(--color-warm-4)' : 'none', cursor: 'pointer', textAlign: 'left', borderBottom: '1px solid var(--color-warm-3)' }}
     >
       {icon}
-      <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 13.5, color: 'var(--color-text)', fontWeight: active ? 700 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelText}</span>
+      <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text)', fontWeight: active ? 700 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelText}</span>
       {active && <Check size={15} color="var(--color-warm-1)" />}
     </button>
   )
@@ -141,7 +141,7 @@ function TargetRow({ active, onClick, icon, labelText }) {
 
 const overlay = {
   position: 'fixed', inset: 0, zIndex: 50,
-  backgroundColor: 'rgba(58,46,36,0.4)',
+  backgroundColor: 'rgba(0,0,0,0.5)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   padding: '0 16px',
 }
@@ -149,26 +149,26 @@ const modal = {
   backgroundColor: 'var(--color-white)',
   borderRadius: 20, padding: '24px 20px',
   width: '100%', maxWidth: 400,
-  boxShadow: '0 8px 32px rgba(58,46,36,0.15)',
+  boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
 }
 const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }
-const title = { fontFamily: 'Lora, serif', fontSize: 20, fontWeight: 600, color: 'var(--color-text)' }
+const title = { fontFamily: 'var(--font-ui)', fontSize: 20, fontWeight: 600, color: 'var(--color-text)' }
 const closeBtn = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }
-const label = { display: 'block', fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
+const label = { display: 'block', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 500, color: 'var(--color-text-muted)', marginBottom: 6 }
 const input = {
   width: '100%', padding: '12px 14px', borderRadius: 12,
   border: '1.5px solid var(--color-warm-3)',
   backgroundColor: 'var(--color-bg)',
-  fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)',
+  fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
   display: 'block',
 }
 const errorText = { color: '#C0392B', fontSize: 13, fontStyle: 'italic', marginTop: 8 }
 const primaryBtn = (disabled) => ({
   width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
   cursor: disabled ? 'not-allowed' : 'pointer',
-  backgroundColor: disabled ? 'var(--color-warm-3)' : 'var(--color-warm-1)',
-  color: 'var(--color-white)',
-  fontFamily: 'Lora, serif', fontSize: 15, fontWeight: 600,
+  backgroundColor: disabled ? 'var(--color-fill)' : 'var(--color-accent)',
+  color: disabled ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)',
+  fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600,
 })
 const secondaryBtn = (disabled) => ({
   width: '100%', padding: '12px 0', borderRadius: 14,
@@ -176,5 +176,5 @@ const secondaryBtn = (disabled) => ({
   cursor: disabled ? 'not-allowed' : 'pointer',
   backgroundColor: 'transparent',
   color: disabled ? 'var(--color-text-light)' : 'var(--color-warm-1)',
-  fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 500,
+  fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 500,
 })

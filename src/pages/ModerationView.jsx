@@ -335,7 +335,7 @@ export default function ModerationView() {
       <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px 24px' }}>
         {tab === 'reports' && (
           loading ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>{t('Laden…')}</p>
-          : grouped.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>{t('Keine offenen Meldungen.')}</p>
+          : grouped.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', }}>{t('Keine offenen Meldungen.')}</p>
           : grouped.map(g => (
             <button
               key={g.key}
@@ -369,7 +369,7 @@ export default function ModerationView() {
 
         {tab === 'hidden' && (
           hiddenLoading ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>{t('Laden…')}</p>
-          : hiddenItems.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', fontStyle: 'italic' }}>{t('Keine versteckten Beiträge.')}</p>
+          : hiddenItems.length === 0 ? <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', }}>{t('Keine versteckten Beiträge.')}</p>
           : (
             <>
               <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', margin: '0 0 10px' }}>{t('Versteckt – für andere nicht sichtbar')}</p>
@@ -487,7 +487,7 @@ export default function ModerationView() {
               border: '1px solid var(--color-border)', padding: 12, marginBottom: 8,
             }}>
               {chatMessages.length === 0 && (
-                <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', fontStyle: 'italic', fontSize: 13 }}>{t('Noch keine Nachrichten.')}</p>
+                <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', fontSize: 13 }}>{t('Noch keine Nachrichten.')}</p>
               )}
               {chatMessages.map(m => (
                 <div key={m.id} style={{

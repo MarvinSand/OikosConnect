@@ -49,7 +49,7 @@ export default function DescriptionField({ value, onChange, rows = 4, C, inputSt
           <input value={url} onChange={e => setUrl(e.target.value)} placeholder={t('Adresse, z. B. beispiel.de')} autoCapitalize="none" autoCorrect="off" inputMode="url" style={inputStyle} />
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => setOpen(false)} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: `1.5px solid ${C.border}`, background: 'none', color: C.textSec, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{t('Abbrechen')}</button>
-            <button type="button" onClick={insert} disabled={!url.trim()} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: 'none', background: C.accent, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', opacity: url.trim() ? 1 : 0.5 }}>{t('Einfügen')}</button>
+            <button type="button" onClick={insert} disabled={!url.trim()} style={{ flex: 1, padding: '9px 0', borderRadius: 10, border: 'none', background: C.accent, color: 'var(--color-on-accent)', fontSize: 13, fontWeight: 700, cursor: 'pointer', opacity: url.trim() ? 1 : 0.5 }}>{t('Einfügen')}</button>
           </div>
         </div>
       )}

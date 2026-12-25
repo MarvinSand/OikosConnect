@@ -117,7 +117,7 @@ export default function OikosWorldMapSourceSheet({ source, onClose }) {
               style={{
                 width: '100%', padding: '14px', border: 'none', borderRadius: 14,
                 background: checkedMapIds.size === 0 ? C.border : C.accent,
-                color: '#fff', fontSize: 15, fontWeight: 600,
+                color: checkedMapIds.size === 0 ? C.textTer : 'var(--color-on-accent)', fontSize: 15, fontWeight: 600,
                 cursor: checkedMapIds.size === 0 ? 'not-allowed' : 'pointer',
               }}
             >

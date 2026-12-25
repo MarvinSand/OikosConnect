@@ -36,15 +36,15 @@ function StatTile({ icon, value, label }) {
     <div style={{
       backgroundColor: 'var(--color-white)',
       borderRadius: 16, padding: '16px 14px',
-      boxShadow: '0 2px 8px rgba(58,46,36,0.06)',
+      boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
       border: '1px solid var(--color-warm-3)',
       textAlign: 'center',
     }}>
       <div style={{ fontSize: 24, marginBottom: 6 }}>{icon}</div>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 28, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px', lineHeight: 1 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 28, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px', lineHeight: 1 }}>
         {value}
       </p>
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.4 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0, lineHeight: 1.4 }}>
         {label}
       </p>
     </div>
@@ -68,7 +68,7 @@ function WeeklyBarChart({ data }) {
             transition: 'height 0.4s ease',
           }} />
           <span style={{
-            fontFamily: 'Lora, serif', fontSize: 10,
+            fontFamily: 'var(--font-ui)', fontSize: 10,
             color: isToday ? 'var(--color-accent-dark)' : 'var(--color-text-muted)',
             fontWeight: isToday ? 700 : 400,
           }}>
@@ -85,7 +85,7 @@ function CategoryChart({ data }) {
   const { t } = useT()
   if (!data || data.length === 0) {
     return (
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>{t('Noch keine Kategorien zugewiesen')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0' }}>{t('Noch keine Kategorien zugewiesen')}</p>
     )
   }
 
@@ -93,7 +93,7 @@ function CategoryChart({ data }) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0' }}>
         <span style={{ fontSize: 20 }}>{data[0].emoji}</span>
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)', fontWeight: 600 }}>
           {data[0].name} ({data[0].count})
         </span>
       </div>
@@ -132,10 +132,10 @@ function CategoryChart({ data }) {
         {data.slice(0, 5).map(d => (
           <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: d.color, flexShrink: 0 }} />
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text)', flex: 1 }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text)', flex: 1 }}>
               {d.emoji} {d.name}
             </span>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, color: 'var(--color-text-muted)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>
               {d.count}
             </span>
           </div>
@@ -150,7 +150,7 @@ function MonthlyAnsweredChart({ data }) {
   const { t } = useT()
   if (!data || data.length === 0) {
     return (
-      <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>{t('Noch keine erhörten Gebete eingetragen')}</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '12px 0' }}>{t('Noch keine erhörten Gebete eingetragen')}</p>
     )
   }
 
@@ -161,10 +161,10 @@ function MonthlyAnsweredChart({ data }) {
       {data.map(({ key, label, count }) => (
         <div key={key}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
               {label}
             </span>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 600, color: 'var(--color-success)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-success)' }}>
               {t('{count} erhört', { count })}</span>
           </div>
           <div style={{ height: 8, borderRadius: 4, backgroundColor: 'var(--color-warm-3)', overflow: 'hidden' }}>
@@ -188,12 +188,12 @@ function SectionCard({ title, children }) {
       backgroundColor: 'var(--color-white)',
       borderRadius: 16, padding: '18px 16px',
       marginBottom: 12,
-      boxShadow: '0 2px 8px rgba(58,46,36,0.06)',
+      boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
       border: '1px solid var(--color-warm-3)',
     }}>
       {title && (
         <h3 style={{
-          fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
           color: 'var(--color-text)', margin: '0 0 14px',
         }}>
           {title}
@@ -261,8 +261,8 @@ export default function PrayerStatsView() {
         ) : !hasEnoughData ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <span style={{ fontSize: 48, display: 'block', marginBottom: 16 }}>🌱</span>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8 }}>{t('Kommt bald')}</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', lineHeight: 1.65 }}>{t('Deine Statistiken erscheinen sobald du deine ersten Gebete eingetragen hast.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8 }}>{t('Kommt bald')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', lineHeight: 1.65 }}>{t('Deine Statistiken erscheinen sobald du deine ersten Gebete eingetragen hast.')}</p>
           </div>
         ) : (
           <>
@@ -289,14 +289,14 @@ export default function PrayerStatsView() {
                     [tr('Gesamt'), totalPrayerTime],
                   ].map(([label, val]) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid var(--color-warm-3)' }}>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>{label}</span>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{formatSeconds(val)}</span>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>{label}</span>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{formatSeconds(val)}</span>
                     </div>
                   ))}
                   {avgSessionTime > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('⌀ Pro Gebetszeit')}</span>
-                      <span style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{formatAvgSecs(avgSessionTime)}</span>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('⌀ Pro Gebetszeit')}</span>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{formatAvgSecs(avgSessionTime)}</span>
                     </div>
                   )}
                 </div>
@@ -324,8 +324,8 @@ export default function PrayerStatsView() {
               borderRadius: 16, padding: '18px 16px',
               marginBottom: 12,
             }}>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-gold-text)', margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t('💛 Für dich')}</p>
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-gold-text)', lineHeight: 1.7, margin: 0, fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-gold-text)', margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t('💛 Für dich')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-gold-text)', lineHeight: 1.7, margin: 0, fontStyle: 'italic' }}>
                 „{encouragement}"
               </p>
             </div>

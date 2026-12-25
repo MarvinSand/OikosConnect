@@ -54,7 +54,7 @@ export default function BibleReferenceChip({ attachment, variant = 'block', show
           onClick={handleClick}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium"
           style={{
-            fontFamily: 'Lora, serif',
+            fontFamily: 'var(--font-ui)',
             border: '1px solid var(--color-accent)',
             backgroundColor: 'var(--color-accent-light, var(--color-bg-secondary))',
             color: 'var(--color-accent-dark, var(--color-accent))',
@@ -84,11 +84,11 @@ export default function BibleReferenceChip({ attachment, variant = 'block', show
           cursor: to ? 'pointer' : 'default',
         }}
       >
-        <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700, color: 'var(--color-accent-dark)', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-accent-dark)', margin: 0 }}>
           📖 {attachment.referenceLabel}
         </p>
         {showVerse && attachment.verseText && (
-          <p style={{ fontFamily: 'Lora, serif', fontSize: 13, fontStyle: 'italic', color: 'var(--color-text-secondary)', margin: '4px 0 0' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontStyle: 'italic', color: 'var(--color-text-secondary)', margin: '4px 0 0' }}>
             „{attachment.verseText}"
           </p>
         )}

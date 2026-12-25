@@ -44,7 +44,7 @@ export default function SavedPostsView() {
                     border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                     backgroundColor: active ? 'rgba(90,200,250,0.12)' : 'var(--color-bg-secondary)',
                     color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)',
-                    fontFamily: 'Lora, serif', fontSize: 12, fontWeight: active ? 700 : 500,
+                    fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: active ? 700 : 500,
                     cursor: 'pointer', whiteSpace: 'nowrap',
                   }}
                 >
@@ -68,7 +68,7 @@ export default function SavedPostsView() {
         {!loading && filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: '48px 20px' }}>
             <p style={{ fontSize: 32, margin: '0 0 10px' }}>🔖</p>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>
               {posts.length === 0 ? t('Noch keine gespeicherten Beiträge.') : t('Keine Beiträge in dieser Kategorie.')}
             </p>
           </div>

@@ -46,7 +46,7 @@ export default function DocumentInfoSheet({ doc, onClose }) {
           <SheetHandle onClose={onClose} margin="10px auto 0" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 18px 8px' }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Details & Verlauf')}</div>
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Details & Verlauf')}</div>
             <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.title}</div>
           </div>
           <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', padding: 6 }}><X size={20} /></button>
@@ -56,7 +56,7 @@ export default function DocumentInfoSheet({ doc, onClose }) {
           {row(t('Erstellt am'), fmt(doc.created_at))}
           {row(t('Zuletzt bearbeitet von'), doc.updated_by ? nm(doc.updated_by) : '—')}
           {row(t('Zuletzt geändert'), fmt(doc.updated_at))}
-          <div style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '16px 0 6px' }}>{t('Verlauf')}</div>
+          <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '16px 0 6px' }}>{t('Verlauf')}</div>
           {log === null && <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Lädt …')}</div>}
           {log && log.length === 0 && <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Noch keine Einträge.')}</div>}
           {log && log.map(r => (

@@ -15,7 +15,7 @@ function Face({ p, size, ring }) {
   const base = { width: size, height: size, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box', border: ring ? '2px solid var(--color-bg-secondary)' : 'none' }
   if (p.avatar_url) return <img src={p.avatar_url} alt="" width={size} height={size} loading="lazy" decoding="async" style={{ ...base, objectFit: 'cover', display: 'block' }} />
   return (
-    <div style={{ ...base, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: p.is_christian === false ? 'var(--color-warm-1)' : 'var(--color-accent)', color: p.is_christian === false ? 'var(--color-bg)' : '#fff', fontFamily: 'Lora, serif', fontWeight: 700, fontSize: size * 0.36 }}>{initialsOf(name)}</div>
+    <div style={{ ...base, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: p.is_christian === false ? 'var(--color-warm-1)' : 'var(--color-accent)', color: p.is_christian === false ? 'var(--color-bg)' : 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: size * 0.36 }}>{initialsOf(name)}</div>
   )
 }
 
@@ -75,7 +75,7 @@ export default function SuggestedPeople() {
         aria-expanded={open}
         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0', border: 'none', background: 'none', cursor: 'pointer' }}
       >
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 700, color: 'var(--color-text)' }}>{t('Vorgeschlagen für dich')}</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 700, color: 'var(--color-text)' }}>{t('Vorgeschlagen für dich')}</span>
         <ChevronDown size={18} color="var(--color-text-muted)" style={{ transition: 'transform 0.3s', transform: open ? 'rotate(180deg)' : 'none' }} />
       </button>
       <div style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows 0.35s ease', opacity: open ? 1 : 0.4 }}>
@@ -93,7 +93,7 @@ export default function SuggestedPeople() {
                     <span style={{ padding: 2, borderRadius: '50%', border: '2px solid var(--color-accent)', display: 'flex' }}>
                       <Face p={p} size={44} />
                     </span>
-                    <span style={{ marginTop: 6, maxWidth: '100%', fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                    <span style={{ marginTop: 6, maxWidth: '100%', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                   </button>
                   <div style={{ marginTop: 4, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
                     {n > 0 && (
@@ -103,7 +103,7 @@ export default function SuggestedPeople() {
                             <span key={m.id} style={{ marginLeft: i === 0 ? 0 : -7, display: 'flex' }}><Face p={m} size={18} ring /></span>
                           ))}
                         </span>
-                        <span style={{ fontFamily: 'Lora, serif', fontSize: 10.5, fontWeight: 600, color: 'var(--color-accent-dark)', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10.5, fontWeight: 600, color: 'var(--color-accent-dark)', whiteSpace: 'nowrap' }}>
                           {n === 1 ? t('1 gemeinsam') : t('{n} gemeinsam', { n })}
                         </span>
                       </>
@@ -130,6 +130,6 @@ export default function SuggestedPeople() {
 
 const btn = {
   marginTop: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, width: '100%', boxSizing: 'border-box',
-  padding: '6px 6px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff',
-  fontFamily: 'Lora, serif', fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
+  padding: '6px 6px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)',
+  fontFamily: 'var(--font-ui)', fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
 }

@@ -2,7 +2,7 @@ import Translatable from '../components/common/Translatable'
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { scrollContainerToBottom, scrollContainerToElement } from '../lib/scroll'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Trash2 as TrashIcon, Pause, Lock, ChevronLeft, FileText, Download } from 'lucide-react'
+import { ArrowLeft, Plus, SendHorizontal, X, Smile, CornerUpLeft, Forward, Copy, Pin, Trash2, PinOff, ChevronUp, Camera, Eye, Flag, Mic, BookOpen, HandHeart, Paperclip, Lock, ChevronLeft, FileText, Download, Clock, MessageCircle } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import BodyPortal from '../components/common/BodyPortal'
 const ActivityChatInfoSheet = lazy(() => import('../components/worldmap/ActivityChatInfoSheet'))
@@ -10,8 +10,11 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useChat } from '../hooks/useChat'
 import MediaPlayer from '../components/common/MediaPlayer'
+import VoicePlayer from '../components/common/VoicePlayer'
+import VoiceRecorderBar from '../components/common/VoiceRecorderBar'
+import { haptic } from '../lib/haptics'
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
-import { mediaUrl, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
+import { mediaUrl, mediaSupported, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
 import { useToast } from '../context/ToastContext'
 import { useT, tr, getLang, getLocale } from '../i18n'
@@ -88,7 +91,7 @@ function PhotoMessage({ msg, isOwn, photoUrl, onView }) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 2px' }}>
         <Eye size={16} color={labelColor} style={{ opacity: 0.7 }} />
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, fontStyle: 'italic', color: labelColor, opacity: 0.8 }}>{t('Foto angesehen')}</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, fontStyle: 'italic', color: labelColor, opacity: 0.8 }}>{t('Foto angesehen')}</span>
       </div>
     )
   }
@@ -98,7 +101,7 @@ function PhotoMessage({ msg, isOwn, photoUrl, onView }) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 2px' }}>
         <Camera size={16} color={labelColor} />
-        <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: labelColor }}>{t('Foto · einmal ansehen')}</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: labelColor }}>{t('Foto · einmal ansehen')}</span>
       </div>
     )
   }
@@ -112,7 +115,7 @@ function PhotoMessage({ msg, isOwn, photoUrl, onView }) {
           display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px',
           border: 'none', borderRadius: 12, cursor: 'pointer',
           backgroundColor: 'rgba(127,127,127,0.14)', color: labelColor,
-          fontFamily: 'Lora, serif', fontSize: 13.5, fontWeight: 600,
+          fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 600,
         }}
       >
         <Camera size={16} />{' '}{t('Foto · Tippen zum Ansehen')}</button>
@@ -122,14 +125,14 @@ function PhotoMessage({ msg, isOwn, photoUrl, onView }) {
   // Normales Foto: inline anzeigen
   const url = photoUrl(msg.image_path)
   if (!url) {
-    return <span style={{ fontFamily: 'Lora, serif', fontSize: 13.5, color: labelColor, fontStyle: 'italic' }}>{t('📷 Foto nicht verfügbar')}</span>
+    return <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: labelColor, fontStyle: 'italic' }}>{t('📷 Foto nicht verfügbar')}</span>
   }
   return (
     <img
       src={url}
       alt={t('Foto')}
       onClick={() => onView(msg, url)}
-      style={{ maxWidth: 220, width: '100%', borderRadius: 12, display: 'block', cursor: 'pointer' }}
+      style={{ width: 'min(260px, 64vw)', maxHeight: 340, objectFit: 'cover', borderRadius: 14, display: 'block', cursor: 'pointer' }}
     />
   )
 }
@@ -154,7 +157,7 @@ function Avatar({ name, size = 36, isChristian, avatarUrl }) {
       width: size, height: size, borderRadius: '50%', flexShrink: 0,
       backgroundColor: isChristian ? 'var(--color-accent)' : 'var(--color-warm-1)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: size * 0.33, fontWeight: 700,
+      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.33, fontWeight: 700,
     }}>
       {initials}
     </div>
@@ -193,7 +196,7 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
   return (
     <div style={{ minWidth: 0 }}>
       <p style={{
-        fontFamily: 'Lora, serif',
+        fontFamily: 'var(--font-ui)',
         fontSize: 10,
         fontWeight: 600,
         textTransform: 'uppercase',
@@ -202,7 +205,7 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
         margin: '0 0 4px 0',
       }}>{t('🙏 Gebetsanliegen')}</p>
       <p style={{
-        fontFamily: 'Lora, serif',
+        fontFamily: 'var(--font-ui)',
         fontSize: 14,
         fontWeight: 700,
         color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-text)',
@@ -212,7 +215,7 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
       </p>
       {msg.bible_verse_text && (
         <p style={{
-          fontFamily: 'Lora, serif',
+          fontFamily: 'var(--font-ui)',
           fontSize: 12,
           fontStyle: 'italic',
           color: isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-text-muted)',
@@ -230,7 +233,7 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
           border: isOwn ? '1.5px solid var(--color-bubble-own-text-muted)' : '1.5px solid var(--color-warm-1)',
           backgroundColor: 'transparent',
           color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-warm-1)',
-          fontFamily: 'Lora, serif',
+          fontFamily: 'var(--font-ui)',
           fontSize: 12,
           fontWeight: 500,
           cursor: 'pointer',
@@ -248,7 +251,7 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
             border: `1.5px solid ${isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-border)'}`,
             backgroundColor: 'transparent',
             color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-text-secondary)',
-            fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 500, cursor: 'pointer',
+            fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer',
           }}
         >{t('Öffnen')}</button>
       )}
@@ -279,7 +282,7 @@ function BibleVerseCard({ msg, isOwn }) {
     <div style={{ minWidth: 0 }}>
       {msg.text && (
         <p style={{
-          fontFamily: 'Lora, serif', fontSize: 14.5, margin: '0 0 8px 0', lineHeight: 1.45,
+          fontFamily: 'var(--font-ui)', fontSize: 14.5, margin: '0 0 8px 0', lineHeight: 1.45,
           whiteSpace: 'pre-wrap', wordBreak: 'break-word',
           color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)',
         }}>{msg.text}</p>
@@ -291,7 +294,7 @@ function BibleVerseCard({ msg, isOwn }) {
         style={{
           display: 'block', border: 'none', background: 'none', padding: 0, margin: '0 0 4px 0',
           textAlign: 'left', cursor: to ? 'pointer' : 'default',
-          fontFamily: 'Lora, serif', fontSize: 13, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
           color: to ? linkColor : (isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-text)'),
           textDecoration: to ? 'underline' : 'none', textUnderlineOffset: 3,
         }}
@@ -299,8 +302,8 @@ function BibleVerseCard({ msg, isOwn }) {
         📖 {msg.bible_verse_reference}
       </button>
       <p style={{
-        fontFamily: 'Lora, serif',
-        fontSize: 13,
+        fontFamily: 'var(--font-scripture)',
+        fontSize: 14,
         fontStyle: 'italic',
         color: isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-text-muted)',
         margin: 0,
@@ -321,25 +324,23 @@ function ReplyQuote({ repliedMsg, isOwn, onJump }) {
       onClick={e => { e.stopPropagation(); onJump?.(repliedMsg.id) }}
       style={{
         display: 'block', width: '100%', textAlign: 'left',
-        padding: '6px 8px',
-        borderLeft: `3px solid ${isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-accent)'}`,
-        backgroundColor: isOwn
-          ? 'color-mix(in srgb, var(--color-bubble-own-text) 10%, transparent)'
-          : 'var(--color-bg-secondary)',
-        borderRadius: 6,
-        marginBottom: 6,
+        padding: '6px 10px 6px 12px',
         border: 'none',
+        boxShadow: 'inset 4px 0 0 var(--color-bubble-own-link)',
+        backgroundColor: `color-mix(in srgb, ${isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'} 7%, transparent)`,
+        borderRadius: 8,
+        marginBottom: 6,
         cursor: 'pointer',
       }}
     >
       <p style={{
-        fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, margin: 0,
-        color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-accent)',
+        fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, margin: 0,
+        color: 'var(--color-bubble-own-link)',
       }}>
         {senderName}
       </p>
       <p style={{
-        fontFamily: 'Lora, serif', fontSize: 12, margin: '2px 0 0',
+        fontFamily: 'var(--font-ui)', fontSize: 12, margin: '2px 0 0',
         color: isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-text-muted)',
         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       }}>
@@ -360,7 +361,7 @@ function ReactionsBar({ reactions, currentUserId, onToggle }) {
   }
   const entries = Object.entries(groups)
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, margin: '-7px 8px 2px', position: 'relative', zIndex: 1 }}>
       {entries.map(([emoji, rs]) => {
         const mine = rs.some(r => r.user_id === currentUserId)
         return (
@@ -370,16 +371,16 @@ function ReactionsBar({ reactions, currentUserId, onToggle }) {
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 4,
               padding: '2px 8px', borderRadius: 999,
-              fontSize: 12,
-              border: `1px solid ${mine ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
-              backgroundColor: mine ? 'rgba(74,103,65,0.12)' : 'var(--color-white)',
+              fontSize: 13,
+              border: '2px solid var(--color-chat-bg)',
+              backgroundColor: mine ? 'var(--color-accent-light)' : 'var(--color-bubble-other)',
               color: 'var(--color-text)',
               cursor: 'pointer',
-              fontFamily: 'Lora, serif',
+              fontFamily: 'var(--font-ui)',
             }}
           >
             <span>{emoji}</span>
-            <span style={{ fontSize: 11, fontWeight: 600 }}>{rs.length}</span>
+            {rs.length > 1 && <span style={{ fontSize: 11, fontWeight: 600 }}>{rs.length}</span>}
           </button>
         )
       })}
@@ -396,6 +397,7 @@ function useLongPress(callback, ms = 500) {
     triggered.current = false
     timerRef.current = setTimeout(() => {
       triggered.current = true
+      haptic('medium')
       callback(e)
     }, ms)
   }, [callback, ms])
@@ -447,16 +449,16 @@ function SenderProfileSheet({ profile, userId, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
           <Avatar name={name} size={60} isChristian={profile?.is_christian} avatarUrl={profile?.avatar_url} />
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name}</p>
-            {profile?.username && <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', margin: '1px 0 0' }}>@{profile.username}</p>}
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 12.5, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '3px 0 0' }}>{identityLabel}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{name}</p>
+            {profile?.username && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: '1px 0 0' }}>@{profile.username}</p>}
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600, color: 'var(--color-accent-dark)', margin: '3px 0 0' }}>{identityLabel}</p>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={startChat} disabled={busy} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: 'none', background: 'var(--color-warm-1)', color: 'var(--color-bg)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={startChat} disabled={busy} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
             {t('Nachricht senden')}
           </button>
-          <button onClick={() => { onClose(); navigate(`/user/${userId}`) }} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: 'var(--color-text)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => { onClose(); navigate(`/user/${userId}`) }} style={{ flex: 1, padding: '13px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
             {t('Profil anzeigen')}
           </button>
         </div>
@@ -465,7 +467,33 @@ function SenderProfileSheet({ profile, userId, onClose }) {
   )
 }
 
-function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto, onOpenSender }) {
+// Fester Farbton je Person, damit man im Gruppenchat Namen schnell unterscheidet.
+function senderHue(id) {
+  let h = 0
+  for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) % 360
+  return h
+}
+
+// Uhrzeit (+ angeheftet / wird gesendet) unten rechts in der Blase
+function MessageMeta({ msg, isOwn, overlay = false }) {
+  const { t } = useT()
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0, whiteSpace: 'nowrap',
+      fontSize: 11, lineHeight: '14px', fontVariantNumeric: 'tabular-nums',
+      color: overlay ? '#fff' : isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-text-muted)',
+      ...(overlay ? { padding: '2px 7px', borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)' } : {}),
+    }}>
+      {msg.is_pinned && <Pin size={10} fill="currentColor" />}
+      {formatTime(msg.created_at)}
+      {msg._optimistic && <Clock size={10} aria-label={t('Wird gesendet …')} />}
+    </span>
+  )
+}
+
+// `first`/`last`: Stellung in einer Gruppe direkt aufeinanderfolgender Nachrichten
+// derselben Person – Name + Avatar nur oben, die „Ecke“ nur an der letzten Blase.
+function MessageBubble({ msg, isOwn, isCommunity, first = true, last = true, senderProfile, repliedMsg, onOpenMenu, onJumpTo, onToggleReaction, user, showToast, registerRef, photoUrl, onViewPhoto, onOpenSender }) {
   const { t } = useT()
   const bubbleRef = useRef(null)
 
@@ -491,17 +519,25 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
     }
   }
 
-  const senderName = msg.profiles?.full_name || msg.profiles?.username || '…'
+  const profile = senderProfile || msg.profiles
+  const senderName = profile?.full_name || profile?.username || '…'
+  const showSender = isCommunity && !isOwn
+  const isPhoto = msg.type === 'photo' && !msg.is_view_once && !!msg.image_path
+  const isText = !['prayer_request', 'bible_verse', 'audio', 'video', 'file', 'photo'].includes(msg.type)
+  const meta = <MessageMeta msg={msg} isOwn={isOwn} overlay={isPhoto} />
+  const corner = 6
 
   return (
     <div
       ref={bubbleRef}
       data-message-id={msg.id}
+      className={msg._optimistic ? 'msg-in' : undefined}
       style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: isOwn ? 'flex-end' : 'flex-start',
-        marginBottom: 6,
+        marginBottom: last ? 10 : 2,
+        paddingLeft: showSender ? 36 : 0,
         position: 'relative',
         scrollMarginTop: 120,
       }}
@@ -512,47 +548,48 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
       onTouchCancel={msg.is_deleted ? undefined : longPress.onTouchCancel}
       onClick={handleClick}
     >
-      {/* Sender name + avatar for community/activity chats (non-own) */}
-      {isCommunity && !isOwn && (
-        <div
-          role="button"
+      {showSender && first && (
+        <button
+          type="button"
           onClick={(e) => { e.stopPropagation(); if (msg.sender_id) onOpenSender?.(msg) }}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, margin: '0 0 2px 4px', cursor: 'pointer' }}
+          aria-label={senderName}
+          style={{ position: 'absolute', left: 0, top: 0, padding: 0, border: 'none', background: 'none', cursor: 'pointer', borderRadius: '50%' }}
         >
-          <Avatar name={senderName} size={16} isChristian={msg.profiles?.is_christian} avatarUrl={msg.profiles?.avatar_url} />
-          <p style={{
-            fontFamily: 'Lora, serif',
-            fontSize: 11,
-            color: 'var(--color-text-muted)',
-            margin: 0,
-            fontStyle: 'italic',
-          }}>
-            {senderName}
-          </p>
-        </div>
+          <Avatar name={senderName} size={28} isChristian={profile?.is_christian} avatarUrl={profile?.avatar_url} />
+        </button>
       )}
 
       <div
         style={{
-          maxWidth: '75%',
-          padding: msg.is_deleted ? '8px 12px' : '10px 14px',
-          borderRadius: isOwn ? '20px 20px 6px 20px' : '20px 20px 20px 6px',
+          position: 'relative',
+          maxWidth: 'min(82%, 520px)',
+          padding: msg.is_deleted ? '8px 12px' : isPhoto ? 4 : '8px 12px',
+          borderRadius: isOwn
+            ? `18px ${first ? 18 : corner}px ${last ? 4 : corner}px 18px`
+            : `${first ? 18 : corner}px 18px 18px ${last ? 4 : corner}px`,
           backgroundColor: msg.is_deleted
             ? 'transparent'
             : isOwn
               ? 'var(--color-bubble-own)'
               : 'var(--color-bubble-other)',
-          border: msg.is_deleted
-            ? 'none'
-            : isOwn
-              ? '1px solid var(--color-bubble-own-border)'
-              : '1px solid var(--color-bubble-other-border)',
+          color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)',
+          border: msg.is_deleted ? '1px dashed var(--color-border)' : 'none',
           boxShadow: msg.is_deleted ? 'none' : 'var(--shadow-bubble)',
           cursor: msg.is_deleted ? 'default' : 'context-menu',
           userSelect: msg.is_deleted ? 'auto' : 'none',
           WebkitUserSelect: msg.is_deleted ? 'auto' : 'none',
         }}
       >
+        {/* Name in Gruppen (nur an der ersten Blase einer Gruppe) */}
+        {showSender && first && !msg.is_deleted && (
+          <button
+            type="button"
+            className="msg-sender"
+            onClick={(e) => { e.stopPropagation(); if (msg.sender_id) onOpenSender?.(msg) }}
+            style={{ '--sender-hue': senderHue(msg.sender_id), display: 'block', maxWidth: '100%', padding: isPhoto ? '3px 8px 5px' : '0 0 3px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', fontSize: 12.5, lineHeight: '16px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          >{senderName}</button>
+        )}
+
         {/* Reply quote */}
         {!msg.is_deleted && msg.reply_to_id && (
           <ReplyQuote repliedMsg={repliedMsg} isOwn={isOwn} onJump={onJumpTo} />
@@ -561,8 +598,8 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
         {/* Forwarded indicator */}
         {!msg.is_deleted && msg.forwarded_from_id && (
           <p style={{
-            fontFamily: 'Lora, serif', fontSize: 11, fontStyle: 'italic',
-            margin: '0 0 4px',
+            fontSize: 11.5, fontStyle: 'italic',
+            margin: isPhoto ? '2px 6px 4px' : '0 0 3px',
             color: isOwn ? 'var(--color-bubble-own-text-muted)' : 'var(--color-text-muted)',
             display: 'flex', alignItems: 'center', gap: 4,
           }}>
@@ -571,66 +608,62 @@ function MessageBubble({ msg, isOwn, isCommunity, repliedMsg, onOpenMenu, onJump
 
         {msg.is_deleted ? (
           <p style={{
-            fontFamily: 'Lora, serif',
-            fontSize: 13,
+            fontSize: 13.5,
             fontStyle: 'italic',
-            color: 'var(--color-text-light)',
+            color: 'var(--color-text-muted)',
             margin: 0,
           }}>{t('Nachricht gelöscht')}</p>
         ) : msg.type === 'prayer_request' ? (
           <PrayerCard msg={msg} isOwn={isOwn} user={user} showToast={showToast} />
         ) : msg.type === 'bible_verse' ? (
           <BibleVerseCard msg={msg} isOwn={isOwn} />
-        ) : (msg.type === 'audio' || msg.type === 'video') ? (
-          <MediaPlayer src={mediaUrl(msg.media_path)} kind={msg.type} duration={msg.media_duration}
-            color={isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)'} />
+        ) : msg.type === 'audio' ? (
+          <div style={{ width: 'min(270px, 66vw)' }}>
+            <VoicePlayer src={msg._localUrl || mediaUrl(msg.media_path)} duration={msg.media_duration} peaks={msg._peaks} chain
+              mirror={isOwn} footer={meta} color={isOwn ? 'var(--color-bubble-own-link)' : undefined}
+              avatar={<Avatar name={senderName === '…' ? (user?.user_metadata?.full_name || '?') : senderName} size={42} isChristian={profile?.is_christian !== false} avatarUrl={profile?.avatar_url} />} />
+          </div>
+        ) : msg.type === 'video' ? (
+          <MediaPlayer src={mediaUrl(msg.media_path)} kind="video" duration={msg.media_duration} />
         ) : msg.type === 'file' ? (
           <FileMessage msg={msg} isOwn={isOwn} />
         ) : msg.type === 'photo' ? (
           <PhotoMessage msg={msg} isOwn={isOwn} photoUrl={photoUrl} onView={onViewPhoto} />
         ) : (
-          <Translatable text={isOwn ? '' : msg.text} color="var(--color-bubble-other-link, var(--color-accent-dark))">
+          <Translatable text={isOwn ? '' : msg.text} color="var(--color-bubble-own-link)">
             {shown => (
               <p style={{
-                fontFamily: 'Lora, serif',
-                fontSize: 14.5,
-                color: isOwn ? 'var(--color-bubble-own-text)' : 'var(--color-bubble-other-text)',
+                fontSize: 15,
+                color: 'inherit',
                 margin: 0,
-                lineHeight: 1.5,
+                lineHeight: 1.42,
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
               }}>
                 {isOwn ? msg.text : shown}
+                {/* Platzhalter: hält in der letzten Zeile Platz für die Uhrzeit frei */}
+                <span aria-hidden style={{ display: 'inline-block', width: 42 + (msg.is_pinned ? 13 : 0) + (msg._optimistic ? 13 : 0), height: 1 }} />
               </p>
             )}
           </Translatable>
+        )}
+
+        {!msg.is_deleted && msg.type !== 'audio' && (
+          isText ? <span style={{ position: 'absolute', right: 11, bottom: 7, display: 'flex' }}>{meta}</span>
+            : isPhoto ? <span style={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', pointerEvents: 'none' }}>{meta}</span>
+              : <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>{meta}</div>
         )}
       </div>
 
       {/* Reactions */}
       {!msg.is_deleted && (
-        <div style={{ alignSelf: isOwn ? 'flex-end' : 'flex-start', maxWidth: '75%' }}>
+        <div style={{ alignSelf: isOwn ? 'flex-end' : 'flex-start', maxWidth: '82%' }}>
           <ReactionsBar
             reactions={msg.reactions}
             currentUserId={user?.id}
-            onToggle={(emoji) => onToggleReaction(msg.id, emoji)}
+            onToggle={(emoji) => { haptic('light'); onToggleReaction(msg.id, emoji) }}
           />
         </div>
-      )}
-
-      {/* Timestamp + pin badge */}
-      {!msg.is_deleted && (
-        <p style={{
-          fontFamily: 'Lora, serif',
-          fontSize: 10,
-          color: 'var(--color-text-light)',
-          margin: '2px 4px 0',
-          display: 'flex', alignItems: 'center', gap: 4,
-        }}>
-          {msg.is_pinned && <Pin size={10} />}
-          {formatTime(msg.created_at)}
-          {msg._optimistic && ' ·'}
-        </p>
       )}
     </div>
   )
@@ -678,7 +711,7 @@ function MessageContextMenu({ msg, isOwn, anchorRect, onClose, onAction }) {
       <div
         onClick={onClose}
         onContextMenu={e => { e.preventDefault(); onClose() }}
-        style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: 'rgba(0,0,0,0.04)' }}
+        style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: 'rgba(0,0,0,0.28)' }}
       />
       <div
         ref={menuRef}
@@ -688,10 +721,10 @@ function MessageContextMenu({ msg, isOwn, anchorRect, onClose, onAction }) {
           left: pos.left,
           zIndex: 201,
           backgroundColor: 'var(--color-white)',
-          borderRadius: 14,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-          border: '1px solid var(--color-warm-3)',
-          minWidth: 220,
+          borderRadius: 18,
+          boxShadow: 'var(--shadow-lg)',
+          border: '1px solid var(--color-border)',
+          minWidth: 236,
           overflow: 'hidden',
           animation: 'menuFadeIn 0.12s ease-out',
         }}
@@ -707,8 +740,8 @@ function MessageContextMenu({ msg, isOwn, anchorRect, onClose, onAction }) {
               key={em}
               onClick={() => { onAction('react', em); onClose() }}
               style={{
-                width: 34, height: 34, borderRadius: 999, border: 'none',
-                background: 'transparent', cursor: 'pointer', fontSize: 18,
+                width: 36, height: 38, borderRadius: 999, border: 'none',
+                background: 'transparent', cursor: 'pointer', fontSize: 23, lineHeight: 1,
               }}
             >
               {em}
@@ -757,8 +790,8 @@ function MessageContextMenu({ msg, isOwn, anchorRect, onClose, onAction }) {
                 display: 'flex', alignItems: 'center', gap: 12,
                 width: '100%', padding: '12px 16px',
                 border: 'none', background: 'none', cursor: 'pointer',
-                fontFamily: 'Lora, serif', fontSize: 14,
-                color: a.danger ? '#C0392B' : 'var(--color-text)',
+                fontFamily: 'var(--font-ui)', fontSize: 14,
+                color: a.danger ? 'var(--color-error)' : 'var(--color-text)',
                 textAlign: 'left',
               }}
             >
@@ -797,8 +830,8 @@ function PinnedBar({ pinned, onJump, onUnpin, canUnpin }) {
       style={{
         display: 'flex', alignItems: 'center', gap: 10,
         padding: '8px 12px',
-        backgroundColor: 'var(--color-white)',
-        borderBottom: '1px solid var(--color-warm-3)',
+        backgroundColor: 'var(--color-bg)',
+        borderBottom: '1px solid var(--color-border)',
         cursor: 'pointer',
         position: 'sticky', top: 0, zIndex: 15,
       }}
@@ -810,7 +843,7 @@ function PinnedBar({ pinned, onJump, onUnpin, canUnpin }) {
           <div
             key={i}
             style={{
-              width: 2,
+              width: 3,
               flex: 1,
               borderRadius: 2,
               backgroundColor: i === Math.min(idx, pinned.length - 1) ? 'var(--color-accent)' : 'var(--color-warm-3)',
@@ -819,16 +852,14 @@ function PinnedBar({ pinned, onJump, onUnpin, canUnpin }) {
         ))}
       </div>
 
-      <Pin size={14} color="var(--color-accent)" />
-
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{
-          margin: 0, fontFamily: 'Lora, serif',
+          margin: 0, fontFamily: 'var(--font-ui)',
           fontSize: 11, fontWeight: 700, color: 'var(--color-accent-dark)',
         }}>{t('Angeheftete Nachricht')}{pinned.length > 1 ? ` ${Math.min(idx, pinned.length - 1) + 1}/${pinned.length}` : ''}
         </p>
         <p style={{
-          margin: '1px 0 0', fontFamily: 'Lora, serif',
+          margin: '1px 0 0', fontFamily: 'var(--font-ui)',
           fontSize: 12.5, color: 'var(--color-text)',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
@@ -858,23 +889,10 @@ function PinnedBar({ pinned, onJump, onUnpin, canUnpin }) {
 // ─── Day Separator ────────────────────────────────────────────
 function DaySeparator({ label }) {
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 10,
-      margin: '16px 0 10px',
-    }}>
-      <div style={{ flex: 1, height: 1, backgroundColor: 'var(--color-warm-3)' }} />
-      <span style={{
-        fontFamily: 'Lora, serif',
-        fontSize: 11,
-        color: 'var(--color-text-light)',
-        fontStyle: 'italic',
-        flexShrink: 0,
-      }}>
+    <div style={{ display: 'flex', justifyContent: 'center', margin: '14px 0 12px' }}>
+      <span style={{ padding: '4px 12px', borderRadius: 999, backgroundColor: 'var(--color-bubble-other)', boxShadow: 'var(--shadow-xs)', fontSize: 11.5, lineHeight: '16px', fontWeight: 600, color: 'var(--color-text-muted)' }}>
         {label}
       </span>
-      <div style={{ flex: 1, height: 1, backgroundColor: 'var(--color-warm-3)' }} />
     </div>
   )
 }
@@ -904,7 +922,7 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
     <>
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(58,46,36,0.35)', zIndex: 80 }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 80 }}
       />
       <div style={{
         position: 'fixed',
@@ -923,13 +941,13 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
         flexDirection: 'column',
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12 }}>{t('Gebetsanliegen teilen')}</h3>
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12 }}>{t('Gebetsanliegen teilen')}</h3>
         <div style={{ overflowY: 'auto', flex: 1 }}>
           {loading && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>{t('Lädt…')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>{t('Lädt…')}</p>
           )}
           {!loading && items.length === 0 && (
-            <p style={{ fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>{t('Keine Gebetsanliegen vorhanden.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', textAlign: 'center', padding: '20px 0' }}>{t('Keine Gebetsanliegen vorhanden.')}</p>
           )}
           {items.map(item => (
             <button
@@ -946,11 +964,11 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
                 borderBottom: '1px solid var(--color-warm-3)',
               }}
             >
-              <p style={{ fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 3px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 3px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 🙏 {item.title}
               </p>
               {item.description && (
-                <p style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontStyle: 'italic' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontStyle: 'italic' }}>
                   {item.description}
                 </p>
               )}
@@ -1018,7 +1036,7 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
         maxHeight: '80vh', display: 'flex', flexDirection: 'column',
       }}>
         <SheetHandle onClose={onClose} />
-        <h3 style={{ fontFamily: 'Lora, serif', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 12px' }}>{t('Weiterleiten an…')}</h3>
+        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 12px' }}>{t('Weiterleiten an…')}</h3>
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
@@ -1026,12 +1044,12 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
           style={{
             width: '100%', padding: '10px 12px', borderRadius: 10,
             border: '1.5px solid var(--color-warm-3)', backgroundColor: 'var(--color-bg)',
-            fontFamily: 'Lora, serif', fontSize: 14, marginBottom: 10, boxSizing: 'border-box',
+            fontFamily: 'var(--font-ui)', fontSize: 14, marginBottom: 10, boxSizing: 'border-box',
           }}
         />
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {filtered.length === 0 && (
-            <p style={{ textAlign: 'center', fontFamily: 'Lora, serif', fontSize: 13, color: 'var(--color-text-muted)', padding: '20px 0', fontStyle: 'italic' }}>{t('Keine Chats gefunden.')}</p>
+            <p style={{ textAlign: 'center', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', padding: '20px 0', }}>{t('Keine Chats gefunden.')}</p>
           )}
           {filtered.map(conv => {
             const name = conv.type === 'direct'
@@ -1052,7 +1070,7 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
                 }}
               >
                 <Avatar name={name} size={36} isChristian={conv.type === 'direct' ? conv.otherUser?.is_christian : false} />
-                <span style={{ flex: 1, fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
+                <span style={{ flex: 1, fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
                   {name}
                 </span>
                 <div style={{
@@ -1077,7 +1095,7 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
             style={{
               flex: 1, padding: '10px 0', borderRadius: 10,
               border: '1.5px solid var(--color-warm-3)', background: 'none',
-              fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer',
+              fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer',
             }}
           >{t('Abbrechen')}</button>
           <button
@@ -1085,8 +1103,8 @@ function ForwardSheet({ onClose, onSubmit, currentConversationId }) {
             disabled={selected.length === 0}
             style={{
               flex: 2, padding: '10px 0', borderRadius: 10, border: 'none',
-              backgroundColor: selected.length > 0 ? 'var(--color-warm-1)' : 'var(--color-warm-3)',
-              color: selected.length > 0 ? 'var(--color-bg)' : 'var(--color-text-secondary)', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 600,
+              backgroundColor: selected.length > 0 ? 'var(--color-accent)' : 'var(--color-fill)',
+              color: selected.length > 0 ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600,
               cursor: selected.length > 0 ? 'pointer' : 'not-allowed',
             }}
           >{t('Senden')}{selected.length > 0 ? ` (${selected.length})` : ''}
@@ -1108,10 +1126,10 @@ function VerseComposerPreview({ att, onRemove }) {
       backgroundColor: 'var(--color-bg-secondary)',
     }}>
       <div style={{ flex: 1, minWidth: 0, borderLeft: '2px solid var(--color-accent)', paddingLeft: 8 }}>
-        <p style={{ margin: 0, fontFamily: 'Lora, serif', fontSize: 12, fontWeight: 700, color: 'var(--color-accent-dark)' }}>📖 {att.referenceLabel}</p>
+        <p style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, color: 'var(--color-accent-dark)' }}>📖 {att.referenceLabel}</p>
         {att.verseText && (
           <p style={{
-            margin: '1px 0 0', fontFamily: 'Lora, serif', fontSize: 12, fontStyle: 'italic', color: 'var(--color-text-muted)',
+            margin: '1px 0 0', fontFamily: 'var(--font-ui)', fontSize: 12, fontStyle: 'italic', color: 'var(--color-text-muted)',
             display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
           }}>{att.verseText}</p>
         )}
@@ -1140,9 +1158,9 @@ function ReplyComposerPreview({ msg, onCancel }) {
     }}>
       <CornerUpLeft size={16} color="var(--color-accent)" />
       <div style={{ flex: 1, minWidth: 0, borderLeft: '2px solid var(--color-accent)', paddingLeft: 8 }}>
-        <p style={{ margin: 0, fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 700, color: 'var(--color-accent-dark)' }}>{t('Antwort an {senderName}', { senderName })}
+        <p style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-accent-dark)' }}>{t('Antwort an {senderName}', { senderName })}
         </p>
-        <p style={{ margin: '1px 0 0', fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <p style={{ margin: '1px 0 0', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {previewText(msg)}
         </p>
       </div>
@@ -1187,7 +1205,7 @@ function EmojiPicker({ onSelect }) {
             style={{
               padding: '5px 10px', borderRadius: 8, border: 'none', cursor: 'pointer',
               background: activeTab === i ? 'var(--color-accent)' : 'transparent',
-              color: activeTab === i ? 'white' : 'var(--color-text-secondary)',
+              color: activeTab === i ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
               fontSize: 11, fontWeight: activeTab === i ? 700 : 500, whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
@@ -1270,55 +1288,79 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
 
   const hasContent = !!text.trim() || !!verseDraft
 
-  // ── Sprachnachricht: gedrückt halten, nach oben wischen = sperren, nach links = abbrechen ──
+  // ── Sprachnachricht ──
+  // Halten = aufnehmen, loslassen = senden, nach links wischen = verwerfen, nach oben
+  // wischen = sperren. Kurzer Tipp = Aufnahme läuft freihändig (gesperrt) weiter.
+  const { showToast } = useToast()
   const voice = useVoiceRecorder()
   const [locked, setLocked] = useState(false)
+  const [holding, setHolding] = useState(false)
   const [drag, setDrag] = useState({ dx: 0, dy: 0 })
-  const [hint, setHint] = useState(false)
-  const gestureRef = useRef({ active: false, started: false, x: 0, y: 0, timer: null, locked: false })
+  const gestureRef = useRef({ active: false, started: false, x: 0, y: 0, t: 0 })
+  const voiceStateRef = useRef('idle')
+  voiceStateRef.current = voice.state
 
   function sendVoice(r) {
-    if (r && r.duration >= 1) onSendVoice?.(r.blob, Math.max(1, Math.round(r.duration)))
+    if (!r) return
+    if (r.duration < 0.8) { haptic('warning'); showToast(t('Aufnahme zu kurz'), 'info'); return }
+    haptic('success')
+    onSendVoice?.(r)
   }
-  function micDown(e) {
-    if (hasContent) return
+  // Der „Geister-Klick“ des Handys nach dem Loslassen träfe sonst den Senden-Knopf,
+  // der genau dort erscheint, wo eben noch das Mikrofon war.
+  const lockedAtRef = useRef(0)
+  function lockHandsFree() { lockedAtRef.current = Date.now(); setLocked(true) }
+  function resetGesture() {
+    gestureRef.current.active = false
+    setHolding(false); setDrag({ dx: 0, dy: 0 })
+  }
+  async function micDown(e) {
+    if (hasContent || voice.state !== 'idle' || (e.pointerType === 'mouse' && e.button !== 0)) return
     e.preventDefault()
     e.currentTarget.setPointerCapture?.(e.pointerId)
+    if (!mediaSupported()) { showToast(t('Aufnahme wird auf diesem Gerät nicht unterstützt.'), 'error'); return }
     const g = gestureRef.current
-    g.active = true; g.started = false; g.locked = false; g.x = e.clientX; g.y = e.clientY
-    setDrag({ dx: 0, dy: 0 })
-    g.timer = setTimeout(async () => {
-      const ok = await voice.start()
-      if (!ok) { g.active = false; return }
-      g.started = true
-      if (!g.active) { sendVoice(await voice.finish()) } // schon losgelassen
-    }, 220)
+    Object.assign(g, { active: true, started: false, x: e.clientX, y: e.clientY, t: Date.now() })
+    setDrag({ dx: 0, dy: 0 }); setHolding(true); setLocked(false)
+    setShowAttach(false); setShowEmoji(false)
+    haptic('medium') // vor dem Öffnen des Mikrofons, siehe lib/haptics
+    const res = await voice.start()
+    if (res !== 'ok') {
+      resetGesture(); setLocked(false)
+      if (res === 'denied') showToast(t('Kein Zugriff auf das Mikrofon. Bitte in den Einstellungen erlauben.'), 'error')
+      return
+    }
+    g.started = true
+    if (!g.active) lockHandsFree() // schon losgelassen (kurzer Tipp oder Freigabe-Dialog)
   }
+  function lockVoice() { resetGesture(); lockHandsFree(); haptic('medium') }
   function micMove(e) {
     const g = gestureRef.current
-    if (!g.active || !g.started || g.locked) return
-    const dx = g.x - e.clientX, dy = g.y - e.clientY
-    setDrag({ dx: Math.max(0, dx), dy: Math.max(0, dy) })
-    if (dy > 70) { g.locked = true; setLocked(true); setDrag({ dx: 0, dy: 0 }) }
-    else if (dx > 110) { g.active = false; setDrag({ dx: 0, dy: 0 }); voice.cancel() }
+    if (!g.active || !g.started) return
+    const dx = Math.max(0, g.x - e.clientX), dy = Math.max(0, g.y - e.clientY)
+    if (dy > 80 && dy > dx) lockVoice()
+    else if (dx > 120) cancelVoice()
+    else setDrag(dx > dy ? { dx, dy: 0 } : { dx: 0, dy })
   }
-  async function micUp() {
+  async function micUp(e) {
     const g = gestureRef.current
-    clearTimeout(g.timer)
     if (!g.active) return
-    g.active = false
-    setDrag({ dx: 0, dy: 0 })
-    if (!g.started) { setHint(true); setTimeout(() => setHint(false), 1800); return } // kurzer Tipp
-    if (g.locked) return // Aufnahme läuft weiter
+    resetGesture()
+    if (voiceStateRef.current === 'review') { lockHandsFree(); return } // 3-Minuten-Grenze erreicht
+    if (!g.started) return // Mikrofon öffnet noch → micDown sperrt danach
+    if (e.type === 'pointercancel' || Date.now() - g.t < 350) { lockHandsFree(); return }
     sendVoice(await voice.finish())
   }
-  function cancelVoice() { voice.cancel(); setLocked(false) }
+  function cancelVoice() { resetGesture(); voice.cancel(); setLocked(false); haptic('warning') }
   async function sendLocked() {
-    if (voice.state === 'review') { const r = voice.takeResult(); sendVoice(r && { blob: r.blob, duration: r.duration }) }
-    else sendVoice(await voice.finish())
+    if (Date.now() - lockedAtRef.current < 450) return
+    const r = voice.state === 'review' ? voice.takeResult() : await voice.finish()
     setLocked(false)
+    sendVoice(r)
   }
   const recording = voice.state !== 'idle'
+  const handsFree = recording && (locked || voice.state === 'review')
+  const held = holding && !locked
 
   function handleTextareaClick(e) {
     cursorPosRef.current = e.target.selectionStart
@@ -1331,7 +1373,7 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
   return (
     <div
       className={inFlow ? undefined : 'chat-input-bar'}
-      style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-warm-3)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
+      style={{ backgroundColor: 'var(--color-bg)', borderTop: '1px solid var(--color-border)', ...(inFlow ? { flexShrink: 0, width: '100%' } : {}) }}
     >
       {/* Reply preview */}
       {replyTo && <ReplyComposerPreview msg={replyTo} onCancel={onCancelReply} />}
@@ -1361,7 +1403,12 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
       {/* Emoji picker */}
       {showEmoji && <EmojiPicker onSelect={insertEmoji} />}
 
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 6, padding: '10px 12px' }}>
+      {handsFree ? (
+        <div style={{ padding: '7px 10px' }}>
+          <VoiceRecorderBar voice={voice} onCancel={cancelVoice} onStop={() => { voice.finishToReview(); haptic('light') }} onSend={sendLocked} />
+        </div>
+      ) : (
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 4, padding: '7px 10px' }}>
         {/* Plus button */}
         <button
           onClick={() => { setShowAttach(v => !v); setShowEmoji(false) }}
@@ -1377,7 +1424,7 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
 
         {/* Eingabefeld (Pille) mit Emoji-Knopf */}
         <div style={{
-          flex: 1, display: 'flex', alignItems: 'flex-end', minHeight: 40,
+          flex: 1, minWidth: 0, display: 'flex', alignItems: 'flex-end', minHeight: 40,
           borderRadius: 22, backgroundColor: 'var(--color-warm-4)',
           border: '1px solid var(--color-warm-3)', paddingRight: 4,
         }}>
@@ -1392,7 +1439,7 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
             rows={1}
             style={{
               flex: 1, minWidth: 0, padding: '9px 6px 9px 16px', border: 'none', background: 'transparent',
-              fontFamily: 'Lora, serif', fontSize: 15, color: 'var(--color-text)',
+              fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)',
               resize: 'none', outline: 'none', lineHeight: '22px', overflowY: 'hidden',
             }}
           />
@@ -1420,68 +1467,62 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
           </button>
         )}
 
-        {/* Senden / Mikrofon (gedrückt halten) */}
+        {/* Sperren: beim Halten nach oben wischen */}
+        {held && (
+          <div className="voice-lock" aria-hidden style={{
+            position: 'absolute', right: 10, bottom: 62, width: 42, height: 96, borderRadius: 21, zIndex: 1,
+            backgroundColor: 'var(--color-bubble-other)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-md)',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, paddingTop: 12,
+            color: drag.dy > 45 ? 'var(--color-accent-dark)' : 'var(--color-text-muted)', transition: 'color .15s ease',
+          }}>
+            <Lock size={18} />
+            <ChevronUp size={16} className="voice-lock-arrow" />
+          </div>
+        )}
+
+        {/* Senden bzw. Mikrofon (halten oder antippen) */}
         <button
-          onClick={hasContent ? handleSend : undefined}
+          onClick={hasContent ? () => { haptic('light'); handleSend() } : undefined}
           onPointerDown={hasContent ? undefined : micDown}
           onPointerMove={hasContent ? undefined : micMove}
           onPointerUp={hasContent ? undefined : micUp}
           onPointerCancel={hasContent ? undefined : micUp}
+          onKeyDown={hasContent ? undefined : async e => {
+            if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return
+            e.preventDefault(); haptic('medium')
+            if (await voice.start() === 'ok') lockHandsFree()
+          }}
           onContextMenu={e => e.preventDefault()}
-          aria-label={hasContent ? t('Senden') : t('Sprachnachricht (gedrückt halten)')}
+          aria-label={hasContent ? t('Senden') : t('Sprachnachricht aufnehmen')}
+          className="no-anim"
+          data-no-swipe-back="" data-no-pager-swipe=""
           style={{
             width: 42, height: 42, borderRadius: '50%', border: 'none', flexShrink: 0, touchAction: 'none',
-            backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
+            backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-            transform: recording && !locked ? `translate(${-drag.dx * 0.5}px, ${-Math.min(drag.dy, 70)}px) scale(1.5)` : 'none',
-            transition: recording && !locked ? 'none' : 'transform .15s ease',
+            boxShadow: held ? '0 0 0 10px color-mix(in srgb, var(--color-accent) 22%, transparent), var(--shadow-md)' : 'none',
+            transform: held ? `translate(${-drag.dx}px, ${-Math.min(drag.dy, 80)}px) scale(1.45)` : 'none',
+            transition: held && (drag.dx || drag.dy) ? 'none' : 'transform .2s cubic-bezier(.34,1.5,.64,1), box-shadow .2s ease',
             zIndex: 2, position: 'relative',
-            ...((locked || voice.state === 'review') ? { opacity: 0, pointerEvents: 'none' } : {}),
           }}
         >
           {hasContent ? <SendHorizontal size={20} /> : <Mic size={21} />}
         </button>
 
-        {hint && (
-          <div style={{ position: 'absolute', right: 12, bottom: 'calc(100% + 6px)', padding: '6px 10px', borderRadius: 10, backgroundColor: 'var(--color-text)', color: 'var(--color-bg)', fontSize: 12 }}>
-            {t('Gedrückt halten zum Aufnehmen')}
-          </div>
-        )}
-
-        {/* Aufnahme-Leiste ersetzt Eingabefeld, solange aufgenommen wird */}
-        {recording && (
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'var(--color-bg)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', zIndex: 1 }}>
-            {(locked || voice.state === 'review') && (
-              <button onClick={cancelVoice} aria-label={t('Verwerfen')} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><TrashIcon size={22} /></button>
-            )}
-            {voice.state === 'review' && voice.result ? (
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <MediaPlayer src={voice.result.url} kind="audio" duration={Math.round(voice.result.duration)} maxWidth={400} />
-              </div>
-            ) : (
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                <span style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#E5484D', animation: 'pulse 1s ease-in-out infinite', flexShrink: 0 }} />
-                <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text)' }}>{fmtDuration(voice.secs)}</span>
-                {!locked && (
-                  <span style={{ flex: 1, textAlign: 'center', fontSize: 12.5, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: Math.max(0.3, 1 - drag.dx / 80) }}>
-                    <ChevronLeft size={14} />{t('Zum Abbrechen wischen')}
-                  </span>
-                )}
-              </div>
-            )}
-            {locked && voice.state === 'recording' && (
-              <button onClick={() => voice.finishToReview()} aria-label={t('Pause')} style={{ width: 40, height: 40, borderRadius: '50%', border: '1.5px solid var(--color-warm-3)', background: 'transparent', color: '#E5484D', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pause size={20} fill="#E5484D" /></button>
-            )}
-            {(locked || voice.state === 'review') && (
-              <button onClick={sendLocked} aria-label={t('Senden')} style={{ width: 42, height: 42, borderRadius: '50%', border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SendHorizontal size={20} /></button>
-            )}
-            {!locked && voice.state === 'recording' && (
-              <div style={{ width: 42, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'var(--color-text-muted)', opacity: drag.dy > 0 ? 1 : 0.7 }}><Lock size={14} /></div>
-            )}
+        {/* Beim Halten: Zeit + „Zum Abbrechen wischen“ über dem Eingabefeld */}
+        {held && (
+          <div style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--color-bg)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 66px 0 18px', zIndex: 1 }}>
+            <Mic className="voice-dot" size={20} color="#FF453A" style={{ flexShrink: 0 }} />
+            <span role="timer" style={{ fontSize: 17, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text)' }}>{fmtDuration(voice.secs)}</span>
+            <span style={{ flex: 1, minWidth: 0, opacity: Math.max(0, 1 - drag.dx / 100), transform: `translateX(${-drag.dx * 0.6}px)` }}>
+              <span className="voice-slide" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 14, color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                <ChevronLeft size={16} />{t('Zum Abbrechen wischen')}
+              </span>
+            </span>
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }
@@ -1546,8 +1587,10 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const [photoSending, setPhotoSending] = useState(false)
   const photoInputRef = useRef(null)
 
-  async function handleSendVoice(blob, duration) {
-    const res = await sendMedia(blob, 'audio', duration)
+  async function handleSendVoice({ blob, duration, peaks }) {
+    isAtBottomRef.current = true
+    setTimeout(() => scrollContainerToBottom(messagesContainerRef.current, 'smooth'), 50)
+    const res = await sendMedia(blob, 'audio', Math.max(1, Math.round(duration)), { peaks })
     if (res?.error) showToast(t('Nachricht konnte nicht gesendet werden'), 'error')
   }
 
@@ -1825,6 +1868,12 @@ export default function ConversationView({ embedded = false, conversationId: pro
   const pinnedMessages = messages.filter(m => m.is_pinned && !m.is_deleted)
   const messageById = new Map(messages.map(m => [m.id, m]))
 
+  const ownProfile = messages.find(m => m.sender_id === user?.id && m.profiles)?.profiles || null
+
+  // Nachrichten derselben Person innerhalb von 5 Minuten bilden eine Gruppe
+  const grouped = (a, b) => !!a && !!b && a.sender_id === b.sender_id && a.type !== 'join_request' && b.type !== 'join_request'
+    && sameDay(a.created_at, b.created_at) && Math.abs(new Date(b.created_at) - new Date(a.created_at)) < 5 * 60000
+
   // Build messages with day separators
   const renderedMessages = []
   messages.forEach((msg, i) => {
@@ -1832,7 +1881,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
     if (!prev || !sameDay(prev.created_at, msg.created_at)) {
       renderedMessages.push({ type: 'separator', date: msg.created_at, key: `sep-${msg.created_at}` })
     }
-    renderedMessages.push({ type: 'message', msg, key: msg.id })
+    renderedMessages.push({ type: 'message', msg, key: msg.id, first: !grouped(prev, msg), last: !grouped(msg, messages[i + 1]) })
   })
 
   return (
@@ -1840,18 +1889,17 @@ export default function ConversationView({ embedded = false, conversationId: pro
       className={embedded ? 'flex flex-col' : 'flex flex-col bg-bg page-col'}
       style={embedded ? { flex: 1, minHeight: 0, width: '100%' } : { height: '100%' }}
     >
-      <style>{'\n        @keyframes menuFadeIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }\n        @keyframes msgHighlight { 0% { background-color: rgba(196,151,74,0); } 25% { background-color: rgba(196,151,74,0.25); } 100% { background-color: rgba(196,151,74,0); } }\n        .msg-highlight { animation: msgHighlight 1.8s ease-out; border-radius: 14px; }\n      '}</style>
+      <style>{'\n        @keyframes menuFadeIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }\n        @keyframes msgHighlight { 0% { background-color: rgba(90,200,250,0); } 25% { background-color: rgba(90,200,250,0.28); } 100% { background-color: rgba(90,200,250,0); } }\n        .msg-highlight { animation: msgHighlight 1.8s ease-out; border-radius: 14px; }\n      '}</style>
 
       {/* Header */}
       {!embedded && (
-      <div className="bg-gradient-to-br from-[var(--color-header-wash)] to-[var(--color-bg)] px-3 pt-3 pb-3 shrink-0 relative overflow-hidden border-b border-warm-3">
-        {/* Deko circles */}
-        <div className="absolute -top-6 -right-4 w-24 h-24 rounded-full bg-warm-3 pointer-events-none blur-xl" />
+      <div className="bg-bg px-3 py-2 shrink-0 relative border-b border-warm-3">
 
         <div className="flex items-center gap-2 relative z-10">
           <button
             onClick={() => navigate('/chats')}
-            className="p-1.5 text-dark hover:bg-black/5 rounded-full transition-colors flex shrink-0"
+            aria-label={t('Zurück')}
+            className="p-1.5 text-dark rounded-full transition-colors flex shrink-0"
           >
             <ArrowLeft size={22} />
           </button>
@@ -1887,10 +1935,10 @@ export default function ConversationView({ embedded = false, conversationId: pro
                 />
               )}
               <div className="min-w-0">
-                <h2 className="font-serif text-[17px] font-bold text-dark m-0 leading-tight truncate">
+                <h2 className="text-[16.5px] font-semibold tracking-[-0.01em] text-dark m-0 leading-tight truncate">
                   {convInfo?.name}
                 </h2>
-                <p className="font-serif text-[12px] text-dark-muted m-0 mt-0.5 opacity-90 truncate">
+                <p className="text-[12px] text-dark-muted m-0 mt-0.5 opacity-90 truncate">
                   {convInfo?.type === 'community'
                     ? t('Community Chat')
                     : convInfo?.type === 'activity'
@@ -1920,9 +1968,10 @@ export default function ConversationView({ embedded = false, conversationId: pro
           flex: 1,
           minHeight: 0,
           overflowY: 'auto',
+          backgroundColor: 'var(--color-chat-bg)',
           paddingTop: 12,
-          paddingLeft: embedded ? 12 : 16,
-          paddingRight: embedded ? 12 : 16,
+          paddingLeft: 12,
+          paddingRight: 12,
           // Platz für die fixierte Eingabeleiste + Bottom-Nav, damit die
           // letzte Nachricht nicht verdeckt wird (eingebettet: Leiste im Fluss).
           paddingBottom: embedded ? 8 : 'calc(132px + env(safe-area-inset-bottom, 0px))',
@@ -1930,21 +1979,16 @@ export default function ConversationView({ embedded = false, conversationId: pro
       >
         {hasMore && (
           <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic' }}>{t('Ältere Nachrichten laden…')}</span>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Ältere Nachrichten laden…')}</span>
           </div>
         )}
 
         {loading && <MessageSkeleton />}
 
         {!loading && messages.length === 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: 200 }}>
-            <p style={{
-              fontFamily: 'Lora, serif',
-              fontSize: 15,
-              color: 'var(--color-text-muted)',
-              fontStyle: 'italic',
-              textAlign: 'center',
-            }}>{t('Schreib die erste Nachricht 👋')}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: 200 }}>
+            <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' }}><MessageCircle size={28} strokeWidth={1.8} /></span>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-text-muted)', textAlign: 'center', margin: 0 }}>{t('Schreib die erste Nachricht 👋')}</p>
           </div>
         )}
 
@@ -1958,8 +2002,11 @@ export default function ConversationView({ embedded = false, conversationId: pro
           const custom = renderCustomMessage?.(msg)
           if (custom) return <div key={item.key}>{custom}</div>
           return (
-            <div key={item.key} className={highlightedId === msg.id ? 'msg-highlight' : ''}>
+            <div key={item.key} data-chat-row="" className={highlightedId === msg.id ? 'msg-highlight' : ''}>
               <MessageBubble
+                first={item.first}
+                last={item.last}
+                senderProfile={msg.profiles || (isOwn ? ownProfile : null)}
                 msg={msg}
                 isOwn={isOwn}
                 isCommunity={isCommunity}
@@ -2036,7 +2083,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
             >
               <Eye size={20} color={photoViewOnce ? 'var(--color-accent-dark)' : 'var(--color-text-muted)'} />
               <span style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{t('Einmal ansehen')}</span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{t('Einmal ansehen')}</span>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-secondary)' }}>{t('Foto wird nach dem Ansehen gelöscht')}</span>
               </span>
               <span style={{
@@ -2051,12 +2098,12 @@ export default function ConversationView({ embedded = false, conversationId: pro
               <button
                 onClick={() => { URL.revokeObjectURL(photoDraft.url); setPhotoDraft(null) }}
                 disabled={photoSending}
-                style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'none', fontFamily: 'Lora, serif', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', cursor: 'pointer' }}
               >{t('Abbrechen')}</button>
               <button
                 onClick={confirmSendPhoto}
                 disabled={photoSending}
-                style={{ flex: 2, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-accent)', color: '#fff', fontFamily: 'Lora, serif', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+                style={{ flex: 2, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
               >
                 {photoSending ? t('Wird gesendet…') : t('Senden')}
               </button>
@@ -2094,9 +2141,9 @@ export default function ConversationView({ embedded = false, conversationId: pro
           </button>
           {viewerPhoto.url
             ? <img src={viewerPhoto.url} alt={t('Foto')} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8 }} />
-            : <span style={{ color: '#fff', fontFamily: 'Lora, serif' }}>{t('Foto nicht verfügbar')}</span>}
+            : <span style={{ color: '#fff', fontFamily: 'var(--font-ui)' }}>{t('Foto nicht verfügbar')}</span>}
           {viewerPhoto.msg?.is_view_once && (
-            <div style={{ position: 'absolute', bottom: 'max(24px, env(safe-area-inset-bottom))', left: 0, right: 0, textAlign: 'center', color: 'rgba(255,255,255,0.85)', fontFamily: 'Lora, serif', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <div style={{ position: 'absolute', bottom: 'max(24px, env(safe-area-inset-bottom))', left: 0, right: 0, textAlign: 'center', color: 'rgba(255,255,255,0.85)', fontFamily: 'var(--font-ui)', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <Eye size={14} />{' '}{t('Einmal ansehen – wird nach dem Schließen gelöscht')}</div>
           )}
         </div>

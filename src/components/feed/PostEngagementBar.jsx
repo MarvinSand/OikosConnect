@@ -1,6 +1,7 @@
 import { MessageSquare, Repeat2, Heart, Bookmark, Share } from 'lucide-react'
 import { CONTENT_INSET } from './FeedCardFrame'
 import { useT } from '../../i18n'
+import { haptic } from '../../lib/haptics'
 
 function fmtCount(n) {
   if (!n) return ''
@@ -30,35 +31,35 @@ export default function PostEngagementBar({
 }) {
   const { t } = useT()
   const item = (active, activeColor) => ({
-    display: 'flex', alignItems: 'center', gap: 5, border: 'none', background: 'none',
-    cursor: 'pointer', fontFamily: 'Lora, serif', fontSize: 12, fontWeight: active ? 700 : 400,
-    color: active ? activeColor : 'var(--color-text-muted)', padding: 4,
+    display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: 'none',
+    cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: active ? 700 : 500,
+    color: active ? activeColor : 'var(--color-text-muted)', padding: '6px 4px',
   })
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: `8px 16px 12px ${inset}px` }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: `2px 16px 8px ${inset - 4}px` }}>
       <button onClick={e => { e.stopPropagation(); onComment?.() }} style={{ ...item(false), flex: 1 }} aria-label={t('Kommentieren')}>
-        <MessageSquare size={15} />
+        <MessageSquare size={18} strokeWidth={1.8} />
         {commentCount > 0 && <span>{fmtCount(commentCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); onRepost?.() }} style={{ ...item(reposted, '#0F9D58'), flex: 1 }} aria-label={t('Repost')}>
-        <Repeat2 size={16} />
+      <button onClick={e => { e.stopPropagation(); haptic('light'); onRepost?.() }} style={{ ...item(reposted, '#0F9D58'), flex: 1 }} aria-label={t('Repost')}>
+        <Repeat2 size={19} strokeWidth={1.8} />
         {repostCount > 0 && <span>{fmtCount(repostCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); onLike?.() }} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
-        <Heart size={15} fill={liked ? '#E0245E' : 'none'} />
+      <button onClick={e => { e.stopPropagation(); if (!liked) haptic('light'); onLike?.() }} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
+        <Heart key={liked ? 'on' : 'off'} className={liked ? 'like-pop' : undefined} size={18} strokeWidth={1.8} fill={liked ? '#E0245E' : 'none'} />
         {likeCount > 0 && <span>{fmtCount(likeCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); onBookmark?.() }} style={{ ...item(bookmarked, 'var(--color-accent-dark)'), flex: 1 }} aria-label={t('Merken')}>
-        <Bookmark size={15} fill={bookmarked ? 'var(--color-accent-dark)' : 'none'} />
+      <button onClick={e => { e.stopPropagation(); haptic('light'); onBookmark?.() }} style={{ ...item(bookmarked, 'var(--color-accent-dark)'), flex: 1 }} aria-label={t('Merken')}>
+        <Bookmark size={18} strokeWidth={1.8} fill={bookmarked ? 'var(--color-accent-dark)' : 'none'} />
         {bookmarkCount > 0 && <span>{fmtCount(bookmarkCount)}</span>}
       </button>
 
       <button onClick={e => { e.stopPropagation(); onShare?.() }} style={item(false)} aria-label={t('Teilen')}>
-        <Share size={15} />
+        <Share size={18} strokeWidth={1.8} />
       </button>
     </div>
   )

@@ -52,7 +52,7 @@ export default function FeedbackThread({ feedbackId, open = true, onSent = null,
   return (
     <div style={{ marginTop: 8, padding: 8, borderRadius: 12, background: 'var(--color-bg-secondary)' }}>
       <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {msgs.length === 0 && <p style={{ fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>{t('Noch keine Antworten.')}</p>}
+        {msgs.length === 0 && <p style={{ fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }}>{t('Noch keine Antworten.')}</p>}
         {msgs.map(m => {
           const mine = m.sender_id === user.id
           return (

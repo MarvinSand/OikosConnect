@@ -305,12 +305,12 @@ export default function UserProfile() {
       </button>
     )
     if (status === 'received') return (
-      <button onClick={handleFriendAction} disabled={actionLoading} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+      <button onClick={handleFriendAction} disabled={actionLoading} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
         <UserCheck size={15} /> {t('Annehmen')}
       </button>
     )
     return (
-      <button onClick={handleFriendAction} disabled={actionLoading} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+      <button onClick={handleFriendAction} disabled={actionLoading} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 10, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
         <UserPlus size={15} /> {actionLoading ? '…' : t('Anfragen')}
       </button>
     )
@@ -461,12 +461,12 @@ export default function UserProfile() {
             {displayName}
           </span>
           {profile.gender === 'brother' && (
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#DBEAFE', color: '#1E40AF' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#DBEAFE', color: '#1E40AF' }}>
               {t('🙋‍♂️ Bruder in Christus')}
             </span>
           )}
           {profile.gender === 'sister' && (
-            <span style={{ fontFamily: 'Lora, serif', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#FCE7F3', color: '#9D174D' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 20, backgroundColor: '#FCE7F3', color: '#9D174D' }}>
               {t('🙋‍♀️ Schwester in Christus')}
             </span>
           )}
@@ -690,7 +690,7 @@ export default function UserProfile() {
                 </button>
               </div>
             ))}
-            <button onClick={() => setShowNotifPrefs(false)} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 20, backgroundColor: 'var(--color-accent)', color: 'white', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={() => setShowNotifPrefs(false)} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', marginTop: 20, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
               {t('Fertig')}
             </button>
           </div>

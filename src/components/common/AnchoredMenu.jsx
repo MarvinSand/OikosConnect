@@ -110,7 +110,7 @@ export const anchoredMenuItemStyle = {
   padding: '10px 14px',
   border: 'none',
   background: 'none',
-  fontFamily: 'Lora, serif',
+  fontFamily: 'var(--font-ui)',
   fontSize: 13,
   color: 'var(--color-text)',
   cursor: 'pointer',
