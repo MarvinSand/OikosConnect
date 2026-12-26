@@ -92,7 +92,7 @@ export default function HomeHighlights() {
   )
 }
 
-const AUTO_MS = 6000
+const AUTO_MS = 3000
 
 // Mehrere Einträge: automatisch von rechts nach links weiterschieben, per Wischen/Punkte steuerbar.
 function HighlightCarousel({ items, renderItem }) {
@@ -131,11 +131,11 @@ function HighlightCarousel({ items, renderItem }) {
     const w = boxRef.current?.offsetWidth || 300
     if (s?.lock === 'x' && Math.abs(drag) > w * 0.2) setIdx(i => (Math.min(i, n - 1) + (drag < 0 ? 1 : n - 1)) % n)
     setDrag(0)
-    setTimeout(() => setPaused(false), 4000)
+    setPaused(false)
   }
 
   return (
-    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div onPointerEnter={e => { if (e.pointerType === 'mouse') setPaused(true) }} onPointerLeave={e => { if (e.pointerType === 'mouse') setPaused(false) }}>
       <div ref={boxRef} data-no-pager-swipe style={{ overflow: 'hidden', borderRadius: 16 }} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
         <div style={{
           display: 'flex', alignItems: 'stretch', touchAction: 'pan-y',
