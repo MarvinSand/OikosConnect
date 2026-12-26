@@ -19,5 +19,6 @@ export default {
   'Mit anderen Apps teilen': 'Share with other apps',
   'Messenger, E-Mail … – auch an Leute ohne App': 'Messenger, email … – also to people without the app',
   'Du bist noch in keiner Community mit Chat.': 'You are not in any community with a chat yet.',
+  'auf Oikos Connect': 'on Oikos Connect',
   '{n} Zeilen': '{n} lines',
 }

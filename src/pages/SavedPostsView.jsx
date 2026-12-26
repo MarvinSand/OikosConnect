@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useSavedPosts } from '../hooks/useSavedPosts'
 import { useBookmarkCollections } from '../hooks/useBookmarkCollections'
 import { PostCard } from './FriendsView'
+import ShareSheet from '../components/feed/ShareSheet'
 import { useT } from '../i18n'
 
 export default function SavedPostsView() {
@@ -14,6 +15,7 @@ export default function SavedPostsView() {
   const { user } = useAuth()
   const { posts, loading, removeBookmark, reactToPost, toggleRepost } = useSavedPosts()
   const { collections } = useBookmarkCollections()
+  const [sharePost, setSharePost] = useState(null)
   const [activeCollection, setActiveCollection] = useState('all') // 'all' | 'none' | collection id
 
   const filtered = useMemo(() => {
@@ -85,11 +87,13 @@ export default function SavedPostsView() {
                 onClick={p => navigate(`/feed/post/${p.id}`)}
                 onRepost={toggleRepost}
                 onBookmark={removeBookmark}
+                onShare={setSharePost}
               />
             ))}
           </div>
         )}
       </div>
+      {sharePost && <ShareSheet post={sharePost} onClose={() => setSharePost(null)} />}
     </div>
   )
 }

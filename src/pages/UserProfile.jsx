@@ -2,9 +2,11 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import {
   ArrowLeft, UserCheck, UserPlus, Clock, X, MessageCircle, Bell,
-  MapPin, Church, Map as MapIcon, Newspaper, HandHeart, Repeat2, ScrollText, MoreHorizontal, Ban,
+  MapPin, Church, Map as MapIcon, Newspaper, HandHeart, Repeat2, ScrollText, MoreHorizontal, Ban, Share2,
 } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
+import ShareSheet from '../components/common/ShareSheet'
+import { profileLink } from '../lib/qrLinks'
 import { useBlocks } from '../hooks/useBlocks'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -102,6 +104,7 @@ export default function UserProfile() {
   const [activeTab, setActiveTab] = useState('maps')
   const [overlay, setOverlay] = useState(null) // 'communities' | null
   const [showModeration, setShowModeration] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const { isBlocked, unblock, loading: blocksLoading } = useBlocks()
   const { prefs: prefsHook, updatePref } = useNotificationPrefs(targetId)
   // Bootstrap-Schnappschuss ist nur der Startwert – eigene Änderungen
@@ -343,11 +346,24 @@ export default function UserProfile() {
               <div style={{ position: 'absolute', top: 8, right: 8, width: 6, height: 6, borderRadius: '50%', backgroundColor: 'var(--color-accent)' }} />
             )}
           </button>
+          <button onClick={() => setSharing(true)} aria-label={t('Profil teilen')} title={t('Profil teilen')} style={iconBtnStyle}>
+            <Share2 size={19} />
+          </button>
           <button onClick={() => setShowModeration(true)} aria-label={t('Melden oder blockieren')} title={t('Melden oder blockieren')} style={iconBtnStyle}>
             <MoreHorizontal size={20} />
           </button>
         </div>
       </header>
+
+      {sharing && (
+        <ShareSheet
+          heading={t('Profil teilen')}
+          preview={{ title: profile.full_name || profile.username, subtitle: profile.username ? `@${profile.username}` : undefined, image: profile.avatar_url, emoji: '👤' }}
+          url={profileLink(targetId)}
+          text={`👤 ${profile.full_name || profile.username} – ${t('auf Oikos Connect')}`}
+          onClose={() => setSharing(false)}
+        />
+      )}
 
       {showModeration && (
         <ModerationSheet
