@@ -58,8 +58,9 @@ export function usePersonalPrayer() {
       .single()
     if (error) throw error
 
-    // Notify friends if visible to them
-    if (visibility === 'all_siblings' || visibility === 'specific_include' || visibility === 'community') {
+    // Notify friends if visible to them. Community-Gebete nicht: Der Titel ginge
+    // sonst an Geschwister, die gar nicht in dieser Community sind.
+    if (visibility === 'all_siblings' || visibility === 'specific_include') {
       try {
         const { data: friendsRaw } = await supabase
           .from('friendships')

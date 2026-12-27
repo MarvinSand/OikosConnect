@@ -877,7 +877,8 @@ begin
     select jsonb_build_object(
       'id', ppr.id, 'title', ppr.title, 'description', ppr.description,
       'category', ppr.category, 'is_answered', ppr.is_answered,
-      'is_public', ppr.visibility <> 'private', 'created_at', ppr.created_at,
+      'is_public', ppr.visibility <> 'private', 'visibility', ppr.visibility, 'visibility_user_ids', ppr.visibility_user_ids,
+      'visibility_community_id', ppr.visibility_community_id, 'created_at', ppr.created_at,
       'source', 'personal'
     ) as obj, ppr.created_at
     from public.personal_prayer_requests ppr where ppr.owner_id = v_me and ppr.moderation_deleted_at is null
@@ -885,7 +886,8 @@ begin
     select jsonb_build_object(
       'id', pr.id, 'title', pr.title, 'description', pr.description,
       'category', null, 'is_answered', pr.is_answered,
-      'is_public', pr.is_public, 'created_at', pr.created_at,
+      'is_public', pr.is_public, 'visibility', pr.visibility, 'visibility_user_ids', pr.visibility_user_ids,
+      'visibility_community_ids', pr.visibility_community_ids, 'created_at', pr.created_at,
       'source', 'person'
     ), pr.created_at
     from public.prayer_requests pr where pr.owner_id = v_me
@@ -1546,3 +1548,116 @@ create or replace trigger trg_guard_moderation_client before insert or update on
   for each row execute function public.guard_moderation_client();
 create or replace trigger trg_guard_moderation_client before insert or update on public.community_events
   for each row execute function public.guard_moderation_client();
+
+-- 17) Moderation: Community-Admins bearbeiten keine Meldungen gegen sich selbst (und sehen nicht, wer sie gemeldet hat),
+--     heben Entscheidungen des App-Teams nicht auf und schreiben nichts unter fremdem Namen.
+--     Meldungen werden nur noch über moderation_resolve_report() erledigt (mit Protokoll), nie direkt.
+alter policy "Community admins read community reports" on public.content_reports
+  using (community_id is not null and public.is_community_admin(community_id) and target_author_id is distinct from (select auth.uid()));
+alter policy "Community admins update community reports" on public.content_reports using (false) with check (false);
+
+create or replace function public.moderation_resolve_report(p_report_id uuid, p_status text, p_action_taken text default null, p_note text default null) returns void
+language plpgsql security definer set search_path to 'public' as $function$
+DECLARE
+  v_me uuid := (SELECT auth.uid());
+  v_rep public.content_reports%ROWTYPE;
+BEGIN
+  IF v_me IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF;
+  IF p_status NOT IN ('resolved','dismissed') THEN
+    RAISE EXCEPTION 'invalid status' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_rep FROM public.content_reports WHERE id = p_report_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'report not found' USING ERRCODE = '22023'; END IF;
+
+  IF NOT (
+    public.is_app_admin()
+    OR (v_rep.community_id IS NOT NULL AND public.is_community_admin(v_rep.community_id)
+        AND v_rep.target_author_id IS DISTINCT FROM v_me)
+  ) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  UPDATE public.content_reports
+  SET status = p_status,
+      action_taken = p_action_taken,
+      resolution_note = p_note,
+      resolved_by = v_me,
+      resolved_at = now()
+  WHERE id = p_report_id;
+
+  INSERT INTO public.moderation_actions (actor_id, action, content_type, content_id, target_user_id, report_id, note)
+  VALUES (v_me, p_status, v_rep.content_type, v_rep.content_id, v_rep.target_author_id, p_report_id, p_note);
+END;
+$function$;
+
+create or replace function public.moderation_restore_content(p_content_type text, p_content_id uuid, p_note text default null) returns void
+language plpgsql security definer set search_path to 'public' as $function$
+DECLARE
+  v_me uuid := (SELECT auth.uid());
+  v_community uuid;
+  v_author uuid;
+  v_by_team boolean;
+BEGIN
+  IF v_me IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF;
+
+  IF p_content_type = 'feed_post' THEN
+    IF NOT public.is_app_admin() THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
+    UPDATE public.feed_posts
+      SET moderation_hidden_at = NULL, moderation_hidden_by = NULL,
+          moderation_deleted_at = NULL, moderation_deleted_by = NULL
+    WHERE id = p_content_id RETURNING author_id INTO v_author;
+  ELSIF p_content_type = 'feed_comment' THEN
+    IF NOT public.is_app_admin() THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
+    UPDATE public.feed_comments
+      SET moderation_hidden_at = NULL, moderation_hidden_by = NULL,
+          moderation_deleted_at = NULL, moderation_deleted_by = NULL
+    WHERE id = p_content_id RETURNING author_id INTO v_author;
+  ELSIF p_content_type IN ('personal_prayer_request','prayer_request') THEN
+    IF NOT public.is_app_admin() THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
+    UPDATE public.personal_prayer_requests
+      SET moderation_hidden_at = NULL, moderation_hidden_by = NULL,
+          moderation_deleted_at = NULL, moderation_deleted_by = NULL
+    WHERE id = p_content_id RETURNING owner_id INTO v_author;
+  ELSIF p_content_type = 'community_post' THEN
+    SELECT community_id, author_id, coalesce(public.is_app_admin(moderation_hidden_by), false) OR coalesce(public.is_app_admin(moderation_deleted_by), false)
+      INTO v_community, v_author, v_by_team FROM public.community_posts WHERE id = p_content_id;
+    IF NOT (public.is_app_admin() OR (public.is_community_admin(v_community) AND NOT v_by_team)) THEN
+      RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+    UPDATE public.community_posts
+      SET moderation_hidden_at = NULL, moderation_hidden_by = NULL,
+          moderation_deleted_at = NULL, moderation_deleted_by = NULL
+    WHERE id = p_content_id;
+  ELSIF p_content_type = 'community_event' THEN
+    SELECT community_id, created_by, coalesce(public.is_app_admin(moderation_hidden_by), false) OR coalesce(public.is_app_admin(moderation_deleted_by), false)
+      INTO v_community, v_author, v_by_team FROM public.community_events WHERE id = p_content_id;
+    IF NOT (public.is_app_admin() OR (public.is_community_admin(v_community) AND NOT v_by_team)) THEN
+      RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+    END IF;
+    UPDATE public.community_events
+      SET moderation_hidden_at = NULL, moderation_hidden_by = NULL,
+          moderation_deleted_at = NULL, moderation_deleted_by = NULL
+    WHERE id = p_content_id;
+  ELSE
+    RAISE EXCEPTION 'unsupported content type' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.moderation_actions (actor_id, action, content_type, content_id, target_user_id, note)
+  VALUES (v_me, 'restore', p_content_type, p_content_id, v_author, p_note);
+END;
+$function$;
+
+create or replace function public.guard_author_client() returns trigger
+language plpgsql set search_path to 'public' as $function$
+-- Argument: Spalte mit der verfassenden Person. Beim Anlegen immer die angemeldete, danach unveränderlich.
+begin
+  if current_user <> 'authenticated' then return new; end if;
+  return jsonb_populate_record(new, jsonb_build_object(tg_argv[0],
+    case when tg_op = 'INSERT' then to_jsonb((select auth.uid())) else to_jsonb(old) -> tg_argv[0] end));
+end;
+$function$;
+create or replace trigger trg_guard_author before insert or update on public.community_posts
+  for each row execute function public.guard_author_client('author_id');
+create or replace trigger trg_guard_author before insert or update on public.community_events
+  for each row execute function public.guard_author_client('created_by');

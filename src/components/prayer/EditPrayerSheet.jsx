@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Globe, Lock } from 'lucide-react'
+import { X, Lock } from 'lucide-react'
 import { KIND_OIKOS } from '../../lib/prayerModel'
 import { useCommunities } from '../../hooks/useCommunities'
 import { FEED_VISIBILITY, SiblingPickerFeed } from '../feed/FeedPostSheet'
@@ -8,24 +8,32 @@ import { useT } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
 
 // Bearbeiten eines Gebets (Titel, Beschreibung, Sichtbarkeit).
-// Oikos-Anliegen: Sichtbarkeit wie beim Feedpost (öffentlich / Community /
-// Geschwister / ausgewählte Geschwister / privat). Feed-Gebete: Öffentlich/Privat;
+// Sichtbarkeit wie beim Feedpost (öffentlich / Community / Geschwister /
+// ausgewählte Geschwister / privat), bei Feed-Gebeten ohne „Community“.
 // Community-Gebete behalten ihre Community-Sichtbarkeit.
 export default function EditPrayerSheet({ prayer, onSave, onClose }) {
   const { t } = useT()
   const [title, setTitle] = useState(prayer.title || '')
   const [description, setDescription] = useState(prayer.description || '')
-  const [isPublic, setIsPublic] = useState(prayer.isPublic)
   const [saving, setSaving] = useState(false)
 
   const isOikos = prayer.kind === KIND_OIKOS
   const isCommunity = !isOikos && prayer.visibility === 'community'
   const { myCommunities } = useCommunities()
-  // Oikos: DB-Wert 'community' ↔ UI-Schlüssel 'communities'
-  const [visibility, setVisibility] = useState(prayer.visibility === 'community' ? 'communities' : (prayer.visibility || 'private'))
+  // DB-Wert 'community' ↔ UI-Schlüssel 'communities'. „Ausgewählte Geschwister“ ist bei
+  // Feed-Gebeten 'siblings' + Personenliste, bei Oikos-Anliegen 'specific_include'.
+  const [visibility, setVisibility] = useState(() => {
+    if (prayer.visibility === 'community') return 'communities'
+    if (!isOikos && prayer.visibility === 'siblings' && prayer.visibilityUserIds?.length) return 'specific_include'
+    return prayer.visibility || 'private'
+  })
   const [communityIds, setCommunityIds] = useState(prayer.visibilityCommunityIds || [])
   const [userIds, setUserIds] = useState(prayer.visibilityUserIds || [])
-  const visOk = !isOikos ||
+  const options = [
+    ...FEED_VISIBILITY.filter(o => isOikos || o.key !== 'communities'),
+    { key: 'private', label: t('Nur für mich'), icon: Lock },
+  ]
+  const visOk = isCommunity ||
     (visibility !== 'communities' || communityIds.length > 0) &&
     (visibility !== 'specific_include' || userIds.length > 0)
 
@@ -39,7 +47,8 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
       updates.visibility_community_ids = visibility === 'communities' ? communityIds : null
       updates.visibility_user_ids = visibility === 'specific_include' ? userIds : null
     } else if (!isCommunity) {
-      updates.visibility = isPublic ? 'public' : 'private'
+      updates.visibility = visibility === 'specific_include' ? 'siblings' : visibility
+      updates.visibility_user_ids = visibility === 'specific_include' ? userIds : null
     }
     await onSave(updates)
     setSaving(false)
@@ -70,11 +79,11 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
         <label style={{ ...lbl, marginTop: 12 }}>{t('Beschreibung')}</label>
         <textarea value={description} onChange={e => setDescription(e.target.value.slice(0, 500))} rows={3} style={{ ...inp, resize: 'vertical' }} />
 
-        {isOikos && (
+        {!isCommunity && (
           <div style={{ marginTop: 14 }}>
             <label style={lbl}>{t('Wer soll es sehen?')}</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {[...FEED_VISIBILITY, { key: 'private', label: t('Nur für mich'), icon: Lock }].map(o => {
+              {options.map(o => {
                 const Icon = o.icon
                 const active = visibility === o.key
                 return (
@@ -108,27 +117,6 @@ export default function EditPrayerSheet({ prayer, onSave, onClose }) {
                 <SiblingPickerFeed selected={userIds} onChange={setUserIds} />
               </div>
             )}
-          </div>
-        )}
-
-        {!isOikos && !isCommunity && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, padding: '10px 12px', borderRadius: 12, backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}>
-            <div>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>
-                {isPublic
-                  ? <><Globe size={12} style={{ display: 'inline', marginRight: 4 }} />{t('Öffentlich')}</>
-                  : <><Lock size={12} style={{ display: 'inline', marginRight: 4 }} />{t('Privat')}</>}
-              </p>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-secondary)', margin: 0 }}>
-                {isPublic ? t('Für andere sichtbar') : t('Nur für dich')}
-              </p>
-            </div>
-            <button
-              onClick={() => setIsPublic(v => !v)}
-              style={{ width: 44, height: 26, borderRadius: 13, border: 'none', backgroundColor: isPublic ? 'var(--color-accent)' : 'var(--color-border)', cursor: 'pointer', position: 'relative', flexShrink: 0 }}
-            >
-              <div style={{ width: 20, height: 20, borderRadius: '50%', backgroundColor: '#fff', position: 'absolute', top: 3, left: isPublic ? 21 : 3, transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-            </button>
           </div>
         )}
 
