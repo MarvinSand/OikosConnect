@@ -21,7 +21,7 @@ export function refreshHomeEngagement() {
   busy = supabase.rpc('get_home_engagement', { p_tz: userTimeZone() }).then(({ data, error }) => {
     if (uid !== forUid) return
     if (!error && data && !Array.isArray(data)) set(data)
-    else if (!state) { state = {}; listeners.forEach(l => l()) } // Fehler: letzten Stand behalten, sonst Karten weglassen
+    else if (!state) { state = { question: null, live: null }; listeners.forEach(l => l()) } // Fehler: letzten Stand behalten, sonst Karten weglassen
   }, () => {}).finally(() => { busy = null })
   return busy
 }

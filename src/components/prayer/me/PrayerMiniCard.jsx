@@ -10,7 +10,8 @@ import { useT } from '../../../i18n'
 export default function PrayerMiniCard({ style }) {
   const { t } = useT()
   const navigate = useNavigate()
-  const { data } = usePrayerOverview()
+  const { data, error } = usePrayerOverview()
+  if (!data && error) return null
   if (!data) return <div style={{ height: 176, borderRadius: 22, backgroundColor: 'var(--color-fill)', ...style }} />
   const { streak, for_people: people, open } = data
   const openAll = () => navigate('/prayer/me')

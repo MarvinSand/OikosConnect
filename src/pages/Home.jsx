@@ -72,7 +72,6 @@ const HOME_TABS = [
 ]
 
 export default function Home() {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = searchParams.get('tab') === 'community' ? 'community' : 'aktuelles'
 
@@ -115,15 +114,17 @@ export default function Home() {
               {/* Serie, Woche, für wen man betet → „Mein Gebet“ */}
               <PrayerMiniCard />
 
+              {/* Einstieg für Neue (verschwindet nach den 3 Schritten) */}
+              <StartStepsCard start={engage?.start} />
+
+              {/* Frage des Tages: weit oben, weil daraus die meisten Beiträge entstehen */}
+              <DailyQuestionCard q={engage?.question} />
+
               <FeedbackButton />
 
               {/* Von Moderatoren gesetzt: Updates, hervorgehobene Events & Gebete */}
               <HomeHighlights />
 
-              {/* Einstieg für Neue (verschwindet nach den 3 Schritten) */}
-              <StartStepsCard start={engage?.start} />
-
-              <DailyQuestionCard q={engage?.question} />
               <LivePrayerCard live={engage?.live} />
               <ReviewCard review={engage?.review} />
               <EventPhotoCard event={engage?.event} />
