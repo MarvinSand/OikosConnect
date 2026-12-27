@@ -144,7 +144,7 @@ export function NewcomersCard({ people }) {
   return (
     <section>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
-        <p style={sectionLabel}>{t('Neu dabei')}</p>
+        <p style={sectionLabel}>{t('Neu dabei: Sag Hallo')}</p>
         <button type="button" onClick={() => navigate('/?tab=community')} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)' }}>{t('Alle')}</button>
       </div>
       <div className="nw-row" data-no-pager-swipe="">

@@ -7,6 +7,7 @@ import bible from './en.bible'
 import pickers from './en.pickers'
 import share from './en.share'
 import more from './en.more'
+import engage from './en.engage'
 import overrides from './en.overrides'
 
-export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...more, ...overrides }
+export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...engage, ...more, ...overrides }

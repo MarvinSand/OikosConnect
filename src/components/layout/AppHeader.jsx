@@ -46,7 +46,7 @@ export default function AppHeader() {
         zIndex: 30,
       }}
     >
-      <h1 style={{ fontSize: 'clamp(16px, 5.1vw, 20px)', whiteSpace: 'nowrap', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--color-text)' }}>
+      <h1 style={{ fontSize: 'clamp(14px, 7vw - 7.6px, 20px)', whiteSpace: 'nowrap', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--color-text)' }}>
         Oikos Connect
       </h1>
 
