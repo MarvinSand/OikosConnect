@@ -6,7 +6,8 @@ import { useT } from '../../../i18n'
 import './me.css'
 
 // Gebetsserie als Zeile (Seitenleiste am PC, eigenes Profil). Öffnet „Mein Gebet“.
-export default function StreakRow({ style }) {
+// `compact`: ohne Pfeil, damit der Text in der schmalen Seitenleiste in eine Zeile passt.
+export default function StreakRow({ style, compact = false }) {
   const { t } = useT()
   const navigate = useNavigate()
   const { current: n, prayed_today: lit, loaded } = useStreak()
@@ -17,7 +18,7 @@ export default function StreakRow({ style }) {
         <b>{!loaded ? t('Mein Gebet') : n === 0 ? t('Starte deine Serie') : n === 1 ? t('1 Tag in Folge') : t('{n} Tage in Folge', { n })}</b>
         <span>{!loaded ? t('Gebetsübersicht öffnen') : lit ? t('Heute gebetet') : t('Heute noch offen')}</span>
       </span>
-      <ChevronRight size={18} />
+      {!compact && <ChevronRight size={18} />}
     </button>
   )
 }

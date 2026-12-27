@@ -9,7 +9,8 @@ import { useStreak } from './useStreak'
 function cachedOverview(userId) {
   const d = readCache(userId, 'prayerOverview')
   const today = toDay(new Date())
-  if (!d?.streak || d.today === today) return d || null
+  if (!d?.streak) return null
+  if (d.today === today) return d
   return { ...d, today, streak: { ...d.streak, prayed_today: false } }
 }
 
@@ -23,7 +24,7 @@ export function usePrayerOverview() {
   const reload = useCallback(async () => {
     if (!user?.id) return
     const { data: next, error: err } = await supabase.rpc('get_my_prayer_overview', { p_tz: userTimeZone() })
-    if (err || !next || Array.isArray(next)) { setError(true); return } // letzten Stand behalten
+    if (err || !next?.streak) { setError(true); return } // letzten Stand behalten
     setError(false)
     setData(next)
     writeCache(user.id, 'prayerOverview', next)
