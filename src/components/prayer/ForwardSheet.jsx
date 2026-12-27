@@ -25,8 +25,9 @@ function Avatar({ profile, size = 36 }) {
 
 // Generisches Sheet zum Weiterleiten an Geschwister (Direktnachricht).
 // previewTitle: kurze Vorschauzeile.
-// buildMessage(): liefert die Nachrichten-Felder (ohne conversation_id/sender_id),
-//                 z.B. { type, text, bible_verse_text, prayer_request_id }.
+// buildMessage(convId): liefert die Nachrichten-Felder (ohne conversation_id/sender_id),
+//                 z.B. { type, text, bible_verse_text, prayer_request_id }. Darf async sein
+//                 (z.B. Bild in den Ordner der Unterhaltung hochladen).
 // mode: 'friends' (nur Geschwister, Standard), 'communities' (nur Community-Chats) oder 'both'.
 // onBack: zeigt einen Zurück-Pfeil (z. B. zurück zum Teilen-Fenster).
 export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBack, heading, mode, withCommunities = false, layer = 60 }) {
@@ -88,13 +89,14 @@ export default function ForwardSheet({ previewTitle, buildMessage, onClose, onBa
     setSending(true)
     try {
       let ok = 0
-      const messageFields = buildMessage()
       for (const key of selected) {
         // Community-Chat direkt, Geschwister: Direkt-Chat holen/erstellen
         let convId, convErr
         if (key.startsWith('c:')) convId = key.slice(2)
         else ({ data: convId, error: convErr } = await supabase.rpc('start_direct_chat', { other_user_id: key }))
         if (convErr || !convId) continue
+        let messageFields
+        try { messageFields = await buildMessage(convId) } catch { continue }
         const { error: msgErr } = await supabase.from('messages').insert({
           conversation_id: convId,
           sender_id: user.id,

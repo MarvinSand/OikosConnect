@@ -1,11 +1,12 @@
 import { useState, lazy, Suspense } from 'react'
-import { X, Link2, Send, Check, Users, Newspaper, Share2, Copy } from 'lucide-react'
+import { X, Link2, Send, Check, Users, Newspaper, Share2, Copy, Download } from 'lucide-react'
 import BodyPortal from './BodyPortal'
 import ForwardSheet from '../prayer/ForwardSheet'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import SheetHandle from './SheetHandle'
+import { canSaveImage, canShareImage, saveImage, shareImage } from '../../lib/shareImage'
 
 const FeedPostSheet = lazy(() => import('../feed/FeedPostSheet'))
 
@@ -22,7 +23,10 @@ const FeedPostSheet = lazy(() => import('../feed/FeedPostSheet'))
 //   url       teilbarer Link (optional; ohne Link wird `text` kopiert/geteilt)
 //   text      kurzer Begleittext (System-Teilen, Standard-Nachricht, Feed-Text)
 //   message   Felder der Chat-Nachricht (Objekt oder Funktion); Standard = Text + Link
-//   feed      false = ohne Feed-Option; sonst { body?, title?, category?, verse? } als Vorbelegung
+//   feed      false = ohne Feed-Option; sonst { body?, title?, category?, verse?, photo? } als Vorbelegung
+//             (photo: Blob oder Funktion, die eines liefert)
+//   image     { blob, name } – ein fertiges Bild teilen (Verskarte, Rückblick) statt Link/Text:
+//             geht als Foto in Chats, an andere Apps (Instagram, WhatsApp …) oder aufs Gerät
 //   onShared  wird nach einem erfolgreich geposteten Feed-Beitrag aufgerufen
 //   layer     z-index (Standard 10000, über Karten/Sheets/Nav)
 export default function ShareSheet(props) {
@@ -31,16 +35,17 @@ export default function ShareSheet(props) {
   return <div style={{ display: 'contents' }} onClick={e => e.stopPropagation()}><ShareSheetInner {...props} /></div>
 }
 
-function ShareSheetInner({ heading, preview, url, text, message, feed, layer = 10000, onShared, onClose }) {
+function ShareSheetInner({ heading, preview, url, text, message, feed, image, layer = 10000, onShared, onClose }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
   const [view, setView] = useState('main') // 'main' | 'dm' | 'community' | 'feed'
   const [copied, setCopied] = useState(false)
+  const [feedPhoto, setFeedPhoto] = useState(null)
 
   const plain = [text, url].filter(Boolean).join('\n\n')
-  const canSystemShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-  const buildMessage = () => (typeof message === 'function' ? message() : message) || { type: 'text', text: plain }
+  const canSystemShare = image ? canShareImage() : typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const buildMessage = convId => (image ? photoMessage(image.blob, convId, user.id) : (typeof message === 'function' ? message() : message) || { type: 'text', text: plain })
   const previewTitle = preview?.title
   const back = () => setView('main')
 
@@ -68,6 +73,7 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, layer = 1
             initialTitle={f.title || ''}
             initialCategory={f.category || null}
             initialVerse={f.verse || null}
+            initialPhoto={feedPhoto}
             onClose={back}
             onSubmit={async (data) => {
               const { createFeedPost } = await import('../../hooks/useFeed')
@@ -93,7 +99,19 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, layer = 1
     }
   }
 
+  async function openFeed() {
+    try {
+      const p = feed?.photo
+      if (p) setFeedPhoto(typeof p === 'function' ? await p() : p)
+      setView('feed')
+    } catch { showToast(t('Bild konnte nicht erstellt werden'), 'error') }
+  }
+
   async function system() {
+    if (image) {
+      try { if (await shareImage(image.blob, image.name)) onClose() } catch { showToast(t('Teilen hat nicht geklappt'), 'error') }
+      return
+    }
     try {
       await navigator.share({ title: previewTitle || t('Oikos Connect'), text: text || previewTitle || '', ...(url ? { url } : {}) })
       onClose()
@@ -145,26 +163,44 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, layer = 1
             <div style={{ flex: 1 }}><p style={h}>{t('In Community teilen')}</p><p style={sub}>{t('In den Chat einer deiner Communities')}</p></div>
           </button>
           {feed !== false && (
-            <button onClick={() => setView('feed')} style={row}>
+            <button onClick={openFeed} style={row}>
               <div style={icon('var(--color-accent-light)')}><Newspaper size={17} color="var(--color-accent-dark)" /></div>
               <div style={{ flex: 1 }}><p style={h}>{t('Als Feed-Beitrag teilen')}</p><p style={sub}>{t('Als eigenen Beitrag im Feed posten')}</p></div>
             </button>
           )}
-          <button onClick={copy} style={row}>
-            <div style={icon('var(--color-warm-4)')}>{copied ? <Check size={17} color="var(--color-warm-1)" /> : url ? <Link2 size={17} color="var(--color-warm-1)" /> : <Copy size={17} color="var(--color-warm-1)" />}</div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={h}>{url ? t('Link kopieren') : t('Text kopieren')}</p>
-              <p style={{ ...sub, ...ellipsis }}>{url || text}</p>
-            </div>
-          </button>
+          {!image && (
+            <button onClick={copy} style={row}>
+              <div style={icon('var(--color-warm-4)')}>{copied ? <Check size={17} color="var(--color-warm-1)" /> : url ? <Link2 size={17} color="var(--color-warm-1)" /> : <Copy size={17} color="var(--color-warm-1)" />}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={h}>{url ? t('Link kopieren') : t('Text kopieren')}</p>
+                <p style={{ ...sub, ...ellipsis }}>{url || text}</p>
+              </div>
+            </button>
+          )}
+          {image && canSaveImage() && (
+            <button onClick={() => { saveImage(image.blob, image.name); showToast(t('Bild gespeichert ✓')); onClose() }} style={row}>
+              <div style={icon('var(--color-warm-4)')}><Download size={17} color="var(--color-warm-1)" /></div>
+              <div style={{ flex: 1 }}><p style={h}>{t('Bild speichern')}</p><p style={sub}>{t('Auf diesem Gerät')}</p></div>
+            </button>
+          )}
           {canSystemShare && (
             <button onClick={system} style={row}>
               <div style={icon('var(--color-warm-4)')}><Share2 size={17} color="var(--color-warm-1)" /></div>
-              <div style={{ flex: 1 }}><p style={h}>{t('Mit anderen Apps teilen')}</p><p style={sub}>{t('Messenger, E-Mail … – auch an Leute ohne App')}</p></div>
+              <div style={{ flex: 1 }}><p style={h}>{t('Mit anderen Apps teilen')}</p><p style={sub}>{image ? t('Instagram, WhatsApp, Fotos …') : t('Messenger, E-Mail … – auch an Leute ohne App')}</p></div>
             </button>
           )}
         </div>
       </div>
     </BodyPortal>
   )
+}
+
+// Bild als Foto-Nachricht: je Unterhaltung ein eigener Ordner im Speicher
+async function photoMessage(file, convId, userId) {
+  const [{ supabase }, { compressImage }] = await Promise.all([import('../../lib/supabase'), import('../../lib/image')])
+  const { blob, contentType, ext } = await compressImage(file, 1080, 0.8)
+  const path = `${convId}/${userId}/${Date.now()}.${ext}`
+  const { error } = await supabase.storage.from('chat-photos').upload(path, blob, { upsert: false, contentType, cacheControl: '31536000' })
+  if (error) throw error
+  return { type: 'photo', image_path: path, is_view_once: false }
 }

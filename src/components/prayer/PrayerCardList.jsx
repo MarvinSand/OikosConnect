@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { forwardMessageFields } from '../../lib/prayerModel'
 import { supabase } from '../../lib/supabase'
+import { offerTestimony } from '../../lib/testimony'
 import { useT, tr } from '../../i18n'
 
 // ════════════════════════════════════════════════════════════════════════
@@ -109,6 +110,7 @@ export default function PrayerCardList({
   async function handleToggleAnswered(prayer) {
     try {
       await actions.toggleAnswered(prayer)
+      if (!prayer.isAnswered) offerTestimony({ title: prayer.title, isPublic: prayer.kind === 'personal' && prayer.visibility === 'public' })
       onChanged?.()
     } catch {
       showToast(t('Fehler beim Speichern'), 'error')
