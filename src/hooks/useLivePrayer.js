@@ -29,8 +29,9 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
 
   const addLine = useCallback(l => setLines(prev => (prev.some(x => x.id === l.id) ? prev : [...prev, l].slice(-80))), [])
 
-  const tick = useCallback(async () => {
-    const join = Date.now() - lastBeat.current > 80000
+  // `reload`: Chat neu mitladen (auch von selbst, sobald ein Herzschlag gefehlt hat, z. B. im Hintergrund)
+  const tick = useCallback(async (reload = false) => {
+    const join = !!reload || Date.now() - lastBeat.current > 30000
     const { data: d, error } = await supabase.rpc('live_prayer_tick', { p_join: join })
     if (error || !d?.slots) { setState(s => (/banned/.test(error?.message || '') ? 'banned' : s === 'on' && Date.now() - lastBeat.current < 60000 ? s : 'offline')); return }
     lastBeat.current = Date.now()
@@ -39,7 +40,10 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
       started.current ||= Date.now()
       const old = (d.messages || []).filter(m => m.kind === 'text').map(m => ({ id: m.id, kind: 'text', user: m.user, body: m.body, own: m.user_id === uid, at: +new Date(m.created_at) }))
       old.forEach(m => known.current.set(m.user.id, m.user))
-      setLines(old)
+      // Der Server kennt alles von `from` bis `d.now`; Älteres und gerade erst Eingetroffenes bleibt stehen
+      const from = old[0]?.at ?? d.now - 30 * 60000
+      const ids = new Set(old.map(l => l.id))
+      setLines(prev => [...prev.filter(l => !ids.has(l.id) && (l.pending || l.kind === 'join' || l.at < from || l.at > d.now - 3000)), ...old].sort((a, b) => a.at - b.at).slice(-80))
     }
     const fresh = []
     d.people.forEach(p => { if (!known.current.has(p.id) && !first.current && p.id !== uid) fresh.push(p); known.current.set(p.id, p) })
@@ -59,6 +63,8 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
     lastBeat.current = 0
     tick()
     const beat = setInterval(() => { if (!document.hidden) tick() }, BEAT)
+    // Direkt aus einem Push gestartet, beginnt Realtime erst nach ein paar Sekunden: Lücke schließen
+    const gap = setTimeout(() => tick(true), 6500)
     const vis = () => { if (!document.hidden && Date.now() - lastBeat.current > 5000) tick() }
     document.addEventListener('visibilitychange', vis)
     window.addEventListener('online', vis)
@@ -69,7 +75,7 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
       setSlot(now); setAmens({ n: 0, mine: false }); cb.current.onSlot?.()
     }, 250)
     return () => {
-      clearInterval(beat); clearInterval(minute)
+      clearInterval(beat); clearInterval(minute); clearTimeout(gap)
       document.removeEventListener('visibilitychange', vis); window.removeEventListener('online', vis)
       supabase.rpc('leave_live_prayer').then(() => {
         // Eine volle Minute dabei zählt als Gebet
@@ -132,7 +138,7 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
       lastBeat.current = 0; await tick()
       ;({ data: m, error } = await supabase.rpc('send_live_prayer', { p_kind: 'text', p_body: body, p_slot: slot }))
     }
-    setLines(prev => (error ? prev.filter(l => l.id !== temp) : prev.map(l => (l.id === temp ? { ...l, id: m.id, pending: false } : l))))
+    setLines(prev => (error || prev.some(l => l.id === m.id) ? prev.filter(l => l.id !== temp) : prev.map(l => (l.id === temp ? { ...l, id: m.id, pending: false } : l))))
     if (error) throw error
   }
 

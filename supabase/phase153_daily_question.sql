@@ -67,6 +67,7 @@ end $$;
 revoke execute on function public.ensure_daily_question(), public.get_daily_question() from public, anon;
 grant execute on function public.ensure_daily_question(), public.get_daily_question() to authenticated;
 
+-- Fragen so stellen, dass niemand Dritte öffentlich beim Namen nennen muss
 insert into public.daily_questions (id, emoji, de, en) values
  (1,'🙌','Wofür bist du Gott heute dankbar?','What are you thankful to God for today?'),
  (2,'📖','Welcher Bibelvers begleitet dich gerade?','Which Bible verse is with you right now?'),
@@ -82,7 +83,7 @@ insert into public.daily_questions (id, emoji, de, en) values
  (12,'📚','Welches Buch der Bibel liest du gerade?','Which book of the Bible are you reading?'),
  (13,'💡','Was hat dich in der letzten Predigt angesprochen?','What spoke to you in the last sermon?'),
  (14,'❤️','Wem möchtest du heute etwas Gutes tun?','Who do you want to bless today?'),
- (15,'🗣️','Mit wem hast du zuletzt über Jesus gesprochen?','Who did you last talk to about Jesus?'),
+ (15,'🗣️','Wie bist du zuletzt über Jesus ins Gespräch gekommen?','How did your last conversation about Jesus come about?'),
  (16,'🌍','Für welches Land oder Volk schlägt dein Herz?','Which country or people is on your heart?'),
  (17,'🧭','Wo brauchst du gerade Gottes Führung?','Where do you need God''s guidance right now?'),
  (18,'⛪','Was liebst du an deiner Gemeinde?','What do you love about your church?'),
@@ -97,7 +98,7 @@ insert into public.daily_questions (id, emoji, de, en) values
  (27,'🧎','Betest du lieber laut, leise oder schreibend?','Do you prefer to pray out loud, silently or in writing?'),
  (28,'🛤️','Welche Tür hat Gott für dich geöffnet?','Which door has God opened for you?'),
  (29,'🍞','Was nährt deinen Glauben im Alltag?','What feeds your faith in everyday life?'),
- (30,'👨‍👩‍👧','Für wen aus deiner Familie betest du gerade?','Who in your family are you praying for?'),
+ (30,'👨‍👩‍👧','Wofür betest du gerade in deiner Familie?','What are you praying for in your family right now?'),
  (31,'🧠','Welchen Vers kannst du auswendig?','Which verse do you know by heart?'),
  (32,'🌧️','Was möchtest du Gott heute abgeben?','What do you want to hand over to God today?'),
  (33,'🔎','Welche Frage an Gott hast du noch offen?','What question do you still have for God?'),
@@ -106,7 +107,7 @@ insert into public.daily_questions (id, emoji, de, en) values
  (36,'🕰️','Was würdest du deinem jüngeren Ich über Gott sagen?','What would you tell your younger self about God?'),
  (37,'💌','Welche Ermutigung hast du heute für uns?','What encouragement do you have for us today?'),
  (38,'🌊','Wann hast du zuletzt etwas im Glauben gewagt?','When did you last take a step of faith?'),
- (39,'🏠','Wer in deinem Oikos braucht gerade Jesus?','Who in your oikos needs Jesus right now?'),
+ (39,'🏠','Was hilft dir, in deinem Umfeld von Jesus zu erzählen?','What helps you share Jesus with the people around you?'),
  (40,'🧩','Was hast du an Gott neu verstanden?','What have you newly understood about God?'),
  (41,'⛰️','Wo bist du Gott schon einmal besonders nah gewesen?','Where have you felt especially close to God?'),
  (42,'📵','Worauf verzichtest du, um mehr Zeit mit Gott zu haben?','What do you give up to have more time with God?'),
@@ -117,7 +118,7 @@ insert into public.daily_questions (id, emoji, de, en) values
  (47,'✍️','Beschreibe Jesus in drei Worten.','Describe Jesus in three words.'),
  (48,'🌟','Was macht dir am Glauben gerade Freude?','What brings you joy in your faith right now?'),
  (49,'🔁','Welche Gewohnheit hat deinen Glauben verändert?','Which habit has changed your faith?'),
- (50,'🙇','Wem möchtest du heute vergeben?','Whom do you want to forgive today?'),
+ (50,'🙇','Was hilft dir, anderen zu vergeben?','What helps you forgive others?'),
  (51,'🌾','Wofür wünschst du dir Erweckung?','Where do you long for revival?'),
  (52,'🎈','Welches kleine Wunder ist dir heute begegnet?','Which small miracle did you come across today?'),
  (53,'📝','Was steht gerade auf deiner Gebetsliste ganz oben?','What is at the top of your prayer list?'),

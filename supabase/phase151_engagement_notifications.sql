@@ -45,8 +45,8 @@ returns boolean language sql stable security definer set search_path to 'public'
       and (r.owner_id = p_uid or (not _blocked_between(p_uid, r.owner_id) and (
         r.visibility = 'public'
         or (r.visibility = 'community' and exists (select 1 from community_members cm where cm.community_id = r.visibility_community_id and cm.user_id = p_uid))
-        or (r.visibility = 'siblings' and _are_siblings(p_uid, r.owner_id))
-        or p_uid = any (coalesce(r.visibility_user_ids, '{}'::uuid[]))))));
+        or (r.visibility = 'siblings' and _are_siblings(p_uid, r.owner_id)
+            and (coalesce(cardinality(r.visibility_user_ids), 0) = 0 or p_uid = any (r.visibility_user_ids)))))));
 $$;
 
 -- p_quiet: So lange löst dieselbe Person für dasselbe Bündel nichts Neues aus (0 = immer)

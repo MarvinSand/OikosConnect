@@ -118,6 +118,7 @@ declare v_uid uuid := auth.uid(); c prayer_chains; v_today date; v_new int; v_do
 begin
   select * into c from prayer_chains where id = p_chain for update;
   if v_uid is null or c.id is null or not is_community_member(c.community_id) then raise exception 'not_a_member'; end if;
+  if is_user_banned() then raise exception 'banned'; end if;
   if c.ended_at is not null then raise exception 'chain_ended'; end if;
   v_today := (now() at time zone c.tz)::date;
   insert into prayer_chain_days (chain_id, user_id, day) values (c.id, v_uid, v_today) on conflict do nothing;

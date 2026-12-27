@@ -5,7 +5,7 @@ import { userTimeZone } from '../lib/prayerDays'
 import { useAuth } from './useAuth'
 
 // Eigene Gebetsserie – EIN geteilter Stand für Kopfleiste, Seitenleiste, Übersicht
-// (RPC get_my_streak, phase151). `prayedNow()` nach jedem gespeicherten Gebet rufen:
+// (RPC get_my_streak, phase150). `prayedNow()` nach jedem gespeicherten Gebet rufen:
 // zählt sofort hoch und gleicht dann mit dem Server ab.
 const EMPTY = { current: 0, longest: 0, prayed_today: false, live: 0, loaded: false }
 
