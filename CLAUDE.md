@@ -9,7 +9,7 @@
 - **Räume** (`guard_call_rooms_client`): Der Client kann Ersteller, Mitgliederliste und `private` nicht ändern, die Haupt-Leitung nur Ersteller oder bisherige Leitung.
 - **Gebete:** `visibility='siblings'` mit gefüllter `visibility_user_ids` = nur diese Geschwister. Wer bearbeitbare Gebete lädt, muss `visibility`, `visibility_user_ids` und `visibility_community_id` mitladen, sonst speichert das Formular eine falsche Sichtbarkeit („Privat machen“ stellte so auf öffentlich).
 - **Nachricht löschen** = `is_deleted = true`: Der Trigger leert Inhalt und Vorschau in der Benachrichtigung (gemeldete Nachrichten bleiben für die Moderation), die Datei entfernt `useChat.deleteMessage`.
-- **Konten:** Nutzername nie aus der E-Mail ableiten, anonyme Konten lehnt `handle_new_user` ab. YouVersion-Login öffnet ein bestehendes Konto nur, wenn es schon verknüpft ist, sonst einmal mit Passwort.
+- **Konten:** Nutzername nie aus der E-Mail ableiten, anonyme Konten lehnt `handle_new_user` ab. YouVersion-Login öffnet ein bestehendes Konto nur, wenn es schon verknüpft ist, sonst einmal mit Passwort. Passwörter: überall mindestens 8 Zeichen, Ablehnungen von Supabase (`weak_password`) zeigt `passwordError()` auf Deutsch; die kurze Session beim Zurücksetzen läuft in `withoutSessionUpdates()`, damit die Anmelden-Seite offen bleibt.
 - **Client:** fremde Profile aus Listen durch `withoutHidden()` (`lib/hiddenFields.js`), Ziele aus Links und Benachrichtigungen durch `safePath()` (`lib/safePath.js`).
 - **Muster für Live-Änderungen:** DDL und Angriffstest in einem `do`-Block. Der Test rollt sich per `raise` selbst zurück; schlägt er fehl, verschwindet auch die DDL wieder.
 - **phase148** (ausgeblendete Profil-Angaben auch in der Tabelle): Stand siehe Dateikopf.

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
 import { clearAllCaches } from '../lib/swrCache'
+import { passwordError } from '../lib/passwordError'
 import { publicOrigin } from '../lib/platform'
 import { unregisterCurrentDevice } from '../lib/nativePush'
 
@@ -69,6 +70,20 @@ function setState(session, loading) {
 }
 
 let initialized = false
+let paused = false
+
+// Beim Zurücksetzen des Passworts entsteht kurz eine Session, nur um das neue Passwort zu speichern.
+// Bis dahin bleibt die Anmelden-Seite offen, sonst gingen Fehlermeldung und Bestätigung verloren.
+export async function withoutSessionUpdates(fn) {
+  paused = true
+  try {
+    return await fn()
+  } finally {
+    paused = false
+    const { data: { session } } = await supabase.auth.getSession()
+    setState(session, false)
+  }
+}
 
 function init() {
   if (initialized) return
@@ -80,6 +95,7 @@ function init() {
   })
 
   supabase.auth.onAuthStateChange((_event, session) => {
+    if (paused) return
     setState(session, false)
     if (session?.user) updateLastActive(session.user.id)
   })
@@ -141,7 +157,7 @@ async function register(email, password, fullName, gender = null, username = nul
       emailRedirectTo: publicOrigin() + '/auth/callback',
     },
   })
-  if (error) throw error
+  if (error) throw passwordError(error) ? new Error(passwordError(error)) : error
   // Supabase meldet bei einer bereits registrierten Adresse einen "Fake-User"
   // ohne Identitäten zurück (kein Fehler, kein Code) – verständlich melden.
   if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {

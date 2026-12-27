@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { withoutSessionUpdates } from './useAuth'
+import { passwordError } from '../lib/passwordError'
 
 // Passwort ändern per 6-stelligem E-Mail-Code statt per Link. Der Code wird im
 // selben Tab/Gerät eingegeben, auf dem man gerade ist – es muss kein Link mehr
@@ -46,24 +48,30 @@ export function useChangePassword(mode) {
     if (password !== confirm) { setError('Die Passwörter stimmen nicht überein.'); return false }
     if (!code.trim()) { setError('Bitte den Code aus der E-Mail eingeben.'); return false }
 
+    let codeUsed = false
     setIsLoading(true)
     try {
       if (mode === 'loggedIn') {
         const { error: err } = await supabase.auth.updateUser({ password, nonce: code.trim() })
         if (err) throw err
       } else {
-        const { error: verifyErr } = await supabase.auth.verifyOtp({
-          email, token: code.trim(), type: 'recovery',
+        await withoutSessionUpdates(async () => {
+          const { error: verifyErr } = await supabase.auth.verifyOtp({
+            email, token: code.trim(), type: 'recovery',
+          })
+          if (verifyErr) throw verifyErr
+          codeUsed = true
+          const { error: updErr } = await supabase.auth.updateUser({ password })
+          await supabase.auth.signOut(updErr ? { scope: 'local' } : undefined)
+          if (updErr) throw updErr
         })
-        if (verifyErr) throw verifyErr
-        const { error: updErr } = await supabase.auth.updateUser({ password })
-        if (updErr) throw updErr
-        await supabase.auth.signOut()
       }
       setStep('done')
       return true
     } catch (err) {
-      setError(err.message || 'Der Code ist ungültig oder abgelaufen.')
+      setError(passwordError(err) || err.message || 'Der Code ist ungültig oder abgelaufen.')
+      // Der Code gilt nur einmal: zurück zum Anfordern, die Meldung bleibt stehen
+      if (codeUsed) { setCode(''); setStep('request') }
       return false
     } finally {
       setIsLoading(false)

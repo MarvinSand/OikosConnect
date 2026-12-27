@@ -236,7 +236,7 @@ export default function Auth() {
     const ok = await resetFlow.submit(email)
     if (ok) {
       showToast(t('Passwort geändert ✓'))
-      setTimeout(goToLogin, 1500)
+      goToLogin()
     }
   }
 
@@ -362,8 +362,8 @@ export default function Auth() {
                     type={showPassword ? 'text' : 'password'} 
                     value={password} 
                     onChange={e => setPassword(e.target.value)} 
-                    placeholder={t('Mindestens 6 Zeichen')} 
-                    required minLength={6} 
+                    placeholder={view === 'register' ? t('Mindestens 8 Zeichen') : t('Dein Passwort')} 
+                    required minLength={view === 'register' ? 8 : undefined} 
                     className="w-full pl-4 pr-12 py-3 rounded-xl border-[1.5px] border-warm-3 bg-paper focus:bg-bg focus:border-warm-1 focus:ring-4 focus:ring-warm-1/10 transition-all outline-none text-dark placeholder:text-dark-light"
                   />
                   <button 
