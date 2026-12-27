@@ -1,11 +1,10 @@
 -- Phase 148: Ausgeblendete Profil-Angaben auch in der Datenbank verstecken
 --
--- NOCH NICHT LIVE, wartet auf Marvins OK (Tabelle, Trigger-Funktionen und Lese-Funktionen sind mit phase147 live).
+-- Live eingespielt am 27.12.2026. Tabelle, Trigger-Funktionen und Lese-Funktionen dazu stehen in phase147 (Teil 7a).
 --
--- Problem: „Öffentlich anzeigen“ aus versteckt Ort, Gemeinde, Bio und „zuletzt aktiv“ nur in der Oberfläche. Die Zeile in
--- public.profiles ist für alle Angemeldeten lesbar, RLS kann keine Spalten verstecken, und Spalten-Rechte zu entziehen
--- würde installierte Store-Apps brechen (sie fragen diese Spalten direkt ab).
--- Lösung: Beim Ausblenden wandern die Werte nach profile_hidden_values, beim Einblenden kommen sie zurück. Nichts geht verloren.
+-- „Öffentlich anzeigen“ aus versteckte Ort, Gemeinde, Bio und „zuletzt aktiv“ nur in der Oberfläche. RLS kann keine
+-- Spalten verstecken, und Spalten-Rechte zu entziehen würde installierte Store-Apps brechen (sie fragen sie direkt ab).
+-- Deshalb wandern die Werte beim Ausblenden nach profile_hidden_values und kommen beim Einblenden zurück.
 -- Zurücknehmen: Trigger löschen und die Werte aus profile_hidden_values zurück in public.profiles schreiben.
 
 -- Trigger (alphabetisch nach trg_guard_profiles_client: erst die Werte, dann die Schalter)

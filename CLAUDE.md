@@ -1,6 +1,6 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
-## Sicherheits-Check Teil 2 (27.12.2026, phase147)
+## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
 - **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–42, vier Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
 - **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
@@ -12,7 +12,8 @@
 - **Konten:** Nutzername nie aus der E-Mail ableiten, anonyme Konten lehnt `handle_new_user` ab. YouVersion-Login öffnet ein bestehendes Konto nur, wenn es schon verknüpft ist, sonst einmal mit Passwort. Passwörter: überall mindestens 8 Zeichen, Ablehnungen von Supabase (Passwort oder Code) zeigt `passwordError()` auf Deutsch; die kurze Session beim Zurücksetzen läuft in `withoutSessionUpdates()`, damit die Anmelden-Seite offen bleibt.
 - **Client:** fremde Profile aus Listen durch `withoutHidden()` (`lib/hiddenFields.js`), Ziele aus Links und Benachrichtigungen durch `safePath()` (`lib/safePath.js`).
 - **Muster für Live-Änderungen:** DDL und Angriffstest in einem `do`-Block. Der Test rollt sich per `raise` selbst zurück; schlägt er fehl, verschwindet auch die DDL wieder.
-- **phase148** (ausgeblendete Profil-Angaben auch in der Tabelle): Stand siehe Dateikopf.
+- **Ausgeblendete Profil-Angaben (phase148, live):** Ist „Öffentlich anzeigen“ aus, stehen Ort, Gemeinde, Bio und „zuletzt aktiv“ nicht mehr in `profiles`, sondern in `profile_hidden_values` (Trigger `trg_hide_*`). Das eigene Profil deshalb nur über `get_my_profile`/`get_my_profile_bootstrap` laden, sonst speichert ein Formular die Felder leer. Neues ausblendbares Feld = Eintrag in beiden Listen in phase148.
+- **Dateien ohne Verwendung (phase149, live):** Der Cron-Job `oikos-storage-cleanup` (täglich 03:40 UTC) löscht über die Edge Function `storage-cleanup` endgültig alle Dateien, die älter als 7 Tage sind und deren Pfad in keiner Tabelle von `public` mehr steht. **Datei-Adressen deshalb immer mit vollem Pfad in einer Tabelle speichern**, nie nur im localStorage oder erst im Client zusammengesetzt, sonst ist das Bild nach einer Woche weg. Neue Tabellen und Spalten werden von selbst durchsucht, ein neuer öffentlicher Bucket muss in `unused_storage_files()`. Probelauf: `select * from unused_storage_files()`, Protokoll: Tabelle `storage_cleanup`. Findet er auffällig viele auf einmal (über 50 und über ein Viertel), löscht er nichts und wirft einen Fehler (`cron.job_run_details`).
 
 ## UI-Feinschliff & kleine Handys (27.12.2026)
 

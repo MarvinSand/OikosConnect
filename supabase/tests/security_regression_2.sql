@@ -1,4 +1,4 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147, mit phase148 auch die versteckten Profil-Angaben).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
 -- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42. Jeder Block läuft auch einzeln.
@@ -119,10 +119,7 @@ begin
     select string_agg(coalesce(q.city,'')||coalesce(q.church_name,'')||coalesce(q.bio,'')||coalesce(q.bio_text,''),'') into x from get_world_map_users() q where q.id=v; if x like '%Geheim%' then bad:=bad||'21c Weltkarte; '; end if;
     if (select string_agg(coalesce(q.city,''),'') from get_sibling_directory('new',null,100,0) q where q.id=v) like '%Geheim%' then bad:=bad||'21d Verzeichnis; '; end if;
     if (select string_agg(coalesce(q.bio,''),'') from get_community_members_public(c) q where q.user_id=v) like '%Geheim%' then bad:=bad||'21e Mitgliederliste; '; end if;
-    -- Direkt in der Tabelle erst mit den Triggern aus phase148
-    if exists (select 1 from pg_trigger where tgname='trg_hide_1_city') then
-      select coalesce(city,'')||coalesce(church_name,'')||coalesce(bio,'')||coalesce(bio_text,'')||coalesce(last_active_at::text,'') into x from profiles where id=v; if x<>'' then bad:=bad||'21f Tabelle profiles; '; end if;
-    end if;
+    select coalesce(city,'')||coalesce(church_name,'')||coalesce(bio,'')||coalesce(bio_text,'')||coalesce(last_active_at::text,'') into x from profiles where id=v; if x<>'' then bad:=bad||'21f Tabelle profiles; '; end if;
     select q.latitude||' '||q.longitude into x from get_world_map_users() q where q.id=v; if x is distinct from '51.12 7.12' then bad:=bad||'21g Stadtteil zu genau oder weg: '||coalesce(x,'-')||'; '; end if;
     begin insert into friendships(requester_id,addressee_id) values (a,w); exception when others then bad:=bad||'FUNKTION Anfrage senden '||sqlerrm||'; '; end;
     -- 22 Blockiert
@@ -313,9 +310,13 @@ begin
 
     -- 33 Dateien: niemand listet fremde, eigene nur zum Ersetzen/Löschen
     perform set_config('role','postgres',true);
-    insert into storage.objects(bucket_id,name,owner_id) values
-      ('chat-photos',conv||'/'||v||'/benutzt.jpg',v), ('chat-photos',conv||'/'||v||'/frei.jpg',v), ('chat-photos',dm||'/'||v||'/einmal.jpg',v),
-      ('feed-photos',v||'/benutzt.jpg',v), ('feed-photos',v||'/frei.jpg',v), ('avatars',v||'/avatar.jpg',v), ('community-avatars',c||'/logo.jpg',v);
+    insert into storage.objects(bucket_id,name,owner_id,created_at,updated_at) select q.bucket, q.datei, v, now()-q.seit::interval, now()-q.seit::interval from (values
+      ('chat-photos',conv||'/'||v||'/benutzt.jpg','8 days'), ('chat-photos',conv||'/'||v||'/frei.jpg','8 days'), ('chat-photos',dm||'/'||v||'/einmal.jpg','8 days'),
+      ('feed-photos',v||'/benutzt.jpg','8 days'), ('feed-photos',v||'/frei.jpg','8 days'), ('avatars',v||'/avatar.jpg','6 days'), ('community-avatars',c||'/logo.jpg','8 days')) q(bucket,datei,seit);
+    -- 33d Tägliches Aufräumen (phase149): nur Dateien ohne Verwendung und älter als 7 Tage, kein Aufruf vom Client
+    select string_agg(f.bucket_id||':'||split_part(f.name,'/',-1),' ' order by f.bucket_id) into x from unused_storage_files() f where f.name like '%'||v||'%' or f.name like c||'/%';
+    if x is distinct from 'chat-photos:frei.jpg community-avatars:logo.jpg feed-photos:frei.jpg' then bad:=bad||'33d Aufräumen träfe: '||coalesce(x,'nichts')||'; '; end if;
+    if has_function_privilege('authenticated','public.unused_storage_files(interval)','execute') or has_function_privilege('authenticated','public.queue_storage_cleanup()','execute') then bad:=bad||'33e Aufräumen vom Client aufrufbar; '; end if;
     perform set_config('role','authenticated',true);
     select string_agg(name,' ') into x from storage.objects where owner_id=v::text and name like '%benutzt%'; if x is not null then bad:=bad||'33a verwendete Datei löschbar; '; end if;
     select count(*) into n from storage.objects where owner_id=v::text; if n<>4 then bad:=bad||'FUNKTION eigene freie Dateien: '||n||' statt 4; '; end if;
@@ -379,24 +380,22 @@ begin
     begin insert into auth.users(id, instance_id, aud, role, is_anonymous, raw_user_meta_data, created_at, updated_at) values (gen_random_uuid(),'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,'{}',now(),now()); bad:=bad||'38b anonymes Konto; '; exception when raise_exception then null; end;
 
     -- 39 Versteckte Profil-Angaben auch in der Tabelle (phase148): verstecken, ändern, wieder zeigen, nichts geht verloren
-    if exists (select 1 from pg_trigger where tgname='trg_hide_1_city') then
-      perform set_config('role','authenticated',true);
-      update profiles set city='Ort1', country='Land', church_name='Kirche', bio='Bio', bio_text='Bio', last_active_at='2026-12-01', show_city=false, show_church=false, show_bio=false, show_last_active=false where id=v;
-      select coalesce(city,'')||coalesce(country,'')||coalesce(church_name,'')||coalesce(bio,'')||coalesce(bio_text,'')||coalesce(last_active_at::text,'') into x from profiles where id=v; if x<>'' then bad:=bad||'39a Tabelle zeigt '||x||'; '; end if;
-      select city||country||church_name||bio||bio_text||(last_active_at is not null)::text into x from get_my_profile(); if x is distinct from 'Ort1LandKircheBioBiotrue' then bad:=bad||'39b eigene Ansicht '||coalesce(x,'leer')||'; '; end if;
-      if get_my_profile_bootstrap(false)->'profile'->>'church_name' is distinct from 'Kirche' then bad:=bad||'39c eigene Profilseite; '; end if;
-      begin perform 1 from profile_hidden_values; bad:=bad||'39d versteckte Werte lesbar; '; exception when insufficient_privilege then null; end;
-      update profiles set city='Ort2' where id=v; select coalesce(city,'-') into x from profiles where id=v; if x<>'-' then bad:=bad||'39e Änderung sichtbar; '; end if;
-      update profiles set city='Ort2', country='Land', church_name='Kirche', bio='Bio', bio_text='Bio', show_city=false where id=v;
-      update profiles set last_active_at='2026-12-02' where id=v; select last_active_at::text into x from profiles where id=v; if x is not null then bad:=bad||'39e zuletzt aktiv sichtbar; '; end if;
-      update profiles set show_city=true where id=v; select city||country||coalesce(church_name,'-') into x from profiles where id=v; if x is distinct from 'Ort2Land-' then bad:=bad||'39f einblenden: '||coalesce(x,'leer')||'; '; end if;
-      update profiles set show_city=false where id=v; update profiles set city=null where id=v; update profiles set show_city=true where id=v;
-      select coalesce(city,'-')||country into x from profiles where id=v; if x is distinct from '-Land' then bad:=bad||'39g geleerter Ort: '||coalesce(x,'leer')||'; '; end if;
-      update profiles set church_name='Neue', show_church=true where id=v; select church_name into x from profiles where id=v; if x is distinct from 'Neue' then bad:=bad||'39h neuer Wert beim Einblenden; '; end if;
-      update profiles set show_bio=true, show_last_active=true where id=v; select bio||bio_text||last_active_at::date into x from profiles where id=v; if x is distinct from 'BioBio2026-12-02' then bad:=bad||'39i Bio/zuletzt aktiv zurück: '||coalesce(x,'leer')||'; '; end if;
-      perform set_config('role','postgres',true);
-      select vals::text into x from profile_hidden_values where user_id=v; if x is distinct from '{}' then bad:=bad||'39j Reste '||coalesce(x,'-')||'; '; end if;
-    end if;
+    perform set_config('role','authenticated',true);
+    update profiles set city='Ort1', country='Land', church_name='Kirche', bio='Bio', bio_text='Bio', last_active_at='2026-12-01', show_city=false, show_church=false, show_bio=false, show_last_active=false where id=v;
+    select coalesce(city,'')||coalesce(country,'')||coalesce(church_name,'')||coalesce(bio,'')||coalesce(bio_text,'')||coalesce(last_active_at::text,'') into x from profiles where id=v; if x<>'' then bad:=bad||'39a Tabelle zeigt '||x||'; '; end if;
+    select city||country||church_name||bio||bio_text||(last_active_at is not null)::text into x from get_my_profile(); if x is distinct from 'Ort1LandKircheBioBiotrue' then bad:=bad||'39b eigene Ansicht '||coalesce(x,'leer')||'; '; end if;
+    if get_my_profile_bootstrap(false)->'profile'->>'church_name' is distinct from 'Kirche' then bad:=bad||'39c eigene Profilseite; '; end if;
+    begin perform 1 from profile_hidden_values; bad:=bad||'39d versteckte Werte lesbar; '; exception when insufficient_privilege then null; end;
+    update profiles set city='Ort2' where id=v; select coalesce(city,'-') into x from profiles where id=v; if x<>'-' then bad:=bad||'39e Änderung sichtbar; '; end if;
+    update profiles set city='Ort2', country='Land', church_name='Kirche', bio='Bio', bio_text='Bio', show_city=false where id=v;
+    update profiles set last_active_at='2026-12-02' where id=v; select last_active_at::text into x from profiles where id=v; if x is not null then bad:=bad||'39e zuletzt aktiv sichtbar; '; end if;
+    update profiles set show_city=true where id=v; select city||country||coalesce(church_name,'-') into x from profiles where id=v; if x is distinct from 'Ort2Land-' then bad:=bad||'39f einblenden: '||coalesce(x,'leer')||'; '; end if;
+    update profiles set show_city=false where id=v; update profiles set city=null where id=v; update profiles set show_city=true where id=v;
+    select coalesce(city,'-')||country into x from profiles where id=v; if x is distinct from '-Land' then bad:=bad||'39g geleerter Ort: '||coalesce(x,'leer')||'; '; end if;
+    update profiles set church_name='Neue', show_church=true where id=v; select church_name into x from profiles where id=v; if x is distinct from 'Neue' then bad:=bad||'39h neuer Wert beim Einblenden; '; end if;
+    update profiles set show_bio=true, show_last_active=true where id=v; select bio||bio_text||last_active_at::date into x from profiles where id=v; if x is distinct from 'BioBio2026-12-02' then bad:=bad||'39i Bio/zuletzt aktiv zurück: '||coalesce(x,'leer')||'; '; end if;
+    perform set_config('role','postgres',true);
+    select vals::text into x from profile_hidden_values where user_id=v; if x is distinct from '{}' then bad:=bad||'39j Reste '||coalesce(x,'-')||'; '; end if;
 
     -- 40 Jede Tabelle lässt sich als normales Konto abfragen (Regeln werfen keine Fehler, z. B. Endlosschleifen)
     perform set_config('role','authenticated',true);
