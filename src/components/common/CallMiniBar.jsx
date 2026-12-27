@@ -31,7 +31,8 @@ export default function CallMiniBar() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.passage?.seq])
 
-  if (s.status === 'idle' || pathname.startsWith('/call/')) return null
+  // Im Live-Gebet hat der Sprachraum seine eigene Leiste
+  if (s.status === 'idle' || pathname.startsWith('/call/') || pathname === '/live') return null
   const mic = getCallRoom()?.localParticipant?.isMicrophoneEnabled
   const b = { width: 36, height: 36, borderRadius: 18, border: 'none', cursor: 'pointer', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }
   return (

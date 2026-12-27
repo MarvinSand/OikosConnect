@@ -11,6 +11,7 @@ import { useToast } from '../context/ToastContext'
 import DateFilterControl from '../components/ui/DateFilterControl'
 import SearchField, { toolbarBtn } from '../components/common/SearchField'
 import { EMPTY_DATE_FILTER, matchesDateFilter, isDateFilterActive } from '../lib/dateFilter'
+import LiveRow from '../components/live/LiveRow'
 import PrayerListsSection from '../components/prayer/PrayerListsSection'
 import PrayerModeSetupSheet from '../components/prayer/PrayerModeSetupSheet'
 import PrayerCardList from '../components/prayer/PrayerCardList'
@@ -745,6 +746,7 @@ export default function Prayers() {
             }}
           >
             <Play size={17} fill="currentColor" />{' '}{t('Gebetsmodus starten')}</button>
+          <LiveRow style={{ marginTop: 10 }} />
         </div>
       </div>
 

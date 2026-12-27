@@ -44,6 +44,7 @@ const MyPrayerView = lazy(() => import('./pages/MyPrayerView'))
 const FeedPostView = lazy(() => import('./pages/FeedPostView'))
 const SavedPostsView = lazy(() => import('./pages/SavedPostsView'))
 const QuestionView = lazy(() => import('./pages/QuestionView'))
+const LivePrayer = lazy(() => import('./pages/LivePrayer'))
 const CommentDetailView = lazy(() => import('./pages/CommentDetailView'))
 const PrayerDetailView = lazy(() => import('./pages/PrayerDetailView'))
 const PublicMapView = lazy(() => import('./pages/PublicMapView'))
@@ -159,7 +160,7 @@ function NativeYouVersionReturn() {
 
 // Seiten mit Zurück-Pfeil: dort darf man auch zurückwischen. Tab-Seiten und die
 // Karten-Zeichenflächen (eigene Pan-Gesten) sind ausgenommen.
-const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/friends', '/profile'])
+const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/friends', '/profile', '/live'])
 function allowsSwipeBack(pathname) {
   if (NO_SWIPE_BACK_PATHS.has(pathname)) return false
   if (pathname.startsWith('/map/') || pathname.startsWith('/join/')) return false
@@ -190,6 +191,7 @@ function AppShellInner() {
   const isFullScreenRoute =
     location.pathname === '/' ||
     location.pathname === '/worldmap' ||
+    location.pathname === '/live' ||
     location.pathname.startsWith('/map/') ||
     location.pathname.startsWith('/chat/') ||
     location.pathname.startsWith('/community/') ||
@@ -229,6 +231,7 @@ function AppShellInner() {
           <Route path="/feed/post/:id" element={<FeedPostView />} />
           <Route path="/feed/saved" element={<SavedPostsView />} />
           <Route path="/question" element={<QuestionView />} />
+          <Route path="/live" element={<LivePrayer />} />
           <Route path="/feed/comment/:id" element={<CommentDetailView />} />
           <Route path="/chat" element={<Navigate to="/chats" replace />} />
           <Route path="/chats" element={<FriendsView />} />
