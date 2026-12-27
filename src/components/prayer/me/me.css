@@ -1,0 +1,214 @@
+/* Gebetsserie & Übersicht „Mein Gebet“ (phase151). Eigene Datei, damit die
+   Styles nur dort geladen werden, wo Flamme/Übersicht vorkommen. */
+
+:root {
+  --streak: #FF8A1E;
+  --streak-text: #A84300;
+  --streak-soft: #FFEEDD;
+  --streak-line: #FFC98F;
+  --flame-off-1: #C3C8D0; --flame-off-2: #D5D9E0; --flame-off-3: #EEF1F5;
+  --heat-1: #FFE3C4; --heat-2: #FFBE7D; --heat-3: #FF8A1E; --heat-3-text: #3A1700;
+  --me-hero-bg: radial-gradient(130% 120% at 14% 0%, rgba(255,150,60,.30), rgba(255,150,60,0) 58%), #FFFFFF;
+  --me-gold: #8A6020;
+  --me-gold-soft: #FFF4D6;
+}
+[data-theme="dark"] {
+  --streak-text: #FFB36B;
+  --streak-soft: #3A2412;
+  --streak-line: #6B3E17;
+  --flame-off-1: #4A4A50; --flame-off-2: #5C5C63; --flame-off-3: #77777E;
+  --heat-1: #4A2E17; --heat-2: #A3571A; --heat-3: #FF8A1E; --heat-3-text: #2A1000;
+  --me-hero-bg: radial-gradient(130% 120% at 14% 0%, rgba(255,122,30,.30), rgba(255,122,30,0) 58%), #1C1C1E;
+  --me-gold: #E8C56A;
+  --me-gold-soft: #33290F;
+}
+
+/* ── Flamme ── */
+.flame-outer, .flame-inner { transform-box: fill-box; transform-origin: 50% 100%; }
+.flame-lit .flame-outer { animation: flameOuter 2.4s ease-in-out infinite; }
+.flame-lit .flame-inner { animation: flameInner 1.7s ease-in-out infinite; }
+@keyframes flameOuter {
+  0%, 100% { transform: none } 25% { transform: scale(1.02,.97) skewX(-1.4deg) }
+  50% { transform: scale(.98,1.05) skewX(.8deg) } 75% { transform: scale(1.01,.98) skewX(1.6deg) }
+}
+@keyframes flameInner {
+  0%, 100% { transform: none } 30% { transform: scale(.94,1.1) skewX(2.4deg) } 65% { transform: scale(1.06,.93) skewX(-2.4deg) }
+}
+@keyframes flamePop { 0% { transform: scale(.7) } 45% { transform: scale(1.35) rotate(-6deg) } 70% { transform: scale(.94) rotate(3deg) } 100% { transform: none } }
+.flame-pop { animation: flamePop .7s cubic-bezier(.2,1.2,.4,1); }
+
+/* ── Serien-Knopf (Kopfleiste, Seitenleiste) ── */
+.streak-chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 10px 0 6px; flex-shrink: 0;
+  border: none; border-radius: 999px; cursor: pointer; background-color: var(--color-fill);
+  color: var(--color-text-secondary); font-family: var(--font-ui); font-size: 15px; font-weight: 800;
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.streak-chip.is-lit { background-color: var(--streak-soft); color: var(--streak-text); }
+
+/* ── Karten der Übersicht ── */
+.me-grid { display: flex; flex-direction: column; gap: 14px; }
+.me-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.me-card {
+  position: relative; min-width: 0; border-radius: 22px; padding: 16px; box-sizing: border-box;
+  background-color: var(--color-surface); border: 1px solid var(--color-border); font-family: var(--font-ui); color: var(--color-text);
+}
+.me-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 24px; }
+.me-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--color-text); min-width: 0; }
+.me-sub { font-size: 13px; line-height: 1.45; color: var(--color-text-secondary); }
+.me-link {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; padding: 4px 0; border: none; background: none; cursor: pointer;
+  font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--color-accent-dark);
+}
+@media (min-width: 1100px) {
+  .me-grid { flex-direction: row; align-items: flex-start; gap: 18px; }
+  .me-col { flex: 1 1 0; gap: 18px; }
+}
+
+/* ── Oberste Karte: Serie ── */
+.me-hero { overflow: hidden; padding: 18px 16px 16px; background: var(--me-hero-bg); }
+.me-hero-top { display: flex; align-items: center; gap: 14px; }
+.me-flame { position: relative; width: 92px; height: 92px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.me-days { font-size: 54px; font-weight: 800; line-height: .95; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.me-days-label { margin-top: 2px; font-size: 15px; font-weight: 700; }
+.me-hero-hint { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--color-text-secondary); }
+.me-ember {
+  position: absolute; bottom: 38%; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #FFB547; opacity: 0;
+  animation: emberUp 2.8s ease-out infinite;
+}
+@keyframes emberUp {
+  0% { transform: translate(-50%, 0) scale(1); opacity: 0 } 15% { opacity: .95 }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), -62px) scale(.3); opacity: 0 }
+}
+
+/* Woche Mo–So: zusammenhängende Tage sind durch ein Band verbunden */
+.me-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 16px; }
+.me-day { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+.me-day-name { font-size: 11.5px; font-weight: 600; color: var(--color-text-secondary); }
+.me-day.is-today .me-day-name { color: var(--color-text); font-weight: 800; }
+.me-day-band { position: relative; width: 100%; height: 32px; display: flex; align-items: center; justify-content: center; }
+.me-day-band::before { content: ''; position: absolute; inset: 0; background: transparent; }
+.me-day.link-l .me-day-band::before { left: 0; right: 50%; background: var(--streak-soft); }
+.me-day.link-r .me-day-band::before { left: 50%; right: 0; background: var(--streak-soft); }
+.me-day.link-l.link-r .me-day-band::before { left: 0; right: 0; }
+.me-dot {
+  position: relative; width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: var(--color-fill); color: var(--color-text-tertiary);
+}
+.me-dot.done { background: linear-gradient(180deg, #FF6A1F, #FFA52E); color: #2A1000; }
+.me-dot.bridged { background: var(--color-accent-light); color: var(--color-accent-dark); }
+.me-dot.open { background: var(--color-surface); border: 2px dashed var(--streak); animation: dotOpen 1.8s ease-in-out infinite; }
+@keyframes dotOpen { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,138,30,.35) } 50% { box-shadow: 0 0 0 6px rgba(255,138,30,0) } }
+
+.me-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: var(--color-text-secondary); }
+.me-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.me-facts strong { color: var(--color-text); font-weight: 700; }
+
+.me-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.me-btn {
+  position: relative; min-width: 0; min-height: 48px; padding: 6px 10px; box-sizing: border-box; border: none; border-radius: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  background-color: var(--color-accent); color: var(--color-on-accent);
+}
+.me-btn.night { background: linear-gradient(135deg, #14204A, #0A1030); color: #FFE9BF; box-shadow: inset 0 0 0 1px rgba(255,214,140,.28); }
+.me-btn small { display: block; font-size: 11.5px; font-weight: 600; opacity: .85; }
+
+/* ── Menschen-Reihe ── */
+.me-people { display: flex; gap: 6px; margin: 0 -16px; padding: 2px 12px 2px; overflow-x: auto; scrollbar-width: none; }
+.me-people::-webkit-scrollbar { display: none; }
+.me-person { width: 76px; flex-shrink: 0; padding: 4px 2px; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--font-ui); border-radius: 14px; }
+.me-person-name { width: 100%; font-size: 13px; font-weight: 600; color: var(--color-text); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-person-when { margin-top: -4px; font-size: 11.5px; color: var(--color-text-secondary); white-space: nowrap; }
+.me-ring { position: relative; width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; }
+.me-ring svg { position: absolute; inset: 0; }
+.me-ring-badge {
+  position: absolute; right: -2px; bottom: -2px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: var(--color-surface); color: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* ── Hinweiszeile („Für Mama hast du lange nicht gebetet“) ── */
+.me-nudge {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 12px; border: none; border-radius: 15px;
+  background: var(--color-fill); color: var(--color-text); text-align: left; cursor: pointer; font-family: var(--font-ui); font-size: 13.5px; line-height: 1.4;
+}
+
+/* ── Offene Anliegen ── */
+.me-rows { display: flex; flex-direction: column; margin: 0 -16px -6px; }
+.me-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 16px; min-width: 0; }
+.me-row + .me-row::before { content: ''; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: var(--color-border); }
+.me-row-main { flex: 1; min-width: 0; padding: 0; border: none; background: none; text-align: left; cursor: pointer; color: inherit; font-family: var(--font-ui); }
+.me-row-title { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-row-meta { display: block; margin-top: 1px; font-size: 12.5px; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-emoji { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; background: var(--color-fill); }
+.me-check {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--color-border); background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary);
+}
+.me-check.done { border-color: transparent; background: var(--me-gold-soft); color: var(--me-gold); }
+
+/* ── Serien der Communities ── */
+.me-com { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: none; background: none; cursor: pointer; text-align: left; font-family: var(--font-ui); color: var(--color-text); }
+.me-com + .me-com { border-top: 1px solid var(--color-border); }
+.me-bar { height: 6px; border-radius: 3px; background: var(--color-fill); overflow: hidden; }
+.me-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #FF6A1F, #FFB22E); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+
+/* ── Kalender ── */
+.me-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.me-cal-head { font-size: 11px; font-weight: 600; text-align: center; color: var(--color-text-secondary); padding-bottom: 2px; }
+.me-cell {
+  aspect-ratio: 1 / 1; max-height: 44px; width: 100%; min-width: 0; padding: 0; border: none; border-radius: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--color-fill); color: var(--color-text-secondary);
+}
+.me-cell.h1 { background: var(--heat-1); color: var(--color-text); }
+.me-cell.h2 { background: var(--heat-2); color: var(--color-text); }
+.me-cell.h3 { background: var(--heat-3); color: var(--heat-3-text); }
+.me-cell.future { background: transparent; color: var(--color-text-tertiary); cursor: default; }
+.me-cell.today { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--streak); }
+.me-cell.sel { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-text); }
+.me-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.me-num { min-width: 0; text-align: left; }
+.me-num b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.me-num span { display: block; margin-top: 2px; font-size: 12px; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Kleine Karte (Startseite, Profil) ── */
+.me-mini { display: flex; flex-direction: column; gap: 12px; width: 100%; text-align: left; cursor: pointer; overflow: hidden; background: var(--me-hero-bg); }
+.me-mini-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+@media (max-width: 350px) {
+  .me-days { font-size: 46px; }
+  .me-flame { width: 76px; height: 76px; }
+  .me-btn { font-size: 14px; }
+  .me-num b { font-size: 19px; }
+  .me-dot, .me-day-band { height: 28px; }
+  .me-dot { width: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .me-ember { display: none; } }
+
+.live-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #FF4B3E; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #FF4B3E; animation: livePing 1.6s ease-out infinite; }
+@keyframes livePing { from { transform: scale(1); opacity: .7 } to { transform: scale(2.8); opacity: 0 } }
+
+/* ── Gebetskette ── */
+.chain { display: flex; flex-direction: column; gap: 8px; }
+.chain-row { display: flex; }
+.chain-link {
+  position: relative; flex: 0 1 calc(var(--link) * 1.5); min-width: 0; height: var(--link); margin-right: calc(var(--link) * -.24); box-sizing: border-box;
+  border: 5px solid var(--color-border); border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-ui); font-size: 12px; font-weight: 700; color: var(--color-text-secondary);
+}
+.chain-link:last-child { margin-right: 0; }
+.chain-link.done { border-color: #F2A93B; color: var(--color-text); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(120,60,0,.25); }
+.chain-link.next { border-style: dashed; border-color: var(--streak); color: var(--streak-text); animation: chainNext 1.6s ease-in-out infinite; }
+@keyframes chainNext { 0%, 100% { transform: none } 50% { transform: scale(1.06) } }
+.me-chain {
+  margin-bottom: 14px; padding: 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, #F2A93B 34%, transparent);
+  background: linear-gradient(165deg, color-mix(in srgb, #F2A93B 20%, transparent), color-mix(in srgb, #F2A93B 5%, transparent));
+}
+.me-chain + .me-com { padding-top: 0; }
+.me-legend { display: inline-flex; align-items: center; gap: 4px; }
+.me-legend .me-cell { width: 13px; height: 13px; border-radius: 4px; cursor: default; display: inline-block; }
+.me-legend .me-cell:first-of-type { margin-left: 4px; }
+.me-legend .me-cell:last-of-type { margin-right: 4px; }
+.me-btn.review { width: 100%; margin-top: 16px; background: linear-gradient(120deg, #6A3FA8, #C2487E 55%, #F08A4B); color: #FFFFFF; }

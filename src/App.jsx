@@ -18,6 +18,7 @@ import LegalPage from './pages/LegalPage'
 import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
 import BottomNav from './components/layout/BottomNav'
 import { useNavCountsSync } from './hooks/useNavCounts'
+import { useStreakSync } from './hooks/useStreak'
 import GlobalHosts from './components/common/GlobalHosts'
 import { useKeyboardInset } from './hooks/useKeyboardInset'
 import SideNav from './components/layout/SideNav'
@@ -39,6 +40,7 @@ const PrayerListDetailView = lazy(() => import('./pages/PrayerListDetailView'))
 const PrayerGoalDetail = lazy(() => import('./pages/PrayerGoalDetail'))
 const AnsweredPrayersView = lazy(() => import('./pages/AnsweredPrayersView'))
 const PrayerStatsView = lazy(() => import('./pages/PrayerStatsView'))
+const MyPrayerView = lazy(() => import('./pages/MyPrayerView'))
 const FeedPostView = lazy(() => import('./pages/FeedPostView'))
 const SavedPostsView = lazy(() => import('./pages/SavedPostsView'))
 const CommentDetailView = lazy(() => import('./pages/CommentDetailView'))
@@ -181,6 +183,7 @@ function AppShellInner() {
   useNativePushRegistration()
   useKeyboardInset()
   useNavCountsSync()
+  useStreakSync()
   // Routes where the inner container should not be vertically scrollable
   // (full-bleed map views)
   const isFullScreenRoute =
@@ -219,6 +222,7 @@ function AppShellInner() {
           <Route path="/goals/:id" element={<PrayerGoalDetail />} />
           <Route path="/prayer/answered" element={<AnsweredPrayersView />} />
           <Route path="/prayer/stats" element={<PrayerStatsView />} />
+          <Route path="/prayer/me" element={<MyPrayerView />} />
           <Route path="/prayer/:id" element={<PrayerDetailView />} />
           <Route path="/bible" element={<BibleView />} />
           <Route path="/feed/post/:id" element={<FeedPostView />} />

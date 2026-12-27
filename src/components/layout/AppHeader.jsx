@@ -4,6 +4,7 @@ import { MessageCircle, Bell, QrCode } from 'lucide-react'
 import { useNavCounts } from '../../hooks/useNavCounts'
 import { useNotifications } from '../../hooks/useNotifications'
 import CountBadge from '../common/CountBadge'
+import StreakChip from '../prayer/me/StreakChip'
 import { useT } from '../../i18n'
 
 const QrHubSheet = lazy(() => import('../common/QrHubSheet'))
@@ -45,11 +46,12 @@ export default function AppHeader() {
         zIndex: 30,
       }}
     >
-      <h1 style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--color-text)' }}>
+      <h1 style={{ fontSize: 'clamp(16px, 5.1vw, 20px)', whiteSpace: 'nowrap', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--color-text)' }}>
         Oikos Connect
       </h1>
 
       <div className="flex items-center gap-1">
+        <StreakChip style={{ marginRight: 2 }} />
         <button onClick={() => setScanning(true)} aria-label={t('QR-Code')} style={iconBtn}>
           <QrCode size={22} strokeWidth={2} />
         </button>
