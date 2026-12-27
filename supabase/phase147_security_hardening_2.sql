@@ -1289,12 +1289,14 @@ begin
   foreach t in array array['prayer_notes','prayer_requests','prayer_updates','prayer_goals','person_storyline','creeds','creed_comments',
     'bible_notes','bible_note_comments','world_map_activities','community_questions','community_challenges','community_challenge_comments',
     'community_documents','community_events','community_join_requests','call_rooms','call_room_messages','study_log_entries',
-    'friendships','feed_reposts','communities'] loop
+    'friendships','feed_reposts','communities','learn_courses'] loop
+    continue when to_regclass('public.'||t) is null; -- learn_courses gibt es bisher nur live (Branch entdecke-jesus-tab)
     execute format('drop policy if exists %I on public.%I', 'banned_cannot_insert', t);
     execute format('create policy %I on public.%I as restrictive for insert to authenticated with check ((select not public.is_user_banned()))', 'banned_cannot_insert', t);
   end loop;
   -- Öffentliche Texte auch nicht nachträglich umschreiben
-  foreach t in array array['feed_posts','feed_comments','community_posts','personal_prayer_requests','prayer_notes','creeds','bible_notes','world_map_activities','communities'] loop
+  foreach t in array array['feed_posts','feed_comments','community_posts','personal_prayer_requests','prayer_notes','creeds','bible_notes','world_map_activities','communities','learn_courses'] loop
+    continue when to_regclass('public.'||t) is null;
     execute format('drop policy if exists %I on public.%I', 'banned_cannot_update', t);
     execute format('create policy %I on public.%I as restrictive for update to authenticated using (true) with check ((select not public.is_user_banned()))', 'banned_cannot_update', t);
   end loop;
@@ -1352,10 +1354,14 @@ $function$;
 -- 12) Gelöschte Nachrichten verlieren ihren Inhalt; Meldungen bestimmt der Server
 -- Bisher setzte „Löschen“ nur is_deleted: Text, Fotos und Dateien blieben für alle im Chat über die Schnittstelle lesbar.
 -- Bereits gemeldete Nachrichten behalten den Inhalt, damit die Moderation sie prüfen kann.
+-- Die Benachrichtigung beim Empfänger trägt die ersten 120 Zeichen, sie wird deshalb mit geleert.
 create or replace function public.clear_deleted_message() returns trigger
 language plpgsql security definer set search_path to 'public' as $function$
 begin
   new.is_pinned := false; new.pinned_at := null; new.pinned_by := null;
+  update notifications set body = 'Nachricht gelöscht'
+   where type = 'message' and data ->> 'message_id' = new.id::text
+     and user_id in (select cm.user_id from conversation_members cm where cm.conversation_id = new.conversation_id and cm.user_id <> new.sender_id);
   if exists (select 1 from content_reports where content_type = 'message' and content_id = new.id) then return new; end if;
   new.text := null; new.bible_verse_text := null; new.bible_verse_reference := null;
   new.bible_id := null; new.bible_book := null; new.bible_chapter := null; new.bible_verse_start := null; new.bible_verse_end := null;
