@@ -675,12 +675,12 @@ begin
       and (ppr.moderation_hidden_at is null or ppr.owner_id = v_me or public.is_app_admin())
       and (
         ppr.visibility = 'public'
-        or (ppr.visibility = 'siblings' and v_is_sibling)
+        or (ppr.visibility = 'siblings' and v_is_sibling
+            and (coalesce(cardinality(ppr.visibility_user_ids), 0) = 0 or v_me = any (ppr.visibility_user_ids)))
         or (ppr.visibility = 'community' and exists (
           select 1 from public.community_members cm
           where cm.community_id = ppr.visibility_community_id and cm.user_id = v_me
         ))
-        or (v_me = any (coalesce(ppr.visibility_user_ids, '{}'::uuid[])))
       )
     union all
     select jsonb_build_object(
@@ -1313,3 +1313,236 @@ begin
 end;
 $function$;
 
+
+-- 11) Registrierung: öffentlicher Nutzername nicht mehr aus der E-Mail-Adresse
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path to 'public' as $function$
+-- Der Nutzername ist öffentlich: gewünschter Name aus der Registrierung, sonst aus dem Namen abgeleitet,
+-- nie aus der E-Mail-Adresse (verriet deren vorderen Teil und ließ gleiche Adress-Anfänge scheitern).
+declare
+  v_name text := coalesce(new.raw_user_meta_data ->> 'full_name', '');
+  v_username text := btrim(coalesce(new.raw_user_meta_data ->> 'username', ''));
+  v_basis text;
+  i int := 0;
+begin
+  -- Keine anonymen Konten: Sie kämen ohne bestätigte E-Mail an alles, was angemeldete Nutzer sehen.
+  if new.email is null or new.is_anonymous then
+    raise exception 'Registrierung nur mit E-Mail-Adresse';
+  end if;
+  v_basis := replace(replace(replace(replace(lower(v_name), 'ä', 'ae'), 'ö', 'oe'), 'ü', 'ue'), 'ß', 'ss');
+  v_basis := regexp_replace(normalize(v_basis, NFKD), '[\u0300-\u036f]', '', 'g');
+  v_basis := btrim(left(btrim(regexp_replace(v_basis, '[^a-z0-9]+', '_', 'g'), '_'), 20), '_');
+  if length(v_basis) < 3 then v_basis := 'oikos'; end if;
+  if v_username !~ '^[A-Za-z0-9_.-]{3,30}$' then v_username := v_basis; end if;
+  loop
+    begin
+      insert into public.profiles (id, username, full_name) values (new.id, v_username, v_name);
+      return new;
+    exception when unique_violation then
+      i := i + 1;
+      if i > 8 then raise; end if;
+      v_username := v_basis || '_' || (10 ^ least(i + 1, 6) + floor(random() * 9 * 10 ^ least(i + 1, 6)))::bigint;
+    end;
+  end loop;
+end;
+$function$;
+
+-- 12) Gelöschte Nachrichten verlieren ihren Inhalt; Meldungen bestimmt der Server
+-- Bisher setzte „Löschen“ nur is_deleted: Text, Fotos und Dateien blieben für alle im Chat über die Schnittstelle lesbar.
+-- Bereits gemeldete Nachrichten behalten den Inhalt, damit die Moderation sie prüfen kann.
+create or replace function public.clear_deleted_message() returns trigger
+language plpgsql security definer set search_path to 'public' as $function$
+begin
+  new.is_pinned := false; new.pinned_at := null; new.pinned_by := null;
+  if exists (select 1 from content_reports where content_type = 'message' and content_id = new.id) then return new; end if;
+  new.text := null; new.bible_verse_text := null; new.bible_verse_reference := null;
+  new.bible_id := null; new.bible_book := null; new.bible_chapter := null; new.bible_verse_start := null; new.bible_verse_end := null;
+  new.image_path := null; new.media_path := null; new.media_duration := null;
+  new.file_path := null; new.file_name := null; new.file_size := null;
+  new.personal_prayer_request_id := null; new.prayer_request_id := null;
+  return new;
+end;
+$function$;
+revoke execute on function public.clear_deleted_message() from public, anon, authenticated;
+
+create or replace trigger trg_msg_clear_deleted before update of is_deleted on public.messages
+  for each row when (new.is_deleted and not old.is_deleted) execute function public.clear_deleted_message();
+
+-- Meldungen: Urheber, Community und Status kommen nie vom Client (sonst ließe sich eine Meldung auf eine unbeteiligte
+-- Person lenken oder gleich als erledigt eintragen). Zusätzlich erkannt: Nachrichten, Bekenntnisse, Notiz-Kommentare.
+create or replace function public.trg_fill_content_report_meta() returns trigger
+language plpgsql security definer set search_path to 'public' as $function$
+begin
+  new.target_author_id := null; new.community_id := null; new.status := 'open'; new.created_at := now();
+  new.resolved_by := null; new.resolved_at := null; new.resolution_note := null; new.action_taken := null;
+  case new.content_type
+    when 'feed_post' then select author_id into new.target_author_id from feed_posts where id = new.content_id;
+    when 'feed_comment' then select author_id into new.target_author_id from feed_comments where id = new.content_id;
+    when 'personal_prayer_request', 'prayer_request' then
+      select owner_id into new.target_author_id from personal_prayer_requests where id = new.content_id;
+      if new.target_author_id is null then select owner_id into new.target_author_id from prayer_requests where id = new.content_id; end if;
+    when 'community_post' then select author_id, community_id into new.target_author_id, new.community_id from community_posts where id = new.content_id;
+    when 'community_event' then select created_by, community_id into new.target_author_id, new.community_id from community_events where id = new.content_id;
+    when 'message' then select sender_id into new.target_author_id from messages where id = new.content_id;
+    when 'creed' then select user_id into new.target_author_id from creeds where id = new.content_id;
+    when 'creed_comment' then select author_id into new.target_author_id from creed_comments where id = new.content_id;
+    when 'bible_note_comment' then select author_id into new.target_author_id from bible_note_comments where id = new.content_id;
+    when 'user' then new.target_author_id := new.content_id;
+    else null;
+  end case;
+  return new;
+end;
+$function$;
+
+-- 13) Gebete für „Ausgewählte Geschwister“ (gespeichert als 'siblings' + Personenliste) waren für ALLE Geschwister lesbar,
+--     und nach „Privat machen“ behielt die Liste den Zugriff. Jetzt gilt: Liste vorhanden = nur diese Geschwister.
+alter policy "Read personal_prayer_requests" on public.personal_prayer_requests using (
+  owner_id = (select auth.uid())
+  or visibility = 'public'
+  or (visibility = 'community' and exists (select 1 from community_members cm
+      where cm.community_id = personal_prayer_requests.visibility_community_id and cm.user_id = (select auth.uid())))
+  or (visibility = 'siblings'
+      and (coalesce(cardinality(visibility_user_ids), 0) = 0 or (select auth.uid()) = any (visibility_user_ids))
+      and exists (select 1 from friendships f where f.status = 'accepted'
+        and ((f.requester_id = personal_prayer_requests.owner_id and f.addressee_id = (select auth.uid()))
+          or (f.addressee_id = personal_prayer_requests.owner_id and f.requester_id = (select auth.uid())))))
+);
+
+create or replace function public._can_see_prayer_as(p_uid uuid, p_request uuid) returns boolean
+language sql stable security definer set search_path to 'public' as $function$
+  select exists (
+    select 1 from personal_prayer_requests r
+    where r.id = p_request and r.moderation_deleted_at is null and r.moderation_hidden_at is null
+      and (r.owner_id = p_uid or (not _blocked_between(p_uid, r.owner_id) and (
+        r.visibility = 'public'
+        or (r.visibility = 'community' and exists (select 1 from community_members cm where cm.community_id = r.visibility_community_id and cm.user_id = p_uid))
+        or (r.visibility = 'siblings' and _are_siblings(p_uid, r.owner_id)
+            and (coalesce(cardinality(r.visibility_user_ids), 0) = 0 or p_uid = any (r.visibility_user_ids)))))));
+$function$;
+
+-- Erinnerung „Noch offene Anliegen“ zählt nur Gebete, die die Person auch sehen darf
+create or replace function public.remind_open_sibling_requests() returns void
+language plpgsql security definer set search_path to 'public' as $function$
+DECLARE
+  rec RECORD;
+  v_count INT;
+BEGIN
+  FOR rec IN
+    SELECT DISTINCT u.id AS user_id
+    FROM auth.users u
+    WHERE EXISTS (
+      SELECT 1 FROM friendships f
+      WHERE f.status = 'accepted' AND (f.requester_id = u.id OR f.addressee_id = u.id)
+    )
+  LOOP
+    BEGIN
+      SELECT
+        (SELECT count(*) FROM prayer_requests pr
+          JOIN oikos_people op ON op.id = pr.person_id
+          JOIN oikos_maps om ON om.id = op.map_id
+          JOIN friendships f ON f.status = 'accepted'
+            AND ((f.requester_id = om.user_id AND f.addressee_id = rec.user_id)
+              OR (f.addressee_id = om.user_id AND f.requester_id = rec.user_id))
+          WHERE pr.is_public = TRUE AND pr.is_answered = FALSE
+            AND NOT EXISTS (SELECT 1 FROM prayer_logs pl WHERE pl.prayer_request_id = pr.id AND pl.user_id = rec.user_id))
+        +
+        (SELECT count(*) FROM personal_prayer_requests ppr
+          JOIN friendships f ON f.status = 'accepted'
+            AND ((f.requester_id = ppr.owner_id AND f.addressee_id = rec.user_id)
+              OR (f.addressee_id = ppr.owner_id AND f.requester_id = rec.user_id))
+          WHERE ppr.visibility IN ('public', 'siblings') AND ppr.is_answered = FALSE
+            AND public._can_see_prayer_as(rec.user_id, ppr.id)
+            AND NOT EXISTS (SELECT 1 FROM personal_prayer_logs pl WHERE pl.request_id = ppr.id AND pl.user_id = rec.user_id))
+      INTO v_count;
+
+      CONTINUE WHEN v_count = 0;
+      CONTINUE WHEN EXISTS (
+        SELECT 1 FROM notifications n
+        WHERE n.user_id = rec.user_id AND n.type = 'sibling_requests_reminder'
+          AND n.created_at > now() - interval '3 days'
+      );
+
+      INSERT INTO notifications (user_id, type, title, body, data)
+      VALUES (
+        rec.user_id, 'sibling_requests_reminder',
+        'Noch offene Anliegen 📋',
+        'Es gibt noch ' || v_count || ' Gebetsanliegen von Geschwistern, für die du noch nicht gebetet hast',
+        jsonb_build_object('count', v_count)
+      );
+    EXCEPTION WHEN OTHERS THEN
+      NULL;
+    END;
+  END LOOP;
+END;
+$function$;
+
+-- 14) Inhalte nur an Communities, in denen man selbst Mitglied ist (bisher ließ sich jede Community-ID eintragen,
+--     so landeten Gebete, Notizen, Ziele oder Events von Außenstehenden in fremden Communities)
+create or replace function public.guard_foreign_community_client() returns trigger
+language plpgsql set search_path to 'public' as $function$
+-- Argument: Spalte mit der Community (uuid oder uuid[]). Nur neu eingetragene Communities werden geprüft.
+declare
+  v jsonb := to_jsonb(new) -> tg_argv[0];
+  o jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) -> tg_argv[0] end;
+  c text;
+begin
+  if current_user <> 'authenticated' or v is null or v = 'null' or v is not distinct from o then return new; end if;
+  for c in select jsonb_array_elements_text(case jsonb_typeof(v) when 'array' then v else jsonb_build_array(v) end) loop
+    if not coalesce(o @> to_jsonb(c), false) and not public.is_community_member(c::uuid) then
+      raise exception 'Du bist kein Mitglied dieser Community' using errcode = '42501';
+    end if;
+  end loop;
+  return new;
+end;
+$function$;
+create or replace trigger trg_guard_foreign_community before insert or update on public.personal_prayer_requests
+  for each row execute function public.guard_foreign_community_client('visibility_community_id');
+create or replace trigger trg_guard_foreign_community before insert or update on public.bible_notes
+  for each row execute function public.guard_foreign_community_client('visibility_community_id');
+create or replace trigger trg_guard_foreign_community before insert or update on public.creeds
+  for each row execute function public.guard_foreign_community_client('visibility_community_id');
+create or replace trigger trg_guard_foreign_community before insert or update on public.oikos_maps
+  for each row execute function public.guard_foreign_community_client('visibility_community_id');
+create or replace trigger trg_guard_foreign_community before insert or update on public.prayer_goals
+  for each row execute function public.guard_foreign_community_client('community_id');
+create or replace trigger trg_guard_foreign_community before insert or update on public.prayer_requests
+  for each row execute function public.guard_foreign_community_client('visibility_community_ids');
+alter policy "ac owner manage" on public.activity_communities
+  with check (public.is_world_activity_owner(activity_id) and public.is_community_member(community_id));
+
+-- 15) Benachrichtigungen an andere: nur „… hat ein Anliegen geteilt“ zu einem eigenen Gebet, das die Person sehen darf.
+--     Bisher waren Text und Ziel frei wählbar (Push im Namen der App an Geschwister).
+-- „volatile“, damit auch Dubletten innerhalb eines einzigen Inserts erkannt werden.
+create or replace function public.is_prayer_share_notice(p_recipient uuid, p_title text, p_body text, p_data jsonb) returns boolean
+language sql volatile security definer set search_path to 'public' as $function$
+  select exists (
+    select 1 from personal_prayer_requests r join profiles me on me.id = r.owner_id
+    where r.id = safe_uuid(p_data ->> 'request_id') and r.owner_id = (select auth.uid())
+      and p_data = jsonb_build_object('requester_id', r.owner_id, 'request_id', r.id)
+      and p_body is not distinct from r.title
+      and p_title in (me.full_name || ' hat ein Anliegen geteilt', me.username || ' hat ein Anliegen geteilt', 'Jemand hat ein Anliegen geteilt')
+      and _are_siblings(p_recipient, r.owner_id) and _can_see_prayer_as(p_recipient, r.id)
+      and not exists (select 1 from notifications n where n.user_id = p_recipient and n.type = 'prayer_shared' and n.data = p_data));
+$function$;
+revoke execute on function public.is_prayer_share_notice(uuid, text, text, jsonb) from public, anon;
+grant execute on function public.is_prayer_share_notice(uuid, text, text, jsonb) to authenticated;
+alter policy notif_insert on public.notifications with check (
+  user_id = (select auth.uid()) or (type = 'prayer_shared' and public.is_prayer_share_notice(user_id, title, body, data)));
+
+-- 16) Kleinere Lücken: Anfragen nur offen anlegen, Zusagen und Gebetszeiten nur zu sichtbaren Events/Zielen,
+--     Community-Admins heben eine Moderation durch das App-Team nicht mehr auf
+alter policy "Eigene Anfrage stellen" on public.community_join_requests with check (
+  user_id = (select auth.uid()) and status = 'pending' and decided_by is null and decided_at is null and decision_note is null
+  and exists (select 1 from communities c where c.id = community_join_requests.community_id and c.is_public = true)
+  and not exists (select 1 from community_members cm where cm.community_id = community_join_requests.community_id and cm.user_id = (select auth.uid())));
+alter policy "members manage own participation" on public.event_participants
+  with check ((select auth.uid()) = user_id and public.is_event_accessible(event_id));
+alter policy "Read goal contributions" on public.prayer_goal_contributions
+  using (exists (select 1 from prayer_goals g where g.id = prayer_goal_contributions.goal_id));
+alter policy "Insert own contributions" on public.prayer_goal_contributions with check (
+  user_id = (select auth.uid()) and coalesce(minutes, 0) between 0 and 1440
+  and exists (select 1 from prayer_goals g where g.id = prayer_goal_contributions.goal_id));
+create or replace trigger trg_guard_moderation_client before insert or update on public.community_posts
+  for each row execute function public.guard_moderation_client();
+create or replace trigger trg_guard_moderation_client before insert or update on public.community_events
+  for each row execute function public.guard_moderation_client();

@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useFriendships } from '../../hooks/useFriendships'
 import { useToast } from '../../context/ToastContext'
 import { GOOGLE_MAPS_LOADER_OPTIONS } from '../../lib/googleMaps'
+import { withoutHidden } from '../../lib/hiddenFields'
 import AnchoredMenu, { anchoredMenuItemStyle } from '../common/AnchoredMenu'
 import { useT, getLang } from '../../i18n'
 
@@ -307,10 +308,10 @@ export default function ConnectionsOverlay({ onClose, profileUserId }) {
     ;(async () => {
       const { data } = await supabase
         .from('profiles')
-        .select('id, city, country, church_name')
+        .select('id, city, country, church_name, show_city, show_church')
         .in('id', ids)
       const map = {}
-      ;(data || []).forEach(p => { map[p.id] = p })
+      ;(data || []).forEach(p => { map[p.id] = withoutHidden(p) })
       setProfileDetails(map)
     })()
   }, [friends, isOwn])
@@ -361,11 +362,11 @@ export default function ConnectionsOverlay({ onClose, profileUserId }) {
     ;(async () => {
       const { data } = await supabase
         .from('profiles')
-        .select('id, username, full_name, is_christian, avatar_url, city, country, church_name')
+        .select('id, username, full_name, is_christian, avatar_url, city, country, church_name, show_city, show_church')
         .neq('id', user.id)
       if (cancelled || !data) return
       const connectedIds = new Set(friends.map(f => f.otherUser?.id).filter(Boolean))
-      setNotConnected(data.filter(p => !connectedIds.has(p.id)))
+      setNotConnected(data.filter(p => !connectedIds.has(p.id)).map(withoutHidden))
     })()
     return () => { cancelled = true }
   }, [isOwn, user, friends])

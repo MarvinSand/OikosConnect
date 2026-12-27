@@ -136,7 +136,8 @@ async function register(email, password, fullName, gender = null, username = nul
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      // Der Wunschname geht mit, damit das Konto nie mit einem anderen öffentlichen Nutzernamen startet
+      data: { full_name: fullName, ...(username ? { username } : {}) },
       emailRedirectTo: publicOrigin() + '/auth/callback',
     },
   })

@@ -17,9 +17,11 @@
 //   "link"   – Nutzer ist schon bei Oikos eingeloggt (Bibel/Einstellungen)
 //              und verknüpft sein bestehendes Konto mit YouVersion.
 //   "signin" – Nutzer ist NICHT eingeloggt (Login-Bildschirm) und meldet
-//              sich direkt über YouVersion an. Wird kein Oikos-Konto mit
-//              dieser YouVersion-Identität (yvp_id) oder E-Mail gefunden,
-//              wird eins angelegt (auth.admin.createUser, das bestehende
+//              sich direkt über YouVersion an. Gesucht wird nach der
+//              verknüpften YouVersion-Identität (yvp_id). Gibt es nur ein
+//              Konto mit gleicher E-Mail, muss es erst selbst verknüpft
+//              werden; gibt es keins, wird eins angelegt
+//              (auth.admin.createUser, das bestehende
 //              on_auth_user_created-Trigger legt automatisch die
 //              profiles-Zeile an). Login selbst passiert über einen per
 //              auth.admin.generateLink erzeugten Magic-Link-Token, den das
@@ -242,13 +244,21 @@ Deno.serve(async (req) => {
     if (existingLink) targetUserId = existingLink.user_id
 
     if (!targetUserId) {
-      // Unbestätigte YouVersion-Adresse darf kein bestehendes Konto übernehmen
-      if (idPayload?.email_verified === false || idPayload?.email_verified === 'false') {
-        return json({ error: 'email_not_verified' }, 403)
+      const verified = idPayload?.email_verified
+      if (verified === false || verified === 'false') {
+        return json({ error: 'Bitte bestätige zuerst deine E-Mail-Adresse bei YouVersion.' }, 403)
       }
-      if (idPayload?.email_verified === undefined) console.warn('id_token ohne email_verified')
+      // Gleiche E-Mail reicht nicht als Nachweis: YouVersion schickt kein email_verified mit (Log vom
+      // 24.12.2026). Sonst käme jemand mit einer fremden Adresse im YouVersion-Profil in deren Oikos-Konto.
       const existingAuthUser = await findAuthUserByEmail(db, email)
-      if (existingAuthUser) targetUserId = existingAuthUser.id
+      if (existingAuthUser) {
+        if (verified !== true && verified !== 'true') {
+          return json({
+            error: 'Für diese E-Mail-Adresse gibt es schon ein Oikos-Konto. Melde dich mit E-Mail und Passwort an. In der Web-App kannst du YouVersion danach in den Einstellungen verbinden.',
+          }, 409)
+        }
+        targetUserId = existingAuthUser.id
+      }
     }
 
     if (!targetUserId) {
