@@ -92,7 +92,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
               <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Folder size={16} color="var(--color-warm-1)" />
               </div>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1 }}>{c.name}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{c.name}</p>
             </button>
           ))}
 

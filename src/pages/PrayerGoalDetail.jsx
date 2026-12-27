@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Users, Clock } from 'lucide-react'
+import NotFoundState from '../components/common/NotFoundState'
 import PageHeader from '../components/layout/PageHeader'
 import { usePrayerGoal } from '../hooks/usePrayerGoal'
 import { useToast } from '../context/ToastContext'
@@ -15,7 +16,6 @@ function getInitials(name) {
 export default function PrayerGoalDetail() {
   const { t } = useT()
   const { id } = useParams()
-  const navigate = useNavigate()
   const { showToast } = useToast()
   const { goal, participants, hasJoined, loading, contribute, reload } = usePrayerGoal(id)
   const [showPrayer, setShowPrayer] = useState(false)
@@ -30,12 +30,7 @@ export default function PrayerGoalDetail() {
   }
 
   if (!goal) {
-    return (
-      <div className="bg-bg min-h-full flex flex-col items-center justify-center gap-4 px-8" style={{ color: 'var(--color-text-muted)' }}>
-        <p style={{ fontFamily: 'var(--font-ui)' }}>{t('Dieses Gebetsziel wurde nicht gefunden.')}</p>
-        <button onClick={() => navigate('/')} style={{ padding: '10px 18px', borderRadius: 12, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontWeight: 600, cursor: 'pointer' }}>{t('Zur Startseite')}</button>
-      </div>
-    )
+    return <NotFoundState title={t('Gebetsziel')} text={t('Gebetsziel nicht gefunden')} />
   }
 
   const isHours = goal.goal_type === 'hours'

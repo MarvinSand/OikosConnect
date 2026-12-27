@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Pencil, Plus, X, Check } from 'lucide-react'
+import NotFoundState from '../components/common/NotFoundState'
 import { usePrayerListDetail } from '../hooks/usePrayerListDetail'
 import { usePrayerLists } from '../hooks/usePrayerLists'
 import { usePrayerUpdates } from '../hooks/usePrayerUpdates'
@@ -154,7 +155,7 @@ function EditListSheet({ list, onClose, onSave, onDelete }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
           {LIST_EMOJIS.map(e => (
             <button key={e} onClick={() => setIcon(e)}
-              style={{ width: 40, height: 40, borderRadius: 10, border: `2px solid ${icon === e ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, background: icon === e ? 'var(--color-warm-4)' : 'none', fontSize: 20, cursor: 'pointer' }}>
+              style={{ width: 40, height: 40, borderRadius: 10, border: `2px solid ${icon === e ? 'var(--color-accent)' : 'var(--color-warm-3)'}`, background: icon === e ? 'var(--color-warm-4)' : 'none', fontSize: 20, cursor: 'pointer' }}>
               {e}
             </button>
           ))}
@@ -329,7 +330,7 @@ function UpdateSheet({ item, onClose, onSave }) {
               onClick={() => setUpdateType(t.key)}
               style={{
                 padding: '8px 12px', borderRadius: 20, cursor: 'pointer',
-                border: `1.5px solid ${updateType === t.key ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${updateType === t.key ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: updateType === t.key ? 'var(--color-warm-4)' : 'transparent',
                 fontFamily: 'var(--font-ui)', fontSize: 13,
                 color: updateType === t.key ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
@@ -364,7 +365,7 @@ function UpdateSheet({ item, onClose, onSave }) {
               key={String(val)} onClick={() => setIsPublic(val)}
               style={{
                 flex: 1, padding: '10px 8px', borderRadius: 10, cursor: 'pointer',
-                border: `1.5px solid ${isPublic === val ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${isPublic === val ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: isPublic === val ? 'var(--color-warm-4)' : 'var(--color-bg)',
                 fontFamily: 'var(--font-ui)', fontSize: 12,
                 color: isPublic === val ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
@@ -502,11 +503,7 @@ export default function PrayerListDetailView() {
   }
 
   if (!list) {
-    return (
-      <div className="bg-bg min-h-full flex items-center justify-center">
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Liste nicht gefunden.')}</p>
-      </div>
-    )
+    return <NotFoundState title={t('Gebetsliste')} text={t('Liste nicht gefunden')} />
   }
 
   return (
@@ -579,7 +576,7 @@ export default function PrayerListDetailView() {
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: '48px 20px' }}>
             <span style={{ fontSize: 48, display: 'block', marginBottom: 16 }}>🔖</span>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.7 }}>{t('Diese Liste ist noch leer.')}{'\n'}{t('Füge Anliegen hinzu indem du auf das +-Symbol tippst.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)', lineHeight: 1.7 }}>{t('Diese Liste ist noch leer.')}{'\n'}{t('Füge Anliegen hinzu indem du auf das +-Symbol tippst.')}</p>
           </div>
         )}
 

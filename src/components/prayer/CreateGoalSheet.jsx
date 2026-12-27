@@ -85,7 +85,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
               onClick={() => setGoalType(t.val)}
               style={{
                 flex: 1, padding: '12px 8px', borderRadius: 12, cursor: 'pointer', textAlign: 'left',
-                border: `1.5px solid ${goalType === t.val ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${goalType === t.val ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: goalType === t.val ? 'var(--color-warm-4)' : 'var(--color-bg)',
               }}
             >
@@ -103,7 +103,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
           {GOAL_EMOJIS.map(e => (
             <button key={e} onClick={() => setIcon(e)} style={{
               width: 40, height: 40, borderRadius: 10, fontSize: 20, cursor: 'pointer',
-              border: `2px solid ${icon === e ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+              border: `2px solid ${icon === e ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
               background: icon === e ? 'var(--color-warm-4)' : 'none',
             }}>{e}</button>
           ))}
@@ -146,7 +146,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
           ].map(v => (
             <button key={v.val} type="button" onClick={() => setVisibility(v.val)} style={{
               padding: '10px', borderRadius: 10, cursor: 'pointer',
-              border: `1.5px solid ${visibility === v.val ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+              border: `1.5px solid ${visibility === v.val ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
               backgroundColor: visibility === v.val ? 'var(--color-warm-4)' : 'var(--color-bg)',
               fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: visibility === v.val ? 600 : 400,
               color: visibility === v.val ? 'var(--color-warm-1)' : 'var(--color-text-muted)',
@@ -157,7 +157,7 @@ export default function CreateGoalSheet({ onClose, onCreate, initialTitle = '', 
 
         {visibility === 'community' && (
           myCommunities.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 12 }}>{t('Du bist noch in keiner Community.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 12 }}>{t('Du bist noch in keiner Community.')}</p>
           ) : (
             <select value={communityId} onChange={e => setCommunityId(e.target.value)} style={{ ...inp, appearance: 'none', marginBottom: 12 }}>
               <option value="">{t('— Community auswählen —')}</option>

@@ -186,7 +186,7 @@ export default function StreakBanner({ stats, streakStatus, onFreezeDay, onStats
         )}
 
         {streak === 1 && (
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0', fontStyle: 'italic' }}>{t('Bete auch morgen um den Streak zu halten.')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '6px 0 0' }}>{t('Bete auch morgen um den Streak zu halten.')}</p>
         )}
       </div>
 

@@ -38,7 +38,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
   }
 
   const chip = on => ({
-    padding: '6px 12px', borderRadius: 999, border: '1px solid var(--color-border)', cursor: 'pointer', fontSize: 13,
+    padding: '6px 12px', borderRadius: 999, border: '1px solid var(--color-border)', cursor: 'pointer', fontSize: 13, whiteSpace: 'nowrap',
     background: on ? 'var(--color-accent-light)' : 'var(--color-surface)', color: 'var(--color-text)',
   })
 
@@ -47,7 +47,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
       <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <input value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder={t('Neuer Raum, z. B. Bibelstunde')}
           style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)', fontSize: 16 }} />
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <button style={chip(kind === 'video')} onClick={() => setKind('video')}>{t('Video')}</button>
           <button style={chip(kind === 'audio')} onClick={() => setKind('audio')}>{t('Nur Audio')}</button>
           <button onClick={create} disabled={!name.trim() || busy}

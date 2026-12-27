@@ -24,7 +24,7 @@ export default function ProgressBar({ value = 0, target = 1, color = 'var(--colo
           <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
             {formatAmount(value, unitLabel)} / {formatAmount(safeTarget, unitLabel)}
           </span>
-          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color }}>
+          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: color === 'var(--color-accent)' || color.toUpperCase() === '#5AC8FA' ? 'var(--color-accent-dark)' : color }}>
             {pct}%
           </span>
         </div>

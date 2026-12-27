@@ -178,7 +178,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
             const active = visibility === o.key
             return (
               <button key={o.key} onClick={() => setVisibility(o.key)} style={row(active)}>
-                <Icon size={17} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
+                <Icon size={17} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)'} />
                 <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
               </button>
             )
@@ -186,7 +186,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
         </div>
         {visibility === 'community' && (
           myCommunities.length === 0 ? (
-            <p className="text-xs italic mb-3" style={{ color: 'var(--color-text-tertiary)' }}>{t('Du bist noch in keiner Community.')}</p>
+            <p className="text-xs mb-3" style={{ color: 'var(--color-text-tertiary)' }}>{t('Du bist noch in keiner Community.')}</p>
           ) : (
             <select value={selectedCommunity || ''} onChange={e => setSelectedCommunity(e.target.value || null)} style={{ ...field, marginBottom: 12, appearance: 'none' }}>
               <option value="">{t('— Community auswählen —')}</option>

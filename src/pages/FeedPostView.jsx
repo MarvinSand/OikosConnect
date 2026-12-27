@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import MediaPlayer from '../components/common/MediaPlayer'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
 import { Send, BookOpen, HandHeart, HelpCircle, MessageSquare, MoreHorizontal } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import NotFoundState from '../components/common/NotFoundState'
 import ModerationSheet from '../components/common/ModerationSheet'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -70,6 +72,7 @@ export default function FeedPostView() {
   const { t } = useT()
   const { id: postId } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack('/friends')
   const { user } = useAuth()
 
   const [post, setPost] = useState(null)
@@ -215,11 +218,7 @@ export default function FeedPostView() {
   }
 
   if (!post) {
-    return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
-        <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Post nicht gefunden.')}</p>
-      </div>
-    )
+    return <NotFoundState title={t('Beitrag')} text={t('Beitrag nicht gefunden')} />
   }
 
   const cfg = TYPE_CONFIG[post.type] || TYPE_CONFIG.text
@@ -270,7 +269,7 @@ export default function FeedPostView() {
               authorId={post.author_id}
               authorName={post.profiles?.full_name || post.profiles?.username}
               onClose={() => setShowModeration(false)}
-              onBlocked={() => navigate(-1)}
+              onBlocked={goBack}
             />
           )}
 
@@ -333,7 +332,7 @@ export default function FeedPostView() {
             textAlign: 'center', padding: '24px 16px',
             borderBottom: '1px solid var(--color-warm-3)',
           }}>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Schreib die erste!')}</p>
           </div>
         )}
 

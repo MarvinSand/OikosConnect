@@ -437,13 +437,14 @@ export default function PrayerCard({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--color-border)' }}>
           <button
             onClick={() => peopleCount > 0 && setShowPrayedBy(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'none', padding: 0, cursor: peopleCount > 0 ? 'pointer' : 'default', minWidth: 0 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'none', padding: 0, cursor: peopleCount > 0 ? 'pointer' : 'default', minWidth: 0, textAlign: 'left' }}
           >
             {peopleCount > 0 ? (
               <>
                 <OverlappingPrayerAvatars prayersByUser={prayersByUser} currentUserId={currentUserId} />
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 500, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                  {peopleCount} {peopleCount === 1 ? t('Person') : t('Personen')} · {totalCount} {totalCount === 1 ? t('Gebet') : t('Gebete')}
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 500, color: 'var(--color-text-secondary)', lineHeight: 1.35 }}>
+                  <span style={{ whiteSpace: 'nowrap' }}>{peopleCount} {peopleCount === 1 ? t('Person') : t('Personen')} ·</span>{' '}
+                  <span style={{ whiteSpace: 'nowrap' }}>{totalCount} {totalCount === 1 ? t('Gebet') : t('Gebete')}</span>
                 </span>
               </>
             ) : engagementPending ? (
@@ -466,7 +467,7 @@ export default function PrayerCard({
         </div>
 
         {/* Aktionen: Kommentar · Liste · Weiterleiten · Besitzer-Menü */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--color-border)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(5px, 2vw, 8px)', marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--color-border)' }}>
           <button onClick={() => setShowComments(v => !v)} style={actionBtn}>
             <MessageCircle size={14} />{t('Kommentar')}{commentList.length > 0 ? ` · ${commentList.length}` : ''}
             {showComments ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
@@ -592,7 +593,7 @@ export default function PrayerCard({
 const genderBadge = {
   fontFamily: 'var(--font-ui)', fontSize: 11, padding: '2px 8px', borderRadius: 20,
   backgroundColor: 'var(--color-fill)', color: 'var(--color-text-secondary)',
-  fontWeight: 600, border: '1px solid transparent',
+  fontWeight: 600, border: '1px solid transparent', whiteSpace: 'nowrap',
 }
 const iconBtn = color => ({
   border: 'none', background: 'none', cursor: 'pointer', padding: 6,
@@ -609,7 +610,7 @@ const prayBtn = {
   cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
 }
 const actionBtn = {
-  display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999,
+  display: 'flex', alignItems: 'center', gap: 6, padding: '8px clamp(9px, 3.4vw, 14px)', borderRadius: 999, whiteSpace: 'nowrap',
   border: 'none', background: 'var(--color-fill)',
   color: 'var(--color-text-secondary)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
 }

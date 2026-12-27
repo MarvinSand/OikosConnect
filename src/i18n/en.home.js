@@ -405,7 +405,7 @@ export default {
   'Code: {v1}': 'Code: {v1}',
   'Öffentliche Community': 'Public community',
   'Einladung per QR-Code': 'Invite via QR code',
-  'Community Einstellungen': 'Community settings',
+  'Community-Einstellungen': 'Community settings',
   'Name': 'Name',
   'Standort': 'Location',
   'Adresse der Gemeinde…': 'Church address…',

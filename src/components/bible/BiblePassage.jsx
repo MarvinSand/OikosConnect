@@ -25,7 +25,7 @@ export default function BiblePassage({ book, chapter, verseStart, verseEnd, refe
       )}
 
       {error && (
-        <p style={{ color: 'var(--color-text-tertiary)', fontSize: 13, fontStyle: 'italic' }}>
+        <p style={{ color: 'var(--color-text-tertiary)', fontSize: 13 }}>
           {t('Bibeltext gerade nicht verfügbar – {ref} kann in der YouVersion-App nachgeschlagen werden.', { ref: referenceLabel })}
         </p>
       )}

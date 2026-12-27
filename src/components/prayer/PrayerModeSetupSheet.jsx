@@ -124,12 +124,12 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
                 onClick={() => setSource(s.key)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px', borderRadius: 12, cursor: 'pointer',
-                  border: `1.5px solid ${active ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                  border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                   backgroundColor: active ? 'var(--color-warm-4)' : 'var(--color-bg)',
                 }}
               >
                 <Icon size={16} color={active ? 'var(--color-warm-1)' : 'var(--color-text-muted)'} />
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: active ? 700 : 500, color: active ? 'var(--color-text)' : 'var(--color-text-secondary)' }}>{s.label}</span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, textAlign: 'left', fontWeight: active ? 700 : 500, color: active ? 'var(--color-text)' : 'var(--color-text-secondary)' }}>{s.label}</span>
               </button>
             )
           })}
@@ -138,7 +138,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
         {/* Liste wählen */}
         {source === 'list' && (
           lists.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 16 }}>{t('Du hast noch keine Gebetsliste.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 16 }}>{t('Du hast noch keine Gebetsliste.')}</p>
           ) : (
             <select value={listId} onChange={e => setListId(e.target.value)} style={{ ...inp, appearance: 'none', marginBottom: 16 }}>
               <option value="">{t('— Liste auswählen —')}</option>
@@ -150,7 +150,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
         {/* Oikos Map wählen */}
         {source === 'oikos' && (
           maps.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 16 }}>{t('Du hast noch keine Oikos Map.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 16 }}>{t('Du hast noch keine Oikos Map.')}</p>
           ) : (
             <select value={mapId} onChange={e => setMapId(e.target.value)} style={{ ...inp, appearance: 'none', marginBottom: 16 }}>
               <option value="">{t('— Map auswählen —')}</option>
@@ -163,7 +163,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
         {/* Community wählen */}
         {source === 'community' && (
           myCommunities.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 16 }}>{t('Du bist noch in keiner Community.')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', marginBottom: 16 }}>{t('Du bist noch in keiner Community.')}</p>
           ) : (
             <select value={communityId} onChange={e => setCommunityId(e.target.value)} style={{ ...inp, appearance: 'none', marginBottom: 16 }}>
               <option value="">{t('— Community auswählen —')}</option>
@@ -184,7 +184,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
                 onClick={() => toggleCategory(c.key)}
                 style={{
                   padding: '7px 11px', borderRadius: 999, cursor: 'pointer',
-                  border: `1.5px solid ${active ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                  border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                   backgroundColor: active ? 'var(--color-warm-4)' : 'var(--color-bg)',
                   fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: active ? 700 : 500,
                   color: active ? 'var(--color-text)' : 'var(--color-text-secondary)',
@@ -210,7 +210,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
                 onClick={() => setSort(s.key)}
                 style={{
                   flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 11, cursor: 'pointer',
-                  border: `1.5px solid ${active ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                  border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                   backgroundColor: active ? 'var(--color-warm-4)' : 'var(--color-bg)',
                   fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: active ? 700 : 500,
                   color: active ? 'var(--color-text)' : 'var(--color-text-secondary)',

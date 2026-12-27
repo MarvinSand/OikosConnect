@@ -51,7 +51,7 @@ export default function SavedVersesSheet({ onClose, onOpen }) {
           <button onClick={onClose} aria-label={t('Schließen')}><X size={20} style={{ color: 'var(--color-text-tertiary)' }} /></button>
         </div>
 
-        <div className="flex gap-2 px-4 pb-3 flex-shrink-0">
+        <div className="flex gap-1.5 px-4 pb-3 flex-shrink-0">
           {TABS.map(tb => {
             const Icon = tb.icon
             const active = tab === tb.key
@@ -59,10 +59,10 @@ export default function SavedVersesSheet({ onClose, onOpen }) {
               <button
                 key={tb.key}
                 onClick={() => setTab(tb.key)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold"
+                className="flex-auto flex items-center justify-center gap-1 px-1.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap"
                 style={{ backgroundColor: active ? 'var(--color-accent)' : 'var(--color-bg-secondary)', color: active ? 'var(--color-on-accent)' : 'var(--color-text-secondary)' }}
               >
-                <Icon size={14} /> {t(tb.label)}
+                <span className="layer-pill-icon" style={{ display: 'flex' }}><Icon size={14} /></span> {t(tb.label)}
               </button>
             )
           })}

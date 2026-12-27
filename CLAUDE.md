@@ -1,5 +1,15 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## UI-Feinschliff & kleine Handys (27.12.2026)
+
+- **Nicht gefunden / kein Zugriff:** immer `components/common/NotFoundState.jsx` (Kopfzeile, Hinweis, „Zur Startseite“). **Zurück-Pfeil** immer über `hooks/useGoBack.js` (`useGoBack(fallback)`), sonst tut er nach einem Direktlink (Push, QR-Code) nichts. `PageHeader` macht das schon.
+- **Farben für Text:** Grün `--color-success-text`, Rot `--color-error-text` (Tailwind `text-error-text`) auf `--color-error-bg`/`bg-error-bg`; `--color-success`/`--color-error` nur für Flächen und Rahmen. Nie `red-50`, `#FEF2F2` o. ä. (leuchtet im Dunkelmodus). Gewählte Option = Rahmen `--color-accent`, nicht `warm-1`.
+- **Lange Wörter** brechen global um (`overflow-wrap` auf `body`). In Flex-/Grid-Zeilen braucht der Text trotzdem `minWidth: 0`, Raster `minmax(0, 1fr)` statt `1fr`.
+- **Lektion Tailwind:** Eigene Klassen in `@layer` fliegen aus dem Build, wenn der Name nirgends im Code steht (so verschwand `.lucide { flex-shrink: 0 }`, die Klasse setzt lucide erst zur Laufzeit). Solche Regeln außerhalb von `@layer` schreiben.
+- **SwipePager** setzt `scrollLeft` zurück: Der Browser scrollt auch `overflow: hidden`, wenn etwas in der Nachbarseite den Fokus bekommt; der Feed stand dann seitlich versetzt.
+- **Karten-Marker** nur über `createMarker()` (`lib/mapMarkers.js`) anlegen (wirft sonst, wenn Google den Schlüssel ablehnt).
+- **Englisch:** fehlende Texte stehen in `i18n/en.more.js`; Lücken findet `i18n.mjs`, Seiten prüft `audit.cjs`, Fenster `sheets.cjs` (Testordner im Projekt, `MODE=stress|empty`).
+
 ## Eigene Wischgesten im SwipePager (Dez. 2026)
 
 - Jedes Element mit eigener horizontaler Wischgeste innerhalb eines `SwipePager` (z. B. das Aktuelles-Karussell) braucht `data-no-pager-swipe`, sonst wechselt derselbe Wisch auch den Tab. Horizontale `overflow: auto/scroll`-Leisten erkennt der Pager von selbst.

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { detachMarkers } from '../../lib/mapMarkers'
+import { createMarker, detachMarkers } from '../../lib/mapMarkers'
 
 // Thin React wrapper around google.maps.marker.AdvancedMarkerElement.
 // Renders `children` as HTML inside the marker's `content` element.
@@ -27,17 +27,17 @@ export default function AdvancedMarker({ map, position, onClick, zIndex, onReady
     if (!position || position.lat == null || position.lng == null) return
 
     const container = document.createElement('div')
-    contentRef.current = container
-    rootRef.current = createRoot(container)
-    rootRef.current.render(children)
-
-    const marker = new window.google.maps.marker.AdvancedMarkerElement({
+    const marker = createMarker({
       map,
       position,
       content: container,
       gmpClickable: true,
       zIndex,
     })
+    if (!marker) return
+    contentRef.current = container
+    rootRef.current = createRoot(container)
+    rootRef.current.render(children)
     markerRef.current = marker
 
     const listener = marker.addListener('gmp-click', () => {

@@ -12,12 +12,15 @@ const BibleStudiesPanel = lazy(() => import('../components/bible/BibleStudiesPan
 export default function BibleView() {
   const { t } = useT()
   const [searchParams] = useSearchParams()
-  const [tab, setTab] = useState('bible')
+  const tabParam = searchParams.get('tab')
+  const [tab, setTab] = useState(tabParam === 'studies' ? 'studies' : 'bible')
   const { studies: newStudies } = useNavCounts()
   useMarkSeen(tab === 'studies' ? 'studies' : null)
   const bookParam = searchParams.get('book')
   // Öffnet die Leitung eine Stelle (Link /bible?book=…), zurück zum Reader springen.
   useEffect(() => { if (bookParam) setTab('bible') }, [bookParam, searchParams])
+  // Link /bible?tab=studies öffnet direkt die Bibelstudien (auch wenn die Seite schon offen ist).
+  useEffect(() => { if (tabParam === 'studies') setTab('studies') }, [tabParam, searchParams])
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="sticky top-0 z-30 px-4 py-2" style={{ backgroundColor: 'var(--color-bg)', height: 56 }}>

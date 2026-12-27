@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Send, Trash2, MoreHorizontal } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import NotFoundState from '../components/common/NotFoundState'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../context/ToastContext'
@@ -124,11 +125,7 @@ export default function CommentDetailView() {
   }
 
   if (!comment) {
-    return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
-        <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Kommentar nicht gefunden.')}</p>
-      </div>
-    )
+    return <NotFoundState title={t('Kommentar')} text={t('Kommentar nicht gefunden')} />
   }
 
   const isOwn = comment.author_id === user?.id
@@ -246,7 +243,7 @@ export default function CommentDetailView() {
             textAlign: 'center', padding: '24px 16px',
             borderBottom: '1px solid var(--color-warm-3)',
           }}>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Sei die Erste!')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', margin: 0 }}>{t('Noch keine Antworten. Schreib die erste!')}</p>
           </div>
         )}
 

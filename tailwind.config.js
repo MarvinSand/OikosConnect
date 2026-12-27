@@ -43,6 +43,7 @@ export default {
         error: {
           DEFAULT: 'var(--color-error)',
           bg: 'var(--color-error-bg)',
+          text: 'var(--color-error-text)',
         },
       },
       fontFamily: {

@@ -17,7 +17,7 @@ export default function LanguageSwitcher() {
         onChange={e => setLang(e.target.value)}
         aria-label={t('Sprache')}
         style={{
-          flexShrink: 0, maxWidth: 130, padding: '8px 10px', borderRadius: 999, fontSize: 13, fontWeight: 600,
+          flexShrink: 0, maxWidth: 'min(130px, 34vw)', padding: '8px 10px', borderRadius: 999, fontSize: 13, fontWeight: 600,
           border: 'none', backgroundColor: 'var(--color-fill)', color: 'var(--color-text)',
         }}
       >

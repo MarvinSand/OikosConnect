@@ -173,7 +173,7 @@ export default function OverlayPersonSheet({
                   {person.name}
                 </h3>
                 {mapName && (
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 6 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 6 }}>
                     {t('aus Karte „{name}"', { name: mapName })}
                   </p>
                 )}
@@ -271,7 +271,7 @@ export default function OverlayPersonSheet({
             </h4>
 
             {allConnections.length === 0 && (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', marginBottom: 12 }}>
                 {t('Keine Verbindungen.')}
               </p>
             )}
@@ -285,7 +285,7 @@ export default function OverlayPersonSheet({
                     ↔ {other.name}
                   </span>
                   {conn.label && (
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginLeft: 6 }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginLeft: 6 }}>
                       {conn.label}
                     </span>
                   )}

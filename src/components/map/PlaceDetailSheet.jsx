@@ -194,7 +194,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                   <button
                     key={pt.type}
                     onClick={() => setType(pt.type)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 10, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.1)' : 'transparent', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 10, border: `1.5px solid ${type === pt.type ? 'var(--color-accent)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.1)' : 'transparent', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}
                   >
                     <span>{pt.emoji}</span> {t(pt.label)}
                   </button>
@@ -300,7 +300,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                 {/* Mehrfachauswahl per Checkbox — mehrere Personen auf einmal verbinden */}
                 <div style={{ maxHeight: 180, overflowY: 'auto', marginBottom: 8 }}>
                   {filteredPeople.length === 0 && (
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '10px 0' }}>
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', textAlign: 'center', padding: '10px 0' }}>
                       {personSearch ? t('Keine Personen gefunden.') : t('Alle Personen bereits verbunden.')}
                     </p>
                   )}
@@ -314,7 +314,7 @@ export default function PlaceDetailSheet({ place, people, placeConnections, onCl
                       >
                         <div style={{
                           width: 20, height: 20, borderRadius: 6, flexShrink: 0,
-                          border: `1.5px solid ${checked ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                          border: `1.5px solid ${checked ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                           backgroundColor: checked ? 'var(--color-warm-1)' : 'var(--color-bg)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                         }}>
@@ -454,7 +454,7 @@ export function AddPlaceSheet({ onClose, onCreate }) {
             <button
               key={pt.type}
               onClick={() => setType(pt.type)}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 6px', borderRadius: 12, border: `1.5px solid ${type === pt.type ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.08)' : 'var(--color-warm-4)', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 6px', borderRadius: 12, border: `1.5px solid ${type === pt.type ? 'var(--color-accent)' : 'var(--color-warm-3)'}`, backgroundColor: type === pt.type ? 'rgba(90,200,250,0.08)' : 'var(--color-warm-4)', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}
             >
               <span style={{ fontSize: 20 }}>{pt.emoji}</span>
               <span style={{ fontSize: 11, color: 'var(--color-text)', fontWeight: type === pt.type ? 700 : 400 }}>{t(pt.label)}</span>

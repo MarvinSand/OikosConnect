@@ -197,7 +197,7 @@ export default function ProfileView() {
           zIndex: 10,
         }}
       >
-        <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>
+        <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           @{profile?.username || '…'}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -271,7 +271,7 @@ export default function ProfileView() {
           </div>
 
           {/* Counts (siblings + communities) */}
-          <div className="flex-1 flex items-center justify-center gap-10">
+          <div className="flex-1 flex items-center justify-center gap-6 min-[360px]:gap-10">
             <button
               onClick={() => setOverlay('siblings')}
               className="flex flex-col items-center justify-center"
@@ -332,7 +332,7 @@ export default function ProfileView() {
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 6,
+              gap: '4px 12px',
             }}
           >
             {cityVisible && (onWorldMap ? (
@@ -344,7 +344,7 @@ export default function ProfileView() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                  font: 'inherit', color: 'var(--color-accent-dark)',
+                  font: 'inherit', color: 'var(--color-accent-dark)', textAlign: 'left',
                 }}
               >
                 <MapPin size={13} /> {profile.city}
@@ -358,7 +358,7 @@ export default function ProfileView() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                  font: 'inherit', color: 'var(--color-accent-dark)',
+                  font: 'inherit', color: 'var(--color-accent-dark)', textAlign: 'left',
                 }}
               >
                 <MapPin size={13} /> {profile.city}
@@ -368,7 +368,6 @@ export default function ProfileView() {
                 <MapPin size={13} /> {profile.city}
               </span>
             ))}
-            {cityVisible && churchVisible && <span aria-hidden> · </span>}
             {churchVisible && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Church size={13} /> {profile.church_name}

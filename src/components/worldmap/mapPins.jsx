@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer'
 import { haversine } from '../../hooks/useWorldMap'
 import { useT } from '../../i18n'
-import { detachMarkers } from '../../lib/mapMarkers'
+import { createMarker, detachMarkers } from '../../lib/mapMarkers'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -278,12 +278,13 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     const userMarkers = showUsers ? users.map(u => {
       const content = buildUserPinElement(u, { isOwn: false, zoom: zoomRef.current })
       content.dataset.pinType = 'user'
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
+      const marker = createMarker({
         position: { lat: u.latitude, lng: u.longitude },
         content,
         zIndex: 10,
         gmpClickable: true,
       })
+      if (!marker) return null
       marker.__pin = { type: 'user', data: u }
       marker.addListener('gmp-click', () => onUserClick(u))
       return marker
@@ -292,12 +293,13 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     const actMarkers = showEvents ? activities.map(a => {
       const content = buildActivityPinElement(a.activity_emoji, a.participants || [], { zoom: zoomRef.current, avatarUrl: a.avatar_url })
       content.dataset.pinType = 'activity'
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
+      const marker = createMarker({
         position: { lat: a.latitude, lng: a.longitude },
         content,
         zIndex: 50,   // Events immer über Personen
         gmpClickable: true,
       })
+      if (!marker) return null
       marker.__pin = { type: 'activity', data: a }
       marker.addListener('gmp-click', () => onActivityClick(a))
       return marker
@@ -306,12 +308,13 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     const gemeindeMarkers = showGemeinden ? gemeinden.map(g => {
       const content = buildGemeindePinElement(g, { zoom: zoomRef.current })
       content.dataset.pinType = 'gemeinde'
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
+      const marker = createMarker({
         position: { lat: g.latitude, lng: g.longitude },
         content,
         zIndex: 30,
         gmpClickable: true,
       })
+      if (!marker) return null
       marker.__pin = { type: 'gemeinde', data: g }
       marker.addListener('gmp-click', () => onGemeindeClick(g))
       return marker
@@ -320,18 +323,19 @@ export function useCombinedClusterer({ map, users, activities, gemeinden, oikosP
     const oikosMarkers = showOikosPeople ? (oikosPeople || []).map(p => {
       const content = buildOikosPersonPinElement(p, { zoom: zoomRef.current })
       content.dataset.pinType = 'oikos-person'
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
+      const marker = createMarker({
         position: { lat: p.latitude, lng: p.longitude },
         content,
         zIndex: 20,
         gmpClickable: true,
       })
+      if (!marker) return null
       marker.__pin = { type: 'oikos-person', data: p }
       marker.addListener('gmp-click', () => onOikosPersonClick(p))
       return marker
     }) : []
 
-    const allMarkers = [...userMarkers, ...actMarkers, ...gemeindeMarkers, ...oikosMarkers]
+    const allMarkers = [...userMarkers, ...actMarkers, ...gemeindeMarkers, ...oikosMarkers].filter(Boolean)
     allMarkersRef.current = allMarkers
 
     const clusterer = new MarkerClusterer({

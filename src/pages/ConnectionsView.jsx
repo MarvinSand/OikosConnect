@@ -1,4 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
 import { useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -57,6 +58,7 @@ export default function ConnectionsView() {
   const { t } = useT()
   const { id } = useParams() // optional :id param – if absent, show own connections
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const { user } = useAuth()
   const profileUserId = id || user?.id
   const [searchParams] = useSearchParams()
@@ -97,7 +99,7 @@ export default function ConnectionsView() {
         }}
       >
         <button
-          onClick={() => navigate(-1)}
+          onClick={goBack}
           style={{
             width: 40,
             height: 40,
@@ -193,7 +195,7 @@ export default function ConnectionsView() {
                 {c.full_name || c.username || '—'}
               </p>
               {c.username && (
-                <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>
+                <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   @{c.username}
                 </p>
               )}

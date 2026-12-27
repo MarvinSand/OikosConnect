@@ -419,6 +419,8 @@ export default function WorldMapView({ onNavigateToProfile }) {
   // Weit aufgezogener Drawer: über ihm passen nicht mehr zwei Knöpfe unter das
   // Zahnrad (sie lägen übereinander) → nebeneinander statt untereinander.
   const stackTight = drawerLift > window.innerHeight - 320
+  // Auf niedrigen Handys reicht auch das nicht: Reihe links neben das Zahnrad.
+  const stackBesideGear = drawerLift > window.innerHeight - 240
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: C.bgSec, overflow: 'hidden' }}>
@@ -486,7 +488,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
             einem festen Wert, damit der Stapel beim Aufziehen des Drawers
             mitwandert statt auf Peek-Höhe stehen zu bleiben. */}
         <div style={{
-          position: 'absolute', right: 12,
+          position: 'absolute', right: stackBesideGear ? 62 : 12,
           bottom: `calc(var(--bottom-nav-h, 64px) + ${drawerLift}px + 14px)`,
           zIndex: 500, display: 'flex', flexDirection: stackTight ? 'row' : 'column', alignItems: 'center', gap: 14,
         }}>

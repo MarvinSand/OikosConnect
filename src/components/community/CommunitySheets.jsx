@@ -43,7 +43,7 @@ function AccessPicker({ value, onChange, allowPrivate = true }) {
               border: active ? '1.5px solid var(--color-accent)' : '1.5px solid var(--color-warm-3)',
               backgroundColor: active ? 'var(--color-warm-4)' : 'transparent',
             }}>
-              <o.Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-muted)'} />
+              <o.Icon size={18} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-muted)'} />
               <span style={{ flex: 1 }}>
                 <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 600, color: 'var(--color-text)' }}>{o.label}</span>
                 <span style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>{o.hint}</span>
@@ -152,7 +152,7 @@ export function CreateCommunitySheet({ onClose, initialType = 'group', onCreated
         </div>
 
         {/* Typ-Auswahl */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           {[{ key: 'group', label: t('Community') }, { key: 'gemeinde', label: t('Gemeinde/Hausgemeinde') }].map(opt => (
             <button
               key={opt.key}
@@ -237,7 +237,7 @@ export function JoinCommunityModal({ onClose }) {
         <h3 style={sheetTitleStyle}>{t('Community beitreten')}</h3>
         <label style={lbl}>{t('Einladungscode')}</label>
         <input autoFocus type="text" value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setError('') }} placeholder={t('z.B. 550E8400')} onKeyDown={e => e.key === 'Enter' && handleJoin()} style={{ ...inp, letterSpacing: 2, textTransform: 'uppercase' }} />
-        {error && <p style={{ color: 'var(--color-error)', fontFamily: 'var(--font-ui)', fontSize: 13, marginTop: 6, fontStyle: 'italic' }}>{error}</p>}
+        {error && <p style={{ color: 'var(--color-error)', fontFamily: 'var(--font-ui)', fontSize: 13, marginTop: 6 }}>{error}</p>}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button onClick={onClose} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-warm-3)', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14, cursor: 'pointer', color: 'var(--color-text-muted)' }}>{t('Abbrechen')}</button>
           <button onClick={handleJoin} disabled={!code.trim() || loading} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: 'none', backgroundColor: code.trim() ? 'var(--color-accent)' : 'var(--color-fill)', color: code.trim() ? 'var(--color-on-accent)' : 'var(--color-text-tertiary)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>

@@ -179,7 +179,13 @@ export default function SwipePager({ count, index, onIndexChange, renderPane, sy
   }, [count])
 
   return (
-    <div ref={rootRef} style={{ height: '100%', width: '100%', overflow: 'hidden', position: 'relative' }}>
+    <div
+      ref={rootRef}
+      // Der Browser scrollt auch overflow:hidden, wenn ein Feld in der
+      // Nachbarseite den Fokus bekommt – dann stünde die Seite seitlich versetzt.
+      onScroll={e => { if (e.target === e.currentTarget) { e.currentTarget.scrollLeft = 0; e.currentTarget.scrollTop = 0 } }}
+      style={{ height: '100%', width: '100%', overflow: 'hidden', position: 'relative' }}
+    >
       <div ref={trackRef} style={{ display: 'flex', width: `${count * 100}%`, height: '100%' }}>
         {Array.from({ length: count }, (_, i) => (
           <div

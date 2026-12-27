@@ -49,7 +49,7 @@ export default function NotificationSettingsView() {
   return (
     <div className="bg-bg min-h-full pb-24 md:pb-10 page-col">
       {/* Header */}
-      <PageHeader title={t('Benachrichtigungs-Einstellungen')} />
+      <PageHeader title={t('Push-Einstellungen')} />
 
       {/* Push-Benachrichtigungen */}
       <div className="px-4 pt-5">

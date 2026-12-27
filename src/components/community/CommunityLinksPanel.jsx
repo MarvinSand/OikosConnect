@@ -113,7 +113,7 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
                   <Avatar c={p} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>{p.name}</div>
-                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('möchte als Untergruppe angezeigt werden')} · {p.member_count} {t('Mitglieder')}</div>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-muted)' }}>{t('möchte als Untergruppe angezeigt werden')} · {p.member_count} {p.member_count === 1 ? t('Mitglied') : t('Mitglieder')}</div>
                   </div>
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text)' }}>
@@ -154,7 +154,7 @@ export default function CommunityLinksPanel({ links, isAdmin, canDecide = isAdmi
         </div>
         {children.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '24px 16px' }}>
-            <Network size={30} color="var(--color-text-muted)" />
+            <Network size={30} color="var(--color-text-muted)" style={{ margin: '0 auto' }} />
             <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13.5, color: 'var(--color-text-muted)', margin: '10px 0 0', lineHeight: 1.5 }}>
               {t('Noch keine Untergruppen. Admins anderer Communities können in ihren Einstellungen anfragen, als Untergruppe hier angezeigt zu werden.')}
             </p>
