@@ -1,0 +1,28 @@
+// Themen im Live-Gebet, wenn gerade kein öffentliches Anliegen dran ist. Die Reihenfolge
+// ist fest (der Server schickt nur die Nummer 0–23), Texte laufen durch t().
+export const LIVE_TOPICS = [
+  ['🙌', 'Danke sagen', 'Danke Gott für drei Dinge von heute, auch für ganz kleine.'],
+  ['👨‍👩‍👧', 'Familien', 'Für Eltern und Kinder: Geduld, Frieden und Zeit füreinander.'],
+  ['✝️', 'Menschen ohne Jesus', 'Wer in deinem Umfeld kennt Jesus noch nicht? Nenne den Namen vor Gott.'],
+  ['🏥', 'Kranke', 'Für alle, die heute Schmerzen haben oder auf ein Ergebnis warten.'],
+  ['⛪', 'Deine Gemeinde', 'Für die Leitung, für Einheit und für offene Türen.'],
+  ['🌍', 'Verfolgte Geschwister', 'Für alle, die wegen ihres Glaubens in Gefahr sind: Mut, Schutz und Trost.'],
+  ['🕊️', 'Frieden', 'Für Menschen im Krieg und für alle, die ihr Zuhause verlassen mussten.'],
+  ['🌆', 'Deine Stadt', 'Für deine Nachbarn, deine Straße und deinen Ort.'],
+  ['🎓', 'Schule und Studium', 'Für Schüler, Studenten und Lehrer: gute Freunde, Mut und Ruhe.'],
+  ['💼', 'Arbeit', 'Für alle, die Arbeit suchen oder unter großem Druck stehen.'],
+  ['🤍', 'Trauernde', 'Für alle, die einen geliebten Menschen vermissen. Gott ist ihnen nah.'],
+  ['📞', 'Einsame', 'Für alle, die heute niemand anruft. Fällt dir jemand ein?'],
+  ['🔥', 'Erweckung', 'Dass viele Menschen in unserem Land Jesus begegnen.'],
+  ['🧒', 'Kinder', 'Dass sie sicher aufwachsen und früh erleben, wie sehr Gott sie liebt.'],
+  ['🧭', 'Weisheit', 'Für die Entscheidungen, die gerade vor dir liegen.'],
+  ['🏛️', 'Verantwortliche', 'Für alle, die unser Land leiten: Weisheit und Gerechtigkeit.'],
+  ['⛓️', 'Freiheit', 'Für Menschen, die mit einer Sucht oder einer alten Last kämpfen.'],
+  ['💍', 'Ehen', 'Für Liebe, Vergebung und neue Anfänge.'],
+  ['🌱', 'Neu im Glauben', 'Für alle, die gerade erst mit Jesus gehen: tiefe Wurzeln und gute Begleiter.'],
+  ['📖', 'Hunger nach Gottes Wort', 'Dass wir die Bibel lieben und leben, was wir lesen.'],
+  ['🤝', 'Versöhnung', 'Gibt es jemanden, dem du vergeben willst? Sag es Gott.'],
+  ['🌾', 'Missionare', 'Für alle, die weit weg von zu Hause von Jesus erzählen.'],
+  ['🍞', 'Menschen in Not', 'Für alle, denen heute Essen oder ein Dach fehlt, und dass wir teilen.'],
+  ['👑', 'Anbetung', 'Keine Bitte, nur Staunen: Sag Gott, wer er für dich ist.'],
+]

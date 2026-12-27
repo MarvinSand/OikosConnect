@@ -1,0 +1,33 @@
+/* Einstieg „Start in 3 Schritten“ (Vollbild) */
+.sg {
+  position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui);
+  padding-top: env(safe-area-inset-top, 0px); animation: sgIn .3s ease;
+}
+@keyframes sgIn { from { opacity: 0; transform: translateY(24px) } }
+.sg-top, .sg-body, .sg-foot { width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; padding-left: 20px; padding-right: 20px; }
+.sg-top { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+.sg-dots { flex: 1; display: flex; gap: 6px; }
+.sg-dots i { flex: 1; height: 5px; border-radius: 3px; background: var(--color-fill); transition: background .3s; }
+.sg-dots i.full { background: var(--color-accent); }
+.sg-dots i.now { background: linear-gradient(90deg, var(--color-accent) 50%, var(--color-fill) 50%); }
+.sg-skip { min-height: 44px; padding: 0 4px; border: none; background: none; cursor: pointer; font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--color-text-secondary); }
+.sg-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 6px; padding-bottom: 20px; animation: sgStep .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes sgStep { from { opacity: 0; transform: translateX(30px) } }
+.sg-foot { padding-top: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); }
+.sg-head { padding: 10px 0 18px; text-align: center; }
+.sg-emoji { display: block; font-size: 54px; line-height: 1.1; }
+.sg-head h1 { margin: 10px 0 6px; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.18; text-wrap: balance; }
+.sg-head p { margin: 0 auto; max-width: 380px; font-size: 15px; line-height: 1.5; color: var(--color-text-secondary); text-wrap: pretty; }
+.sg-count { display: flex; justify-content: center; gap: 10px; margin: -2px 0 18px; }
+.sg-count i { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-sizing: border-box; border: 2px dashed var(--color-border); transition: all .3s; }
+.sg-count i.on { border: none; background: var(--color-accent); color: var(--color-on-accent); animation: flamePop .5s; }
+.sg-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; min-width: 0; }
+.sg-row .eg-btn { flex-shrink: 0; min-height: 38px; padding: 6px 13px; font-size: 13.5px; border-radius: 12px; }
+.sg-row .eg-btn:disabled { opacity: 1; color: var(--color-text-secondary); }
+.sg-name { display: block; font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-meta { display: block; margin-top: 1px; font-size: 13px; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-cover { width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 800; }
+.sg-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 11px 14px; border-radius: 14px; background: var(--color-accent-light); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.sg-prayer { padding: 22px 20px; border-radius: 24px; background: var(--me-hero-bg); border: 1px solid var(--color-border); animation: sgStep .35s; }
+.sg-prayer-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: break-word; }
+.sg-prayer-text { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--color-text-secondary); white-space: pre-wrap; overflow-wrap: break-word; }

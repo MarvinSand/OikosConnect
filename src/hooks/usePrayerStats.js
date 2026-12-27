@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { userTimeZone } from '../lib/prayerDays'
 
 const ENCOURAGEMENTS = [
   (stats) => `Du hast diesen Monat ${stats.thisMonthPrayers} Mal gebetet – jedes Gebet zählt.`,
@@ -20,10 +21,6 @@ function getDayOfYear() {
 
 function getToday() {
   return new Date().toISOString().split('T')[0]
-}
-
-function getYesterday() {
-  return new Date(Date.now() - 86400000).toISOString().split('T')[0]
 }
 
 function getLastMonday() {
@@ -54,7 +51,6 @@ export function usePrayerStats() {
     setLoading(true)
 
     const today = getToday()
-    const yesterday = getYesterday()
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString()
     const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString()
     const monday = getLastMonday()
@@ -63,7 +59,7 @@ export function usePrayerStats() {
     const logsSince = monthStart < sevenDaysAgo ? monthStart : sevenDaysAgo
 
     const [
-      { data: rawStats },
+      { data: streak },
       { data: myLogs },
       { data: sessions },
       { data: personalAnswered },
@@ -71,7 +67,7 @@ export function usePrayerStats() {
       { data: categoryData },
       { count: peopleCnt },
     ] = await Promise.all([
-      supabase.from('user_prayer_stats').select('*').eq('user_id', user.id).maybeSingle(),
+      supabase.rpc('get_my_streak', { p_tz: userTimeZone() }),
       supabase.from('personal_prayer_logs').select('created_at').eq('user_id', user.id).gte('created_at', logsSince),
       supabase.from('prayer_sessions').select('duration_seconds, started_at').eq('user_id', user.id),
       supabase.from('personal_prayer_requests').select('answered_at, created_at, id').eq('owner_id', user.id).eq('is_answered', true),
@@ -80,54 +76,11 @@ export function usePrayerStats() {
       supabase.from('oikos_people').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
     ])
 
-    // ── Streak sync ──────────────────────────────────────────────
-    let currentStats = rawStats
-    if (currentStats) {
-      const hasPrayedToday = (myLogs || []).some(l => l.created_at.split('T')[0] === today)
-      const lastDate = currentStats.last_prayer_date
-
-      let updated = false
-      let newStreak = currentStats.current_streak
-      let newLongest = currentStats.longest_streak
-      let newLastDate = lastDate
-
-      if (hasPrayedToday && lastDate !== today) {
-        if (lastDate === yesterday) {
-          newStreak = currentStats.current_streak + 1
-        } else {
-          newStreak = 1
-        }
-        newLongest = Math.max(currentStats.longest_streak, newStreak)
-        newLastDate = today
-        updated = true
-      } else if (!hasPrayedToday && lastDate !== today && lastDate !== yesterday && currentStats.current_streak > 0) {
-        newStreak = 0
-        updated = true
-      }
-
-      // Reset freeze day on Monday
-      const thisMonday = monday
-      if (currentStats.last_freeze_reset !== thisMonday && currentStats.freeze_days_remaining < 1) {
-        await supabase.from('user_prayer_stats').update({
-          freeze_days_remaining: 1,
-          last_freeze_reset: thisMonday,
-          ...(updated ? { current_streak: newStreak, longest_streak: newLongest, last_prayer_date: newLastDate } : {}),
-          updated_at: new Date().toISOString(),
-        }).eq('user_id', user.id)
-        const { data: refreshed } = await supabase.from('user_prayer_stats').select('*').eq('user_id', user.id).maybeSingle()
-        currentStats = refreshed || currentStats
-      } else if (updated) {
-        await supabase.from('user_prayer_stats').update({
-          current_streak: newStreak,
-          longest_streak: newLongest,
-          last_prayer_date: newLastDate,
-          updated_at: new Date().toISOString(),
-        }).eq('user_id', user.id)
-        currentStats = { ...currentStats, current_streak: newStreak, longest_streak: newLongest, last_prayer_date: newLastDate }
-      }
-    }
-
-    setStats(currentStats)
+    // Serie und Gesamtzahl rechnet der Server (get_my_streak, phase150)
+    setStats(streak && !Array.isArray(streak) ? {
+      current_streak: streak.current, longest_streak: streak.longest,
+      total_prayers: streak.total_prayers, last_prayer_date: streak.last_day,
+    } : null)
 
     // ── Weekly activity (last 7 days) ────────────────────────────
     const days = []
@@ -192,7 +145,6 @@ export function usePrayerStats() {
   useEffect(() => { load() }, [load])
 
   // Derived values for encouragement card
-  const today = getToday()
   const statsCtx = {
     longestStreak: stats?.longest_streak || 0,
     answeredCount,
@@ -202,25 +154,6 @@ export function usePrayerStats() {
   }
   const encouragementIndex = getDayOfYear() % ENCOURAGEMENTS.length
   const encouragement = ENCOURAGEMENTS[encouragementIndex](statsCtx)
-
-  // Streak status
-  const yesterday = getYesterday()
-  const last = stats?.last_prayer_date
-  let streakStatus = 'broken'
-  if (last === today) streakStatus = 'active'
-  else if (last === yesterday) streakStatus = 'at_risk'
-
-  async function useFreezeDay() {
-    if (!stats || stats.freeze_days_remaining <= 0) return
-    const today = getToday()
-    await supabase.from('user_prayer_stats').update({
-      freeze_days_remaining: stats.freeze_days_remaining - 1,
-      freeze_days_used: (stats.freeze_days_used || 0) + 1,
-      last_prayer_date: today,
-      updated_at: new Date().toISOString(),
-    }).eq('user_id', user.id)
-    await load()
-  }
 
   return {
     stats,
@@ -233,9 +166,7 @@ export function usePrayerStats() {
     peopleCount,
     answeredCount,
     encouragement,
-    streakStatus,
     loading,
     reload: load,
-    useFreezeDay,
   }
 }

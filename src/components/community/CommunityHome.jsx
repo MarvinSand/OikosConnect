@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 import { nextStudyDate, isStudyLive } from '../../lib/studySchedule'
+import CommunityChains from '../prayer/me/CommunityChains'
 
 const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, studies: BookOpen, documents: Library, groups: Network, questions: HelpCircle, reports: Shield, challenges: Flag }
 
@@ -24,7 +25,7 @@ function msgPreview(m, t) {
 }
 
 // Startseite einer Community: Termine oben, darunter Kacheln mit Vorschau.
-export default function CommunityHome({ community, conversationId, tabs, upcomingEvents, evNext, prayers, onOpen }) {
+export default function CommunityHome({ community, conversationId, tabs, upcomingEvents, evNext, prayers, onOpen, focusChain }) {
   const { user } = useAuth()
   const { t } = useT()
   const navigate = useNavigate()
@@ -145,6 +146,8 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
           </div>
         )}
       </div>
+
+      <CommunityChains community={community} focusId={focusChain} style={{ marginBottom: 12 }} />
 
       {/* Kacheln */}
       <div className="tile-grid">

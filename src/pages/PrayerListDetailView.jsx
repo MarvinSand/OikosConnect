@@ -6,6 +6,7 @@ import { usePrayerListDetail } from '../hooks/usePrayerListDetail'
 import { usePrayerLists } from '../hooks/usePrayerLists'
 import { usePrayerUpdates } from '../hooks/usePrayerUpdates'
 import { useAnsweredPrayers } from '../hooks/useAnsweredPrayers'
+import { offerTestimony } from '../lib/testimony'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
@@ -473,6 +474,7 @@ export default function PrayerListDetailView() {
       setConfetti(true)
       setTimeout(() => setConfetti(false), 3200)
       showToast(t('Gott ist treu! 🙏'))
+      offerTestimony({ title: item.request.title, isPublic: item.type === 'personal' && item.request.visibility === 'public' })
     } catch {
       showToast(t('Fehler'), 'error')
     }

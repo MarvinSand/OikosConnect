@@ -4,6 +4,8 @@ import { useT } from '../i18n'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import BibleReader from '../components/bible/BibleReader'
+import StreakChip from '../components/prayer/me/StreakChip'
+import '../components/prayer/me/me.css'
 
 const BibleStudiesPanel = lazy(() => import('../components/bible/BibleStudiesPanel'))
 
@@ -23,11 +25,14 @@ export default function BibleView() {
   useEffect(() => { if (tabParam === 'studies') setTab('studies') }, [tabParam, searchParams])
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
-      <div className="sticky top-0 z-30 px-4 py-2" style={{ backgroundColor: 'var(--color-bg)', height: 56 }}>
-        <SegmentedTabs
-          tabs={[{ key: 'bible', label: t('Bibel') }, { key: 'studies', label: t('Bibelstudium'), badge: newStudies }]}
-          active={tab} onSelect={setTab} hint
-        />
+      <div className="sticky top-0 z-30 px-4 py-2 flex items-center" style={{ backgroundColor: 'var(--color-bg)', height: 56, gap: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <SegmentedTabs
+            tabs={[{ key: 'bible', label: t('Bibel') }, { key: 'studies', label: t('Bibelstudium'), badge: newStudies }]}
+            active={tab} onSelect={setTab} hint
+          />
+        </div>
+        <span className="streak-roomy"><StreakChip /></span>
       </div>
       <div style={{ display: tab === 'bible' ? 'block' : 'none' }}><BibleReader /></div>
       {tab === 'studies' && <Suspense fallback={null}><BibleStudiesPanel /></Suspense>}

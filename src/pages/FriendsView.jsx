@@ -6,6 +6,8 @@ import { Search, Users, Plus, Hash, Check, X, MoreVertical, Copy, ChevronRight, 
 import ShareSheet from '../components/feed/ShareSheet'
 import SavePostSheet from '../components/feed/SavePostSheet'
 import PostEngagementBar from '../components/feed/PostEngagementBar'
+import ReactionRow from '../components/feed/ReactionRow'
+import QuestionChip from '../components/feed/QuestionChip'
 import FeedCardFrame, { CONTENT_INSET } from '../components/feed/FeedCardFrame'
 import { useAuth } from '../hooks/useAuth'
 import { useFriendships } from '../hooks/useFriendships'
@@ -786,8 +788,6 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
   const isOwn = post.author_id === currentUserId
   const author = post.profiles
 
-  const liked = (post.reactions || []).some(r => r.type === 'heart' && r.user_id === currentUserId)
-  const likeCount = (post.reactions || []).filter(r => r.type === 'heart').length
   const reposted = (post.reposts || []).some(r => r.user_id === currentUserId)
   const repostCount = (post.reposts || []).length
 
@@ -822,7 +822,9 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
           <span style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 1, fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
             {timeAgoFeed(post.created_at)}
             <span aria-hidden>·</span>
-            {catCfg
+            {post.question
+              ? <span style={{ fontWeight: 600 }}>{t('Frage des Tages')}</span>
+              : catCfg
               ? <span style={{ fontWeight: 600 }}>{catCfg.emoji} {catCfg.label}</span>
               : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><TypeIcon size={12} /> {cfg.label}</span>}
           </span>
@@ -885,6 +887,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
 
       {/* Content – links auf Höhe des Namens eingerückt (Avatar-Spalte bleibt für die Linie frei) */}
       <div onClick={() => onClick(post)} style={{ padding: `0 16px 10px ${CONTENT_INSET}px`, cursor: 'pointer' }}>
+        <QuestionChip post={post} />
         {post.title && (
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{post.title}</p>
         )}
@@ -921,15 +924,13 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
       </div>
 
       {/* Engagement */}
+      <ReactionRow reactions={post.reactions} userId={currentUserId} onReact={type => onReact(post.id, type)} style={{ padding: `0 16px 4px ${CONTENT_INSET}px` }} />
       <PostEngagementBar
         commentCount={post.commentCount}
         onComment={() => onClick(post)}
         reposted={reposted}
         repostCount={repostCount}
         onRepost={() => onRepost?.(post.id)}
-        liked={liked}
-        likeCount={likeCount}
-        onLike={() => onReact(post.id, 'heart')}
         bookmarked={post.bookmarked}
         bookmarkCount={post.bookmark_count}
         onBookmark={() => {

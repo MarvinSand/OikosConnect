@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { prayedNow } from './useStreak'
+import { userTimeZone } from '../lib/prayerDays'
 
 export function usePrayerSession() {
   const { user } = useAuth()
@@ -86,7 +88,8 @@ export function usePrayerSession() {
       } else if (card.type === 'oikos') {
         await supabase.from('prayer_logs').insert({ prayer_request_id: card.request.id, user_id: user.id })
       }
-      // type === 'topic' (Gebetsziel/Thema): kein Log nötig
+      // type === 'topic' (Gebetsziel/Thema): zählt über prayer_sessions
+      if (card.type !== 'topic') prayedNow()
     } catch { /* non-critical in session */ }
   }
 
@@ -123,8 +126,9 @@ export function usePrayerSession() {
       }
 
       try {
-        const { data: stats } = await supabase.from('user_prayer_stats').select('current_streak').eq('user_id', user.id).maybeSingle()
-        streak = stats?.current_streak || 0
+        const { data: stats } = await supabase.rpc('get_my_streak', { p_tz: userTimeZone() })
+        streak = stats?.current || 0
+        if (finalPrayedCount > 0) prayedNow()
       } catch { /* non-critical */ }
     } finally {
       // Summary IMMER setzen, sonst hängt der SummaryScreen ohne Daten.

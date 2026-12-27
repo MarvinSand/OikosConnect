@@ -4,6 +4,7 @@ import { uploadMedia } from '../lib/media'
 import { useAuth } from './useAuth'
 import { useToast } from '../context/ToastContext'
 import { usePrayerLists, LATER_LIST_NAME } from './usePrayerLists'
+import { prayedNow } from './useStreak'
 import {
   requestTable, logTable, logColumn, listColumn, noteColumn,
 } from '../lib/prayerModel'
@@ -14,46 +15,6 @@ import {
 // Beten, Kommentieren, Bearbeiten, „Später beten", Erhört, Löschen.
 // Weiterleiten und „Zu Liste hinzufügen" laufen über die jeweiligen Sheets
 // (ForwardSheet / AddToListSheet), die von PrayerCardList gemountet werden.
-
-function getPreviousDay(dateStr) {
-  const d = new Date(dateStr)
-  d.setDate(d.getDate() - 1)
-  return d.toISOString().split('T')[0]
-}
-
-// Streak/Gesamtzahl fortschreiben. Nicht kritisch – Fehler werden geschluckt.
-export async function updatePrayerStats(userId) {
-  try {
-    const today = new Date().toISOString().split('T')[0]
-    const { data: stats } = await supabase
-      .from('user_prayer_stats').select('*').eq('user_id', userId).maybeSingle()
-
-    const lastDate = stats?.last_prayer_date
-    const isToday = lastDate === today
-    const isConsecutive = lastDate === getPreviousDay(today)
-    const nextStreak = isConsecutive ? (stats?.current_streak || 0) + 1 : 1
-
-    if (!isToday) {
-      await supabase.from('user_prayer_stats').upsert({
-        user_id: userId,
-        last_prayer_date: today,
-        current_streak: nextStreak,
-        longest_streak: Math.max(stats?.longest_streak || 0, nextStreak),
-        total_prayers: (stats?.total_prayers || 0) + 1,
-        updated_at: new Date().toISOString(),
-      // Ohne onConflict löst PostgREST den Konflikt über den Primärschlüssel
-      // (id) auf – existiert die Zeile schon, scheiterte der Upsert an der
-      // Unique-Constraint auf user_id (409) und der Streak blieb stehen.
-      }, { onConflict: 'user_id' })
-    } else {
-      await supabase.from('user_prayer_stats')
-        .update({ total_prayers: (stats?.total_prayers || 0) + 1, updated_at: new Date().toISOString() })
-        .eq('user_id', userId)
-    }
-  } catch {
-    // Statistik ist nicht kritisch
-  }
-}
 
 export function usePrayerActions() {
   const { user } = useAuth()
@@ -68,7 +29,7 @@ export function usePrayerActions() {
       .select('id, user_id, created_at')
       .single()
     if (error) throw error
-    updatePrayerStats(user.id)
+    prayedNow() // Serie sofort hochzählen
     return {
       ...data,
       profiles: {

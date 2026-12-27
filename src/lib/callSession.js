@@ -162,7 +162,8 @@ function wireMedia(r, RoomEvent, tag) {
   })
 }
 
-export async function joinCall(roomId) {
+// mic: false = erst nur zuhören (Live-Gebet)
+export async function joinCall(roomId, { mic = true } = {}) {
   if (state.roomId === roomId && (state.status === 'connected' || state.status === 'connecting')) return
   if (room) await leaveCall()
   const token = ++joinToken
@@ -250,7 +251,7 @@ export async function joinCall(roomId) {
     state = { ...state, meta }
     await r.connect(tok.url, tok.token)
     if (token !== joinToken) { r.disconnect(); return }
-    await r.localParticipant.setMicrophoneEnabled(true).catch(() => {})
+    if (mic) await r.localParticipant.setMicrophoneEnabled(true).catch(() => {})
     // Spät Beigetretene sehen die aktuelle Stelle (ohne automatisches Springen, seq 0).
     const live = row?.live_passage
     emit({ status: 'connected', passage: live?.book ? { ...live, seq: 0 } : null, passageOpen: live?.open !== false })

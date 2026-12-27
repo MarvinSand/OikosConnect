@@ -10,8 +10,9 @@ function fmtCount(n) {
   return `${(n / 1_000_000).toFixed(1)}M`
 }
 
-// Twitter-artige Engagement-Leiste: Kommentar · Repost · Like · Aufrufe · Bookmark · Teilen.
-// Wird sowohl in der Feed-Liste (PostCard) als auch im Thread (FeedPostView) verwendet.
+// Twitter-artige Engagement-Leiste: Kommentar · Repost · Like · Bookmark · Teilen.
+// Beiträge haben Herz, 🙏 und Amen in der ReactionRow darüber – dort `onLike`
+// weglassen; Kommentare zeigen das Herz weiter hier.
 export default function PostEngagementBar({
   commentCount = 0,
   onComment,
@@ -48,10 +49,10 @@ export default function PostEngagementBar({
         {repostCount > 0 && <span>{fmtCount(repostCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); if (!liked) haptic('light'); onLike?.() }} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
+      {onLike && <button onClick={e => { e.stopPropagation(); if (!liked) haptic('light'); onLike() }} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
         <Heart key={liked ? 'on' : 'off'} className={liked ? 'like-pop' : undefined} size={18} strokeWidth={1.8} fill={liked ? '#E0245E' : 'none'} />
         {likeCount > 0 && <span>{fmtCount(likeCount)}</span>}
-      </button>
+      </button>}
 
       <button onClick={e => { e.stopPropagation(); haptic('light'); onBookmark?.() }} style={{ ...item(bookmarked, 'var(--color-accent-dark)'), flex: 1 }} aria-label={t('Merken')}>
         <Bookmark size={18} strokeWidth={1.8} fill={bookmarked ? 'var(--color-accent-dark)' : 'none'} />

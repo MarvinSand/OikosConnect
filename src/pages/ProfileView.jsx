@@ -13,6 +13,7 @@ import { useOikosMaps } from '../hooks/useOikosMaps'
 import { usePublicMap } from '../hooks/usePublicMap'
 import CountBadge from '../components/common/CountBadge'
 import SuggestedPeople from '../components/profile/SuggestedPeople'
+import StreakRow from '../components/prayer/me/StreakRow'
 const QrHubSheet = lazy(() => import('../components/common/QrHubSheet'))
 import { useToast } from '../context/ToastContext'
 import MapCanvas from '../components/map/MapCanvas'
@@ -390,6 +391,9 @@ export default function ProfileView() {
             {profile.bio_text}
           </p>
         )}
+
+        {/* Eigene Gebetsserie → „Mein Gebet“ */}
+        <StreakRow style={{ marginTop: 14 }} />
 
         {/* Offene Geschwister-Anfragen (die Zahl am Profil-Tab der Navigation) */}
         {requests > 0 && (

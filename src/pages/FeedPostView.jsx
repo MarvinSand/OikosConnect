@@ -11,6 +11,8 @@ import { useAuth } from '../hooks/useAuth'
 import ShareSheet from '../components/feed/ShareSheet'
 import SavePostSheet from '../components/feed/SavePostSheet'
 import PostEngagementBar from '../components/feed/PostEngagementBar'
+import ReactionRow from '../components/feed/ReactionRow'
+import QuestionChip from '../components/feed/QuestionChip'
 import CommentCard from '../components/feed/CommentCard'
 import FeedCardFrame from '../components/feed/FeedCardFrame'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
@@ -64,7 +66,7 @@ function UserAvatar({ profile, size = 40 }) {
 const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
-  is_public, view_count, bookmark_count, created_at,
+  is_public, view_count, bookmark_count, created_at, question_id, question_day, question:question_id(id, emoji, de, en),
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
 
@@ -112,17 +114,16 @@ export default function FeedPostView() {
   }
 
   async function toggleReaction(type) {
-    const mine = reactions.find(r => r.user_id === user.id && r.type === type)
-    if (mine) {
-      setReactions(prev => prev.filter(r => r.id !== mine.id))
-      await supabase.from('feed_reactions').delete().eq('id', mine.id)
+    const isMine = r => r.user_id === user.id && r.type === type
+    const before = reactions
+    if (reactions.some(isMine)) {
+      setReactions(prev => prev.filter(r => !isMine(r)))
+      const { error } = await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
+      if (error) setReactions(before)
     } else {
-      const { data } = await supabase
-        .from('feed_reactions')
-        .insert({ post_id: postId, user_id: user.id, type })
-        .select('id, user_id, type')
-        .single()
-      if (data) setReactions(prev => [...prev, data])
+      setReactions(prev => [...prev, { user_id: user.id, type }])
+      const { error } = await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
+      if (error) setReactions(before)
     }
   }
 
@@ -222,8 +223,6 @@ export default function FeedPostView() {
   }
 
   const cfg = TYPE_CONFIG[post.type] || TYPE_CONFIG.text
-  const liked = reactions.some(x => x.type === 'heart' && x.user_id === user?.id)
-  const likeCount = reactions.filter(x => x.type === 'heart').length
   const reposted = reposts.some(r => r.user_id === user?.id)
 
   const topComments = comments.filter(c => !c.parent_id)
@@ -245,7 +244,7 @@ export default function FeedPostView() {
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
             </div>
             {(() => {
-              const catCfg = FEED_CATEGORIES.find(c => c.key === post.category)
+              const catCfg = post.question ? { emoji: post.question.emoji, label: t('Frage des Tages') } : FEED_CATEGORIES.find(c => c.key === post.category)
               return catCfg ? (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--font-ui)', fontWeight: 700, color: 'var(--color-accent-dark)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', border: 'none', whiteSpace: 'nowrap' }}>
                   <span style={{ fontSize: 13 }}>{catCfg.emoji}</span> {catCfg.label}
@@ -275,6 +274,7 @@ export default function FeedPostView() {
 
           {/* Content */}
           <div style={{ padding: '0 16px 14px' }}>
+            <QuestionChip post={post} />
             {post.title && (
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 8px' }}>{post.title}</p>
             )}
@@ -296,15 +296,13 @@ export default function FeedPostView() {
           </div>
 
           {/* Engagement */}
+          <ReactionRow reactions={reactions} userId={user?.id} onReact={toggleReaction} style={{ padding: '0 16px 6px' }} />
           <PostEngagementBar
             commentCount={comments.length}
             onComment={() => draftRef.current?.focus()}
             reposted={reposted}
             repostCount={reposts.length}
             onRepost={toggleRepost}
-            liked={liked}
-            likeCount={likeCount}
-            onLike={() => toggleReaction('heart')}
             bookmarked={bookmarked}
             bookmarkCount={post.bookmark_count}
             onBookmark={() => {

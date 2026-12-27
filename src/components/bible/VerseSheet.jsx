@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Bookmark, StickyNote, X, Share2, ChevronDown, ChevronUp, MoreHorizontal, Link2, Globe, GitBranch, ChevronRight, Languages, Plus } from 'lucide-react'
+import { Bookmark, StickyNote, X, Share2, ChevronDown, ChevronUp, MoreHorizontal, Link2, Globe, GitBranch, ChevronRight, Languages, Plus, Image as ImageIcon } from 'lucide-react'
 import { useT } from '../../i18n'
 import { loadVerseSnippet, useVersionMeta } from '../../hooks/useBible'
 import { crossRefsFor } from '../../lib/crossRefs'
@@ -172,7 +172,7 @@ export default function VerseSheet({
   noteVisibility, setNoteVisibility, noteCommunityId, setNoteCommunityId, noteSiblingIds, setNoteSiblingIds, myCommunities,
   linkedFeedPosts, linkedPrayers, linkedCreeds, referencesLoading,
   savedColors, recentColors, isColorSaved, onToggleSaveColor,
-  onClose, onHighlight, onRemoveHighlight, onBookmark, onSaveNote, onRemoveNote, onShareToFeed, onJumpTo, favoriteVersionIds, onToggleFavoriteVersion,
+  onClose, onHighlight, onRemoveHighlight, onBookmark, onSaveNote, onRemoveNote, onShareToFeed, onCreateCard, onJumpTo, favoriteVersionIds, onToggleFavoriteVersion,
 }) {
   const navigate = useNavigate()
   const { t } = useT()
@@ -381,6 +381,7 @@ export default function VerseSheet({
 
         {/* Aktionen */}
         <div className="flex items-center gap-1.5 flex-wrap" data-nodrag>
+          {onCreateCard && <ActionChip icon={ImageIcon} label={t('Verskarte')} onClick={onCreateCard} />}
           <ActionChip icon={Languages} label={t('Vergleichen')} active={expanded && section === 'compare'} onClick={() => pick('compare')} />
           <ActionChip icon={GitBranch} label={t('Querverweise')} count={refCount} active={expanded && section === 'refs'} onClick={() => pick('refs')} />
           <ActionChip icon={Globe} label={t('Öffentliche Notizen')} count={publicNotes.length} active={expanded && section === 'public'} onClick={() => pick('public')} />

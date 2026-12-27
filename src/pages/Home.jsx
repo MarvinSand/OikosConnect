@@ -6,11 +6,14 @@ import SwipePager from '../components/layout/SwipePager'
 import TopPrayerToday from '../components/home/TopPrayerToday'
 import WelcomeBanner from '../components/home/WelcomeBanner'
 import FeedbackButton from '../components/feedback/FeedbackButton'
+import PrayerMiniCard from '../components/prayer/me/PrayerMiniCard'
 import HomeHighlights from '../components/home/HomeHighlights'
 import ProfileCompletionCard from '../components/home/ProfileCompletionCard'
 import GoalCard from '../components/prayer/GoalCard'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
+import { useHomeEngagement } from '../hooks/useHomeEngagement'
+import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, EventPhotoCard, ReviewCard, useAutoStart } from '../components/home/HomeEngagement'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -69,7 +72,6 @@ const HOME_TABS = [
 ]
 
 export default function Home() {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = searchParams.get('tab') === 'community' ? 'community' : 'aktuelles'
 
@@ -83,6 +85,9 @@ export default function Home() {
   const { highlights } = useNavCounts()
   useMarkSeen(tab === 'aktuelles' ? 'highlights' : null)
   const tabs = HOME_TABS.map(x => (x.key === 'aktuelles' ? { ...x, badge: highlights } : x))
+
+  const engage = useHomeEngagement() // null = lädt noch
+  useAutoStart(engage?.start)
 
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0
@@ -106,22 +111,36 @@ export default function Home() {
           paneClassName="mobile-nav-padding"
           renderPane={i => i === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 28, padding: '20px 16px 0' }}>
+              {/* Serie, Woche, für wen man betet → „Mein Gebet“ */}
+              <PrayerMiniCard />
+
+              {/* Einstieg für Neue (verschwindet nach den 3 Schritten) */}
+              <StartStepsCard start={engage?.start} />
+
+              {/* Frage des Tages: weit oben, weil daraus die meisten Beiträge entstehen */}
+              <DailyQuestionCard q={engage?.question} />
+
               <FeedbackButton />
 
               {/* Von Moderatoren gesetzt: Updates, hervorgehobene Events & Gebete */}
               <HomeHighlights />
 
-              {/* Profil-Fortschritt (verschwindet, sobald das Profil vollständig ist) */}
-              <ProfileCompletionCard />
-
-              {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
-              <WelcomeBanner />
+              <LivePrayerCard live={engage?.live} />
+              <ReviewCard review={engage?.review} />
+              <EventPhotoCard event={engage?.event} />
+              <NewcomersCard people={engage?.newcomers} />
 
               {/* Gebet mit den meisten Interaktionen heute */}
               <TopPrayerToday />
 
               {/* Gruppengebet mit meistem Engagement */}
               <TopGroupGoal />
+
+              {/* Profil-Fortschritt (verschwindet, sobald das Profil vollständig ist) */}
+              <ProfileCompletionCard />
+
+              {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
+              <WelcomeBanner />
             </div>
           ) : (
             <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>

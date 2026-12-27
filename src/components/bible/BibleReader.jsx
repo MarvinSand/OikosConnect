@@ -17,6 +17,7 @@ import { resolveHighlightColor, highlightTextColor } from '../../lib/bibleColors
 import { formatReferenceLabel, parseBibleLinkParams, buildBibleLink } from '../../lib/bibleLink'
 import { verseTextFromContainer } from '../../lib/biblePassageHtml'
 import ShareSheet from '../common/ShareSheet'
+import { offerPrompt, openEngage } from '../../lib/engage'
 import BookChapterPicker from './BookChapterPicker'
 import VersePickerSheet from './VersePickerSheet'
 import VersionPicker from './VersionPicker'
@@ -331,6 +332,28 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     if (user) saveReadingProgress(user.id, { bibleId, book: nextBook, chapter: nextChapter })
   }
 
+  // Ausgewählte Verse als Bild gestalten (Verskarte)
+  function cardProps() {
+    const nums = Array.from(selectedVerses).sort((a, b) => a - b)
+    const text = nums.length ? verseTextFromContainer(contentRef.current, nums) : ''
+    if (!text) return null
+    const reference = referenceLabel()
+    return {
+      text, reference, version: currentVersion?.localized_abbreviation || currentVersion?.abbreviation || '',
+      attachment: { bibleId, book, chapter, verseStart: nums[0], verseEnd: nums[nums.length - 1], referenceLabel: reference, verseText: text },
+    }
+  }
+  const createCard = () => { const p = cardProps(); markedRef.current = null; if (p) openEngage('verseCard', p) }
+
+  // Gerade einen Vers markiert und das Fenster geschlossen: Verskarte anbieten
+  const markedRef = useRef(null)
+  useEffect(() => {
+    const card = markedRef.current
+    if (selectedVerses.size || !card) return
+    markedRef.current = null
+    offerPrompt({ id: 'verse', emoji: '🎨', title: t('Schöner Vers!'), text: t('Mach daraus ein Bild zum Teilen.'), cta: t('Karte gestalten'), onAct: () => openEngage('verseCard', card) }, 450)
+  }, [selectedVerses]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // "Als Beitrag teilen": markierte(r) Vers(e) + optionale Notiz als Feed-
   // Post vorschlagen (FeedPostSheet vorausgefüllt geöffnet).
   function handleShareToFeed() {
@@ -548,8 +571,11 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             setNoteSiblingIds([])
           }}
           onHighlight={async (color) => {
+            const card = cardProps()
             await addHighlight({ verseStart, verseEnd, referenceLabel: referenceLabel(), color, bibleId })
             reloadRecentColors()
+            // Kurze Verse eignen sich als Bild; im Live-Bibelstudium nicht ablenken
+            markedRef.current = card && !embedded && card.text.length < 260 ? card : null
           }}
           onRemoveHighlight={(id) => removeHighlight(id)}
           onBookmark={() => toggleBookmark({ verse: verseStart, referenceLabel: referenceLabel(), bibleId })}
@@ -567,6 +593,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           }}
           onRemoveNote={(id) => removeNote(id)}
           onShareToFeed={handleShareToFeed}
+          onCreateCard={createCard}
         />
       )}
 
