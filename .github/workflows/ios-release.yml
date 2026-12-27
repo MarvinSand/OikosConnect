@@ -11,6 +11,10 @@ on:
         description: 'Nach dem Upload direkt zur App-Store-Prüfung einreichen (wartet auf die Build-Verarbeitung)'
         type: boolean
         default: false
+      auto_release:
+        description: 'Nach Apples Freigabe automatisch veröffentlichen (nur mit „einreichen“)'
+        type: boolean
+        default: true
       whats_new:
         description: '„Was ist neu“ (leer = Text aus ios/App/fastlane/whats_new.txt)'
         type: string
@@ -74,6 +78,7 @@ jobs:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_FORCE: ${{ inputs.renew_profile && 'true' || 'false' }}
           SUBMIT_FOR_REVIEW: ${{ inputs.submit_for_review && 'true' || 'false' }}
+          AUTO_RELEASE: ${{ inputs.auto_release && 'true' || 'false' }}
           WHATS_NEW: ${{ inputs.whats_new }}
           CI: true
         run: fastlane beta

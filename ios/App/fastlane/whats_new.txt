@@ -1,6 +1,7 @@
-• Neu: Bibelstudium – lies gemeinsam live in der Bibel, mit Sprach- und Videochat, Gruppenräumen und Terminen
-• Bibel: Querverweise und öffentliche Notizen zu jedem Vers
-• Geschwister: neues Verzeichnis mit Suche und Sortierung im Community-Tab
-• Events: Bildergalerie und mehrere Event-Admins
-• Anmeldung mit YouVersion läuft zuverlässig zurück in die App
-• Verbesserungen und Fehlerbehebungen
+• Neu: Live-Gebet – gemeinsam je eine Minute für ein Anliegen beten, mit Chat und Sprachraum
+• Neu: Gebetsserie, „Mein Gebet“ mit Monatsrückblick, Gebetsketten und die Frage des Tages
+• Verskarten gestalten und teilen, neue Reaktionen auf Beiträge und Gebete
+• Chat: Neue Nachrichten erscheinen sofort, Sprachnachrichten mit Wellenform
+• Bibelstudium mit Dokumenten, Community-Anbindung und besseren Live-Treffen
+• Bibel: Übersetzungen Vers für Vers vergleichen
+• Überarbeitetes Design, mehr Sicherheit und viele Verbesserungen
