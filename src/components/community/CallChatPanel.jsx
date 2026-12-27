@@ -72,7 +72,7 @@ export default function CallChatPanel({ roomId }) {
         <input value={text} onChange={e => setText(e.target.value)} maxLength={1000} placeholder={t('Nachricht …')}
           style={{ flex: 1, padding: '10px 12px', borderRadius: 20, border: 'none', background: '#1c2733', color: '#fff', fontSize: 16 }} />
         <button type="submit" aria-label={t('Senden')} disabled={!text.trim()}
-          style={{ width: 42, height: 42, borderRadius: 21, border: 'none', background: '#3A5F8A', color: '#fff', opacity: text.trim() ? 1 : .5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Send size={18} /></button>
+          style={{ width: 42, height: 42, borderRadius: 21, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: text.trim() ? 1 : .5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Send size={18} /></button>
       </form>
     </div>
   )

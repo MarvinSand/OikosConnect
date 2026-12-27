@@ -106,7 +106,7 @@ export default function MembersSheet({ members, currentUserId, onClose, onSelect
                   <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {name}{isSelf ? t(' (Du)') : ''}
                   </p>
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: m.role === 'admin' ? 'var(--color-gold-text)' : 'var(--color-text-muted)', fontWeight: m.role === 'admin' ? 700 : 400, margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: m.role === 'admin' ? 'var(--color-gold-text)' : 'var(--color-text-muted)', fontWeight: m.role === 'admin' ? 700 : 400, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {m.role === 'admin' ? t('Admin') : `@${m.profile?.username || 'user'}`}
                   </p>
                 </div>
@@ -134,5 +134,5 @@ const connectBtnStyle = {
 }
 const badgeStyle = {
   flexShrink: 0, fontFamily: 'var(--font-ui)', fontSize: 11.5,
-  color: 'var(--color-text-muted)', fontStyle: 'italic',
+  color: 'var(--color-text-muted)', 
 }

@@ -71,7 +71,7 @@ export default function AnsweredPrayersView() {
         right={totalCount > 0 ? (
           <span style={{
             fontSize: 13, fontWeight: 700,
-            color: 'var(--color-success)', backgroundColor: 'var(--color-bg-secondary)',
+            color: 'var(--color-success-text)', backgroundColor: 'var(--color-bg-secondary)',
             padding: '3px 10px', borderRadius: 20,
           }}>
             {totalCount} ✓
@@ -87,7 +87,7 @@ export default function AnsweredPrayersView() {
           borderRadius: 16, padding: '16px 20px', textAlign: 'center',
           border: '1px solid var(--color-border)',
         }}>
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 22, fontWeight: 700, color: 'var(--color-success)', margin: '0 0 4px' }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 22, fontWeight: 700, color: 'var(--color-success-text)', margin: '0 0 4px' }}>
             {totalCount}
           </p>
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>{t('erhörte Gebete insgesamt 🙏')}</p>
@@ -103,7 +103,7 @@ export default function AnsweredPrayersView() {
           <span style={{ fontSize: 56, display: 'block', marginBottom: 16 }}>🙏</span>
           <p style={{
             fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text-muted)',
-            fontStyle: 'italic', lineHeight: 1.7,
+            lineHeight: 1.7,
           }}>{t('Noch keine erhörten Gebete.')}{'\n'}{t('Wenn Gott antwortet, kannst du ein Anliegen als erhört markieren.')}</p>
         </div>
       )}

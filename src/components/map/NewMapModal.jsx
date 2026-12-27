@@ -104,7 +104,7 @@ export default function NewMapModal({ onClose, onCreate }) {
               style={{
                 display: 'flex', alignItems: 'flex-start', gap: 10,
                 padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
-                border: `1.5px solid ${visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${visibility === opt.value ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: visibility === opt.value ? 'var(--color-warm-4)' : 'var(--color-bg)',
                 fontFamily: 'var(--font-ui)', textAlign: 'left',
                 transition: 'all 0.15s',
@@ -134,7 +134,7 @@ export default function NewMapModal({ onClose, onCreate }) {
               {visibility === 'specific_include' ? t('Sichtbar für:') : t('Ausgenommen:')}
             </label>
             {friends.length === 0 ? (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
                 {t('Noch keine verbundenen Geschwister.')}
               </p>
             ) : (
@@ -169,7 +169,7 @@ export default function NewMapModal({ onClose, onCreate }) {
           <div style={{ marginTop: 14 }}>
             <label style={label}>{t('Community auswählen')}</label>
             {myCommunities.length === 0 ? (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
                 {t('Du bist noch in keiner Community.')}
               </p>
             ) : (
@@ -224,7 +224,7 @@ const input = {
   fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
   display: 'block',
 }
-const errorText = { color: '#C0392B', fontSize: 13, fontStyle: 'italic', marginTop: 8, fontFamily: 'var(--font-ui)' }
+const errorText = { color: '#C0392B', fontSize: 13, marginTop: 8, fontFamily: 'var(--font-ui)' }
 const primaryBtn = (disabled) => ({
   width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
   cursor: disabled ? 'not-allowed' : 'pointer',

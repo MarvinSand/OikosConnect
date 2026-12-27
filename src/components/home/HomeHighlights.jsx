@@ -75,7 +75,7 @@ export default function HomeHighlights() {
       </div>
 
       {items.length === 0 && isAppAdmin && (
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>
           {t('Noch nichts hervorgehoben. Tippe auf „Hinzufügen“, um ein Update, ein Event oder ein Gebet anzuzeigen.')}
         </p>
       )}

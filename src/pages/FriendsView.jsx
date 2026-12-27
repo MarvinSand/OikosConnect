@@ -350,7 +350,7 @@ function FriendsTab() {
                 setActiveFilter(activeFilter === f.key ? null : f.key)
               }
             }}
-            style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${(f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`, backgroundColor: (f.key === null && !hasAnyFilter) || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'rgba(90,200,250,0.1)' : 'transparent', color: (f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-text-muted)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+            style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${(f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-accent)' : 'var(--color-warm-3)'}`, backgroundColor: (f.key === null && !hasAnyFilter) || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'rgba(90,200,250,0.1)' : 'transparent', color: (f.key === null && !hasAnyFilter) || activeFilter === f.key || (f.key === 'city' && cityFilter) || (f.key === 'country' && countryFilter) || (f.key === 'church' && churchFilter) ? 'var(--color-warm-1)' : 'var(--color-text-muted)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
             {f.label}
           </button>
@@ -1133,7 +1133,7 @@ function FeedTab() {
       {!loading && filteredPosts.length === 0 && posts.length === 0 && (
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
           <p style={{ fontSize: 32, margin: '0 0 10px' }}>🌱</p>
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>{t('Noch keine Posts. Sei die Erste, die etwas teilt!')}</p>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>{t('Noch keine Beiträge. Teile den ersten!')}</p>
         </div>
       )}
 

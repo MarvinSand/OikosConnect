@@ -70,7 +70,7 @@ export default function SavedPostsView() {
         {!loading && filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: '48px 20px' }}>
             <p style={{ fontSize: 32, margin: '0 0 10px' }}>🔖</p>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>
               {posts.length === 0 ? t('Noch keine gespeicherten Beiträge.') : t('Keine Beiträge in dieser Kategorie.')}
             </p>
           </div>

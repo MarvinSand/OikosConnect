@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import NotFoundState from '../components/common/NotFoundState'
+import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, UserCheck, UserPlus, Clock, X, MessageCircle, Bell,
   MapPin, Church, Map as MapIcon, Newspaper, HandHeart, Repeat2, ScrollText, MoreHorizontal, Ban, Share2,
@@ -77,6 +79,7 @@ export default function UserProfile() {
   const { t } = useT()
   const { id: targetId } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const { user } = useAuth()
@@ -271,17 +274,7 @@ export default function UserProfile() {
   }
 
   if (!profile) {
-    return (
-      <div className="bg-bg min-h-full">
-        <header className="flex items-center gap-2 px-4" style={headerBarStyle}>
-          <button onClick={() => navigate(-1)} aria-label={t('Zurück')} style={iconBtnStyle}><ArrowLeft size={20} /></button>
-          <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Nicht gefunden')}</h2>
-        </header>
-        <p style={{ padding: 24, fontSize: 14, color: 'var(--color-text-tertiary)', textAlign: 'center' }}>
-          {t('Dieser Nutzer existiert nicht.')}
-        </p>
-      </div>
-    )
+    return <NotFoundState title={t('Profil')} text={t('Dieser Nutzer existiert nicht.')} />
   }
 
   const displayName = profile.full_name || profile.username || t('Unbekannt')
@@ -327,7 +320,7 @@ export default function UserProfile() {
       {/* Header bar */}
       <header className="flex items-center justify-between px-4" style={headerBarStyle}>
         <div className="flex items-center gap-1" style={{ minWidth: 0 }}>
-          <button onClick={() => navigate(-1)} aria-label={t('Zurück')} style={iconBtnStyle}>
+          <button onClick={goBack} aria-label={t('Zurück')} style={iconBtnStyle}>
             <ArrowLeft size={20} />
           </button>
           <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -372,7 +365,7 @@ export default function UserProfile() {
           authorId={targetId}
           authorName={profile.full_name || profile.username}
           onClose={() => setShowModeration(false)}
-          onBlocked={() => navigate(-1)}
+          onBlocked={goBack}
         />
       )}
 
@@ -442,7 +435,7 @@ export default function UserProfile() {
           )}
 
           {/* Counts (siblings + communities) */}
-          <div className="flex-1 flex items-center justify-center gap-10">
+          <div className="flex-1 flex items-center justify-center gap-6 min-[360px]:gap-10">
             <button
               onClick={() => navigate(`/user/${targetId}/connections`)}
               className="flex flex-col items-center justify-center"
@@ -512,7 +505,7 @@ export default function UserProfile() {
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 6,
+              gap: '4px 12px',
             }}
           >
             {cityVisible && (onWorldMap ? (
@@ -524,7 +517,7 @@ export default function UserProfile() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-                  font: 'inherit', color: 'var(--color-accent-dark)',
+                  font: 'inherit', color: 'var(--color-accent-dark)', textAlign: 'left',
                 }}
               >
                 <MapPin size={13} /> {flag && `${flag} `}{cityLabel}
@@ -534,7 +527,6 @@ export default function UserProfile() {
                 <MapPin size={13} /> {flag && `${flag} `}{cityLabel}
               </span>
             ))}
-            {cityVisible && churchVisible && <span aria-hidden> · </span>}
             {churchVisible && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Church size={13} /> {profile.church_name}

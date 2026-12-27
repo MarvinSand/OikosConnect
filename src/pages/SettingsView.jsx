@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import PageHeader from '../components/layout/PageHeader'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, MailWarning, User, ShieldCheck, Shield, ChevronRight,
   Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle } from 'lucide-react'
@@ -389,6 +390,7 @@ export default function SettingsView() {
   const { t } = useT()
   const { isAppAdmin } = useIsAppAdmin()
   const navigate = useNavigate()
+  const goBack = useGoBack('/profile')
   const { profile, updateProfile, uploadAvatar, deleteAccount, loading: profileLoading } = useProfile({ useCache: true, withStats: false })
   const { user, resendVerificationEmail, logout } = useAuth()
   const { showToast } = useToast()
@@ -601,7 +603,7 @@ export default function SettingsView() {
 
   function handleBack() {
     if (section !== 'hub') setSection('hub')
-    else navigate(-1)
+    else goBack()
   }
 
   return (

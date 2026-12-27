@@ -67,7 +67,7 @@ export default function OikosPersonPinSheet({ person, onClose }) {
                 📍 {person.address}
               </p>
             )}
-            <p style={{ fontSize: 11, color: C.textTer, margin: '6px 0 0', fontStyle: 'italic' }}>
+            <p style={{ fontSize: 11, color: C.textTer, margin: '6px 0 0' }}>
               {t('Aus deiner Oikos Map – kein eigener Account')}
             </p>
           </div>

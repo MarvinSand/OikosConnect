@@ -307,7 +307,7 @@ function CreatePrayerSheet({ onClose, onCreate, onCreateGoal, onDone }) {
                 const active = visibility === o.key
                 return (
                   <button key={o.key} onClick={() => setVisibility(o.key)} style={row(active)}>
-                    <Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
+                    <Icon size={18} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)'} />
                     <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
                   </button>
                 )
@@ -384,7 +384,7 @@ function SummaryRow({ label, value }) {
 
 const secTitle = { margin: '20px 0 10px', fontSize: 13, fontWeight: 700, color: 'var(--color-text)', textTransform: 'uppercase', letterSpacing: '0.4px' }
 const field = { width: '100%', padding: '11px 12px', borderRadius: 10, fontSize: 14, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', color: 'var(--color-text)', outline: 'none', boxSizing: 'border-box', display: 'block' }
-const hint = { fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '8px 0 0' }
+const hint = { fontSize: 13, color: 'var(--color-text-tertiary)', margin: '8px 0 0' }
 function chip(active) {
   return {
     display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
@@ -779,7 +779,7 @@ export default function Prayers() {
             <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{t('Noch keine Gebete')}</p>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0 }}>
               {sourceFilter === 'all'
-                ? t('Sei der Erste, der ein Anliegen teilt.')
+                ? t('Teile das erste Anliegen.')
                 : t('Aus dieser Quelle ist gerade nichts sichtbar.')}
             </p>
           </div>

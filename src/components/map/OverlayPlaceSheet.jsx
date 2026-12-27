@@ -62,7 +62,7 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
                   {place.name}
                 </h3>
                 {mapName && (
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 4 }}>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 4 }}>
                     {t('aus Karte „{name}"', { name: mapName })}
                   </p>
                 )}
@@ -103,7 +103,7 @@ export default function OverlayPlaceSheet({ place, onClose, connectedPersonNames
               {t('Verbundene Personen')}
             </h4>
             {connectedPersonNames.length === 0 && (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)' }}>
                 {t('Keine Personen verbunden.')}
               </p>
             )}

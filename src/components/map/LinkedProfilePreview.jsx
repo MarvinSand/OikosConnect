@@ -224,7 +224,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
                   style={{
                     display: 'flex', alignItems: 'center', gap: 8,
                     padding: '8px 12px', borderRadius: 10,
-                    border: `1.5px solid ${isShown ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                    border: `1.5px solid ${isShown ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                     backgroundColor: isShown ? 'var(--color-accent)' : 'var(--color-white)',
                     color: isShown ? 'var(--color-on-accent)' : 'var(--color-text)',
                     fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: isShown ? 600 : 400,

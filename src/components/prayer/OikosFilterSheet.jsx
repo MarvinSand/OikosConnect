@@ -112,7 +112,7 @@ export default function OikosFilterSheet({ source, onClose }) {
           {siblingsOn && (
             <div style={{ padding: '4px 4px 10px' }}>
               {siblings.length === 0 && !loading ? (
-                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '4px 0 6px' }}>{t('Du hast noch keine verbundenen Geschwister.')}</p>
+                <p style={{ fontSize: 12.5, color: 'var(--color-text-tertiary)', margin: '4px 0 6px' }}>{t('Du hast noch keine verbundenen Geschwister.')}</p>
               ) : (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', border: '1px solid var(--color-border)', borderRadius: 10, marginBottom: 8, backgroundColor: 'var(--color-bg)' }}>

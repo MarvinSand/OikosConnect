@@ -112,7 +112,7 @@ export default function SuggestedPeople() {
                   {status === 'sent' ? (
                     <span style={{ ...btn, backgroundColor: 'transparent', border: '1px solid var(--color-border)', color: 'var(--color-text-muted)', cursor: 'default' }}><Check size={12} />{t('Angefragt')}</span>
                   ) : status === 'received' ? (
-                    <button onClick={go} style={btn}>{t('Anfrage erhalten')}</button>
+                    <button onClick={go} style={btn}>{t('Ansehen')}</button>
                   ) : (
                     <button onClick={() => add(p.id)} disabled={sendingId === p.id} style={{ ...btn, opacity: sendingId === p.id ? 0.6 : 1 }}>
                       <UserPlus size={12} />{' '}{t('Verbinden')}

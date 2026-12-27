@@ -351,7 +351,7 @@ export default function Auth() {
                     <button 
                       type="button" 
                       onClick={goToReset} 
-                      className="text-xs font-medium text-accent hover:text-accent-dark transition-colors"
+                      className="text-xs font-medium text-accent-dark hover:opacity-80 transition-opacity"
                     >
                       {t('Passwort vergessen?')}
                     </button>
@@ -370,7 +370,7 @@ export default function Auth() {
                     type="button" 
                     onClick={() => setShowPassword(v => !v)} 
                     aria-label={showPassword ? t('Passwort verbergen') : t('Passwort anzeigen')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-dark-light hover:text-accent transition-colors rounded-lg"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-dark-light hover:text-accent-dark transition-colors rounded-lg"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -391,7 +391,7 @@ export default function Auth() {
                     type="button"
                     onClick={handleResendConfirmation}
                     disabled={isLoading}
-                    className="text-xs font-bold text-accent hover:text-accent-dark transition-colors disabled:opacity-50"
+                    className="text-xs font-bold text-accent-dark hover:opacity-80 transition-opacity disabled:opacity-50"
                   >
                     {t('Neuen Code per E-Mail senden →')}
                   </button>
@@ -408,9 +408,9 @@ export default function Auth() {
                   />
                   <span>
                     {t('Ich akzeptiere die')}{' '}
-                    <Link to={TERMS_PATH} className="font-semibold text-accent underline">{t('Nutzungsbedingungen')}</Link>
+                    <Link to={TERMS_PATH} className="font-semibold text-accent-dark underline">{t('Nutzungsbedingungen')}</Link>
                     {' '}{t('(keine Toleranz für anstößige Inhalte oder Belästigung) und habe die')}{' '}
-                    <Link to={PRIVACY_PATH} className="font-semibold text-accent underline">{t('Datenschutzerklärung')}</Link>
+                    <Link to={PRIVACY_PATH} className="font-semibold text-accent-dark underline">{t('Datenschutzerklärung')}</Link>
                     {lang === 'de' ? ' ' : ''}{t('gelesen.')}
                   </span>
                 </label>
@@ -462,7 +462,7 @@ export default function Auth() {
             Gerät, auf dem man gerade ist */}
         {view === 'reset' && resetFlow.step === 'request' && (
           <div className="animate-fade-in">
-            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent transition-colors mb-6">
+            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent-dark transition-colors mb-6">
               {t('← Zurück')}
             </button>
             <h3 className="text-2xl font-bold text-dark mb-2">{t('Passwort zurücksetzen')}</h3>
@@ -504,7 +504,7 @@ export default function Auth() {
         {/* Code + neues Passwort */}
         {view === 'reset' && resetFlow.step === 'code' && (
           <div className="animate-fade-in">
-            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent transition-colors mb-6">
+            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent-dark transition-colors mb-6">
               {t('← Zurück')}
             </button>
             <h3 className="text-2xl font-bold text-dark mb-2">{t('Code eingeben')}</h3>
@@ -570,7 +570,7 @@ export default function Auth() {
                 type="button"
                 onClick={handleResendCode}
                 disabled={resetFlow.isLoading}
-                className="text-sm font-medium text-accent hover:text-accent-dark transition-colors disabled:opacity-50"
+                className="text-sm font-medium text-accent-dark hover:opacity-80 transition-opacity disabled:opacity-50"
               >
                 {t('Code erneut senden')}
               </button>
@@ -581,7 +581,7 @@ export default function Auth() {
         {/* E-Mail bestätigen: 6-stelliger Code */}
         {view === 'verify' && (
           <div className="animate-fade-in">
-            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent transition-colors mb-6">
+            <button onClick={goToLogin} className="flex items-center gap-1.5 text-sm font-medium text-dark-muted hover:text-accent-dark transition-colors mb-6">
               {t('← Zurück')}
             </button>
             <div className="w-16 h-16 bg-gold-light/30 rounded-full flex items-center justify-center mx-auto mb-5">
@@ -635,7 +635,7 @@ export default function Auth() {
                 type="button"
                 onClick={handleResendSignupCode}
                 disabled={resendIn > 0}
-                className="text-sm font-medium text-dark-muted hover:text-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="text-sm font-medium text-dark-muted hover:text-accent-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {resendIn > 0 ? t('Code erneut senden ({n} s)', { n: resendIn }) : t('Code erneut senden')}
               </button>

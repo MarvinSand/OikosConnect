@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
+import PageHeader from '../components/layout/PageHeader'
+import NotFoundState from '../components/common/NotFoundState'
 import { supabase } from '../lib/supabase'
 import PrayerCardList from '../components/prayer/PrayerCardList'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
@@ -14,7 +16,7 @@ const PROFILE_SELECT = 'profiles!owner_id(id, username, full_name, gender, is_ch
 export default function PrayerDetailView() {
   const { t } = useT()
   const { id } = useParams()
-  const navigate = useNavigate()
+  const goBack = useGoBack('/prayers')
 
   const [prayer, setPrayer] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -56,24 +58,16 @@ export default function PrayerDetailView() {
     setLoading(false)
   }
 
+  if (!loading && notFound) return <NotFoundState title={t('Gebet')} text={t('Gebet nicht gefunden')} />
+
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--color-bg)' }}>
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-        borderBottom: '1px solid var(--color-border)', position: 'sticky', top: 0,
-        backgroundColor: 'var(--color-bg)', zIndex: 10,
-      }}>
-        <button onClick={() => navigate(-1)} aria-label={t('Zurück')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex' }}>
-          <ArrowLeft size={22} />
-        </button>
-        <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{t('Gebet')}</span>
-      </div>
+    <div className="page-col" style={{ minHeight: '100%', backgroundColor: 'var(--color-bg)' }}>
+      <PageHeader title={t('Gebet')} onBack={goBack} />
 
       <div style={{ padding: '14px 16px 90px', maxWidth: 640, margin: '0 auto' }}>
         {loading && <p style={{ color: 'var(--color-text-tertiary)', textAlign: 'center', padding: 40 }}>{t('Lädt…')}</p>}
-        {!loading && notFound && <p style={{ color: 'var(--color-text-tertiary)', textAlign: 'center', padding: 40 }}>{t('Gebet nicht gefunden.')}</p>}
         {!loading && prayer && (
-          <PrayerCardList prayers={[prayer]} onChanged={() => navigate(-1)} />
+          <PrayerCardList prayers={[prayer]} onChanged={goBack} />
         )}
       </div>
     </div>

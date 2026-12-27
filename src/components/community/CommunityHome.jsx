@@ -92,7 +92,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
     studies: liveStudy ? { text: '🔴 ' + liveStudy.name + ' – ' + t('läuft jetzt'), strong: true }
       : nextStudy ? { text: nextStudy.name + ' · ' + fmtDate(nextStudy.next) }
       : { text: studies.length ? studies.map(s => s.name).join(', ') : t('Noch kein Bibelstudium') },
-    rooms: { text: plainRooms.length ? `${plainRooms.length} ${t('Räume')}` : t('Noch keine Räume') },
+    rooms: { text: plainRooms.length ? `${plainRooms.length} ${plainRooms.length === 1 ? t('Raum') : t('Räume')}` : t('Noch keine Räume') },
     challenges: (() => {
       const open = info.challenges
       if (open == null) return { text: '…' }
@@ -101,7 +101,7 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
       const lead = mine[0] ? `${t('Deine')}: ${mine[0].title}` : open[0].title
       return { text: `${open.length} ${t('offen')} · ${lead}`, strong: mine.length > 0 }
     })(),
-    documents: { text: info.docs == null ? '…' : info.docs === 0 ? t('Noch keine Dokumente') : `${info.docs} ${t('Dokumente')}` },
+    documents: { text: info.docs == null ? '…' : info.docs === 0 ? t('Noch keine Dokumente') : `${info.docs} ${info.docs === 1 ? t('Dokument') : t('Dokumente')}` },
   }
 
   const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }

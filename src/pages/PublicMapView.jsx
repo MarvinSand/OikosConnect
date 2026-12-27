@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
 import { ArrowLeft } from 'lucide-react'
 import { useT } from '../i18n'
 import { usePublicMap } from '../hooks/usePublicMap'
@@ -19,6 +20,7 @@ export default function PublicMapView() {
   const { t } = useT()
   const { id: userId, mapId } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const { map, people, connections, places, placeConnections, ownerName, linkedProfiles, overlayData, togglePersonMapOverlay, loading } = usePublicMap(userId, mapId)
   const [selectedPerson, setSelectedPerson] = useState(null)
   const [selectedOverlayPerson, setSelectedOverlayPerson] = useState(null)
@@ -54,7 +56,7 @@ export default function PublicMapView() {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-bg)' }}>
         <div style={headerStyle}>
-          <button onClick={() => navigate(-1)} style={backBtn}><ArrowLeft size={20} /></button>
+          <button onClick={goBack} style={backBtn}><ArrowLeft size={20} /></button>
           <div style={{ height: 18, width: 140, borderRadius: 8, backgroundColor: 'var(--color-warm-3)' }} />
           <div style={{ width: 36 }} />
         </div>
@@ -70,11 +72,11 @@ export default function PublicMapView() {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-bg)' }}>
         <div style={headerStyle}>
-          <button onClick={() => navigate(-1)} style={backBtn}><ArrowLeft size={20} /></button>
+          <button onClick={goBack} style={backBtn}><ArrowLeft size={20} /></button>
           <span style={headerTitle}>{t('Nicht gefunden')}</span>
           <div style={{ width: 36 }} />
         </div>
-        <p style={{ padding: 24, fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', fontStyle: 'italic', textAlign: 'center' }}>
+        <p style={{ padding: 24, fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text-muted)', textAlign: 'center' }}>
           {t('Diese Map ist nicht verfügbar.')}
         </p>
       </div>
@@ -85,7 +87,7 @@ export default function PublicMapView() {
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-bg)' }} className="page-col">
       {/* Header */}
       <div style={headerStyle}>
-        <button onClick={() => navigate(-1)} style={backBtn}><ArrowLeft size={20} /></button>
+        <button onClick={goBack} style={backBtn}><ArrowLeft size={20} /></button>
         <span style={headerTitle}>{siblingsMapTitle(map)}</span>
         <div style={{ width: 36 }} />
       </div>

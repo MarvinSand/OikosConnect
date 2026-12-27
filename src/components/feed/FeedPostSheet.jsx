@@ -348,7 +348,7 @@ export default function FeedPostSheet({
                 const active = visibility === o.key
                 return (
                   <button key={o.key} onClick={() => setVisibility(o.key)} style={fRow(active)}>
-                    <Icon size={18} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
+                    <Icon size={18} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)'} />
                     <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
                   </button>
                 )
@@ -358,7 +358,7 @@ export default function FeedPostSheet({
             {/* Community-Auswahl (inline) */}
             {visibility === 'communities' && (
               myCommunities.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '8px 0 0' }}>{t('Du bist noch in keiner Community.')}</p>
+                <p style={{ fontSize: 13, color: 'var(--color-text-tertiary)', margin: '8px 0 0' }}>{t('Du bist noch in keiner Community.')}</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
                   {myCommunities.map(c => {

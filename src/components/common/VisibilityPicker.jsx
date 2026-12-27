@@ -27,7 +27,7 @@ function row(active) {
 }
 
 const field = { width: '100%', padding: '11px 12px', borderRadius: 10, fontSize: 14, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', color: 'var(--color-text)', outline: 'none', boxSizing: 'border-box', display: 'block' }
-const hint = { fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', margin: '8px 0 0' }
+const hint = { fontSize: 13, color: 'var(--color-text-tertiary)', margin: '8px 0 0' }
 
 export default function VisibilityPicker({
   value, onChange,
@@ -44,7 +44,7 @@ export default function VisibilityPicker({
           const active = value === o.key
           return (
             <button key={o.key} type="button" onClick={() => onChange(o.key)} style={row(active)}>
-              <Icon size={16} color={active ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
+              <Icon size={16} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)'} />
               <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
             </button>
           )

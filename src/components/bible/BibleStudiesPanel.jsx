@@ -161,9 +161,9 @@ export default function BibleStudiesPanel({ community = null, isAdmin = false })
     }
     return (
       <div key={s.id} onClick={() => navigate(`/study/${s.id}`)} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12, cursor: 'pointer' }}>
-        <div style={{ width: 46, height: 46, borderRadius: 14, background: 'rgba(58,95,138,.22)', color: '#5BC0F8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><CalendarDays size={22} /></div>
+        <div style={{ width: 46, height: 46, borderRadius: 14, background: 'rgba(58,95,138,.22)', color: 'var(--color-accent-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><CalendarDays size={22} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#5BC0F8' }}>{when}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-accent-dark)' }}>{when}</div>
           <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 15, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
           <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {s.description || where}{s.description ? ` · ${where}` : ''}{formatRecurrenceLabel(s) ? ` · ${formatRecurrenceLabel(s)}` : ''}
@@ -246,7 +246,7 @@ export default function BibleStudiesPanel({ community = null, isAdmin = false })
       ? { flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 12px calc(var(--bottom-nav-h, 64px) + 16px)', display: 'flex', flexDirection: 'column', gap: 12 }
       : { padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       {!creating && (
-        <button onClick={() => { setEditId(null); setForm(emptyForm()); setCreating(true) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px', borderRadius: 14, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', fontWeight: 600 }}>
+        <button onClick={() => { setEditId(null); setForm(emptyForm()); setCreating(true) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px', borderRadius: 14, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 600 }}>
           <Plus size={18} /> {t('Bibelstudium erstellen')}
         </button>
       )}
@@ -265,7 +265,7 @@ export default function BibleStudiesPanel({ community = null, isAdmin = false })
                   {s.visibility === 'public' ? t('Öffentlich') : t('Nur Community')}{s.community_id ? ` · ${t('bisher verbunden mit {name}', { name: s.communities?.name || t('einer anderen Community') })}` : ''}
                 </div>
               </div>
-              <button disabled={busy} onClick={() => link(s)} style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: '#3A5F8A', color: '#fff', fontWeight: 600, fontSize: 13 }}>{t('Verbinden')}</button>
+              <button disabled={busy} onClick={() => link(s)} style={{ flexShrink: 0, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 600, fontSize: 13 }}>{t('Verbinden')}</button>
             </div>
           ))}
         </div>
@@ -286,7 +286,7 @@ export default function BibleStudiesPanel({ community = null, isAdmin = false })
           <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('Du bist die Leitung und steuerst die Bibelstelle für alle.')}</div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={closeForm} style={{ flex: 1, padding: 10, borderRadius: 12, border: '1px solid var(--color-border)', background: 'none', color: 'var(--color-text)', cursor: 'pointer' }}>{t('Abbrechen')}</button>
-            <button type="submit" disabled={!form.name.trim() || busy || (form.withDate && scheduleInvalid(sched))} style={{ flex: 1, padding: 10, borderRadius: 12, border: 'none', background: '#3A5F8A', color: '#fff', cursor: 'pointer', opacity: form.name.trim() && !(form.withDate && scheduleInvalid(sched)) ? 1 : .5 }}>{editId ? t('Speichern') : t('Erstellen')}</button>
+            <button type="submit" disabled={!form.name.trim() || busy || (form.withDate && scheduleInvalid(sched))} style={{ flex: 1, padding: 10, borderRadius: 12, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', cursor: 'pointer', opacity: form.name.trim() && !(form.withDate && scheduleInvalid(sched)) ? 1 : .5 }}>{editId ? t('Speichern') : t('Erstellen')}</button>
           </div>
         </form>
       )}

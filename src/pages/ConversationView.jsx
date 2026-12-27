@@ -944,7 +944,7 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
         <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12 }}>{t('Gebetsanliegen teilen')}</h3>
         <div style={{ overflowY: 'auto', flex: 1 }}>
           {loading && (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>{t('Lädt…')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)' }}>{t('Lädt…')}</p>
           )}
           {!loading && items.length === 0 && (
             <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', textAlign: 'center', padding: '20px 0' }}>{t('Keine Gebetsanliegen vorhanden.')}</p>
@@ -968,7 +968,7 @@ export function PrayerAttachSheet({ onClose, onSelect }) {
                 🙏 {item.title}
               </p>
               {item.description && (
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontStyle: 'italic' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.description}
                 </p>
               )}
@@ -1435,7 +1435,7 @@ export function InputBar({ onSend, onOpenPrayer, onOpenVerse, onOpenPhotoPicker,
             onKeyDown={handleKeyDown}
             onClick={handleTextareaClick}
             onKeyUp={handleTextareaKeyUp}
-            placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht schreiben...')}
+            placeholder={verseDraft ? t('Text zum Vers (optional)…') : t('Nachricht…')}
             rows={1}
             style={{
               flex: 1, minWidth: 0, padding: '9px 6px 9px 16px', border: 'none', background: 'transparent',
@@ -1911,7 +1911,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
             </div>
           ) : (
             <div
-              className="flex items-center gap-3 flex-1 cursor-pointer transition-opacity hover:opacity-80 p-1 -ml-1 pr-4 rounded-xl"
+              className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer transition-opacity hover:opacity-80 p-1 -ml-1 pr-4 rounded-xl"
               onClick={() => {
                 if (convInfo?.type === 'direct' && convInfo?.otherUserId) {
                   navigate(`/user/${convInfo.otherUserId}`)

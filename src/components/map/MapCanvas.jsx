@@ -1552,7 +1552,7 @@ export default function MapCanvas({
           {/* Ongoing hint */}
           <span style={{
             fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)',
-            fontStyle: 'italic', backgroundColor: 'var(--color-surface-blur)',
+            backgroundColor: 'var(--color-surface-blur)',
             padding: '4px 12px', borderRadius: 12,
             boxShadow: '0 1px 6px rgba(0,0,0,0.10)',
             pointerEvents: 'none',
@@ -2037,7 +2037,6 @@ export default function MapCanvas({
                   fill={connColor}
                   fontSize={9}
                   fontFamily="var(--font-ui)"
-                  fontStyle="italic"
                   style={{ pointerEvents: 'none' }}
                 >
                   {conn.label}
@@ -2313,7 +2312,6 @@ export default function MapCanvas({
             fill="var(--color-text-light)"
             fontSize={12}
             fontFamily="var(--font-ui)"
-            fontStyle="italic"
           >
             Tippe „+ Person" um zu beginnen
           </text>

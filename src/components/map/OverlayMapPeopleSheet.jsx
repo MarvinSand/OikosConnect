@@ -146,7 +146,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
         {/* Scrollbare Liste */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0 12px calc(24px + env(safe-area-inset-bottom, 0px))' }}>
           {persons.length === 0 && (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', padding: '8px 8px 16px' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', padding: '8px 8px 16px' }}>
               {t('Keine Personen in dieser Map.')}
             </p>
           )}
@@ -183,7 +183,7 @@ export default function OverlayMapPeopleSheet({ od, isExpanded, onToggleExpanded
                       </span>
                     )}
                     {names.length > 0 && (
-                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                      <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11.5, color: 'var(--color-text-muted)' }}>
                         ↔ {names.slice(0, 2).join(', ')}{names.length > 2 ? ` +${names.length - 2}` : ''}
                       </span>
                     )}

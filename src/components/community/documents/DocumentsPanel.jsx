@@ -191,7 +191,7 @@ export default function DocumentsPanel({ community, room = null, members, isAdmi
         <div style={{ textAlign: 'center', padding: '36px 16px' }}>
           <p style={{ fontSize: 34, margin: '0 0 8px' }}>📚</p>
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 4px' }}>{results ? t('Nichts gefunden') : t('Noch keine Dokumente')}</p>
-          {!results && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', fontStyle: 'italic', margin: 0 }}>{canAdd ? t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.') : t('Hier legt die Leitung Dokumente ab.')}</p>}
+          {!results && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', margin: 0 }}>{canAdd ? t('Erstelle mit „Neu“ ein Word-, Excel- oder PowerPoint-Dokument oder lade Dateien hoch.') : t('Hier legt die Leitung Dokumente ab.')}</p>}
         </div>
       ) : <div className="doc-grid">
           {!results && folderId === null && lib.folders.map(f => {
@@ -202,7 +202,7 @@ export default function DocumentsPanel({ community, room = null, members, isAdmi
                 <span style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
-                    <span>{n} {t('Dokumente')}</span>
+                    <span>{n} {n === 1 ? t('Dokument') : t('Dokumente')}</span>
                     {f.visibility !== 'community' && <Lock size={11} />}
                   </div>
                 </span>
@@ -222,7 +222,7 @@ export default function DocumentsPanel({ community, room = null, members, isAdmi
             <button style={anchoredMenuItemStyle} onClick={() => { setPrompt({ kind: 'rename-doc', value: menu.doc.title, target: menu.doc }); setMenu(null) }}><Pencil size={14} /> {t('Umbenennen')}</button>
             {lib.folders.length > 0 && (
               <select aria-label={t('In Ordner verschieben')} value={menu.doc.folder_id || ''} onChange={async e => { try { await lib.updateDocument(menu.doc.id, { folder_id: e.target.value || null }) } catch { showToast(t('Speichern fehlgeschlagen'), 'error') } setMenu(null) }}
-                style={{ ...anchoredMenuItemStyle, border: 'none' }}>
+                style={{ ...anchoredMenuItemStyle, border: 'none', maxWidth: 230, textOverflow: 'ellipsis' }}>
                 <option value="">{t('Kein Ordner')}</option>
                 {lib.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
               </select>

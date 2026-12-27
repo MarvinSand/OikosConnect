@@ -62,7 +62,7 @@ function CreateListSheet({ onClose, onCreate }) {
               onClick={() => setIcon(e)}
               style={{
                 width: 40, height: 40, borderRadius: 10, fontSize: 20, cursor: 'pointer',
-                border: `2px solid ${icon === e ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `2px solid ${icon === e ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 background: icon === e ? 'var(--color-warm-4)' : 'none',
               }}
             >
@@ -268,7 +268,7 @@ export default function PrayerListsSection({ variant = 'full', expandSignal = 0 
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 16 }}>🎉</span>
-                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-success)' }}>{t('Erhörte Gebete')}</span>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-success-text)' }}>{t('Erhörte Gebete')}</span>
                 </div>
                 <span style={{
                   fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700,

@@ -203,13 +203,13 @@ export default function PrayerRequestsSection({ personId, isOwner }) {
 
           {answered.length > 0 && (
             <div style={{ marginTop: 4 }}>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-tertiary)', fontStyle: 'italic', marginBottom: 8 }}>{t('Erhört ✓')}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-tertiary)', marginBottom: 8 }}>{t('Erhört ✓')}</p>
               <PrayerCardList prayers={answered} onChanged={handleChanged} onPrayed={loadPrayerData} showContext={false} />
             </div>
           )}
 
           {requests.length === 0 && !showAddForm && (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-tertiary)', fontStyle: 'italic', textAlign: 'center', padding: '12px 0' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-tertiary)', textAlign: 'center', padding: '12px 0' }}>
               {isOwner ? t('Füge dein erstes Gebetsanliegen hinzu.') : t('Noch keine öffentlichen Anliegen.')}
             </p>
           )}

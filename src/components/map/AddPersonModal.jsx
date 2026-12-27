@@ -48,7 +48,7 @@ export default function AddPersonModal({ onClose, onAdd, people = [], places = [
         </div>
 
         {addedCount > 0 && (
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-accent-dark)', fontStyle: 'italic', marginBottom: 12 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-accent-dark)', marginBottom: 12 }}>
             {addedCount === 1 ? t('✓ 1 Person hinzugefügt') : t('✓ {n} Personen hinzugefügt', { n: addedCount })}
           </p>
         )}
@@ -162,7 +162,7 @@ const input = {
   fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)',
   display: 'block',
 }
-const errorText = { color: '#C0392B', fontSize: 13, fontStyle: 'italic', marginTop: 8 }
+const errorText = { color: '#C0392B', fontSize: 13, marginTop: 8 }
 const primaryBtn = (disabled) => ({
   width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
   cursor: disabled ? 'not-allowed' : 'pointer',

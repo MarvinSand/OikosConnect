@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useGoBack } from '../hooks/useGoBack'
 import { Track } from 'livekit-client'
 import { Mic, MicOff, Video, VideoOff, PhoneOff, SwitchCamera, Users, MessageCircle, BookOpen, Maximize2, Minimize2, X, Crown, LayoutGrid, User, Send, Volume2, VolumeX, MoreVertical, Pin, PinOff, UserX, MicVocal, ChevronLeft, ChevronRight, ChevronUp, Check, Headphones, EarOff } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -66,6 +67,7 @@ function Tile({ p, showVideo, onClick, onMenu, box, pinned }) {
 export default function CallRoom() {
   const { roomId } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack('/bible')
   const { user } = useAuth()
   const { t } = useT()
   const s = useCallSession()
@@ -106,8 +108,8 @@ export default function CallRoom() {
   // Verbindung wurde (z. B. durch Auflegen in der Mini-Leiste) beendet → zurück.
   useEffect(() => {
     if (s.status !== 'idle') startedRef.current = true
-    else if (startedRef.current && !s.error) navigate(-1)
-  }, [s.status, s.error, navigate])
+    else if (startedRef.current && !s.error) goBack()
+  }, [s.status, s.error, goBack])
 
   const room = getCallRoom()
   const connected = s.status === 'connected' && room && s.roomId === roomId
@@ -197,7 +199,7 @@ export default function CallRoom() {
       alert(m.includes('dm_restricted') ? t('Diese Person nimmt Nachrichten nur von Geschwistern an') : m.includes('user_blocked') ? t('Chat nicht möglich') : t('Fehler beim Öffnen des Chats'))
     }
   }
-  async function hangUp() { await leaveCall(); navigate(-1) }
+  async function hangUp() { await leaveCall(); goBack() }
 
   const isLeader = connected && isStudyLeader(s.meta, user?.id)
   const isHost = connected && isRoomHost(s.meta, user?.id)
@@ -274,7 +276,7 @@ export default function CallRoom() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
           <div>{t('Verbindung fehlgeschlagen')}</div>
           <div style={{ fontSize: 12, opacity: .6 }}>{s.error}</div>
-          <button onClick={() => navigate(-1)} style={{ padding: '10px 20px', borderRadius: 12, border: 'none', background: '#3A5F8A', color: '#fff', cursor: 'pointer' }}>{t('Zurück')}</button>
+          <button onClick={goBack} style={{ padding: '10px 20px', borderRadius: 999, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontWeight: 700, cursor: 'pointer' }}>{t('Zurück')}</button>
         </div>
       )}
       {connected && (
@@ -437,7 +439,7 @@ export default function CallRoom() {
                 {pinned === person.identity ? <PinOff size={18} /> : <Pin size={18} />} {pinned === person.identity ? t('Nicht mehr groß zeigen') : t('Groß zeigen')}
               </button>
               <button onClick={() => { const id = person.identity; setPerson(null); navigate(`/user/${id}`) }} style={row()}><User size={18} /> {t('Profil anzeigen')}</button>
-              <button onClick={() => messagePerson(person.identity)} style={row({ background: '#3A5F8A' })}><Send size={18} /> {t('Nachricht schreiben')}</button>
+              <button onClick={() => messagePerson(person.identity)} style={row({ background: 'var(--color-accent)', color: 'var(--color-on-accent)' })}><Send size={18} /> {t('Nachricht schreiben')}</button>
               {isHost && (
                 <>
                   <div style={{ fontSize: 12, opacity: .6, margin: '8px 0 6px' }}>{t('Leitung')}</div>

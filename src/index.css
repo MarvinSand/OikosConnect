@@ -26,7 +26,7 @@
     --color-border:         #E5E5EA;
     --color-text:           #000000;
     --color-text-secondary: #6E6E73;
-    --color-text-tertiary:  #AEAEB2;
+    --color-text-tertiary:  #85858B;
 
     --color-accent:         #5AC8FA;
     --color-accent-light:   #E5F6FE;
@@ -37,8 +37,10 @@
     --color-on-accent-dark: #FFFFFF;   /* Schrift/Icons auf --color-accent-dark */
 
     --color-success:        #34C759;
+    --color-success-text:   #1B7A37;
     --color-error:          #FF3B30;
     --color-error-bg:       #FEECEB;
+    --color-error-text:     #B3261E;
     --color-gold:           #FFD60A;
     --color-gold-light:     #FFF4B8;
     --color-gold-text:      #8A6020;
@@ -52,7 +54,7 @@
     --color-sheet-handle:   #C7C7CC;
     --color-warm-4:         #F5F5F7;
     --color-text-muted:     #6E6E73;
-    --color-text-light:     #AEAEB2;
+    --color-text-light:     #85858B;
 
     --color-surface-blur:   rgba(255,255,255,0.92);
     /* Bottom-Nav (Glas + Slider) */
@@ -99,7 +101,7 @@
     --color-border:         #2C2C2E;
     --color-text:           #FFFFFF;
     --color-text-secondary: #AEAEB2;
-    --color-text-tertiary:  #6E6E73;
+    --color-text-tertiary:  #8A8A90;
 
     --color-accent:         #5AC8FA;
     --color-accent-light:   #11313D;
@@ -109,8 +111,10 @@
     --color-seg-thumb:      #3A3A3F;
 
     --color-success:        #30D158;
+    --color-success-text:   #30D158;
     --color-error:          #FF453A;
     --color-error-bg:       #3A1512;
+    --color-error-text:     #FF8A80;
     --color-gold:           #FFD60A;
     --color-gold-light:     #3A3306;
     --color-gold-text:      #E8C56A;
@@ -123,7 +127,7 @@
     --color-sheet-handle:   #545458;
     --color-warm-4:         #1C1C1E;
     --color-text-muted:     #AEAEB2;
-    --color-text-light:     #6E6E73;
+    --color-text-light:     #8A8A90;
 
     --color-surface-blur:   rgba(28,28,30,0.92);
     --nav-glass:            rgba(12,12,14,0.86);
@@ -171,6 +175,9 @@
     -webkit-tap-highlight-color: transparent;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   }
+
+  /* Sehr lange Wörter/Links umbrechen statt aus der Karte zu laufen */
+  body { overflow-wrap: break-word; }
 
   /* Kein Dokument-Scroll / kein iOS-Bounce ins Leere. Gescrollt wird nur in
      den inneren Bereichen (z. B. Feed/Profil über den Content-Wrapper). */
@@ -277,20 +284,20 @@
 @media (min-width: 1500px) { .page-col { max-width: 78rem; } }
 
 /* Kachel-Raster: 2 Spalten mobil, mehr auf breiten Bildschirmen. */
-.tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (min-width: 1100px) { .tile-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
-@media (min-width: 1500px) { .tile-grid { grid-template-columns: repeat(4, 1fr); } }
+.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 1100px) { .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1500px) { .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tile-grid > .tile-wide { grid-column: span 2; }
 
 /* Challenges: 1 Spalte mobil, mehr auf breiten Bildschirmen. */
-.chal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-@media (min-width: 1100px) { .chal-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
-@media (min-width: 1500px) { .chal-grid { grid-template-columns: repeat(3, 1fr); } }
+.chal-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 1100px) { .chal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1500px) { .chal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Dokumentenliste: auf breiten Bildschirmen mehrspaltig. */
 .doc-grid { display: block; }
-@media (min-width: 1100px) { .doc-grid { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 14px; } }
-@media (min-width: 1500px) { .doc-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; } }
+@media (min-width: 1500px) { .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Feed-Karten (Posts/Kommentare): in der Handyansicht randlos (volle Breite,
    nur oben/unten getrennt), auf dem Desktop mit Rand links/rechts. */
@@ -652,3 +659,12 @@ button:not(:disabled):not(.no-anim):active { opacity: .82; }
 }
 .set-title { margin: 26px 4px 10px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
 button.set-row:hover { background-color: var(--color-fill); }
+
+/* Symbole neben langem Text nie zusammendrücken. Bewusst außerhalb von @layer:
+   die Klasse setzt lucide erst zur Laufzeit, Tailwind würde die Regel entfernen. */
+.lucide { flex-shrink: 0; }
+
+/* Sehr schmale Handys: Ebenen-Knöpfe der Weltkarte ohne Symbol, damit alle drei passen */
+@media (max-width: 359px) {
+  .layer-pill-icon { display: none !important; }
+}

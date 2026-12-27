@@ -211,7 +211,6 @@ export default function NotificationsPage() {
             fontFamily: 'var(--font-ui)',
             fontSize: 15,
             color: 'var(--color-text-muted)',
-            fontStyle: 'italic',
             margin: 0,
           }}>
             {t('Noch keine Benachrichtigungen.')}

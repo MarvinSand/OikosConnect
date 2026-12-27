@@ -227,7 +227,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
               <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: 'var(--color-text)' }}>
                 ↔ {mapOwnerName}
               </span>
-              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)' }}>
                 {t('(Map-Besitzer)')}
               </span>
             </div>
@@ -273,7 +273,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
       )}
 
       {myConnections.length === 0 && (!mapOwnerName || ownerDisconnected) && (
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', marginBottom: 12 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', marginBottom: 12 }}>
           {t('Keine Verbindungen.')}
         </p>
       )}
@@ -331,7 +331,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
                   ↔ {other.name}
                 </span>
                 {conn.label && (
-                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
                     {conn.label}
                   </span>
                 )}
@@ -410,7 +410,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
                     {pl.name}
                   </span>
                   {c.context && (
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
                       {c.context}
                     </span>
                   )}
@@ -493,7 +493,7 @@ function ConnectionsSection({ person, people, overlayData = [], connections, onD
             style={{ ...inp, marginBottom: 8 }}
           />
           {filteredPeople.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)' }}>
               {t('Keine weiteren Personen.')}
             </p>
           ) : (
@@ -655,7 +655,7 @@ function LocationSection({ person, onUpdate }) {
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '9px 12px', borderRadius: 10, cursor: 'pointer',
-                border: `1.5px solid ${active ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: active ? 'var(--color-warm-4)' : 'var(--color-white)',
                 fontFamily: 'var(--font-ui)', fontSize: 13, textAlign: 'left',
                 color: active ? 'var(--color-warm-1)' : 'var(--color-text)',
@@ -673,7 +673,7 @@ function LocationSection({ person, onUpdate }) {
       {visibility === 'specific_include' && (
         <div style={{ marginTop: 10 }}>
           {friends.length === 0 ? (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
               {t('Noch keine verbundenen Geschwister.')}
             </p>
           ) : (
@@ -842,12 +842,12 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
           {overlayEnabled && (
             <div>
               {loadingMaps && (
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 8px' }}>
                   {t('Lade Maps…')}
                 </p>
               )}
               {!loadingMaps && jimMaps.length === 0 && (
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: '0 0 8px' }}>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: '0 0 8px' }}>
                   {t('Keine öffentlichen Maps verfügbar.')}
                 </p>
               )}
@@ -865,7 +865,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
                         style={{
                           display: 'flex', alignItems: 'center', gap: 8,
                           padding: '8px 12px', borderRadius: 10,
-                          border: `1.5px solid ${isSelected ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                          border: `1.5px solid ${isSelected ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                           backgroundColor: isSelected ? 'var(--color-accent)' : 'var(--color-white)',
                           color: isSelected ? 'var(--color-on-accent)' : 'var(--color-text)',
                           fontFamily: 'var(--font-ui)', fontSize: 13,
@@ -983,7 +983,7 @@ function AccountLinkingSection({ person, linkedProfile, onLinkAccount, onUnlinkA
             style={{ ...inp, marginBottom: 8 }}
           />
           {searching && (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>{t('Suche…')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>{t('Suche…')}</p>
           )}
           {!searching && searchResults.map(profile => (
             <button

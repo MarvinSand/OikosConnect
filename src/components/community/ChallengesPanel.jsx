@@ -52,7 +52,7 @@ function ChallengeForm({ initial, members, isAdmin, userId, onSave, onClose }) {
         <div onClick={e => e.stopPropagation()} style={{ ...card, borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', maxHeight: '90dvh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <SheetHandle onClose={onClose} margin="0 auto 4px" />
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <h3 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text)' }}>{initial ? t('Challenge bearbeiten') : t('Neue Challenge')}</h3>
+            <h3 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>{initial ? t('Challenge bearbeiten') : t('Neue Challenge')}</h3>
             <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)' }}><X size={20} /></button>
           </div>
           <input style={inputStyle} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} placeholder={t('Titel der Challenge')} autoFocus />
@@ -133,7 +133,7 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
               style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, marginTop: 2, cursor: isOwner ? 'pointer' : 'default', border: '2px solid var(--color-accent)', background: c.status === 'done' ? 'var(--color-accent)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >{c.status === 'done' && <Check size={16} color="var(--color-on-accent)" strokeWidth={3} />}</button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</h3>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, color: 'var(--color-text)', textDecoration: c.status === 'done' ? 'line-through' : 'none', wordBreak: 'break-word' }}>{c.title}</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 12, color: 'var(--color-text-secondary)', flexWrap: 'wrap' }}>
                 <Avatar profile={owner} size={18} /><span>{nameOf(owner) || t('Mitglied')}</span>
                 {c.due_date && <span style={{ color: isOverdue(c) ? 'var(--color-error)' : undefined }}>· {fmtDue(c.due_date)}</span>}
@@ -146,7 +146,7 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
           <div style={{ flex: 1, overflowY: 'auto', padding: '0 16px 12px' }}>
             {c.description && <p style={{ fontSize: 14, color: 'var(--color-text)', whiteSpace: 'pre-wrap', margin: '4px 0 12px' }}>{c.description}</p>}
 
-            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, margin: '8px 0 6px', color: 'var(--color-text)' }}>{t('Notizen')}</h4>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, margin: '8px 0 6px', color: 'var(--color-text)' }}>{t('Notizen')}</h4>
             {isOwner ? (
               <>
                 <textarea style={{ ...inputStyle, minHeight: 70, resize: 'vertical' }} value={notes} maxLength={4000} onChange={e => setNotes(e.target.value)} placeholder={t('Deine Notizen zur Challenge …')} />
@@ -156,7 +156,7 @@ function ChallengeDetail({ challenge, members, isAdmin, userId, onClose, onChang
               <p style={{ fontSize: 13.5, margin: 0, whiteSpace: 'pre-wrap', color: c.notes ? 'var(--color-text)' : 'var(--color-text-secondary)' }}>{c.notes || t('Noch keine Notizen')}</p>
             )}
 
-            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, margin: '16px 0 6px', color: 'var(--color-text)' }}>{t('Kommentare')} ({comments.length})</h4>
+            <h4 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, margin: '16px 0 6px', color: 'var(--color-text)' }}>{t('Kommentare')} ({comments.length})</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {comments.length === 0 && <p style={{ fontSize: 13, margin: 0, color: 'var(--color-text-secondary)' }}>{t('Noch keine Kommentare')}</p>}
               {comments.map(cm => {

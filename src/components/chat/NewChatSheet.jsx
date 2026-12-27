@@ -32,7 +32,7 @@ export default function NewChatSheet({ onClose, onSelect }) {
               <ChatAvatar name={p.full_name || p.username} image={p.avatar_url} isChristian={p.is_christian} size={42} />
               <span style={{ minWidth: 0, fontFamily: 'var(--font-ui)' }}>
                 <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.full_name || p.username}</span>
-                {p.username && <span style={{ display: 'block', fontSize: 13, color: 'var(--color-text-secondary)' }}>@{p.username}</span>}
+                {p.username && <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, color: 'var(--color-text-secondary)' }}>@{p.username}</span>}
               </span>
             </button>
           ))}

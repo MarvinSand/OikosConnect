@@ -36,7 +36,7 @@ export default function StudyCommunitySheet({ room, onClose, onSaved }) {
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '4px 0 0' }}>{t('Das Bibelstudium erscheint dann im Tab „Bibelstudium“ der Community.')}</p>
         </div>
         <StudyCommunityFields value={value} onChange={setValue} current={room.community_id ? { id: room.community_id, name: room.communities?.name } : null} />
-        <button onClick={save} disabled={busy} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', background: '#3A5F8A', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: 'pointer', opacity: busy ? .6 : 1 }}>{t('Speichern')}</button>
+        <button onClick={save} disabled={busy} style={{ width: '100%', padding: '13px 0', borderRadius: 14, border: 'none', background: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, cursor: 'pointer', opacity: busy ? .6 : 1 }}>{t('Speichern')}</button>
       </div>
     </BodyPortal>
   )

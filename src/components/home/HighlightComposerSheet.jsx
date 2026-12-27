@@ -212,7 +212,7 @@ export default function HighlightComposerSheet({ onClose, onCreated, preset = nu
           <>
             {options === null && <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>{t('Lädt…')}</p>}
             {options && options.length === 0 && (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
                 {step === 'event' ? t('Keine öffentlichen Events gefunden.') : t('Keine öffentlichen Gebete gefunden.')}
               </p>
             )}

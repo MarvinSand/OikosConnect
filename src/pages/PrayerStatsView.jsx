@@ -164,7 +164,7 @@ function MonthlyAnsweredChart({ data }) {
             <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)' }}>
               {label}
             </span>
-            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-success)' }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600, color: 'var(--color-success-text)' }}>
               {t('{count} erhört', { count })}</span>
           </div>
           <div style={{ height: 8, borderRadius: 4, backgroundColor: 'var(--color-warm-3)', overflow: 'hidden' }}>
@@ -261,7 +261,7 @@ export default function PrayerStatsView() {
         ) : !hasEnoughData ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <span style={{ fontSize: 48, display: 'block', marginBottom: 16 }}>🌱</span>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8 }}>{t('Kommt bald')}</p>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8 }}>{t('Noch keine Statistik')}</p>
             <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', lineHeight: 1.65 }}>{t('Deine Statistiken erscheinen sobald du deine ersten Gebete eingetragen hast.')}</p>
           </div>
         ) : (

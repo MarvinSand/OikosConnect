@@ -221,7 +221,7 @@ function GenerationenPanel({ persons, onUpdateOverlay, onClose, top = 112 }) {
       </div>
 
       {persons.length === 0 && (
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', fontStyle: 'italic', textAlign: 'center', padding: '8px 0', margin: 0 }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', textAlign: 'center', padding: '8px 0', margin: 0 }}>
           {t('Noch keine verknüpften Personen.')}
         </p>
       )}
@@ -601,7 +601,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
       )}
 
       {/* Header Island (OIKOS mode only) */}
-      <div className="tour-map-header absolute left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[calc(100%-2rem)] md:max-w-2xl bg-surface border border-warm-3 px-4 py-2.5 flex items-center justify-between z-30 shadow-glass rounded-2xl" style={{ top: barTop, display: activeTab === 'oikos' ? undefined : 'none' }}>
+      <div className="tour-map-header absolute left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[calc(100%-2rem)] md:max-w-2xl bg-surface border border-warm-3 px-3 py-2.5 flex items-center justify-between z-30 shadow-glass rounded-2xl" style={{ top: barTop, display: activeTab === 'oikos' ? undefined : 'none' }}>
         {/* Eigene Map (aus dem Profil geöffnet): klarer Zurück-Pfeil zum Profil */}
         {hideWorldMapToggle && (
           <button
@@ -618,12 +618,12 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
         )}
         <button
           onClick={() => setShowMapMenu(!showMapMenu)}
-          className="flex items-center gap-2 border-none bg-transparent cursor-pointer text-[16px] font-semibold text-dark rounded-lg min-w-0 flex-1 mr-2 text-left hover:opacity-80 transition-opacity"
+          className="flex items-center gap-1 border-none bg-transparent cursor-pointer text-[16px] font-semibold text-dark rounded-lg min-w-0 flex-1 mr-1 text-left hover:opacity-80 transition-opacity"
         >
           <span className="overflow-hidden text-ellipsis whitespace-nowrap">
             {siblingsMapTitle(activeMap)}
           </span>
-          <ChevronDown size={18} className="text-dark-muted shrink-0" />
+          <ChevronDown size={16} className="text-dark-muted shrink-0" />
         </button>
 
         {activeMap && isSiblingsMap && (
@@ -705,7 +705,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
                 ref={addMenuBtnRef}
                 onClick={() => setShowAddMenu(v => !v)}
                 aria-label={t('Hinzufügen')}
-                className="flex items-center gap-1 bg-accent hover:opacity-90 text-[color:var(--color-on-accent)] border-none rounded-xl px-3 py-1.5 text-[13px] font-medium cursor-pointer shrink-0 shadow-sm transition-all active:scale-95"
+                className="flex items-center gap-1 bg-accent hover:opacity-90 text-[color:var(--color-on-accent)] border-none rounded-xl px-2.5 py-1.5 text-[13px] font-medium cursor-pointer shrink-0 shadow-sm transition-all active:scale-95"
               >
                 {/* Text erst ab ~420px: auf iPhone-Breite (390–402px) schob er
                     die Leiste sonst über den rechten Bildschirmrand hinaus. */}
@@ -823,7 +823,7 @@ export default function MapView({ hideWorldMapToggle = false, initialMapId = nul
       <div style={{ flex: 1, minHeight: 0, display: activeTab === 'oikos' ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center', padding: 8, overflow: 'hidden', position: 'relative', touchAction: 'none', overscrollBehavior: 'none', ...mapBackgroundStyle(activeMap) }}>
         {!activeMap ? (
           <div style={{ textAlign: 'center', padding: 32 }}>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 24, lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, color: 'var(--color-text-muted)', marginBottom: 24, lineHeight: 1.6 }}>
               {t('Du hast noch keine Oikos Map.')}
             </p>
             <button

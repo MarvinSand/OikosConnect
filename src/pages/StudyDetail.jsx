@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Share2, Globe, Users, CalendarDays, MessageCircle, Flag, ScrollText, FolderOpen, LayoutGrid, ChevronRight, BookOpen, Video, Link2 } from 'lucide-react'
+import NotFoundState from '../components/common/NotFoundState'
 import PageHeader from '../components/layout/PageHeader'
 import CommunityTabs from '../components/community/CommunityTabs'
 import ChallengesPanel from '../components/community/ChallengesPanel'
@@ -45,7 +46,9 @@ export default function StudyDetail() {
   const [chatInfo, setChatInfo] = useState({ last: null, unread: 0 })
   const [openChallenges, setOpenChallenges] = useState(null)
   const [docCount, setDocCount] = useState(null)
-  const tab = params.get('tab') || 'home'
+  // Unbekannte Reiter (alter Link) → Übersicht statt leerer Seite
+  const rawTab = params.get('tab') === 'documents' ? 'docs' : params.get('tab')
+  const tab = ['chat', 'challenges', 'docs', 'meetings'].includes(rawTab) ? rawTab : 'home'
   const setTab = k => setParams(k === 'home' ? {} : { tab: k }, { replace: true })
   const log = useStudyLog(roomId)
 
@@ -125,10 +128,12 @@ export default function StudyDetail() {
     { key: 'challenges', Icon: Flag, label: t('Challenges'),
       text: openChallenges == null ? '…' : openChallenges.length === 0 ? t('Keine offenen Challenges') : `${openChallenges.length} ${t('offen')} · ${openChallenges.find(c => c.owner_id === user.id) ? t('Deine') + ': ' : ''}${(openChallenges.find(c => c.owner_id === user.id) || openChallenges[0]).title}`,
       strong: !!openChallenges?.some(c => c.owner_id === user.id) },
-    { key: 'docs', Icon: FolderOpen, label: t('Dokumente'), text: docCount == null ? '…' : docCount === 0 ? t('Noch keine Dokumente') : `${docCount} ${t('Dokumente')}` },
+    { key: 'docs', Icon: FolderOpen, label: t('Dokumente'), text: docCount == null ? '…' : docCount === 0 ? t('Noch keine Dokumente') : `${docCount} ${docCount === 1 ? t('Dokument') : t('Dokumente')}` },
     { key: 'meetings', Icon: ScrollText, label: t('Meetings'),
       text: passages[0] ? `${passageLabel(passages[0].passage, lang)}${passages.length > 1 ? ` · +${passages.length - 1}` : ''}` : lastNote ? lastNote.body : t('Noch nichts festgehalten') },
   ]
+
+  if (room === null) return <NotFoundState title={t('Bibelstudium')} text={t('Bibelstudium nicht gefunden')} />
 
   return (
     <div className="flex flex-col bg-bg page-col" style={{ height: '100%', paddingBottom: 'var(--bottom-nav-h, 64px)' }}>
@@ -136,7 +141,6 @@ export default function StudyDetail() {
         <button onClick={share} aria-label={t('Teilen')} style={{ width: 40, height: 40, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Share2 size={19} /></button>
       )} />
       {room === undefined && <p style={{ padding: 16, color: 'var(--color-text-tertiary)' }}>{t('Lade…')}</p>}
-      {room === null && <p style={{ padding: 16, color: 'var(--color-text-secondary)' }}>{t('Bibelstudium nicht gefunden oder kein Zugriff.')}</p>}
       {room && (
         <>
           <div style={{ padding: '8px 16px 6px' }}><CommunityTabs tabs={tabs} active={tab} onSelect={setTab} /></div>

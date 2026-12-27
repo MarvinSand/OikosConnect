@@ -308,7 +308,7 @@ export default function MapDrawer({
         <div
           onClick={() => { if (!dragRef.current.moved) setLevel(l => (l === 'closed' ? 'half' : l)) }}
           style={{
-            display: 'flex', gap: 8,
+            display: 'flex', gap: 'clamp(3px, 1.8vw, 8px)',
             background: C.surfaceBlur, padding: 5, borderRadius: 999,
             border: `1px solid ${C.border}`, backdropFilter: 'blur(10px)',
             boxShadow: '0 4px 18px rgba(0,0,0,0.18)',
@@ -517,7 +517,7 @@ function LayerPill({ active, selected, onClick, icon, label, badge = 0 }) {
       onClick={onClick}
       style={{
         position: 'relative', display: 'flex', alignItems: 'center', gap: 6,
-        padding: '8px 16px', borderRadius: 999,
+        padding: '8px clamp(9px, 3.6vw, 16px)', borderRadius: 999,
         border: 'none',
         background: active ? C.accent : 'transparent',
         color: active ? 'var(--color-on-accent)' : C.textSec,
@@ -527,7 +527,7 @@ function LayerPill({ active, selected, onClick, icon, label, badge = 0 }) {
         transition: 'all 0.15s',
       }}
     >
-      {icon}
+      <span className="layer-pill-icon" style={{ display: 'flex' }}>{icon}</span>
       {label}
       <CountBadge count={badge} ring style={{ position: 'absolute', top: -7, right: -3 }} />
     </button>

@@ -167,7 +167,7 @@ function EntryRow({ entry, isOwner, onUpdate, onDelete }) {
               {text}
             </p>
             {isLong && !showFull && (
-              <button onClick={() => setShowFull(true)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0', fontStyle: 'italic' }}>
+              <button onClick={() => setShowFull(true)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-warm-1)', padding: '4px 0 0' }}>
                 {t('Mehr lesen…')}
               </button>
             )}
@@ -262,7 +262,7 @@ export default function StoryLineSection({ personId, isOwner }) {
 
           {/* Empty state */}
           {entries.length === 0 && !showAddForm && (
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', lineHeight: 1.6, paddingLeft: 24 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', lineHeight: 1.6, paddingLeft: 24 }}>
               {isOwner
                 ? t('Noch keine Einträge. Halte die Lebensgeschichte dieser Person fest.')
                 : t('Noch keine öffentlichen Einträge.')}

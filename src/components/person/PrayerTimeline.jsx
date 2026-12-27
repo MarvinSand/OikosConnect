@@ -27,7 +27,7 @@ export default function PrayerTimeline({ personId, personName }) {
         <div style={{ height: 60, borderRadius: 12, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />
       ) : totalLogs === 0 ? (
         <div style={{ textAlign: 'center', padding: '16px 0' }}>
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', fontStyle: 'italic', lineHeight: 1.5 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-light)', lineHeight: 1.5 }}>
             {t('Noch niemand hat für {name} gebetet.', { name: personName })}
           </p>
         </div>
@@ -68,7 +68,7 @@ export default function PrayerTimeline({ personId, personName }) {
           {totalLogs >= 30 && (
             <button
               onClick={loadMore}
-              style={{ width: '100%', padding: '8px 0', marginTop: 4, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer', fontStyle: 'italic' }}
+              style={{ width: '100%', padding: '8px 0', marginTop: 4, border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-warm-1)', cursor: 'pointer' }}
             >
               {t('Mehr anzeigen')}
             </button>

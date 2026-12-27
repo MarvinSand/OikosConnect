@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useGoBack } from '../../hooks/useGoBack'
 import { ArrowLeft } from 'lucide-react'
 import { useT } from '../../i18n'
 
@@ -8,7 +8,7 @@ import { useT } from '../../i18n'
 // Zeile im selben sticky Block (z. B. Filter-Chips).
 // Liegt im App-Container → keine eigene Safe-Area nötig (siehe CLAUDE.md).
 export default function PageHeader({ title, subtitle, onBack, right = null, children = null }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const { t } = useT()
   return (
     <header
@@ -19,7 +19,7 @@ export default function PageHeader({ title, subtitle, onBack, right = null, chil
     >
       <div className="flex items-center gap-3 px-2" style={{ minHeight: 52 }}>
         <button
-          onClick={onBack || (() => navigate(-1))}
+          onClick={onBack || goBack}
           aria-label={t('Zurück')}
           style={{ width: 40, height: 40, flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >

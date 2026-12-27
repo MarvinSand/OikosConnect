@@ -200,7 +200,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
-                border: `1.5px solid ${visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-warm-3)'}`,
+                border: `1.5px solid ${visibility === opt.value ? 'var(--color-accent)' : 'var(--color-warm-3)'}`,
                 backgroundColor: visibility === opt.value ? 'var(--color-warm-4)' : 'var(--color-bg)',
                 fontFamily: 'var(--font-ui)', fontSize: 14, textAlign: 'left',
                 color: visibility === opt.value ? 'var(--color-warm-1)' : 'var(--color-text)',
@@ -222,7 +222,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
               {visibility === 'specific_include' ? t('Sichtbar für:') : t('Ausgenommen:')}
             </label>
             {friends.length === 0 ? (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
                 {t('Noch keine verbundenen Geschwister.')}
               </p>
             ) : (
@@ -257,7 +257,7 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
           <div style={{ marginBottom: 14 }}>
             <label style={lbl}>{t('Community auswählen')}</label>
             {myCommunities.length === 0 ? (
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)' }}>
                 {t('Du bist noch in keiner Community.')}
               </p>
             ) : (
@@ -300,31 +300,31 @@ export default function MapSettingsSheet({ map, updateMap, deleteMap, onClose })
 
         {/* Danger Zone – Map löschen */}
         <div style={{ height: 1, backgroundColor: 'var(--color-warm-3)', margin: '24px 0 16px' }} />
-        <p style={{ ...sectionLabel, color: '#C0392B', marginBottom: 10 }}>{t('Gefahrenzone')}</p>
+        <p style={{ ...sectionLabel, color: 'var(--color-error-text)', marginBottom: 10 }}>{t('Gefahrenzone')}</p>
 
         {!confirmDelete ? (
           <button
             onClick={() => setConfirmDelete(true)}
             style={{
-              width: '100%', padding: '12px 0', borderRadius: 12, border: '1.5px solid #E8C0B8',
+              width: '100%', padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--color-error)',
               background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14,
-              color: '#C0392B', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              color: 'var(--color-error-text)', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
           >
             <Trash2 size={15} /> {t('Map löschen')}
           </button>
         ) : (
-          <div style={{ backgroundColor: '#FEF2F2', borderRadius: 12, padding: '14px 16px', border: '1.5px solid #FECACA' }}>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: '#991B1B', fontWeight: 600, marginBottom: 4 }}>
+          <div style={{ backgroundColor: 'var(--color-error-bg)', borderRadius: 12, padding: '14px 16px', border: '1.5px solid var(--color-error)' }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-error-text)', fontWeight: 600, marginBottom: 4 }}>
               {t('Map wirklich löschen?')}
             </p>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#B91C1C', marginBottom: 14, lineHeight: 1.5 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-error-text)', marginBottom: 14, lineHeight: 1.5 }}>
               {t('Alle Personen, Verbindungen und Gebetsanliegen auf dieser Map werden unwiderruflich gelöscht.')}
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 onClick={() => setConfirmDelete(false)}
-                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid #FECACA', background: 'white', fontFamily: 'var(--font-ui)', fontSize: 13, color: '#991B1B', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: '1px solid var(--color-error)', background: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-error-text)', cursor: 'pointer' }}
               >
                 {t('Abbrechen')}
               </button>

@@ -212,7 +212,7 @@ function FriendRow({ profile, onProfile, onMessage, onRemove }) {
             {profile.full_name || profile.username || '—'}
           </p>
           {profile.username && (
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0 }}>
+            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               @{profile.username}
             </p>
           )}
