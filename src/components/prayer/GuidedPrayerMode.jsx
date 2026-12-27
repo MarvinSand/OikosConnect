@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import BodyPortal from '../common/BodyPortal'
 import { X } from 'lucide-react'
+import { useHoldCelebration } from '../../hooks/useStreak'
 import { usePrayerSession } from '../../hooks/usePrayerSession'
 import { useAuth } from '../../hooks/useAuth'
 import { fetchPrayerModeItems } from '../../hooks/usePrayerModeSource'
@@ -876,6 +877,7 @@ export default function GuidedPrayerMode({ items, listId, listName, goalId, dail
   const [excludeIds, setExcludeIds] = useState(() => (items || []).map(c => c?.request?.id).filter(Boolean))
   const lastTimerRef = useRef(60)
   const session = usePrayerSession()
+  useHoldCelebration()
 
   useEffect(() => {
     if (session.isFinished && phase === 'session') {

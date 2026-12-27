@@ -7,6 +7,7 @@ const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   is_public, view_count, bookmark_count, created_at,
+  question_id, question_day, question:question_id(id, emoji, de, en),
   moderation_hidden_at,
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
@@ -141,17 +142,17 @@ export function useCommentThread(commentId) {
   }
 
   // ── Ursprungs-Post (ganz oben in der Kette) ──
-  async function togglePostLike() {
+  async function togglePostReaction(_postId, type) {
     if (!ancestorPost) return
-    const mine = ancestorPost.reactions?.find(r => r.user_id === user.id && r.type === 'heart')
+    const mine = ancestorPost.reactions?.find(r => r.user_id === user.id && r.type === type)
     setAncestorPost(prev => prev && {
       ...prev,
       reactions: mine
-        ? prev.reactions.filter(r => !(r.user_id === user.id && r.type === 'heart'))
-        : [...(prev.reactions || []), { post_id: prev.id, user_id: user.id, type: 'heart' }],
+        ? prev.reactions.filter(r => !(r.user_id === user.id && r.type === type))
+        : [...(prev.reactions || []), { post_id: prev.id, user_id: user.id, type }],
     })
-    if (mine) await supabase.from('feed_reactions').delete().eq('post_id', ancestorPost.id).eq('user_id', user.id).eq('type', 'heart')
-    else await supabase.from('feed_reactions').insert({ post_id: ancestorPost.id, user_id: user.id, type: 'heart' })
+    if (mine) await supabase.from('feed_reactions').delete().eq('post_id', ancestorPost.id).eq('user_id', user.id).eq('type', type)
+    else await supabase.from('feed_reactions').insert({ post_id: ancestorPost.id, user_id: user.id, type })
   }
 
   async function togglePostRepost() {
@@ -184,6 +185,6 @@ export function useCommentThread(commentId) {
     comment, replies, ancestorPost, ancestorComments, loading, reload: load,
     toggleLike, toggleRepost, removeBookmark, markBookmarked,
     addReply, deleteReply,
-    togglePostLike, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
+    togglePostReaction, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
   }
 }

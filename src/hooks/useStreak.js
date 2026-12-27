@@ -13,6 +13,7 @@ let uid = null
 let state = EMPTY
 let timer = null
 let celebrate = null // Zahl der neuen Serie, kurz nach dem ersten Gebet des Tages
+let held = 0 // > 0: Gebetsmodus oder Live-Gebet ist offen, die Feier wartet bis danach
 const listeners = new Set()
 const emit = () => listeners.forEach(l => l())
 
@@ -48,9 +49,17 @@ export function clearCelebration() {
   emit()
 }
 
+// Solange aufgerufen: keine Feier zeigen (Gebetsmodus, Live-Gebet). Gibt frei, sobald die Seite schließt.
+export function useHoldCelebration() {
+  useEffect(() => {
+    held++
+    return () => { held--; emit() }
+  }, [])
+}
+
 const subscribe = l => { listeners.add(l); return () => listeners.delete(l) }
 export const useStreak = () => useSyncExternalStore(subscribe, () => state)
-export const useStreakCelebration = () => useSyncExternalStore(subscribe, () => celebrate)
+export const useStreakCelebration = () => useSyncExternalStore(subscribe, () => (held ? null : celebrate))
 
 // Hält den Stand aktuell. Nur einmal einhängen (AppShellInner).
 export function useStreakSync() {

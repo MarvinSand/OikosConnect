@@ -9,7 +9,7 @@ export function resolveDestination(n, currentUserId) {
 
   if (n.type === 'message' && conversation_id) return `/chat/${conversation_id}`
   // Neue Community-Typen und friend_accepted liefern ihr Ziel direkt in data.url
-  if (n.data?.url && ['community_join_request', 'community_join_decision', 'community_link_request', 'community_link_decision', 'community_challenge', 'community_question', 'community_answer', 'community_event', 'friend_accepted', 'study_reminder', 'feedback_reply'].includes(n.type)) return n.data.url
+  if (n.data?.url && ['community_join_request', 'community_join_decision', 'community_link_request', 'community_link_decision', 'community_challenge', 'community_question', 'community_answer', 'community_event', 'friend_accepted', 'study_reminder', 'feedback_reply', 'post_reaction', 'post_comment', 'prayer_comment', 'prayer_chain', 'live_prayer'].includes(n.type)) return n.data.url
   if (n.type === 'bible_note_comment' && n.data?.book) {
     return buildBibleLink({ bibleId: n.data.bible_id, book: n.data.book, chapter: n.data.chapter, verseStart: n.data.verse_start, verseEnd: n.data.verse_end })
   }
@@ -21,8 +21,8 @@ export function resolveDestination(n, currentUserId) {
     return person_id ? `${base}?openPerson=${person_id}` : base
   }
 
-  // Personal (non-oikos) prayer request shared with friends
-  if (n.type === 'prayer_shared' && request_id) return `/prayer/${request_id}`
+  // Personal (non-oikos) prayer request shared with friends / „hat für dich gebetet“
+  if ((n.type === 'prayer_shared' || n.type === 'prayer_log') && request_id) return `/prayer/${request_id}`
   if (n.type === 'prayer_shared' && requester_id) return `/user/${requester_id}`
 
   // Friend request → the requester's profile (also reachable via the

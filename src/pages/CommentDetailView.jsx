@@ -60,7 +60,7 @@ export default function CommentDetailView() {
     comment, replies, ancestorPost, ancestorComments, loading, reload,
     toggleLike, toggleRepost, removeBookmark, markBookmarked,
     addReply, deleteReply,
-    togglePostLike, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
+    togglePostReaction, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
   } = useCommentThread(commentId)
 
   const [draft, setDraft] = useState('')
@@ -144,7 +144,7 @@ export default function CommentDetailView() {
           <PostCard
             post={ancestorPost}
             currentUserId={user?.id}
-            onReact={togglePostLike}
+            onReact={togglePostReaction}
             onDelete={handleDeleteAncestorPost}
             onClick={p => navigate(`/feed/post/${p.id}`)}
             onRepost={togglePostRepost}

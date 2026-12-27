@@ -43,6 +43,7 @@ const PrayerStatsView = lazy(() => import('./pages/PrayerStatsView'))
 const MyPrayerView = lazy(() => import('./pages/MyPrayerView'))
 const FeedPostView = lazy(() => import('./pages/FeedPostView'))
 const SavedPostsView = lazy(() => import('./pages/SavedPostsView'))
+const QuestionView = lazy(() => import('./pages/QuestionView'))
 const CommentDetailView = lazy(() => import('./pages/CommentDetailView'))
 const PrayerDetailView = lazy(() => import('./pages/PrayerDetailView'))
 const PublicMapView = lazy(() => import('./pages/PublicMapView'))
@@ -227,6 +228,7 @@ function AppShellInner() {
           <Route path="/bible" element={<BibleView />} />
           <Route path="/feed/post/:id" element={<FeedPostView />} />
           <Route path="/feed/saved" element={<SavedPostsView />} />
+          <Route path="/question" element={<QuestionView />} />
           <Route path="/feed/comment/:id" element={<CommentDetailView />} />
           <Route path="/chat" element={<Navigate to="/chats" replace />} />
           <Route path="/chats" element={<FriendsView />} />

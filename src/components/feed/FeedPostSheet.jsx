@@ -136,7 +136,7 @@ const MAX_BODY = 2000
 
 export default function FeedPostSheet({
   onClose, onSubmit,
-  initialBody = '', initialTitle = '', initialCategory = null, initialVerse = null,
+  initialBody = '', initialTitle = '', initialCategory = null, initialVerse = null, initialPhoto = null,
 }) {
   const { t } = useT()
   const { myCommunities } = useCommunities()
@@ -149,7 +149,7 @@ export default function FeedPostSheet({
   const [body, setBody] = useState(() => initialVerse
     ? insertVerseIntoText(initialBody ? `${initialBody}\n\n` : '', initialVerse, { quote: false })
     : initialBody)
-  const [photoFile, setPhotoFile] = useState(null)
+  const [photoFile, setPhotoFile] = useState(initialPhoto) // File oder Blob
   const [photoPreview, setPhotoPreview] = useState(null)
   const [mediaDraft, setMediaDraft] = useState(null) // { blob, kind, duration, url }
   const [showVideo, setShowVideo] = useState(false)

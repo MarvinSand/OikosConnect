@@ -13,8 +13,14 @@ export const POST_SELECT = `
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   is_public, visibility_mode,
   visibility_user_ids, excluded_user_ids, view_count, bookmark_count, created_at, updated_at, moderation_hidden_at,
+  question_id, question_day, question:question_id(id, emoji, de, en),
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
+
+// Beiträge, die außerhalb des Feeds entstehen (Frage des Tages, Zeugnis, Verskarte):
+// createFeedPost meldet sie, ein offener Feed stellt sie sofort oben ein.
+export const POST_CREATED_EVENT = 'oikos:post-created'
+
 
 // Kategorie-Filter → category-Wert (null = alle)
 const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage: 'frage', meilenstein: 'meilenstein', ermutigung: 'ermutigung' }
@@ -23,6 +29,7 @@ const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage:
 // jeder zusätzliche Round-Trip mehrere Sekunden. Fehlt die Funktion (Migration
 // noch nicht eingespielt) oder schlägt sie fehl, greift der alte Weg.
 async function fetchFeedPageViaRpc(filter, from) {
+  if (filter.startsWith('question:')) return null // Antworten auf eine Tagesfrage: direkter Weg
   const { data, error } = await supabase.rpc('get_feed_page', {
     p_category: FILTER_CATEGORY[filter] ?? null,
     p_offset: from,
@@ -64,6 +71,7 @@ export function useFeed(filter = 'all') {
     else if (filter === 'frage')        q = q.eq('category', 'frage')
     else if (filter === 'meilenstein')  q = q.eq('category', 'meilenstein')
     else if (filter === 'ermutigung')   q = q.eq('category', 'ermutigung')
+    else if (filter.startsWith('question:')) q = q.eq('question_day', filter.slice(9))
 
     return q
   }, [filter])
@@ -102,6 +110,13 @@ export function useFeed(filter = 'all') {
   }, [user?.id, buildQuery, cacheName, filter])
 
   useEffect(() => { loadPosts() }, [loadPosts])
+
+  useEffect(() => {
+    const fits = p => filter === 'all' || (filter.startsWith('question:') ? p.question_day === filter.slice(9) : p.category === filter)
+    const add = e => { if (fits(e.detail)) setPosts(prev => (prev.some(p => p.id === e.detail.id) ? prev : [e.detail, ...prev])) }
+    window.addEventListener(POST_CREATED_EVENT, add)
+    return () => window.removeEventListener(POST_CREATED_EVENT, add)
+  }, [filter])
 
   async function attachReactions(rawPosts) {
     if (!rawPosts.length) return rawPosts
@@ -164,9 +179,7 @@ export function useFeed(filter = 'all') {
    * Neben-Queries (Reaktionen/Kommentare/Reposts/Bookmarks) mitzuladen.
    */
   async function createPost(args) {
-    const post = await createFeedPost(user.id, args)
-    if (post) setPosts(prev => [post, ...prev])
-    return post
+    return createFeedPost(user.id, args) // erscheint über POST_CREATED_EVENT
   }
 
   async function deletePost(postId) {
@@ -186,16 +199,11 @@ export function useFeed(filter = 'all') {
       return { ...p, reactions }
     }))
 
-    if (myReaction) {
-      await supabase.from('feed_reactions')
-        .delete()
-        .eq('post_id', postId)
-        .eq('user_id', user.id)
-        .eq('type', type)
-    } else {
-      await supabase.from('feed_reactions')
-        .insert({ post_id: postId, user_id: user.id, type })
-    }
+    const { error } = myReaction
+      ? await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
+      : await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
+    // Nicht gespeichert: Anzeige zurücknehmen
+    if (error) setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions: post?.reactions || [] } : p)))
   }
 
   async function toggleRepost(postId) {
@@ -291,6 +299,7 @@ export async function createFeedPost(userId, {
   bibleVerse = null,
   bibleVerseRef = null,
   bibleVerses = null,
+  question = null, // Frage des Tages: { id, day }
 }) {
   // Step 1: optional photo upload to Supabase Storage
   let photo_url = null
@@ -345,6 +354,7 @@ export async function createFeedPost(userId, {
     visibility_mode: visibilityMode,
     visibility_user_ids: visibilityMode === 'specific_include' ? visibilityUserIds : [],
     excluded_user_ids: excludedUserIds,
+    ...(question ? { question_id: question.id, question_day: question.day } : {}),
   }
 
   const { data, error } = await supabase
@@ -364,7 +374,9 @@ export async function createFeedPost(userId, {
       .insert(communityIds.map(cid => ({ post_id: data.id, community_id: cid })))
   }
 
-  return { ...data, reactions: [], commentCount: 0 }
+  const post = { ...data, reactions: [], reposts: [], commentCount: 0 }
+  window.dispatchEvent(new CustomEvent(POST_CREATED_EVENT, { detail: post }))
+  return post
 }
 
 // ─── Photo upload helper ──────────────────────────────────────

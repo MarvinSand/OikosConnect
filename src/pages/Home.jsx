@@ -11,6 +11,8 @@ import ProfileCompletionCard from '../components/home/ProfileCompletionCard'
 import GoalCard from '../components/prayer/GoalCard'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
+import { useHomeEngagement } from '../hooks/useHomeEngagement'
+import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, EventPhotoCard, ReviewCard, useAutoStart } from '../components/home/HomeEngagement'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -84,6 +86,9 @@ export default function Home() {
   useMarkSeen(tab === 'aktuelles' ? 'highlights' : null)
   const tabs = HOME_TABS.map(x => (x.key === 'aktuelles' ? { ...x, badge: highlights } : x))
 
+  const engage = useHomeEngagement() // null = lädt noch
+  useAutoStart(engage?.start)
+
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0
 
@@ -111,17 +116,26 @@ export default function Home() {
               {/* Von Moderatoren gesetzt: Updates, hervorgehobene Events & Gebete */}
               <HomeHighlights />
 
-              {/* Profil-Fortschritt (verschwindet, sobald das Profil vollständig ist) */}
-              <ProfileCompletionCard />
+              {/* Einstieg für Neue (verschwindet nach den 3 Schritten) */}
+              <StartStepsCard start={engage?.start} />
 
-              {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
-              <WelcomeBanner />
+              <DailyQuestionCard q={engage?.question} />
+              <LivePrayerCard live={engage?.live} />
+              <ReviewCard review={engage?.review} />
+              <EventPhotoCard event={engage?.event} />
+              <NewcomersCard people={engage?.newcomers} />
 
               {/* Gebet mit den meisten Interaktionen heute */}
               <TopPrayerToday />
 
               {/* Gruppengebet mit meistem Engagement */}
               <TopGroupGoal />
+
+              {/* Profil-Fortschritt (verschwindet, sobald das Profil vollständig ist) */}
+              <ProfileCompletionCard />
+
+              {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
+              <WelcomeBanner />
             </div>
           ) : (
             <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>

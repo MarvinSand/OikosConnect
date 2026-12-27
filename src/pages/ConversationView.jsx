@@ -13,6 +13,7 @@ import MediaPlayer from '../components/common/MediaPlayer'
 import VoicePlayer from '../components/common/VoicePlayer'
 import VoiceRecorderBar from '../components/common/VoiceRecorderBar'
 import { haptic } from '../lib/haptics'
+import { prayedNow } from '../hooks/useStreak'
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
 import { mediaUrl, mediaSupported, fmtDuration, probeDuration, compressVideoFile, MAX_VIDEO_SEC } from '../lib/media'
 import { useConversations } from '../hooks/useConversations'
@@ -174,17 +175,13 @@ function PrayerCard({ msg, isOwn, user, showToast }) {
   async function handlePray() {
     setLogging(true)
     try {
-      if (msg.personal_prayer_request_id) {
-        await supabase.from('personal_prayer_logs').insert({
-          request_id: msg.personal_prayer_request_id,
-          user_id: user.id,
-        })
-      } else if (msg.prayer_request_id) {
-        await supabase.from('prayer_logs').insert({
-          prayer_request_id: msg.prayer_request_id,
-          user_id: user.id,
-        })
-      }
+      const { error } = msg.personal_prayer_request_id
+        ? await supabase.from('personal_prayer_logs').insert({ request_id: msg.personal_prayer_request_id, user_id: user.id })
+        : msg.prayer_request_id
+          ? await supabase.from('prayer_logs').insert({ prayer_request_id: msg.prayer_request_id, user_id: user.id })
+          : { error: null }
+      if (error) throw error
+      prayedNow()
       showToast(t('Gebet protokolliert 🙏'))
     } catch (e) {
       showToast(t('Fehler beim Protokollieren'), 'error')
