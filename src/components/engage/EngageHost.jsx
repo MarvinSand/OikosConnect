@@ -10,6 +10,9 @@ const SHEETS = {
   start: lazy(() => import('../start/StartGuide')),
   eventPhoto: lazy(() => import('./EventPhoto')),
   verseCard: lazy(() => import('../bible/VerseCardSheet')),
+  chainCreate: lazy(() => import('../prayer/me/CreateChainSheet')),
+  personPrayer: lazy(() => import('../prayer/me/PersonPrayerSheet')),
+  review: lazy(() => import('../prayer/me/MonthReview')),
 }
 const PromptCard = lazy(() => import('./PromptCard'))
 const StreakCelebration = lazy(() => import('./StreakCelebration'))

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronDown, Plus } from 'lucide-react'
 import { sinceLabel } from './PeopleCard'
+import { categoryEmoji } from '../../../lib/prayerModel'
 import { useT } from '../../../i18n'
 
 const PREVIEW = 4
@@ -16,10 +17,11 @@ export default function OpenRequestsCard({ open, today, onOpen, onAnswered, onAd
   const list = filter === 'mine' ? mine : filter === 'others' ? others : open
   const shown = all ? list : list.slice(0, PREVIEW)
 
+  // Haken = erhört; noch einmal tippen nimmt es zurück
   function finish(r) {
-    if (done.has(r.id)) return
-    setDone(prev => new Set(prev).add(r.id))
-    onAnswered(r)
+    const undo = done.has(r.id)
+    setDone(prev => { const next = new Set(prev); if (undo) next.delete(r.id); else next.add(r.id); return next })
+    onAnswered(r, !undo)
   }
 
   const chip = (key, label, n) => (
@@ -57,12 +59,12 @@ export default function OpenRequestsCard({ open, today, onOpen, onAnswered, onAd
           ].filter(Boolean).join(' · ')
           return (
             <div key={r.id} className="me-row" style={{ opacity: isDone ? 0.6 : 1, transition: 'opacity .3s' }}>
-              <span className="me-emoji">{r.icon || '🙏'}</span>
+              <span className="me-emoji">{categoryEmoji(r.category) || (r.kind === 'oikos' ? '🧡' : '🙏')}</span>
               <button className="me-row-main" onClick={() => onOpen(r)}>
                 <span className="me-row-title">{r.title}</span>
                 <span className="me-row-meta">{isDone ? t('Erhört. Gott sei Dank!') : meta}</span>
               </button>
-              <button className={`me-check${isDone ? ' done' : ''}`} onClick={() => finish(r)} aria-label={t('Als erhört markieren')} title={t('Als erhört markieren')}>
+              <button className={`me-check${isDone ? ' done' : ''}`} onClick={() => finish(r)} aria-pressed={isDone} aria-label={t('Als erhört markieren')} title={t('Als erhört markieren')}>
                 <Check size={18} strokeWidth={2.6} />
               </button>
             </div>

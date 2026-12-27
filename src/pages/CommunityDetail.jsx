@@ -1397,6 +1397,7 @@ export default function CommunityDetail() {
               evNext={evNext}
               prayers={prayers}
               onOpen={setActiveTab}
+              focusChain={searchParams.get('chain')}
             />
           )}
 

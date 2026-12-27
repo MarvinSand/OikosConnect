@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import StreakFlame from './StreakFlame'
-import ChainLinks from './ChainLinks'
+import ChainCard from './ChainCard'
 import { useT } from '../../../i18n'
 
 function CommunityImage({ c, size = 44 }) {
@@ -11,7 +11,7 @@ function CommunityImage({ c, size = 44 }) {
 
 // Gemeinsame Serien: Tage in Folge, an denen in der Community jemand gebetet hat,
 // plus laufende Gebetsketten.
-export default function SharedStreaksCard({ communities, chains, onOpenCommunity, onPrayChain, onStartChain }) {
+export default function SharedStreaksCard({ communities, chains, onOpenCommunity, onChainChange, onStartChain }) {
   const { t } = useT()
   return (
     <section className="me-card">
@@ -20,22 +20,7 @@ export default function SharedStreaksCard({ communities, chains, onOpenCommunity
         {communities.length > 0 && <button className="me-link" onClick={onStartChain}><Plus size={16} /> {t('Gebetskette')}</button>}
       </div>
 
-      {chains.map(ch => (
-        <div key={ch.id} className="me-chain">
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-            <button className="me-row-main" onClick={() => onOpenCommunity(ch.community, 'prayers')}>
-              <span className="me-row-title">{ch.emoji} {ch.title}</span>
-              <span className="me-row-meta">{ch.community.name} · {ch.today_people === 1 ? t('heute 1 dabei') : t('heute {n} dabei', { n: ch.today_people })}</span>
-            </button>
-            <span className="me-sub" style={{ flexShrink: 0, fontWeight: 700, color: 'var(--color-text)' }}>{t('Tag {n} von {m}', { n: ch.run, m: ch.goal_days })}</span>
-          </div>
-          <div style={{ margin: '12px 0 14px' }}><ChainLinks total={ch.goal_days} done={ch.run} todayOpen={!ch.today_people} /></div>
-          <button
-            className="me-btn" disabled={ch.mine_today} onClick={() => onPrayChain(ch)}
-            style={{ width: '100%', minHeight: 44, ...(ch.mine_today ? { backgroundColor: 'var(--color-fill)', color: 'var(--color-text-secondary)', cursor: 'default' } : null) }}
-          >{ch.mine_today ? t('Heute dabei ✓') : t('Heute mitbeten')}</button>
-        </div>
-      ))}
+      {chains.map(ch => <ChainCard key={ch.id} chain={ch} showCommunity onChange={onChainChange} onOpenCommunity={c => onOpenCommunity(c, ch.id)} />)}
 
       {communities.length === 0
         ? <p className="me-sub">{t('In einer Community haltet ihr eine gemeinsame Gebetsserie. Tritt einer bei oder gründe eine.')}</p>

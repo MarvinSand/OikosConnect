@@ -19,6 +19,14 @@ export function usePrayerOverview() {
     writeCache(user.id, 'prayerOverview', next)
   }, [user?.id])
 
-  useEffect(() => { reload() }, [reload])
-  return { data, error, reload }
+  // Eigene Aktion sofort zeigen; der nächste Abruf gleicht ab
+  const patch = useCallback(fn => setData(d => (d ? { ...d, ...fn(d) } : d)), [])
+
+  useEffect(() => {
+    reload()
+    const onVisible = () => { if (!document.hidden) reload() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [reload])
+  return { data, error, reload, patch }
 }

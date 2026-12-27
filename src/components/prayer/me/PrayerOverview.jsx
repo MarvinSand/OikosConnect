@@ -24,7 +24,7 @@ export default function PrayerOverview({ data, live, actions }) {
         <OpenRequestsCard open={data.open} today={data.today} onOpen={actions.openRequest} onAnswered={actions.answered} onAdd={actions.addRequest} />
       </div>
       <div className="me-col">
-        <SharedStreaksCard communities={data.communities} chains={data.chains} onOpenCommunity={actions.openCommunity} onPrayChain={actions.prayChain} onStartChain={actions.startChain} />
+        <SharedStreaksCard communities={data.communities} chains={data.chains} onOpenCommunity={actions.openCommunity} onChainChange={actions.chainChanged} onStartChain={actions.startChain} />
         <TogetherCard withPeople={data.with_people} forMe={data.prayed_for_me} onOpenPerson={actions.openProfile} onAsk={actions.askPrayer} />
         <MonthCard data={data} onReview={actions.review} onStats={actions.stats} />
       </div>

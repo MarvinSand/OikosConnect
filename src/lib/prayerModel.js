@@ -25,6 +25,9 @@ export function logTable(kind) {
 export function logColumn(kind) {
   return kind === KIND_OIKOS ? 'prayer_request_id' : 'request_id'
 }
+// Emoji einer Kategorie (dieselben wie in der Gebets-Karte); null ohne Kategorie
+const CATEGORY_EMOJI = { heilung: '🌿', weisheit: '🕊️', erweckung: '🔥', wahrheit: '📖', liebe: '❤️', sonstiges: '🙏' }
+export const categoryEmoji = key => CATEGORY_EMOJI[key] || null
 export function listColumn(kind) {
   return kind === KIND_OIKOS ? 'prayer_request_id' : 'personal_prayer_request_id'
 }
