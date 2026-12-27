@@ -202,6 +202,9 @@ export default function ModerationView() {
     } else if (t === 'community_event') {
       const { data } = await supabase.from('community_events').select('id, title, description, created_by, community_id, moderation_hidden_at, moderation_deleted_at').eq('id', id).maybeSingle()
       body = data
+    } else if (t === 'live_prayer_message') {
+      const { data } = await supabase.rpc('get_reported_live_message', { p_id: id })
+      body = data
     } else if (t === 'user') {
       const { data } = await supabase.from('profiles').select('id, username, full_name, bio').eq('id', id).maybeSingle()
       body = data

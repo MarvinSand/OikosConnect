@@ -226,3 +226,12 @@
 .me-pray { width: 52px; height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; cursor: pointer; background: var(--color-accent); color: var(--color-on-accent); font-size: 23px; line-height: 1; transition: transform .15s, background .25s; }
 .me-pray:active { transform: scale(.92); }
 .me-pray.done { background: var(--color-fill); color: var(--color-success-text); }
+
+/* Serie als Zeile: Seitenleiste am PC, eigenes Profil */
+.streak-row { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 11px 10px 11px 12px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); color: var(--color-text-tertiary); font-family: var(--font-ui); text-align: left; cursor: pointer; }
+.streak-row.is-lit { background: linear-gradient(105deg, var(--streak-soft), var(--color-surface) 70%); }
+.streak-row b { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.streak-row span span { display: block; margin-top: 1px; font-size: 12.5px; color: var(--color-text-secondary); }
+.streak-roomy { display: flex; }
+@media (max-width: 359px), (min-width: 768px) { .streak-roomy { display: none; } }
+@media (min-width: 768px) { .streak-chip { display: none; } } /* dort steht die Serie in der Seitenleiste */

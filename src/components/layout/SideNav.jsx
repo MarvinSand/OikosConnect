@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useT } from '../../i18n'
 import { useNavCounts } from '../../hooks/useNavCounts'
 import CountBadge from '../common/CountBadge'
+import StreakRow from '../prayer/me/StreakRow'
 import { NAV_TABS, isTabActive, newsCount } from './navTabs'
 
 export default function SideNav() {
@@ -52,6 +53,9 @@ export default function SideNav() {
           )
         })}
       </nav>
+
+      {/* Eigene Gebetsserie, am PC immer sichtbar (auf dem Handy: Flamme in der Kopfleiste) */}
+      <div className="px-3 pb-3"><StreakRow /></div>
 
       <div className="px-6 py-4" style={{ borderTop: '1px solid var(--color-border)' }}>
         <p className="text-[10px]" style={{ color: 'var(--color-text-tertiary)' }}>© {new Date().getFullYear()} Oikos Connect</p>
