@@ -1,8 +1,17 @@
-// Supabase lehnt zu schwache und aus Datenlecks bekannte Passwörter mit „weak_password“ ab, der Text
-// dazu ist englisch. Liefert den deutschen Text (= i18n-Schlüssel) oder null bei anderen Fehlern.
+// Supabase meldet abgelehnte Passwörter und Codes auf Englisch. Liefert den deutschen Text
+// (= i18n-Schlüssel) oder null bei anderen Fehlern.
 export function passwordError(err) {
-  if (err?.code !== 'weak_password') return null
-  return err.reasons?.includes('pwned')
-    ? 'Dieses Passwort ist aus einem Datenleck bekannt. Bitte wähle ein anderes.'
-    : 'Dieses Passwort ist zu unsicher. Bitte wähle ein längeres.'
+  switch (err?.code) {
+    case 'weak_password':
+      return err.reasons?.includes('pwned')
+        ? 'Dieses Passwort ist aus einem Datenleck bekannt. Bitte wähle ein anderes.'
+        : 'Dieses Passwort ist zu unsicher. Bitte wähle ein längeres.'
+    case 'same_password':
+      return 'Das ist schon dein aktuelles Passwort.'
+    case 'otp_expired':
+    case 'reauthentication_not_valid':
+      return 'Der Code ist ungültig oder abgelaufen.'
+    default:
+      return null
+  }
 }
