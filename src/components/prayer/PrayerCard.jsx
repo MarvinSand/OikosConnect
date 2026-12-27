@@ -506,7 +506,7 @@ export default function PrayerCard({
                         ein Privat-Schalter würde sie aus der Community entfernen. */}
                     {prayer.visibility !== 'community' && (
                       <button
-                        onClick={() => { setShowMenu(false); onUpdate?.(prayer, prayer.kind === KIND_OIKOS ? { is_public: !prayer.isPublic } : { visibility: prayer.visibility === 'private' ? 'public' : 'private' }) }}
+                        onClick={() => { setShowMenu(false); onUpdate?.(prayer, prayer.kind === KIND_OIKOS ? { is_public: !prayer.isPublic } : { visibility: prayer.isPublic ? 'private' : 'public' }) }}
                         style={anchoredMenuItemStyle}
                       >
                         {prayer.isPublic ? <><Lock size={15} />{' '}{t('Privat machen')}</> : <><Globe size={15} />{' '}{t('Öffentlich machen')}</>}

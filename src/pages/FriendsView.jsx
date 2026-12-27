@@ -22,6 +22,7 @@ import { useToast } from '../context/ToastContext'
 import { useFeed } from '../hooks/useFeed'
 import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
+import { withoutHidden } from '../lib/hiddenFields'
 import AppHeader from '../components/layout/AppHeader'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
@@ -224,7 +225,8 @@ function FriendsTab() {
   }, [user?.id, loading, friendIdsKey])
 
   async function loadMyCity() {
-    const { data } = await supabase.from('profiles').select('city').eq('id', user.id).single()
+    // Eigene Angaben über die RPC lesen, sie enthält auch ausgeblendete
+    const { data } = await supabase.rpc('get_my_profile').maybeSingle()
     if (data?.city) {
       setMyCity(data.city)
       loadNearby(data.city)
@@ -236,6 +238,7 @@ function FriendsTab() {
     const { data } = await supabase
       .from('profiles')
       .select('id, username, full_name, is_christian, avatar_url, city')
+      .not('show_city', 'is', false)
       .neq('id', user.id)
       .ilike('city', city)
       .limit(10)
@@ -259,11 +262,12 @@ function FriendsTab() {
   async function loadAllProfiles() {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, full_name, is_christian, avatar_url, city, country, church_name')
+      .select('id, username, full_name, is_christian, avatar_url, city, country, church_name, show_city, show_church')
       .neq('id', user.id)
     if (error || !data) return
-    setAllProfiles(data)
-    writeCache(user.id, 'siblingsProfiles', data)
+    const visible = data.map(withoutHidden)
+    setAllProfiles(visible)
+    writeCache(user.id, 'siblingsProfiles', visible)
   }
 
   function handleQuery(val) {

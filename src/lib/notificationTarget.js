@@ -1,8 +1,13 @@
 import { buildBibleLink } from './bibleLink'
+import { safePath } from './safePath'
 
 // Geteilt zwischen NotificationsPage und den In-App-Pop-ups (InAppNotices.jsx).
-// Derive the best navigation target for a notification
+// Derive the best navigation target for a notification (only paths inside the app)
 export function resolveDestination(n, currentUserId) {
+  return safePath(destinationOf(n, currentUserId))
+}
+
+function destinationOf(n, currentUserId) {
   // oikos_entry / prayer_shared / prayer_log carry map_id + person_id in `data`
   // so we can deep-link straight into the map and open that person's sheet
   const { map_id, person_id, map_owner_id, request_id, requester_id, post_id, conversation_id } = n.data || {}
