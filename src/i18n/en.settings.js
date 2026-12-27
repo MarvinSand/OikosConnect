@@ -111,6 +111,9 @@ export default {
   // ── Fehlermeldungen aus Hooks (useChangePassword, useAuth, QR-Scanner, Beitritt) ──
   'Ein Fehler ist aufgetreten.': 'An error occurred.',
   'Das Passwort muss mindestens 8 Zeichen haben.': 'The password must be at least 8 characters long.',
+  'Dieses Passwort ist aus einem Datenleck bekannt. Bitte wähle ein anderes.': 'This password is known from a data breach. Please choose another one.',
+  'Dieses Passwort ist zu unsicher. Bitte wähle ein längeres.': 'This password is too weak. Please choose a longer one.',
+  'Das ist schon dein aktuelles Passwort.': 'This is already your current password.',
   'Die Passwörter stimmen nicht überein.': 'The passwords do not match.',
   'Bitte den Code aus der E-Mail eingeben.': 'Please enter the code from the email.',
   'Der Code ist ungültig oder abgelaufen.': 'The code is invalid or has expired.',
@@ -146,7 +149,7 @@ export default {
   '🙋‍♀️ Schwester': '🙋‍♀️ Sister',
   'Passwort': 'Password',
   'Passwort vergessen?': 'Forgot password?',
-  'Mindestens 6 Zeichen': 'At least 6 characters',
+  'Dein Passwort': 'Your password',
   'Passwort verbergen': 'Hide password',
   'Passwort anzeigen': 'Show password',
   'E-Mail noch nicht bestätigt.': 'Email not confirmed yet.',

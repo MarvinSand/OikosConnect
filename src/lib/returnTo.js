@@ -1,3 +1,5 @@
+import { safePath } from './safePath'
+
 // Merkt sich einen Zielpfad über Login/Registrierung hinweg (z. B. geteilter Event-Link).
 // sessionStorage reicht für Login im selben Tab; localStorage (mit Ablauf) überbrückt die
 // E-Mail-Bestätigung, bei der die App oft in einem neuen Tab öffnet.
@@ -21,6 +23,5 @@ export function takeReturnTo() {
       if (o?.path && Date.now() - o.t < TTL) v = o.path
     }
   } catch { /* ignore */ }
-  // Nur Pfade dieser App („//host“ und „/\\host“ wären fremde Adressen)
-  return v && /^\/(?![/\\])[^\s\\]*$/.test(v) ? v : '/'
+  return safePath(v, '/')
 }

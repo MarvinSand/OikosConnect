@@ -163,7 +163,7 @@ export default function YouVersionCallback() {
           </div>
           <h1 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>{t('Verbindung fehlgeschlagen')}</h1>
           <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>
-            {errorDetail || t('Unbekannter Fehler')}
+            {errorDetail ? t(errorDetail) : t('Unbekannter Fehler')}
           </p>
           <button
             onClick={() => navigate(fallbackPath, { replace: true })}

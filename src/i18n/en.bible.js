@@ -86,6 +86,8 @@ export default {
   'Du wirst weitergeleitet…': 'Redirecting you…',
   'Verbindung fehlgeschlagen': 'Connection failed',
   'Unbekannter Fehler': 'Unknown error',
+  'Bitte bestätige zuerst deine E-Mail-Adresse bei YouVersion.': 'Please confirm your email address with YouVersion first.',
+  'Für diese E-Mail-Adresse gibt es schon ein Oikos-Konto. Melde dich mit E-Mail und Passwort an. In der Web-App kannst du YouVersion danach in den Einstellungen verbinden.': 'There is already an Oikos account for this email address. Log in with your email and password. You can then connect YouVersion in the settings of the web app.',
   // Bibelstudium (Sprach-/Videoräume)
   'Bibelstudium': 'Bible Study',
   'Bibelstudium erstellen': 'Create Bible Study',

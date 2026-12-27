@@ -1,5 +1,20 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
+
+- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–42, vier Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
+- **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
+- **Sichtbarkeit nicht nachbauen,** sondern `can_see_feed_post`, `_can_see_prayer_as`, `can_see_activity`, `is_map_visible_to` und `is_blocked_pair` nutzen.
+- **Neue Tabelle mit Nutzerinhalten** braucht: RESTRICTIVE „Hide blocked users“, `banned_cannot_insert`/`banned_cannot_update` (Listen in phase147, Teil 10), Trigger `guard_author_client('<spalte>')` (Autor = angemeldete Person) und `guard_foreign_community_client('<spalte>')` (nur eigene Communities), dazu einen Angriff in `security_regression_2.sql`.
+- **Räume** (`guard_call_rooms_client`): Der Client kann Ersteller, Mitgliederliste und `private` nicht ändern, die Haupt-Leitung nur Ersteller oder bisherige Leitung.
+- **Gebete:** `visibility='siblings'` mit gefüllter `visibility_user_ids` = nur diese Geschwister. Wer bearbeitbare Gebete lädt, muss `visibility`, `visibility_user_ids` und `visibility_community_id` mitladen, sonst speichert das Formular eine falsche Sichtbarkeit („Privat machen“ stellte so auf öffentlich).
+- **Nachricht löschen** = `is_deleted = true`: Der Trigger leert Inhalt und Vorschau in der Benachrichtigung (gemeldete Nachrichten bleiben für die Moderation), die Datei entfernt `useChat.deleteMessage`.
+- **Konten:** Nutzername nie aus der E-Mail ableiten, anonyme Konten lehnt `handle_new_user` ab. YouVersion-Login öffnet ein bestehendes Konto nur, wenn es schon verknüpft ist, sonst einmal mit Passwort. Passwörter: überall mindestens 8 Zeichen, Ablehnungen von Supabase (Passwort oder Code) zeigt `passwordError()` auf Deutsch; die kurze Session beim Zurücksetzen läuft in `withoutSessionUpdates()`, damit die Anmelden-Seite offen bleibt.
+- **Client:** fremde Profile aus Listen durch `withoutHidden()` (`lib/hiddenFields.js`), Ziele aus Links und Benachrichtigungen durch `safePath()` (`lib/safePath.js`).
+- **Muster für Live-Änderungen:** DDL und Angriffstest in einem `do`-Block. Der Test rollt sich per `raise` selbst zurück; schlägt er fehl, verschwindet auch die DDL wieder.
+- **Ausgeblendete Profil-Angaben (phase148, live):** Ist „Öffentlich anzeigen“ aus, stehen Ort, Gemeinde, Bio und „zuletzt aktiv“ nicht mehr in `profiles`, sondern in `profile_hidden_values` (Trigger `trg_hide_*`). Das eigene Profil deshalb nur über `get_my_profile`/`get_my_profile_bootstrap` laden, sonst speichert ein Formular die Felder leer. Neues ausblendbares Feld = Eintrag in beiden Listen in phase148.
+- **Dateien ohne Verwendung (phase149, live):** Der Cron-Job `oikos-storage-cleanup` (täglich 03:40 UTC) löscht über die Edge Function `storage-cleanup` endgültig alle Dateien, die älter als 7 Tage sind und deren Pfad in keiner Tabelle von `public` mehr steht. **Datei-Adressen deshalb immer mit vollem Pfad in einer Tabelle speichern**, nie nur im localStorage oder erst im Client zusammengesetzt, sonst ist das Bild nach einer Woche weg. Neue Tabellen und Spalten werden von selbst durchsucht, ein neuer öffentlicher Bucket muss in `unused_storage_files()`. Probelauf: `select * from unused_storage_files()`, Protokoll: Tabelle `storage_cleanup`. Findet er auffällig viele auf einmal (über 50 und über ein Viertel), löscht er nichts und wirft einen Fehler (`cron.job_run_details`).
+
 ## UI-Feinschliff & kleine Handys (27.12.2026)
 
 - **Nicht gefunden / kein Zugriff:** immer `components/common/NotFoundState.jsx` (Kopfzeile, Hinweis, „Zur Startseite“). **Zurück-Pfeil** immer über `hooks/useGoBack.js` (`useGoBack(fallback)`), sonst tut er nach einem Direktlink (Push, QR-Code) nichts. `PageHeader` macht das schon.
@@ -174,7 +189,7 @@
 - **Tailwind-Deckkraft auf Variablenfarben ist wirkungslos:** Alle Theme-Farben sind `var(--…)` – für `bg-surface/95`, `bg-dark/40`, `bg-warm-1/10` usw. erzeugt Tailwind 3 **gar kein CSS** (Sheet durchsichtig, Backdrop ohne Abdunklung, aktiver Zustand unsichtbar, Skelette fehlten). Stattdessen: Backdrops `bg-black/40`, Flächen deckend (`bg-surface`), aktive Zustände `bg-accent-light`. Ebenso ungültig: `border-1.5` → `border-[1.5px]`. Nach neuen Klassen im gebauten CSS nachsehen (`grep` in `dist/assets/index-*.css`).
 - **Unterseiten-Kopfzeile:** immer `components/layout/PageHeader.jsx` (Titel, optional `subtitle`, `right`, `children` für eine zweite Zeile) statt eigener Header.
 - **Schwebende „+"-Buttons:** `useHideOnScroll(rootRef)` blendet sie beim Runterscrollen aus. Gebetszähler: `engagementPending` zeigt ein Skelett statt „Noch keine Gebete".
-- **Testen gegen Live:** Demo-Konten `oikosdemo@oikosapp.net` / `oikosdemo2@oikosapp.net` (auch für die App-Review). Nur zwischen den Demo-Konten interagieren, nicht mit echten Nutzern.
+- **Testen gegen Live:** Die Demo-Konten (`oikosdemo…`) gibt es nicht mehr (Stand 27.12.2026). Nur mit Wegwerf-Nutzern und Rollback testen, nie mit echten Nutzern interagieren; für die App-Review ein neues Demo-Konto anlegen.
 
 ## Community-Zugang, Beitrittsanfragen & Benachrichtigungen (Nov. 2026, phase96)
 

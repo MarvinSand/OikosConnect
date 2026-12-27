@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { withoutHidden } from '../lib/hiddenFields'
 
 export function useCommunityDetail(communityId) {
   const { user } = useAuth()
@@ -83,13 +84,13 @@ export function useCommunityDetail(communityId) {
       const userIds = membersData.map(m => m.user_id)
       const { data: profs, error: profErr } = await supabase
         .from('profiles')
-        .select('id, username, full_name, avatar_url, is_christian, gender, bio')
+        .select('id, username, full_name, avatar_url, is_christian, gender, bio, show_bio')
         .in('id', userIds)
 
       if (profErr) console.error('Error fetching profiles for members:', profErr)
 
       const profMap = {}
-      if (profs) profs.forEach(p => { profMap[p.id] = p })
+      if (profs) profs.forEach(p => { profMap[p.id] = withoutHidden(p) })
       finalMembers = membersData.map(m => ({ ...m, profile: profMap[m.user_id] }))
     }
 
@@ -148,6 +149,16 @@ export function useCommunityDetail(communityId) {
         .select('id')
         .single()
       resolvedConvId = newConv?.id || null
+      // Hat jemand anderes den Chat gerade angelegt, scheitert das Anlegen (je Community nur einer): dann diesen nehmen
+      if (!resolvedConvId) {
+        const { data: other } = await supabase
+          .from('conversations')
+          .select('id')
+          .eq('type', 'community')
+          .eq('community_id', communityId)
+          .maybeSingle()
+        resolvedConvId = other?.id || null
+      }
     }
     if (resolvedConvId && user?.id) {
       // Ensure user is in conversation_members so Beten-Tab can read community prayers

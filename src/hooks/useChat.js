@@ -285,12 +285,20 @@ export function useChat(conversationId) {
   }
 
   async function deleteMessage(id) {
+    const msg = messages.find(m => m.id === id)
     setMessages(prev => prev.map(m => m.id === id ? { ...m, is_deleted: true } : m))
-    await supabase
+    const { error } = await supabase
       .from('messages')
       .update({ is_deleted: true })
       .eq('id', id)
       .eq('sender_id', user.id)
+    if (error || !msg) return
+    // Der Server leert die Nachricht, die Datei dazu muss hier weg. Wird sie noch gebraucht
+    // (weitergeleitet oder gemeldet), verhindern das die Storage-Regeln.
+    const [bucket, path] = msg.image_path ? ['chat-photos', msg.image_path]
+      : msg.media_path ? ['media', msg.media_path]
+        : msg.file_path ? ['chat-files', msg.file_path] : []
+    if (path) { try { await supabase.storage.from(bucket).remove([path]) } catch {} }
   }
 
   async function updateMessage(id, { text, bible_verse_text }) {
@@ -368,7 +376,8 @@ export function useChat(conversationId) {
       .upload(path, blob, {
         upsert: false,
         contentType,
-        cacheControl: '31536000',
+        // „Einmal ansehen“ nicht im Zwischenspeicher liegen lassen
+        cacheControl: viewOnce ? '60' : '31536000',
       })
     if (upErr) return { error: upErr }
 

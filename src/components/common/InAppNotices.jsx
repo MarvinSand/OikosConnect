@@ -14,6 +14,7 @@ import {
 } from '../../lib/inAppNotices'
 import { NOTIFICATION_TYPE_META } from '../../lib/notificationTypeMeta'
 import { resolveDestination } from '../../lib/notificationTarget'
+import { safePath } from '../../lib/safePath'
 import { useT } from '../../i18n'
 
 const VISIBLE_MS = 6000
@@ -109,7 +110,7 @@ export default function InAppNotices() {
       return
     }
     markNotificationRead(userId, n.id)
-    navigate(resolveDestination(n, userId) || n.data.url || '/notifications')
+    navigate(resolveDestination(n, userId) || safePath(n.data.url, '/notifications'))
   }
 
   if (!notices.length) return null

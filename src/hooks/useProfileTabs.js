@@ -316,30 +316,22 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
 
   // 4. Prayer requests (personal + per-person)
   async function loadPrayerRequests() {
+    // Eigene Gebete brauchen die komplette Sichtbarkeit: Karte und Bearbeiten-Fenster
+    // schreiben sie zurück, ohne sie gilt ein Gebet fälschlich als privat.
+    const personalFields = `id, title, description, category, is_answered, visibility, created_at${isOwn ? ', visibility_user_ids, visibility_community_id' : ''}`
+    const perPersonFields = `id, title, description, is_answered, is_public, visibility, person_id, created_at${isOwn ? ', visibility_user_ids, visibility_community_ids' : ''}`
+    let personalQuery = supabase
+      .from('personal_prayer_requests')
+      .select(personalFields)
+      .eq('owner_id', profileUserId)
+    if (!isOwn) personalQuery = personalQuery.neq('visibility', 'private')
     const [personalQ, perPersonQ] = await Promise.all([
-      isOwn
-        ? supabase
-            .from('personal_prayer_requests')
-            .select('id, title, description, category, is_answered, visibility, created_at')
-            .eq('owner_id', profileUserId)
-            .order('created_at', { ascending: false })
-        : supabase
-            .from('personal_prayer_requests')
-            .select('id, title, description, category, is_answered, visibility, created_at')
-            .eq('owner_id', profileUserId)
-            .neq('visibility', 'private')
-            .order('created_at', { ascending: false }),
-      isOwn
-        ? supabase
-            .from('prayer_requests')
-            .select('id, title, description, is_answered, is_public, visibility, person_id, created_at')
-            .eq('owner_id', profileUserId)
-            .order('created_at', { ascending: false })
-        : supabase
-            .from('prayer_requests')
-            .select('id, title, description, is_answered, is_public, visibility, person_id, created_at')
-            .eq('owner_id', profileUserId)
-            .order('created_at', { ascending: false }),
+      personalQuery.order('created_at', { ascending: false }),
+      supabase
+        .from('prayer_requests')
+        .select(perPersonFields)
+        .eq('owner_id', profileUserId)
+        .order('created_at', { ascending: false }),
     ])
     if (personalQ.error) throw personalQ.error
 
@@ -364,11 +356,12 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
         return {
           id: r.id, title: r.title, description: r.description, category: null,
           is_answered: r.is_answered, is_public: r.is_public, created_at: r.created_at, source: 'person',
+          visibility: r.visibility, visibility_user_ids: r.visibility_user_ids, visibility_community_ids: r.visibility_community_ids,
           person_id: r.person_id, person_name: person.name, map_id: map?.id || person.map_id, map_name: map?.name || null,
         }
       })
     return [
-      ...((personalQ.data || []).map(r => ({ id: r.id, title: r.title, description: r.description, category: r.category, is_answered: r.is_answered, is_public: r.visibility !== 'private', created_at: r.created_at, source: 'personal' }))),
+      ...((personalQ.data || []).map(r => ({ id: r.id, title: r.title, description: r.description, category: r.category, is_answered: r.is_answered, is_public: r.visibility !== 'private', visibility: r.visibility, visibility_user_ids: r.visibility_user_ids, visibility_community_id: r.visibility_community_id, created_at: r.created_at, source: 'personal' }))),
       ...perPerson,
     ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
   }

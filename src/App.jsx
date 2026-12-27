@@ -16,6 +16,7 @@ import YouVersionCallback from './pages/YouVersionCallback'
 import YouVersionHandoff from './pages/YouVersionHandoff'
 import LegalPage from './pages/LegalPage'
 import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
+import { safePath } from './lib/safePath'
 import BottomNav from './components/layout/BottomNav'
 import { useNavCountsSync } from './hooks/useNavCounts'
 import GlobalHosts from './components/common/GlobalHosts'
@@ -287,7 +288,7 @@ function useNativePushRegistration() {
     let cleanup = () => {}
     let cancelled = false
 
-    registerForPush(user.id, { onOpen: (url) => /^\/(?![/\\])/.test(url) && navigate(url), showToast })
+    registerForPush(user.id, { onOpen: (url) => { const path = safePath(url); if (path) navigate(path) }, showToast })
       .then(fn => { if (cancelled) fn(); else cleanup = fn })
 
     return () => { cancelled = true; cleanup() }
