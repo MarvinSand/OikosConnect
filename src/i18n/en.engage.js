@@ -151,6 +151,7 @@ export default {
   'Mein Gebet': 'My prayer',
   'Gebetsübersicht öffnen': 'Open prayer overview',
   'Deine Übersicht konnte nicht geladen werden.': 'Could not load your overview.',
+  'Die Frage konnte nicht geladen werden.': 'Could not load the question.',
   'Du betest für {a}': 'You are praying for {a}',
   'Du betest für {a}, {b} und {n} weitere': 'You are praying for {a}, {b} and {n} more',
   '1 offenes Anliegen': '1 open request',

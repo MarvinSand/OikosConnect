@@ -17,7 +17,8 @@ export default function QuestionView() {
   const { t } = useT()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const q = useHomeEngagement()?.question
+  const home = useHomeEngagement()
+  const q = home?.question
   const { posts, loading, deletePost, reactToPost, toggleRepost, removeBookmark, markBookmarked } = useFeed(`question:${q?.day || questionDay()}`)
   const [sharePost, setSharePost] = useState(null)
 
@@ -42,14 +43,21 @@ export default function QuestionView() {
               <button type="button" className="eg-round press-scale" onClick={() => openEngage('question', { question: q, autoVoice: true })} aria-label={t('Mit Sprachnachricht antworten')}><Mic size={20} /></button>
             </div>
           </section>
+        ) : home ? (
+          <div style={{ padding: '34px 20px 20px', textAlign: 'center', fontFamily: 'var(--font-ui)' }}>
+            <p className="eg-text" style={{ margin: '0 0 14px' }}>{t('Die Frage konnte nicht geladen werden.')}</p>
+            <button type="button" className="eg-btn press-scale" onClick={refreshHomeEngagement}>{t('Erneut versuchen')}</button>
+          </div>
         ) : <div style={{ height: 170, borderRadius: 22, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />}
       </div>
 
-      <h2 className="eg-title" style={{ padding: '0 16px 10px', fontFamily: 'var(--font-ui)', color: 'var(--color-text)' }}>
-        {posts.length === 1 ? t('1 Antwort') : t('{n} Antworten', { n: posts.length })}
-      </h2>
+      {(q || posts.length > 0) && (
+        <h2 className="eg-title" style={{ padding: '0 16px 10px', fontFamily: 'var(--font-ui)', color: 'var(--color-text)' }}>
+          {posts.length === 1 ? t('1 Antwort') : t('{n} Antworten', { n: posts.length })}
+        </h2>
+      )}
       {loading && [0, 1].map(i => <div key={i} style={{ height: 120, margin: '0 16px 12px', borderRadius: 16, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />)}
-      {!loading && posts.length === 0 && (
+      {!loading && q && posts.length === 0 && (
         <p className="eg-text" style={{ padding: '18px 24px 40px', textAlign: 'center', fontFamily: 'var(--font-ui)' }}>{t('Noch hat niemand geantwortet. Mach du den Anfang, dann trauen sich auch andere.')}</p>
       )}
       <div style={{ borderTop: posts.length ? '1px solid var(--color-border)' : 'none' }}>
