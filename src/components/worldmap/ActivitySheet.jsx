@@ -85,7 +85,7 @@ function ParticipantAvatar({ profile, size = 32 }) {
   )
 }
 
-function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, authorId }) {
+function ParticipantsListSheet({ participants, onClose, onOpenProfile, canManage, onSetAdmin, authorId }) {
   const { t } = useT()
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 10001 }}>
@@ -115,13 +115,18 @@ function ParticipantsListSheet({ participants, onClose, canManage, onSetAdmin, a
           const name = profile.full_name || profile.username || t('Unbekannt')
           return (
             <div key={p.user_id || i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: i < participants.length - 1 ? `1px solid ${C.bgSec}` : 'none' }}>
-              <ParticipantAvatar profile={profile} size={40} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>{name}</p>
-                {profile.username && (
-                  <p style={{ fontSize: 12, color: C.textTer, margin: '2px 0 0' }}>@{profile.username}</p>
-                )}
-              </div>
+              <button
+                onClick={() => onOpenProfile(p.user_id)}
+                style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left' }}
+              >
+                <ParticipantAvatar profile={profile} size={40} />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: C.text }}>{name}</span>
+                  {profile.username && (
+                    <span style={{ display: 'block', fontSize: 12, color: C.textTer, marginTop: 2 }}>@{profile.username}</span>
+                  )}
+                </span>
+              </button>
               {p.is_admin && !canManage && (
                 <span style={{ fontSize: 11, fontWeight: 700, color: C.accentDark, background: C.accentLight, borderRadius: 8, padding: '3px 8px' }}>{t('Admin')}</span>
               )}
@@ -191,6 +196,15 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
       if (result?.convId) setConvId(result.convId)
     }
     setJoining(false)
+  }
+
+  function openProfile(userId) {
+    // Verlaufseintrag merken, damit „Zurück“ aus dem Profil wieder dieses Event öffnet
+    // (ohne den Router zu benachrichtigen, sonst öffnet der Deep-Link sofort).
+    const url = new URL(window.location.href)
+    url.searchParams.set('activity', activity.id)
+    window.history.replaceState(window.history.state, '', url)
+    navigate(`/user/${userId}`)
   }
 
   async function handleOpenChat() {
@@ -439,6 +453,7 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
       {showParticipants && (
         <ParticipantsListSheet
           participants={participants}
+          onOpenProfile={openProfile}
           authorId={activity.author_id}
           canManage={isOwner && !!onSetAdmin}
           onSetAdmin={(uid, on) => onSetAdmin(activity.id, uid, on)}
