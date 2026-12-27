@@ -35,15 +35,38 @@ async function attachReactions(messages) {
   return messages.map(m => ({ ...m, reactions: map[m.id] || [] }))
 }
 
+// Optimistische Nachricht durch die gespeicherte ersetzen – ohne Doppelte.
+function replaceTemp(prev, tempId, data) {
+  if (prev.some(m => m.id === data.id)) return prev.filter(m => m.id !== tempId)
+  return prev.map(m => m.id === tempId ? { ...data, profiles: null, reactions: [] } : m)
+}
+
+// Frisch geladene neueste Seite in den angezeigten Verlauf einsetzen.
+function mergeLatest(prev, fresh, fullPage) {
+  const ids = new Set(fresh.map(m => m.id))
+  const since = fresh[0].created_at
+  const saved = prev.filter(m => !m._optimistic)
+  // Volle Seite ohne Überschneidung = dazwischen fehlt etwas → nur die neue Seite behalten.
+  const gap = fullPage && saved.length > 0 && !saved.some(m => ids.has(m.id))
+  const older = gap ? [] : saved.filter(m => !ids.has(m.id) && new Date(m.created_at) < new Date(since))
+  // Während des Ladens per Realtime eingetroffen
+  const newer = saved.filter(m => !ids.has(m.id) && new Date(m.created_at) > new Date(fresh[fresh.length - 1].created_at))
+  // Noch nicht bestätigte eigene Nachrichten behalten
+  const pending = prev.filter(m => m._optimistic && !fresh.some(f =>
+    !m._localUrl && f.sender_id === m.sender_id && f.type === m.type && (f.text ?? null) === (m.text ?? null)
+    && new Date(f.created_at) >= new Date(m.created_at) - 5000))
+  return [...older, ...fresh, ...newer, ...pending]
+}
+
 export function useChat(conversationId) {
   const { user } = useAuth()
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
-  const offsetRef = useRef(0)
+  const activeRef = useRef(conversationId)
 
   const markAsRead = useCallback(async () => {
-    if (!user || !conversationId) return
+    if (!user || !conversationId || document.hidden) return
     await supabase
       .from('conversation_members')
       .upsert(
@@ -68,16 +91,42 @@ export function useChat(conversationId) {
       const withReactions = await attachReactions(withProfiles)
       setMessages(withReactions)
       setHasMore(data.length === PAGE_SIZE)
-      offsetRef.current = data.length
     }
     setLoading(false)
     await markAsRead()
   }, [conversationId, user?.id, markAsRead])
 
+  // Holt die neuesten Nachrichten still nach (App war im Hintergrund, Verbindung weg).
+  const resync = useCallback(async () => {
+    if (!conversationId || !user) return
+    const { data, error } = await supabase
+      .from('messages')
+      .select(MSG_SELECT)
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: false })
+      .range(0, PAGE_SIZE - 1)
+    if (error || !data?.length) return
+    const fresh = await attachReactions(await attachProfiles([...data].reverse()))
+    if (activeRef.current !== conversationId) return
+    setMessages(prev => mergeLatest(prev, fresh, data.length === PAGE_SIZE))
+    await markAsRead()
+  }, [conversationId, user?.id, markAsRead])
+
   useEffect(() => {
     if (!conversationId || !user) return
+    const onVisible = () => { if (!document.hidden) resync() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onVisible)
+    }
+  }, [conversationId, user?.id, resync])
+
+  useEffect(() => {
+    activeRef.current = conversationId
+    if (!conversationId || !user) return
     setMessages([])
-    offsetRef.current = 0
     load()
   }, [conversationId, user?.id])
 
@@ -86,7 +135,7 @@ export function useChat(conversationId) {
     if (!conversationId || !user) return
 
     const channel = supabase
-      .channel(`chat-${conversationId}`)
+      .channel(`chat-${conversationId}-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
@@ -111,9 +160,10 @@ export function useChat(conversationId) {
             const tempIdx = prev.findIndex(m =>
               m._optimistic &&
               m.sender_id === newMsg.sender_id &&
-              m.text === newMsg.text &&
+              (m.text ?? null) === (newMsg.text ?? null) &&
               m.type === newMsg.type &&
-              m.bible_verse_reference === newMsg.bible_verse_reference
+              (m.bible_verse_reference ?? null) === (newMsg.bible_verse_reference ?? null) &&
+              !m._localUrl
             )
             if (tempIdx !== -1) {
               const next = [...prev]
@@ -145,49 +195,53 @@ export function useChat(conversationId) {
           schema: 'public',
           table: 'message_reactions',
         },
-        async (payload) => {
-          const row = payload.new || payload.old
-          if (!row?.message_id) return
+        (payload) => {
+          const { eventType } = payload
+          // Beim Löschen schickt der Server wegen RLS nur die id der Reaktion.
+          const row = eventType === 'DELETE' ? payload.old : payload.new
+          if (!row?.id) return
           setMessages(prev => {
-            if (!prev.some(m => m.id === row.message_id)) return prev
-            return prev.map(m => {
-              if (m.id !== row.message_id) return m
+            let changed = false
+            const next = prev.map(m => {
               const current = m.reactions || []
-              if (payload.eventType === 'DELETE') {
+              if (eventType === 'DELETE') {
+                if (!current.some(r => r.id === row.id)) return m
+                changed = true
                 return { ...m, reactions: current.filter(r => r.id !== row.id) }
               }
-              if (payload.eventType === 'INSERT') {
-                if (current.some(r => r.id === row.id)) return m
-                return { ...m, reactions: [...current, payload.new] }
-              }
-              return m
+              if (eventType !== 'INSERT' || m.id !== row.message_id || current.some(r => r.id === row.id)) return m
+              changed = true
+              const rest = current.filter(r => !(String(r.id).startsWith('opt_') && r.user_id === row.user_id && r.emoji === row.emoji))
+              return { ...m, reactions: [...rest, row] }
             })
+            return changed ? next : prev
           })
         }
       )
-      .subscribe()
+      // Auch nach einem Verbindungsabbruch: was in der Lücke kam, nachholen.
+      .subscribe(status => { if (status === 'SUBSCRIBED') resync() })
 
     return () => { supabase.removeChannel(channel) }
-  }, [conversationId, user?.id, markAsRead])
+  }, [conversationId, user?.id, markAsRead, resync])
 
   async function loadMore() {
     if (!hasMore || !conversationId) return
-    const from = offsetRef.current
-    const to = from + PAGE_SIZE - 1
+    const oldest = messages.find(m => !m._optimistic)
+    if (!oldest) return
     const { data, error } = await supabase
       .from('messages')
       .select(MSG_SELECT)
       .eq('conversation_id', conversationId)
+      .lt('created_at', oldest.created_at)
       .order('created_at', { ascending: false })
-      .range(from, to)
+      .limit(PAGE_SIZE)
 
     if (!error && data) {
       const ordered = [...data].reverse()
       const withProfiles = await attachProfiles(ordered)
       const withReactions = await attachReactions(withProfiles)
-      setMessages(prev => [...withReactions, ...prev])
+      setMessages(prev => [...withReactions.filter(m => !prev.some(p => p.id === m.id)), ...prev])
       setHasMore(data.length === PAGE_SIZE)
-      offsetRef.current = from + data.length
     }
   }
 
@@ -224,7 +278,7 @@ export function useChat(conversationId) {
       .single()
 
     if (!error && data) {
-      setMessages(prev => prev.map(m => m.id === tempId ? { ...data, profiles: null, reactions: [] } : m))
+      setMessages(prev => replaceTemp(prev, tempId, data))
     } else {
       setMessages(prev => prev.filter(m => m.id !== tempId))
     }
@@ -244,7 +298,8 @@ export function useChat(conversationId) {
     } else {
       insertData.prayer_request_id = requestId
     }
-    await supabase.from('messages').insert(insertData)
+    const { data } = await supabase.from('messages').insert(insertData).select(MSG_SELECT).single()
+    if (data) setMessages(prev => prev.some(m => m.id === data.id) ? prev : [...prev, { ...data, profiles: null, reactions: [] }])
   }
 
   // att = VerseAttachment { bibleId, book, chapter, verseStart, verseEnd, referenceLabel, verseText }
@@ -273,11 +328,7 @@ export function useChat(conversationId) {
       .insert({ conversation_id: conversationId, sender_id: user.id, ...fields })
       .select(MSG_SELECT).single()
     if (!error && data) {
-      setMessages(prev => {
-        // Realtime kann die echte Nachricht schon eingefügt haben → Optimistische nur entfernen.
-        if (prev.some(m => m.id === data.id)) return prev.filter(m => m.id !== tempId)
-        return prev.map(m => m.id === tempId ? { ...data, profiles: null, reactions: [] } : m)
-      })
+      setMessages(prev => replaceTemp(prev, tempId, data))
     } else {
       setMessages(prev => prev.filter(m => m.id !== tempId))
       throw error || new Error('send failed')
