@@ -7,7 +7,7 @@ const LEVEL_MS = 60 // Abstand der Pegel-Messungen (= ein Balken der Live-Wellen
 // Sprachaufnahme à la WhatsApp. state: idle | recording | review
 // start() beginnt, finish() beendet → { blob, duration, peaks }, cancel() verwirft.
 // `levelsRef.current` sammelt laufend Pegel (0–1) für die Live-Wellenform.
-export function useVoiceRecorder({ onAutoStop } = {}) {
+export function useVoiceRecorder({ onAutoStop, maxSec = MAX_AUDIO_SEC } = {}) {
   const [state, setState] = useState('idle')
   const [secs, setSecs] = useState(0)
   const [result, setResult] = useState(null) // { blob, url, duration, peaks } im Review
@@ -75,7 +75,7 @@ export function useVoiceRecorder({ onAutoStop } = {}) {
       chunksRef.current = []
       rec.ondataavailable = e => { if (e.data?.size) chunksRef.current.push(e.data) }
       rec.onstop = () => {
-        const duration = Math.min((Date.now() - startRef.current) / 1000, MAX_AUDIO_SEC)
+        const duration = Math.min((Date.now() - startRef.current) / 1000, maxSec)
         const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/mp4' })
         const peaks = toPeaks(levelsRef.current)
         cleanup()
@@ -89,7 +89,7 @@ export function useVoiceRecorder({ onAutoStop } = {}) {
       timerRef.current = setInterval(() => {
         const s = (Date.now() - startRef.current) / 1000
         setSecs(s)
-        if (s >= MAX_AUDIO_SEC) { clearInterval(timerRef.current); finishToReview(); onAutoStop?.() }
+        if (s >= maxSec) { clearInterval(timerRef.current); finishToReview(); onAutoStop?.() }
       }, 200)
       return 'ok'
     } catch {
@@ -97,7 +97,7 @@ export function useVoiceRecorder({ onAutoStop } = {}) {
       cleanup(); setState('idle')
       return 'denied'
     }
-  }, [cleanup, startMeter]) // eslint-disable-line
+  }, [cleanup, startMeter, maxSec]) // eslint-disable-line
 
   // Aufnahme stoppen, Ergebnis zurückgeben (kein State-Wechsel)
   const stop = useCallback(() => new Promise(resolve => {

@@ -5,7 +5,7 @@ import { useT } from '../../i18n'
 import { parseGermanReference } from '../../lib/bibleBooks'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
-import { addConfession, removeConfessionLog } from '../../lib/creedConfessions'
+import { addConfession, removeConfessionLog, adoptedAudio } from '../../lib/creedConfessions'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
 const ReportSheet = lazy(() => import('../discipleship/ReportSheet'))
@@ -41,7 +41,7 @@ export default function UserCreedsTab({ userId, displayName }) {
     setLoading(true)
     const { data } = await supabase
       .from('creeds')
-      .select('id, title, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
+      .select('id, title, audio_path, audio_duration, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
       .eq('user_id', userId)
       .eq('visibility', 'public')
       .is('source_creed_id', null)
@@ -118,7 +118,7 @@ export default function UserCreedsTab({ userId, displayName }) {
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id })
+    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 

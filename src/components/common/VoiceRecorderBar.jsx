@@ -9,11 +9,11 @@ const RED = '#FF453A'
 // Leiste für die laufende bzw. fertige Sprachaufnahme (Chat, Kommentare, Beitrag):
 // Verwerfen · Zeit + Live-Wellenform bzw. Anhören · Stopp · Senden.
 // `voice` = useVoiceRecorder(). Mit `onDone` statt `onSend` (Beitrag erstellen) wird nur
-// übernommen: Stopp bzw. – nach Erreichen der 3 Minuten – ein Haken.
-export default function VoiceRecorderBar({ voice, onCancel, onStop, onSend, onDone, sending = false }) {
+// übernommen: Stopp bzw. – nach Erreichen der Höchstlänge – ein Haken.
+export default function VoiceRecorderBar({ voice, onCancel, onStop, onSend, onDone, sending = false, maxSec = MAX_AUDIO_SEC }) {
   const { t } = useT()
   const review = voice.state === 'review' && voice.result
-  const warn = MAX_AUDIO_SEC - voice.secs <= 10
+  const warn = maxSec - voice.secs <= 10
   const round = { width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }
   return (
     <div className="voice-bar" data-no-pager-swipe="" data-no-swipe-back="" style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', minWidth: 0 }}>
@@ -25,7 +25,7 @@ export default function VoiceRecorderBar({ voice, onCancel, onStop, onSend, onDo
           <>
             <span className="voice-dot" style={{ width: 9, height: 9, borderRadius: '50%', backgroundColor: RED, flexShrink: 0 }} />
             <span role="timer" style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: warn ? RED : 'var(--color-text)', flexShrink: 0 }}>
-              {warn ? `-${fmtDuration(MAX_AUDIO_SEC - voice.secs)}` : fmtDuration(voice.secs)}
+              {warn ? `-${fmtDuration(maxSec - voice.secs)}` : fmtDuration(voice.secs)}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}><LiveWaveform levelsRef={voice.levelsRef} color="var(--color-accent-dark)" height={26} /></div>
           </>

@@ -1,5 +1,11 @@
 import { supabase } from './supabase'
 
+// Beim Übernehmen wandert nur das mit der App gelieferte Audio (offizielle Bekenntnisse) mit.
+// Die eigene Aufnahme einer anderen Person bleibt bei ihr.
+export function adoptedAudio(creed) {
+  return creed.audio_path?.startsWith('/audio/') ? { audio_path: creed.audio_path, audio_duration: creed.audio_duration } : {}
+}
+
 // Abhaken: Zähler +1 und Verlaufs-Eintrag (ID clientseitig, damit der
 // Eintrag sofort gelöscht werden kann, auch vor der Server-Antwort).
 export async function addConfession(userId, creedId, nextCount, nowIso, logId) {

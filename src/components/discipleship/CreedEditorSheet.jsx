@@ -10,6 +10,8 @@ import VersePickerSheet from '../bible/VersePickerSheet'
 import SiblingPicker from '../prayer/SiblingPicker'
 import { useT, tr } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
+import CreedAudioField from './CreedAudioField'
+import { uploadMedia } from '../../lib/media'
 
 // Sichtbarkeit wie beim Feed-Post-Composer (FeedPostSheet.jsx): öffentlich /
 // privat / Community / meine Geschwister / ausgewählte Geschwister.
@@ -52,11 +54,15 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
   )
   const [versePickerFor, setVersePickerFor] = useState(null) // Index der Zeile, für die gerade eine Bibelstelle gewählt wird
   const [saving, setSaving] = useState(false)
+  // Vorlese-Audio: { path, duration } (gespeichert) oder { blob, url, duration } (neu)
+  const [audio, setAudio] = useState(initial?.audio_path ? { path: initial.audio_path, duration: initial.audio_duration } : null)
+  const [audioChanged, setAudioChanged] = useState(false)
+  const [recording, setRecording] = useState(false)
 
   const visOk =
     (visibility !== 'community' || selectedCommunity) &&
     (visibility !== 'specific_include' || selectedSiblings.length > 0)
-  const valid = title.trim() && lines.some(l => l.body.trim()) && visOk
+  const valid = title.trim() && lines.some(l => l.body.trim()) && visOk && !recording
 
   function updateLine(i, patch) {
     setLines(prev => prev.map((l, idx) => idx === i ? { ...l, ...patch } : l))
@@ -80,12 +86,21 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
         visibility_user_ids: visibility === 'specific_include' ? selectedSiblings : [],
       }
 
+      // Audio zuerst hochladen: schlägt das fehl, bleibt am Bekenntnis alles wie es war.
+      // Die Spalten werden nur bei einem neuen Bekenntnis oder einer Änderung geschrieben.
+      let audioPayload = {}
+      if (audioChanged || (!creedId && audio)) {
+        const path = audio?.blob ? (await uploadMedia(audio.blob, user.id, 'creeds', 'audio')).path : audio?.path || null
+        audioPayload = { audio_path: path, audio_duration: path && audio.duration ? Math.round(audio.duration) : null }
+      }
+
       if (creedId) {
-        await supabase.from('creeds').update({ title: title.trim(), ...visibilityPayload, updated_at: new Date().toISOString() }).eq('id', creedId)
+        const { error } = await supabase.from('creeds').update({ title: title.trim(), ...visibilityPayload, ...audioPayload, updated_at: new Date().toISOString() }).eq('id', creedId)
+        if (error) throw error
         await supabase.from('creed_lines').delete().eq('creed_id', creedId)
       } else {
         const { data, error } = await supabase.from('creeds').insert({
-          user_id: user.id, title: title.trim(), ...visibilityPayload,
+          user_id: user.id, title: title.trim(), ...visibilityPayload, ...audioPayload,
           source_creed_id: initial?.sourceCreedId || null,
         }).select('id').single()
         if (error) throw error
@@ -170,6 +185,12 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
 
         <button onClick={addLine} className="flex items-center gap-1.5 text-sm font-medium mb-4" style={{ color: 'var(--color-accent-dark)' }}>
           <Plus size={15} />{' '}{t('Zeile hinzufügen')}</button>
+
+        <CreedAudioField
+          audio={audio}
+          onChange={next => { setAudio(next); setAudioChanged(true) }}
+          onRecordingChange={setRecording}
+        />
 
         <p className="text-xs font-bold uppercase mb-2" style={{ color: 'var(--color-text-tertiary)', letterSpacing: '0.4px' }}>{t('Wer soll es sehen?')}</p>
         <div className="flex flex-col gap-2 mb-3">

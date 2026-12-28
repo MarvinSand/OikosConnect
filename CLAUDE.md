@@ -1,5 +1,10 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Vorlese-Audio bei Bekenntnissen (28.12.2026, phase158)
+
+- `creeds.audio_path/audio_duration`: eigene Aufnahme oder Datei im Bucket `media` (`<user>/creeds/…`, max. 10 Min. / 15 MB) oder mit der App ausgelieferte Datei `/audio/…` (public/audio, für offizielle Bekenntnisse). `mediaUrl()` kennt beides. Beim Übernehmen wandert nur `/audio/…` mit. phase158 ist live.
+- Offizielles „Mein tägliches Glaubensbekenntnis“: `public/audio/glaubensbekenntnis.mp3` (Higgsfield, Modell `elevenlabs_v4`, Stimme Arthur, ohne Bibelstellen-Angaben). Ändert sich der Text, das Audio neu erzeugen.
+
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
 - **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–42, vier Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.

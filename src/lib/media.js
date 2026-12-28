@@ -2,6 +2,7 @@
 import { supabase } from './supabase'
 
 export const MAX_AUDIO_SEC = 180   // 3 Minuten
+export const MAX_CREED_AUDIO_SEC = 600 // Vorlese-Audio eines Bekenntnisses: 10 Minuten
 export const MAX_VIDEO_SEC = 60    // 1 Minute
 export const MAX_MEDIA_BYTES = 15 * 1024 * 1024 // = Bucket-Limit
 export const VIDEO_BITRATE = 1_000_000 // ~1 Mbit/s → 1 Min ≈ 8 MB
@@ -21,6 +22,8 @@ export function pickMime(kind) {
 }
 
 export function extFor(mime) {
+  if (mime.includes('m4a')) return 'm4a'
+  if (mime.includes('aac')) return 'aac'
   if (mime.includes('mp4') || mime.includes('quicktime')) return 'mp4'
   if (mime.includes('ogg')) return 'ogg'
   if (mime.includes('mpeg')) return 'mp3'
@@ -45,6 +48,17 @@ export function createRecorder(stream, kind) {
     : { audioBitsPerSecond: AUDIO_BITRATE }
   if (mimeType) opts.mimeType = mimeType
   return new MediaRecorder(stream, opts)
+}
+
+// Gewählte Audiodatei auf einen Typ bringen, den der Bucket annimmt (Handys melden oft keinen oder
+// einen eigenen Typ). Unbekanntes Format → null.
+export function toBucketAudio(file) {
+  const byExt = { m4a: 'audio/mp4', mp4: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' }
+  const allowed = ['audio/webm', 'audio/mp4', 'audio/aac', 'audio/mpeg', 'audio/ogg', 'audio/x-m4a']
+  const type = (file.type || '').split(';')[0]
+  if (allowed.includes(type)) return file
+  const mapped = byExt[file.name?.split('.').pop()?.toLowerCase()]
+  return mapped ? new Blob([file], { type: mapped }) : null
 }
 
 // Dauer einer Mediendatei (Sekunden)
@@ -121,6 +135,8 @@ export async function uploadMedia(blob, userId, folder, kind) {
   return { path, url: mediaUrl(path) }
 }
 
+// Pfade mit „/“ am Anfang sind mit der App ausgelieferte Dateien (public/), alle anderen liegen im Bucket.
 export function mediaUrl(path) {
+  if (path?.startsWith('/')) return path
   return path ? supabase.storage.from('media').getPublicUrl(path).data?.publicUrl || null : null
 }

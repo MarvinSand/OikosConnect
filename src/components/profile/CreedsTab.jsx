@@ -7,7 +7,7 @@ import { parseGermanReference } from '../../lib/bibleBooks'
 import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
-import { addConfession, removeConfessionLog } from '../../lib/creedConfessions'
+import { addConfession, removeConfessionLog, adoptedAudio } from '../../lib/creedConfessions'
 
 const CreedEditorSheet = lazy(() => import('../discipleship/CreedEditorSheet'))
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -79,8 +79,8 @@ export default function CreedsTab() {
     // nicht wieder durch das Skelett ersetzt werden.
     try {
       const [{ data: mine, error: mineError }, { data: allPublic, error: publicError }] = await Promise.all([
-        supabase.from('creeds').select('id, title, visibility, visibility_community_id, visibility_user_ids, source_creed_id, adoption_count, created_at, updated_at, creed_comments(count)').eq('user_id', user.id).order('created_at', { ascending: false }),
-        supabase.from('creeds').select('id, title, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)').eq('visibility', 'public').is('source_creed_id', null).order('updated_at', { ascending: false }),
+        supabase.from('creeds').select('id, title, audio_path, audio_duration, visibility, visibility_community_id, visibility_user_ids, source_creed_id, adoption_count, created_at, updated_at, creed_comments(count)').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('creeds').select('id, title, audio_path, audio_duration, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)').eq('visibility', 'public').is('source_creed_id', null).order('updated_at', { ascending: false }),
       ])
       if (mineError || publicError) throw mineError || publicError
 
@@ -173,14 +173,14 @@ export default function CreedsTab() {
     setEditorInitial({
       id: creed.id, title: creed.title, visibility: creed.visibility,
       visibility_community_id: creed.visibility_community_id, visibility_user_ids: creed.visibility_user_ids,
-      lines: lines || [],
+      lines: lines || [], audio_path: creed.audio_path, audio_duration: creed.audio_duration,
     })
     setShowEditor(true)
   }
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id })
+    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 

@@ -80,4 +80,15 @@ export default {
   'Kinderschutz': 'Child safety',
   'Gemeinsame Geschwister': 'Mutual siblings',
   'Ansehen': 'View',
+  // Vorlese-Audio bei Bekenntnissen
+  'Mit Audio': 'With audio',
+  'Vorlesen lassen': 'Listen',
+  'Vorlese-Audio': 'Read-aloud audio',
+  'Aufnehmen': 'Record',
+  'Audio-Datei wählen': 'Choose audio file',
+  'Audio entfernen': 'Remove audio',
+  'Übernimm oder verwirf die Aufnahme, um zu speichern.': 'Keep or discard the recording before saving.',
+  'Dieses Format geht nicht. Bitte MP3 oder M4A wählen.': 'This format is not supported. Please choose MP3 or M4A.',
+  'Die Datei ist zu groß (max. 15 MB).': 'The file is too large (max. 15 MB).',
+  'Mikrofon nicht verfügbar': 'Microphone not available',
 }

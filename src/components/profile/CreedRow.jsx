@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2 } from 'lucide-react'
+import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2, Volume2 } from 'lucide-react'
 import CreedComments from './CreedComments'
+import VoicePlayer from '../common/VoicePlayer'
+import { mediaUrl } from '../../lib/media'
 import { useT, getLang, getLocale } from '../../i18n'
 
 const loc = () => getLocale()
@@ -37,10 +39,12 @@ export function CreedRow({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <p className="truncate" style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>{creed.title}</p>
+              {isOwn && creed.audio_path && <Volume2 size={13} aria-label={t('Mit Audio')} style={{ color: 'var(--color-accent-dark)', flexShrink: 0 }} />}
               {isOwn && (creed.visibility === 'public' ? <Globe size={12} style={{ color: 'var(--color-text-tertiary)', flexShrink: 0 }} /> : <Lock size={12} style={{ color: 'var(--color-text-tertiary)', flexShrink: 0 }} />)}
             </div>
             {!isOwn && (
               <p style={{ fontSize: 11.5, color: 'var(--color-text-tertiary)' }}>
+                {creed.audio_path && <Volume2 size={12} aria-label={t('Mit Audio')} style={{ color: 'var(--color-accent-dark)', display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />}
                 {isOfficial ? t('Offiziell') : t('von {name}', { name: creed.profiles?.full_name || creed.profiles?.username || t('Jemandem') })}
                 {creed.created_at && ` · ${formatCreedDate(creed.created_at)}`}
                 {creed.adoption_count > 0 && ` · ${t('{n}× übernommen', { n: creed.adoption_count })}`}
@@ -121,6 +125,12 @@ export function CreedRow({
       {expanded && (
         <>
         <div className="px-4 pb-4">
+          {creed.audio_path && (
+            <div className="mb-3 rounded-xl px-3 py-2" style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}>
+              <p style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-tertiary)' }}>{t('Vorlesen lassen')}</p>
+              <VoicePlayer src={mediaUrl(creed.audio_path)} duration={creed.audio_duration} maxWidth="100%" />
+            </div>
+          )}
           {!lines && <p style={{ fontSize: 13, color: 'var(--color-text-tertiary)' }}>{t('Lädt…')}</p>}
           {lines?.map(line => (
             line.bible_reference === null && line.body.startsWith('§ ') ? (
