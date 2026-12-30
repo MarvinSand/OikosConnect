@@ -67,8 +67,8 @@ function ToggleMore({ open, count, onClick }) {
   )
 }
 
-// Community-Tab auf Home, von „meins“ nach „neu“: eigene Communities (zuletzt aktive
-// zuerst), eigene Region, Geschwister finden, Entdecken, übrige Regionen (zugeklappt).
+// Community-Tab auf Home: Geschwister finden, Suche, eigene Communities (zuletzt aktive
+// zuerst), eigene Region, Entdecken, übrige Regionen (zugeklappt).
 // Reihenfolge der Einträge: lib/communityOrder.js.
 export default function HomeCommunityTab() {
   const { t } = useT()
@@ -170,6 +170,9 @@ export default function HomeCommunityTab() {
 
   return (
     <div className="home-page">
+      {/* Steht bewusst ganz oben. Bei der Suche nach Communities ausgeblendet, damit die Treffer oben stehen */}
+      <div style={{ display: q ? 'none' : undefined }}><SiblingsSection /></div>
+
       <SearchField value={query} onChange={setQuery} placeholder={t('Communities suchen…')} />
 
       <HomeSection title={t('Meine Communities')}>
@@ -206,9 +209,6 @@ export default function HomeCommunityTab() {
         {myRegions.length > 0 && <p className="mc-label">{t('Deine Region')}</p>}
         {myRegions.length > 0 && <MyCommunityList items={myRegions} chats={chats} />}
       </HomeSection>
-
-      {/* Bei der Suche nach Communities ausgeblendet, damit die Treffer beieinander stehen */}
-      <div style={{ display: q ? 'none' : undefined }}><SiblingsSection /></div>
 
       <HomeSection title={t('Entdecken')}>
         {loadingPublic && (
