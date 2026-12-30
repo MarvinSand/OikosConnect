@@ -1,5 +1,16 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Bibel anhören (30.12.2026)
+
+- **Quelle:** Audio-Bibel-API von YouVersion über den bestehenden Proxy `bible-api` (`/v1/audio-bibles?bible_id=`, `/v1/audio-bibles/<id>/books/<BUCH>/chapters/<n>`), keine Migration, keine eigenen Dateien. Deutsch haben nur **Hoffnung für alle (73, Standard)** und **Luther 1912 (51)** eine Aufnahme (ganze Bibel, mit Verszeiten), Elberfelder 1871 nicht. Dann bietet der Player die beiden an (`WITH_AUDIO`).
+- **Code:** `lib/bibleAudio.js` (Laden, Merken, Verszeiten), `components/bible/BibleAudioPlayer.jsx` (eigener Lazy-Chunk, klebt über der Nav) und `BibleAudioSettings.jsx` (Tempo, Einschlaf-Timer, automatisch weiter, Stimme, Rechte-Angabe). Start: „Anhören“ im Kopf oder „Ab hier anhören“ im Vers-Sheet. Der Player folgt immer dem Kapitel im `BibleReader`. Nicht im Raum-Fenster (`embedded`) und nicht während eines Anrufs.
+- **Regeln:** Antworten sind `private` → **nie in `bible_passage_cache`** oder einen anderen gemeinsamen Cache, nur im Gerätespeicher (Kapitel 50 Min.). Aufnahme-`id` nie speichern, dauerhaft ist nur `stable_id`. Titel und Copyright der Aufnahme müssen einsehbar bleiben. Abgerufen wird erst beim Antippen (2 Anfragen je Start, 1 je weiterem Kapitel, Kontingent!).
+- **iPhone:** Ton muss direkt im Antippen starten, die Aufnahme kommt erst nach zwei Abrufen. Deshalb spielt `startListening()` sofort `SILENCE` auf demselben `<audio>`; dieses Element beim Umbauen im Leser lassen.
+- **Zusammengefasste Verse** (Hfa „3-4“): Im HTML steht `<span class="yv-v" ev="4" v="3">`, `data-verse` ist also die erste Nummer; die Verszeiten nennen beide mit gleicher Startzeit.
+- **`position: sticky; bottom`** rechnet ab dem inneren Rand des Scrollbereichs: `.mobile-nav-padding` (Nav + 24 px) zählt schon mit, daher `bottom: -16px`.
+- **Offen:** In der iPhone-App stoppt der Ton bei gesperrtem Bildschirm (braucht `UIBackgroundModes: audio` und einen neuen Store-Build). Auf echten Geräten noch nicht getestet.
+- Prüfen ohne Backend (Testordner im Projekt): `node bibleaudio.cjs mobile|small|desktop dark|light`.
+
 ## Willkommen-Karten, „Mehr lesen“ und App-Tour (30.12.2026)
 
 - **Eine Quelle für alle Funktions-Texte:** `lib/features.js` (`getFeatures()`: Titel, Kurztext, Punkte, Vision, „Was die Bibel dazu sagt“, Vers). Daraus speisen sich der Willkommen-Bereich (`home/WelcomeBanner.jsx`), das Fenster „Mehr lesen“ (`home/welcome/FeatureSheet.jsx`) und die Tour. **Neue Funktion** = Eintrag dort + Bild in `home/welcome/scenes.jsx` (SVG 320×200, Bausteine in `kit.jsx`) + Schlüssel in `GROUPS` (`WelcomeBanner.jsx`), bei Bedarf eine Station in `tour/steps.js`. „Neu“ steht an Einträgen mit `fresh` bis zum Datum in `isNew`.

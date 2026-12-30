@@ -1,0 +1,84 @@
+/* Vorlese-Player im Bibel-Leser: klebt über der unteren Leiste, in der Breite des Textes */
+.bible-audio {
+  position: sticky;
+  /* Der Scrollbereich hält unten schon Leiste + 24 px frei (.mobile-nav-padding), hier 16 px zurück */
+  bottom: -16px;
+  z-index: 20;
+  margin: 0 10px -16px;
+  padding: 8px 10px 4px;
+  border-radius: 18px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-family: var(--font-ui);
+  color: var(--color-text);
+  animation: bibleAudioIn 0.22s ease-out;
+}
+@media (min-width: 768px) { .bible-audio { bottom: 12px; margin-bottom: 0; } }
+@keyframes bibleAudioIn { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+.bible-audio button { cursor: pointer; border: none; }
+
+.bible-audio-row { display: flex; align-items: center; gap: 2px; min-height: 46px; }
+.bible-audio-play {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background-color: var(--color-accent); color: var(--color-on-accent);
+}
+.bible-audio-icon {
+  width: 34px; height: 40px; flex-shrink: 0; background: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-secondary);
+}
+.bible-audio-icon:disabled { opacity: 0.35; }
+.bible-audio-text { flex: 1; min-width: 0; padding: 0 6px 0 10px; }
+.bible-audio-title { display: flex; font-size: 14px; font-weight: 700; line-height: 1.25; white-space: pre; }
+.bible-audio-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bible-audio-title b { flex-shrink: 0; font-weight: inherit; }
+@media (max-width: 359px) { .bible-audio .bible-audio-icon { width: 30px; } .bible-audio-text { padding: 0 4px 0 8px; } }
+.bible-audio-sub { font-size: 11.5px; line-height: 1.35; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bible-audio-problem { font-size: 13px; line-height: 1.35; padding: 4px 0; }
+.bible-audio-spin { animation: bibleAudioSpin 0.9s linear infinite; }
+@keyframes bibleAudioSpin { to { rotate: 360deg; } }
+
+.bible-audio-slider { padding: 8px 4px 10px; cursor: pointer; touch-action: none; border-radius: 6px; }
+.bible-audio-bar { position: relative; height: 4px; border-radius: 2px; background-color: var(--color-fill); }
+.bible-audio-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background-color: var(--color-accent); }
+.bible-audio-bar i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background-color: var(--color-accent); }
+
+.bible-audio-follow {
+  position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; width: fit-content; margin: 0 auto;
+  display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  background-color: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.bible-audio-offers { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 8px; }
+.bible-audio-offers button { padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background-color: var(--color-accent); color: var(--color-on-accent); }
+
+/* Gesprochener Vers: geht über eine eigene Farbmarkierung, solange er gelesen wird */
+.bible-verse.is-spoken { background-color: var(--color-accent-light) !important; color: var(--color-text) !important; }
+
+.bible-audio-sheet {
+  max-height: 85dvh; overflow-y: auto; border-radius: 20px 20px 0 0; font-family: var(--font-ui); color: var(--color-text);
+  padding: 10px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); background-color: var(--color-bg); animation: worldSheetUp 0.22s ease-out;
+}
+.bible-audio-sheet h2 { font-size: 17px; font-weight: 700; }
+.bible-audio-sheet h3 { font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); margin: 16px 0 8px; }
+.bible-audio-sheet button { border: none; cursor: pointer; color: var(--color-text); }
+.bible-audio-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bible-audio-sheet .bible-audio-chip { padding: 9px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background-color: var(--color-fill); }
+.bible-audio-sheet .bible-audio-chip[data-on] { background-color: var(--color-accent); color: var(--color-on-accent); }
+.bible-audio-switch { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px 0; background: none; font-size: 15px; text-align: left; }
+.bible-audio-switch i { position: relative; width: 44px; height: 26px; border-radius: 13px; flex-shrink: 0; background-color: var(--color-border); transition: background-color 0.15s; }
+.bible-audio-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: left 0.15s; }
+.bible-audio-switch i[data-on] { background-color: var(--color-accent); }
+.bible-audio-switch i[data-on]::after { left: 20px; }
+.bible-audio-voices { border-radius: 14px; overflow: hidden; background-color: var(--color-surface); border: 1px solid var(--color-border); }
+.bible-audio-voices button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: none; font-size: 14px; text-align: left; }
+.bible-audio-voices button + button { border-top: 1px solid var(--color-border); }
+.bible-audio-voices small { display: block; font-size: 12px; color: var(--color-text-secondary); }
+.bible-audio-rights { margin-top: 16px; font-size: 11.5px; line-height: 1.5; color: var(--color-text-secondary); white-space: pre-line; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bible-audio, .bible-audio-sheet { animation: none; }
+  .bible-audio-spin { animation-duration: 3s; }
+}
