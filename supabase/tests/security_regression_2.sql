@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -424,4 +424,56 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 4): %', bad; end if;
+end $t$;
+
+-- ─── Teil 5 (43–45): Geteilte Inhalte im Feed (phase159) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); w uuid := gen_random_uuid(); -- Betrachter, Besitzer, Freund des Besitzers
+  popen uuid; psib uuid; fopen uuid; fsib uuid; s1 uuid; s2 uuid; s3 uuid; s4 uuid; j jsonb; pg jsonb;
+  bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v,w]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v,w]) u on conflict (id) do nothing;
+    insert into friendships(requester_id,addressee_id,status) values (v,w,'accepted');
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'offen-gebet','public') returning id into popen;
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'geheim-gebet','siblings') returning id into psib;
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public) values (v,'text','offen-post','public',true) returning id into fopen;
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public) values (v,'text','geheim-post','siblings',false) returning id into fsib;
+
+    -- Freund teilt alle vier öffentlich
+    perform set_config('request.jwt.claims', json_build_object('sub',w,'role','authenticated')::text, true);
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public,shared_kind,shared_prayer_id) values (w,'text','x','public',true,'prayer',popen) returning id into s1;
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public,shared_kind,shared_prayer_id) values (w,'text','x','public',true,'prayer',psib) returning id into s2;
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public,shared_kind,shared_post_id) values (w,'text','x','public',true,'post',fopen) returning id into s3;
+    insert into feed_posts(author_id,type,body,visibility_mode,is_public,shared_kind,shared_post_id) values (w,'text','x','public',true,'post',fsib) returning id into s4;
+    j := get_shared_content(array[s1,s2,s3,s4]);
+    if j->(s2::text)->'shared'->>'title' is distinct from 'geheim-gebet' then bad:=bad||'FUNKTION Freund sieht geteiltes Gebet nicht; '; end if;
+
+    -- 43/44 Fremder: nur die offenen Originale
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    j := get_shared_content(array[s1,s2,s3,s4]);
+    if j->(s1::text)->'shared'->>'title' is distinct from 'offen-gebet' or j->(s3::text)->'shared'->>'body' is distinct from 'offen-post' then bad:=bad||'FUNKTION offenes Original fehlt; '; end if;
+    if j::text like '%geheim%' then bad:=bad||'43 geteilter Inhalt verraet nicht oeffentliches Original; '; end if;
+    if j->(s2::text)->>'kind' is distinct from 'prayer' then bad:=bad||'FUNKTION Platzhalter fehlt; '; end if;
+    pg := get_feed_page(null,0,20);
+    if pg::text like '%geheim-%' then bad:=bad||'44 Feed verraet nicht oeffentliches Original; '; end if;
+    if pg::text not like '%offen-gebet%' then bad:=bad||'FUNKTION Feed ohne geteiltes Gebet; '; end if;
+
+    -- 45 blockiert: auch das offene Original verschwindet
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into user_blocks(blocker_id,blocked_id) values (v,a);
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    if get_shared_content(array[s1,s3])::text like '%offen-%' then bad:=bad||'45 Original einer blockierten Person sichtbar; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 5): %', bad; end if;
 end $t$;

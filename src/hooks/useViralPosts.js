@@ -6,7 +6,7 @@ const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   bookmark_count, created_at,
-  moderation_hidden_at,
+  moderation_hidden_at, shared_kind,
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
 

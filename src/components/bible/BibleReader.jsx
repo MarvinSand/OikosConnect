@@ -17,6 +17,7 @@ import { resolveHighlightColor, highlightTextColor } from '../../lib/bibleColors
 import { formatReferenceLabel, parseBibleLinkParams, buildBibleLink } from '../../lib/bibleLink'
 import { verseTextFromContainer } from '../../lib/biblePassageHtml'
 import ShareSheet from '../common/ShareSheet'
+import { verseDesign } from '../../lib/shareDesigns'
 import { offerPrompt, openEngage } from '../../lib/engage'
 import BookChapterPicker from './BookChapterPicker'
 import VersePickerSheet from './VersePickerSheet'
@@ -654,6 +655,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
             }
           }}
           feed={{ body: sharePayload.body, category: 'bibelstelle', verse: sharePayload.attachment }}
+          design={sharePayload.attachment.verseText ? verseDesign({ text: sharePayload.attachment.verseText, reference: sharePayload.attachment.referenceLabel, version: currentVersion?.localized_abbreviation || currentVersion?.abbreviation || '', url: `${publicOrigin()}${buildBibleLink(sharePayload.attachment)}` }) : undefined}
           onShared={() => { setSelectedVerses(new Set()); setNoteDraft(''); setNoteLinks([]) }}
           onClose={() => setSharePayload(null)}
         />

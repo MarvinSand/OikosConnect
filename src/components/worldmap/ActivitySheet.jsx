@@ -5,6 +5,7 @@ import { Shield, X, Calendar, Clock, MapPin, Users, Trash2, Pencil, MessageCircl
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import { openHighlightComposer } from '../../lib/highlightComposer'
 import ShareEntitySheet from './ShareEntitySheet'
+import { eventDesign } from '../../lib/shareDesigns'
 import { eventUrl } from '../../lib/shareLinks'
 import { useToast } from '../../context/ToastContext'
 import { useT, getLang, getLocale } from '../../i18n'
@@ -469,6 +470,7 @@ export default function ActivitySheet({ activity, currentUserId, onClose, onJoin
           subtitle={timeRange || undefined}
           text={`${activity.activity_emoji || '📅'} ${activity.title}${timeRange ? ` – ${timeRange}` : ''}`}
           url={eventUrl(activity.id)}
+          design={eventDesign(activity, timeRange, eventUrl(activity.id))}
           onClose={() => setSharing(false)}
         />
       )}

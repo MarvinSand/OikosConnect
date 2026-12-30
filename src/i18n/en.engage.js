@@ -8,8 +8,6 @@ export default {
   'Bild konnte nicht geladen werden': 'Could not load the image',
   'Bild konnte nicht erstellt werden': 'Could not create the image',
   'Verskarte': 'Verse card',
-  'Verskarte teilen': 'Share verse card',
-  'Mit weniger Versen wird die Schrift größer.': 'Fewer verses make the text larger.',
   'Format': 'Format',
   'Schrift': 'Font',
   'Story': 'Story',
