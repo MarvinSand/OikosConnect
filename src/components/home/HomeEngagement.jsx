@@ -15,7 +15,7 @@ const Skeleton = ({ h }) => <div style={{ height: h, borderRadius: 22, backgroun
 export const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }
 
 // Gemerkt auf dem Gerät: vom Nutzer weggetippte Karten
-function useDismissed(key) {
+export function useDismissed(key) {
   const [, redraw] = useState(0)
   let gone = false
   try { gone = !!localStorage.getItem(key) } catch { /* nicht gemerkt */ }

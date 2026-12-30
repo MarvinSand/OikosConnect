@@ -6,9 +6,10 @@ import { openEngage, useEngage } from './engage'
 // bei neuen Konten. Jederzeit wieder über „Tour durch die App“ (Startseite, Einstellungen).
 const NEW_DAYS = 14
 const key = user => `oikos_tour:${user.id}`
+export const isNewAccount = user => !!user?.created_at && Date.now() - new Date(user.created_at) <= NEW_DAYS * 86400e3
 
 function isDue(user) {
-  if (!user?.created_at || Date.now() - new Date(user.created_at) > NEW_DAYS * 86400e3) return false
+  if (!isNewAccount(user)) return false
   try { return !localStorage.getItem(key(user)) } catch { return false } // ohne Speicher käme sie jedes Mal
 }
 

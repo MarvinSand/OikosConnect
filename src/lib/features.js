@@ -2,7 +2,7 @@ import { tr } from '../i18n'
 import { formatReferenceLabel } from './bibleLink'
 
 // Alle Bereiche der App mit Kurztext, Vision und biblischem Hintergrund.
-// EINE Quelle für das Karussell „Willkommen“ (components/home/WelcomeBanner), das
+// EINE Quelle für den Bereich „Willkommen“ (components/home/WelcomeBanner), das
 // Fenster „Mehr lesen“ (components/home/welcome/FeatureSheet) und die App-Tour
 // (components/tour/AppTour). Neue Funktion = Eintrag hier + Bild in welcome/scenes.jsx.
 // Bibeltext: Luther 1912 bzw. King James (gemeinfrei, wörtlich).
