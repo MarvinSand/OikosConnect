@@ -17,7 +17,41 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		AA0161000000000000000040 /* WidgetSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000010 /* WidgetSession.swift */; };
+		AA0161000000000000000041 /* WidgetSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000010 /* WidgetSession.swift */; };
+		AA0161000000000000000042 /* OikosWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000011 /* OikosWidgetsPlugin.swift */; };
+		AA0161000000000000000043 /* OikosWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000012 /* OikosWidgets.swift */; };
+		AA0161000000000000000044 /* WidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000013 /* WidgetContent.swift */; };
+		AA0161000000000000000045 /* WidgetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000014 /* WidgetLoader.swift */; };
+		AA0161000000000000000046 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000015 /* WidgetViews.swift */; };
+		AA0161000000000000000047 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000016 /* WidgetIntents.swift */; };
+		AA0161000000000000000048 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA016100000000000000002A /* Localizable.strings */; };
+		AA0161000000000000000049 /* OikosWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA016100000000000000002D /* OikosWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0161000000000000000086 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0161000000000000000080;
+			remoteInfo = OikosWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0161000000000000000085 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA0161000000000000000049 /* OikosWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -32,6 +66,18 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		AA0161000000000000000010 /* WidgetSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSession.swift; sourceTree = "<group>"; };
+		AA0161000000000000000011 /* OikosWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OikosWidgetsPlugin.swift; sourceTree = "<group>"; };
+		AA0161000000000000000012 /* OikosWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OikosWidgets.swift; sourceTree = "<group>"; };
+		AA0161000000000000000013 /* WidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContent.swift; sourceTree = "<group>"; };
+		AA0161000000000000000014 /* WidgetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLoader.swift; sourceTree = "<group>"; };
+		AA0161000000000000000015 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		AA0161000000000000000016 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
+		AA0161000000000000000028 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0161000000000000000029 /* OikosWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OikosWidgets.entitlements; sourceTree = "<group>"; };
+		AA016100000000000000002B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AA016100000000000000002C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AA016100000000000000002D /* OikosWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OikosWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -43,6 +89,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0161000000000000000083 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +104,7 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				AA0161000000000000000081 /* OikosWidgets */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -59,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				AA016100000000000000002D /* OikosWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,6 +122,8 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				AA0161000000000000000010 /* WidgetSession.swift */,
+				AA0161000000000000000011 /* OikosWidgetsPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -80,6 +137,21 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		AA0161000000000000000081 /* OikosWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				AA0161000000000000000012 /* OikosWidgets.swift */,
+				AA0161000000000000000013 /* WidgetContent.swift */,
+				AA0161000000000000000014 /* WidgetLoader.swift */,
+				AA0161000000000000000015 /* WidgetViews.swift */,
+				AA0161000000000000000016 /* WidgetIntents.swift */,
+				AA016100000000000000002A /* Localizable.strings */,
+				AA0161000000000000000028 /* Info.plist */,
+				AA0161000000000000000029 /* OikosWidgets.entitlements */,
+			);
+			path = OikosWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -90,10 +162,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				AA0161000000000000000085 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AA0161000000000000000087 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -102,6 +176,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AA0161000000000000000080 /* OikosWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0161000000000000000088 /* Build configuration list for PBXNativeTarget "OikosWidgets" */;
+			buildPhases = (
+				AA0161000000000000000082 /* Sources */,
+				AA0161000000000000000083 /* Frameworks */,
+				AA0161000000000000000084 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OikosWidgets;
+			productName = OikosWidgets;
+			productReference = AA016100000000000000002D /* OikosWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -117,6 +208,10 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					AA0161000000000000000080 = {
+						CreatedOnToolsVersion = 26.0;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
@@ -126,6 +221,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -136,6 +232,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				AA0161000000000000000080 /* OikosWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -155,6 +252,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0161000000000000000084 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0161000000000000000048 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -164,10 +269,33 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				AA0161000000000000000040 /* WidgetSession.swift in Sources */,
+				AA0161000000000000000042 /* OikosWidgetsPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0161000000000000000082 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0161000000000000000041 /* WidgetSession.swift in Sources */,
+				AA0161000000000000000043 /* OikosWidgets.swift in Sources */,
+				AA0161000000000000000044 /* WidgetContent.swift in Sources */,
+				AA0161000000000000000045 /* WidgetLoader.swift in Sources */,
+				AA0161000000000000000046 /* WidgetViews.swift in Sources */,
+				AA0161000000000000000047 /* WidgetIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA0161000000000000000087 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0161000000000000000080 /* OikosWidgets */;
+			targetProxy = AA0161000000000000000086 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -184,6 +312,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		AA016100000000000000002A /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AA016100000000000000002B /* de */,
+				AA016100000000000000002C /* en */,
+			);
+			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -344,6 +481,55 @@
 			};
 			name = Release;
 		};
+		AA0161000000000000000089 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OikosWidgets/OikosWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OikosWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = app.oikos.mobile.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA016100000000000000008A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OikosWidgets/OikosWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OikosWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = app.oikos.mobile.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -361,6 +547,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0161000000000000000088 /* Build configuration list for PBXNativeTarget "OikosWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0161000000000000000089 /* Debug */,
+				AA016100000000000000008A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159, 160).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–161).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -540,4 +540,84 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 6): %', bad; end if;
+end $t$;
+
+-- ─── Teil 7 (51–55): Widget-Schlüssel (phase161) ───
+do $t$
+declare
+  v uuid := gen_random_uuid(); a uuid := gen_random_uuid(); f uuid := gen_random_uuid(); -- Verfasser, fremde Person, Geschwister von v
+  tv text; ta text; tf text; t2 text; k text; j jsonb; n int; mp uuid; pe uuid; cr uuid;
+  bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, encrypted_password, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', 'alt', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[v,a,f]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[v,a,f]) u on conflict (id) do nothing;
+    insert into friendships(requester_id,addressee_id,status) values (v,f,'accepted');
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'wt-offen','public'),(v,'wt-sib','siblings'),(v,'wt-privat','private');
+    insert into oikos_maps(user_id,name,visibility) values (v,'M','private') returning id into mp;
+    insert into oikos_people(map_id,user_id,name) values (mp,v,'wt-person') returning id into pe;
+    insert into prayer_requests(person_id,owner_id,title,is_public) values (pe,v,'wt-oikos',false);
+    insert into creeds(user_id,title,visibility) values (v,'wt-bekenntnis','private') returning id into cr;
+    insert into creed_lines(creed_id,body,order_index) values (cr,'§ wt-kopf',0),(cr,'wt-zeile',1);
+    tv := create_widget_token('ios');
+    perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true); tf := create_widget_token('android');
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true); ta := create_widget_token('ios');
+    -- 51 Schlüssel-Tabelle und interne Funktionen sind zu
+    begin perform 1 from widget_tokens; bad:=bad||'51a Schluessel lesbar; '; exception when insufficient_privilege then null; end;
+    begin perform _widget_user(tv); bad:=bad||'51b interne Funktion offen; '; exception when insufficient_privilege then null; end;
+    begin update widget_tokens set user_id=v; bad:=bad||'51c Schluessel aenderbar; '; exception when insufficient_privilege then null; end;
+
+    -- 52 ohne Session: nur mit gültigem Schlüssel, keinen neuen anlegen
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+    begin perform create_widget_token('ios'); bad:=bad||'52a anonym Schluessel angelegt; '; exception when insufficient_privilege then null; end;
+    foreach k in array array['ping','prayers','creeds','streak','people','verse','question','next'] loop
+      if get_widget_data(repeat('0',64),k) is not null or get_widget_data(null,k) is not null then bad:=bad||'52b Daten ohne Schluessel ('||k||'); '; end if;
+      if get_widget_data(ta,k) is null then bad:=bad||'FUNKTION leeres Konto '||k||'; '; end if;
+      j := get_widget_data(tv,k); if j is null then bad:=bad||'FUNKTION '||k||'; '; end if;
+    end loop;
+
+    -- 53 Sichtbarkeit
+    j := get_widget_data(ta,'prayers','all');
+    if j::text not like '%wt-offen%' then bad:=bad||'FUNKTION oeffentliches Anliegen fehlt; '; end if;
+    if j::text ~ 'wt-(sib|privat|oikos)' then bad:=bad||'53a Fremde sehen Anliegen; '; end if;
+    foreach k in array array['people','creeds','next','streak'] loop
+      if get_widget_data(ta,k)::text like '%wt-%' then bad:=bad||'53b fremde Daten in '||k||'; '; end if;
+    end loop;
+    j := get_widget_data(tf,'prayers','siblings');
+    if j::text not like '%wt-sib%' then bad:=bad||'FUNKTION Geschwister-Anliegen fehlt; '; end if;
+    if j::text ~ 'wt-(privat|oikos)' then bad:=bad||'53c Geschwister sehen Privates; '; end if;
+    if get_widget_data(tv,'prayers','oikos')::text not like '%wt-oikos%' then bad:=bad||'FUNKTION eigenes Oikos-Anliegen fehlt; '; end if;
+    if get_widget_data(tv,'prayers','all')::text like '%wt-offen%' then bad:=bad||'FUNKTION eigenes Anliegen unter alle; '; end if;
+    j := get_widget_data(tv,'creeds','mine');
+    if jsonb_array_length(j->'items') <> 1 or j->'items'->0->>'name' <> 'wt-kopf' then bad:=bad||'FUNKTION Bekenntnis '||(j->'items')::text||'; '; end if;
+    if jsonb_array_length(get_widget_data(ta,'creeds','mine')->'items') < 5 then bad:=bad||'FUNKTION offizielles Bekenntnis als Ersatz fehlt; '; end if;
+    if get_widget_data(tv,'people')::text not like '%wt-person%' then bad:=bad||'FUNKTION Person fehlt; '; end if;
+    perform set_config('role','postgres',true); insert into user_blocks(blocker_id,blocked_id) values (v,a); perform set_config('role','anon',true);
+    if get_widget_data(ta,'prayers','all')::text like '%wt-%' then bad:=bad||'53d blockiert und trotzdem sichtbar; '; end if;
+
+    -- 54 Abmelden, neues Passwort, Sperre und langes Nichtnutzen machen den Schlüssel ungültig
+    perform revoke_widget_token(tf); if get_widget_data(tf,'ping') is not null then bad:=bad||'54a nach Abmelden gueltig; '; end if;
+    perform set_config('role','postgres',true); update auth.users set encrypted_password='neu' where id=v; perform set_config('role','anon',true);
+    if get_widget_data(tv,'ping') is not null then bad:=bad||'54b nach neuem Passwort gueltig; '; end if;
+    perform set_config('role','postgres',true); insert into user_bans(user_id,banned_by) values (a,v); perform set_config('role','anon',true);
+    if get_widget_data(ta,'ping') is not null then bad:=bad||'54c gesperrt und gueltig; '; end if;
+
+    -- 55 höchstens 10 Geräte je Konto
+    perform set_config('role','authenticated',true); perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
+    for n in 1..14 loop t2 := create_widget_token('ios'); end loop;
+    if get_widget_data(t2,'ping') is null then bad:=bad||'FUNKTION neuer Schluessel ungueltig; '; end if;
+    perform set_config('role','postgres',true);
+    select count(*) into n from widget_tokens where user_id=f; if n > 10 then bad:=bad||'55 zu viele Schluessel '||n||'; '; end if;
+    update widget_tokens set last_used_at = now() - interval '181 days' where user_id=f;
+    if get_widget_data(t2,'ping') is not null then bad:=bad||'54d nach 180 Tagen gueltig; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 7): %', bad; end if;
 end $t$;

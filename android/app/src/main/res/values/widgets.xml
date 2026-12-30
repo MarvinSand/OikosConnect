@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_radius">22dp</dimen>
+    <string name="widget_prayers">Gebetsanliegen</string>
+    <string name="widget_prayers_desc">Anliegen von allen, deiner Oikos Map, Geschwistern oder Communities. Abstand frei wählbar.</string>
+    <string name="widget_creeds">Bekenntnis</string>
+    <string name="widget_creeds_desc">Immer ein neuer Satz aus deinen oder den offiziellen Bekenntnissen, zum Beispiel jede Stunde.</string>
+    <string name="widget_streak">Gebetsserie</string>
+    <string name="widget_streak_desc">Deine Tage in Folge und die Woche auf einen Blick.</string>
+    <string name="widget_people">Heute beten für</string>
+    <string name="widget_people_desc">Jeden Tag ein Mensch von deiner Oikos Map.</string>
+    <string name="widget_verse">Vers des Tages</string>
+    <string name="widget_verse_desc">Ein Wort für den Tag. Tippen öffnet die Bibel.</string>
+    <string name="widget_question">Frage des Tages</string>
+    <string name="widget_question_desc">Die Frage, über die heute alle sprechen.</string>
+    <string name="widget_next">Als Nächstes</string>
+    <string name="widget_next_desc">Dein nächstes Bibelstudium oder Event.</string>
+    <string name="widget_quick">Schnellzugriff</string>
+    <string name="widget_quick_desc">Beten, Live-Gebet, Bibel und Bekennen mit einem Tipp.</string>
+    <string name="widget_settings">Widget einstellen</string>
+    <style name="WidgetConfigTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorAccent">#2BA5DC</item>
+    </style>
+</resources>

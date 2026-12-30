@@ -14,6 +14,14 @@ platform :ios do
       in_house: false
     )
 
+    # Widget-Erweiterung: eigene App-ID, beim ersten Lauf im Apple-Portal anlegen
+    app_id = ENV["APP_IDENTIFIER"]
+    widgets_id = "#{app_id}.widgets"
+    unless Spaceship::ConnectAPI::BundleId.find(widgets_id)
+      Spaceship::ConnectAPI::BundleId.create(name: "Oikos Connect Widgets", platform: "IOS", identifier: widgets_id)
+      UI.success("App-ID #{widgets_id} angelegt")
+    end
+
     setup_ci if ENV["CI"]
 
     match(
@@ -24,17 +32,19 @@ platform :ios do
       api_key: api_key,
       git_url: ENV["MATCH_GIT_URL"],
       git_basic_authorization: ENV["MATCH_GIT_BASIC_AUTHORIZATION"],
-      app_identifier: ENV["APP_IDENTIFIER"]
+      app_identifier: [app_id, widgets_id]
     )
 
-    update_code_signing_settings(
-      use_automatic_signing: false,
-      path: "App.xcodeproj",
-      team_id: ENV["TEAM_ID"],
-      code_sign_identity: "iPhone Distribution",
-      profile_name: "match AppStore #{ENV["APP_IDENTIFIER"]}",
-      targets: ["App"]
-    )
+    { "App" => app_id, "OikosWidgets" => widgets_id }.each do |target, id|
+      update_code_signing_settings(
+        use_automatic_signing: false,
+        path: "App.xcodeproj",
+        team_id: ENV["TEAM_ID"],
+        code_sign_identity: "iPhone Distribution",
+        profile_name: "match AppStore #{id}",
+        targets: [target]
+      )
+    end
 
     build_number = (ENV["BUILD_NUMBER"] || latest_testflight_build_number(api_key: api_key) + 1).to_s
     increment_build_number(
@@ -48,7 +58,8 @@ platform :ios do
       export_method: "app-store",
       export_options: {
         provisioningProfiles: {
-          ENV["APP_IDENTIFIER"] => "match AppStore #{ENV["APP_IDENTIFIER"]}"
+          app_id => "match AppStore #{app_id}",
+          widgets_id => "match AppStore #{widgets_id}"
         }
       }
     )
