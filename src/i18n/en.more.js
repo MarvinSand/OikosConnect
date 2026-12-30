@@ -111,4 +111,12 @@ export default {
   'Bekannt von {names} und {n} weiteren': 'Confessed by {names} and {n} others',
   'Andere sehen dich': 'Others see you',
   'Mich zeigen': 'Show me',
+  'Für dich': 'For you',
+  'Gemeinsam beten': 'Pray together',
+  'Geschwister finden': 'Find siblings',
+  'Noch nicht dabei': 'Not joined yet',
+  'Weitere Untergruppen': 'More subgroups',
+  'Deine Region': 'Your region',
+  'Weitere Regionen': 'More regions',
+  '{n} Länder und Bundesländer': '{n} countries and states',
 }
