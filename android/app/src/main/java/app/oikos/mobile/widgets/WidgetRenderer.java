@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import app.oikos.mobile.MainActivity;
@@ -41,12 +42,12 @@ final class WidgetRenderer {
     }
 
     static final class Look {
-        final int bg, text, sub, accent, dot;
-        Look(int bg, int text, int sub, int accent, int dot) { this.bg = bg; this.text = text; this.sub = sub; this.accent = accent; this.dot = dot; }
+        final int bg, text, sub, accent;
+        Look(int bg, int text, int sub, int accent) { this.bg = bg; this.text = text; this.sub = sub; this.accent = accent; }
         static Look of(String name) {
-            if ("light".equals(name)) return new Look(R.drawable.widget_bg_light, 0xFF1C1C1E, 0xFF5F6470, 0xFF0A6C94, 0xFFDDE3EA);
-            if ("dawn".equals(name)) return new Look(R.drawable.widget_bg_dawn, 0xFFFFFFFF, 0xFFF6DFD3, 0xFFFFE1A6, 0x40FFFFFF);
-            return new Look(R.drawable.widget_bg_night, 0xFFFFFFFF, 0xFFAEBCD8, 0xFF7FD5FF, 0x33FFFFFF);
+            if ("light".equals(name)) return new Look(R.drawable.widget_bg_light, 0xFF1C1C1E, 0xFF5F6470, 0xFF0A6C94);
+            if ("dawn".equals(name)) return new Look(R.drawable.widget_bg_dawn, 0xFFFFFFFF, 0xFFF6DFD3, 0xFFFFE1A6);
+            return new Look(R.drawable.widget_bg_night, 0xFFFFFFFF, 0xFFAEBCD8, 0xFF7FD5FF);
         }
     }
 
@@ -184,7 +185,7 @@ final class WidgetRenderer {
         JSONObject s = data.optJSONObject("streak");
         if (s == null) s = new JSONObject();
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
-        if (today.equals(data.optString("today"))) return s;
+        if (data.isNull("today") || today.equals(data.optString("today"))) return s;
         try {
             JSONObject copy = new JSONObject(s.toString()).put("prayed_today", false);
             if (weekday(now) == 0) copy.put("week", new JSONArray());
@@ -282,6 +283,7 @@ final class WidgetRenderer {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_streak);
         boolean today = x.streak.optBoolean("prayed_today");
         int n = x.streak.optInt("current");
+        v.setImageViewResource(R.id.icon, WidgetKind.STREAK.icon);
         v.setInt(R.id.icon, "setColorFilter", today ? 0xFFFF9F43 : look.sub);
         text(v, R.id.title, String.valueOf(n), look.text);
         text(v, R.id.label, de ? (n == 1 ? "Tag in Folge" : "Tage in Folge") : (n == 1 ? "day in a row" : "days in a row"), look.sub);
@@ -303,11 +305,13 @@ final class WidgetRenderer {
         int[] boxes = { R.id.q0, R.id.q1, R.id.q2, R.id.q3 }, icons = { R.id.qi0, R.id.qi1, R.id.qi2, R.id.qi3 }, labels = { R.id.qt0, R.id.qt1, R.id.qt2, R.id.qt3 };
         int[] res = { R.drawable.widget_ic_pray, R.drawable.widget_ic_live, R.drawable.widget_ic_book, R.drawable.widget_ic_creed };
         String[] text = de ? new String[] { "Beten", "Live", "Bibel", "Bekennen" } : new String[] { "Pray", "Live", "Bible", "Confess" };
+        boolean narrow = w < 300;
         String[] urls = { "/prayers", "/live", "/bible", "/profile?tab=creeds" };
         for (int i = 0; i < 4; i++) {
             v.setImageViewResource(icons[i], res[i]);
             v.setInt(icons[i], "setColorFilter", look.accent);
             text(v, labels[i], text[i], look.text);
+            if (narrow) v.setTextViewTextSize(labels[i], TypedValue.COMPLEX_UNIT_SP, 10);
             v.setInt(boxes[i], "setBackgroundResource", look.bg == R.drawable.widget_bg_light ? R.drawable.widget_tile_light : R.drawable.widget_tile);
             v.setOnClickPendingIntent(boxes[i], open(c, id, i + 1, urls[i]));
         }

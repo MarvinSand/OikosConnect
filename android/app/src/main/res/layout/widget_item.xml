@@ -53,7 +53,7 @@
         android:autoSizeTextType="uniform"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
-        android:gravity="center_vertical"
+        android:gravity="bottom"
         android:maxLines="9"
         android:textSize="16sp" />
 

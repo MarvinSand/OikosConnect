@@ -90,7 +90,7 @@ struct WidgetContentView: View {
                 .font(.system(size: size == .large ? 26 : size == .medium ? 20 : 17, weight: serif ? .medium : .semibold, design: serif ? .serif : .default))
                 .minimumScaleFactor(0.55)
                 .foregroundStyle(look.text)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: serif ? .leading : .bottomLeading)
                 .padding(.vertical, 4)
                 .privacySensitive(isPrivate)
 
