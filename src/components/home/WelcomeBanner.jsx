@@ -113,7 +113,7 @@ export default function WelcomeBanner() {
               <h3>{f.title}{isNew(f) && <span className="wl-new">{t('Neu')}</span>}</h3>
               <p>{f.text}</p>
               <div className="wl-act">
-                <button type="button" className="eg-btn press-scale" onClick={e => { e.stopPropagation(); navigate(f.to) }}>{f.cta}</button>
+                <button type="button" className="eg-btn press-scale" onClick={e => { e.stopPropagation(); navigate(f.to) }} aria-label={f.cta}>{t('Öffnen')}</button>
                 <button type="button" className="wl-more" onClick={e => { e.stopPropagation(); openEngage('feature', { id: f.key }) }} aria-label={t('Mehr lesen über {title}', { title: f.title })}>{t('Mehr lesen')}</button>
               </div>
             </div>
