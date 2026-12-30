@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, MailWarning, User, ShieldCheck, Shield, ChevronRight,
-  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle, Compass } from 'lucide-react'
+  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle, Compass, LayoutGrid } from 'lucide-react'
+import { widgetsAvailable } from '../lib/widgets'
 import { LEGAL, TERMS_PATH, PRIVACY_PATH, IMPRINT_PATH } from '../lib/legal'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -645,6 +646,9 @@ export default function SettingsView() {
               onClick={() => setSection('privacy')}
             />
             <LanguageSwitcher />
+            {widgetsAvailable && (
+              <MenuRow icon={LayoutGrid} title={t('Widgets')} desc={t('Für Home- und Sperrbildschirm')} onClick={() => navigate('/settings/widgets')} />
+            )}
             {isAppAdmin && (
               <MenuRow
                 icon={Shield}

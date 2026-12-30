@@ -17,6 +17,8 @@ import YouVersionHandoff from './pages/YouVersionHandoff'
 import LegalPage from './pages/LegalPage'
 import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
 import { safePath } from './lib/safePath'
+import { useT } from './i18n'
+import { connectWidgets, onWidgetOpen, refreshWidgetsOnLeave, widgetsAvailable } from './lib/widgets'
 import BottomNav from './components/layout/BottomNav'
 import { useNavCountsSync } from './hooks/useNavCounts'
 import { useStreakSync } from './hooks/useStreak'
@@ -53,6 +55,7 @@ const MapView = lazy(() => import('./pages/MapView'))
 const ConversationView = lazy(() => import('./pages/ConversationView'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const NotificationSettingsView = lazy(() => import('./pages/NotificationSettingsView'))
+const WidgetsView = lazy(() => import('./pages/WidgetsView'))
 const ModerationView = lazy(() => import('./pages/ModerationView'))
 const BibleView = lazy(() => import('./pages/BibleView'))
 const CallRoom = lazy(() => import('./pages/CallRoom'))
@@ -159,6 +162,26 @@ function NativeYouVersionReturn() {
   return null
 }
 
+// Widgets auf Home- und Sperrbildschirm mit dem Konto verbinden und Tipps darauf öffnen
+function NativeWidgets() {
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { lang } = useT()
+  useEffect(() => {
+    if (!widgetsAvailable) return
+    const handle = onWidgetOpen(({ path }) => { const to = safePath(path); if (to) navigate(to) })
+    return () => { handle.then(h => h.remove()) }
+  }, [navigate])
+  useEffect(() => {
+    if (!widgetsAvailable || !user?.id) return
+    connectWidgets(user.id)
+    const handle = import('@capacitor/app').then(({ App: CapApp }) =>
+      CapApp.addListener('appStateChange', ({ isActive }) => { if (isActive) connectWidgets(user.id); else refreshWidgetsOnLeave() }))
+    return () => { handle.then(h => h.remove()) }
+  }, [user?.id, lang])
+  return null
+}
+
 // Seiten mit Zurück-Pfeil: dort darf man auch zurückwischen. Tab-Seiten und die
 // Karten-Zeichenflächen (eigene Pan-Gesten) sind ausgenommen.
 const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/friends', '/profile', '/live'])
@@ -252,6 +275,7 @@ function AppShellInner() {
           <Route path="/profile" element={<ProfileView />} />
           <Route path="/profile/connections" element={<ConnectionsView />} />
           <Route path="/settings" element={<SettingsView />} />
+          <Route path="/settings/widgets" element={<WidgetsView />} />
           <Route path="/settings/moderation" element={<ModerationView />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -426,6 +450,7 @@ export default function App() {
         <BrowserRouter>
           <AppFrame>
             <NativeYouVersionReturn />
+            <NativeWidgets />
             <Routes>
               <Route
                 path="/auth"

@@ -63,7 +63,7 @@ public class WidgetConfigActivity extends Activity {
                 de ? new String[] { "Alle", "Meine Oikos Map", "Geschwister", "Meine Communities", "Meine eigenen" }
                    : new String[] { "Everyone", "My Oikos Map", "Siblings", "My communities", "My own" }, cfg.source, v -> cfg.source = v);
         } else if (kind == WidgetKind.CREEDS) {
-            choice(box, de ? "Welche Bekenntnisse?" : "Which confessions?", kind.sources(),
+            choice(box, de ? "Welche Bekenntnisse?" : "Which creeds?", kind.sources(),
                 de ? new String[] { "Eigene und offizielle", "Nur meine", "Nur das offizielle" }
                    : new String[] { "Mine and official", "Only mine", "Only the official one" }, cfg.source, v -> cfg.source = v);
         }

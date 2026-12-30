@@ -8,7 +8,7 @@ import app.oikos.mobile.R;
  */
 public enum WidgetKind {
     PRAYERS("prayers", OikosWidgets.Prayers.class, R.drawable.widget_ic_pray, "Gebetsanliegen", "Prayer requests", 60, 60, "night"),
-    CREEDS("creeds", OikosWidgets.Creeds.class, R.drawable.widget_ic_creed, "Bekenntnis", "Confession", 60, 12 * 60, "night"),
+    CREEDS("creeds", OikosWidgets.Creeds.class, R.drawable.widget_ic_creed, "Bekenntnis", "Creed", 60, 12 * 60, "night"),
     STREAK("streak", OikosWidgets.Streak.class, R.drawable.widget_ic_flame, "Gebetsserie", "Prayer streak", 24 * 60, 30, "night"),
     PEOPLE("people", OikosWidgets.People.class, R.drawable.widget_ic_heart, "Heute beten für", "Pray today for", 24 * 60, 6 * 60, "night"),
     VERSE("verse", OikosWidgets.Verse.class, R.drawable.widget_ic_book, "Vers des Tages", "Verse of the day", 24 * 60, 24 * 60, "dawn"),

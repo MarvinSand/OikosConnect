@@ -9,6 +9,7 @@ import share from './en.share'
 import more from './en.more'
 import engage from './en.engage'
 import tour from './en.tour'
+import widgets from './en.widgets'
 import overrides from './en.overrides'
 
-export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...engage, ...tour, ...more, ...overrides }
+export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...engage, ...tour, ...more, ...widgets, ...overrides }

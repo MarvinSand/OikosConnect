@@ -21,7 +21,7 @@ enum WidgetKind: String {
     func label(_ de: Bool) -> String {
         switch self {
         case .prayers: return de ? "Gebetsanliegen" : "Prayer requests"
-        case .creeds: return de ? "Bekenntnis" : "Confession"
+        case .creeds: return de ? "Bekenntnis" : "Creed"
         case .streak: return de ? "Gebetsserie" : "Prayer streak"
         case .people: return de ? "Heute beten für" : "Pray today for"
         case .verse: return de ? "Vers des Tages" : "Verse of the day"

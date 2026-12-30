@@ -8,7 +8,7 @@
 "Geschwister" = "Siblings";
 "Meine Communities" = "My communities";
 "Meine eigenen" = "My own";
-"Bekenntnisse" = "Confessions";
+"Bekenntnisse" = "Creeds";
 "Eigene und offizielle" = "Mine and official";
 "Nur meine" = "Only mine";
 "Nur das offizielle" = "Only the official one";
@@ -28,8 +28,8 @@
 "Namen zeigen" = "Show names";
 "Gebetsanliegen" = "Prayer requests";
 "Anliegen von allen, deiner Oikos Map, Geschwistern oder Communities. Abstand frei wählbar." = "Requests from everyone, your Oikos Map, siblings or communities. You choose how often it changes.";
-"Bekenntnis" = "Confession";
-"Immer ein neuer Satz aus deinen oder den offiziellen Bekenntnissen, zum Beispiel jede Stunde." = "Always a new line from your own or the official confessions, every hour for example.";
+"Bekenntnis" = "Creed";
+"Immer ein neuer Satz aus deinen oder den offiziellen Bekenntnissen, zum Beispiel jede Stunde." = "Always a new line from your own or the official creeds, every hour for example.";
 "Gebetsserie" = "Prayer streak";
 "Deine Tage in Folge und die Woche auf einen Blick." = "Your days in a row and this week at a glance.";
 "Heute beten für" = "Pray today for";
@@ -41,4 +41,4 @@
 "Als Nächstes" = "Up next";
 "Dein nächstes Bibelstudium oder Event." = "Your next Bible study or event.";
 "Schnellzugriff" = "Quick access";
-"Beten, Live-Gebet, Bibel und Bekennen mit einem Tipp." = "Pray, live prayer, Bible and confessions with one tap.";
+"Beten, Live-Gebet, Bibel und Bekennen mit einem Tipp." = "Pray, live prayer, Bible and creeds with one tap.";

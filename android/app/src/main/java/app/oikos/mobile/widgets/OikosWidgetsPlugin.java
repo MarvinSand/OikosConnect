@@ -1,5 +1,6 @@
 package app.oikos.mobile.widgets;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -66,7 +67,11 @@ public class OikosWidgetsPlugin extends Plugin {
         boolean ok = false;
         if (kind != null && Build.VERSION.SDK_INT >= 26) {
             AppWidgetManager mgr = AppWidgetManager.getInstance(getContext());
-            ok = mgr != null && mgr.isRequestPinAppWidgetSupported() && mgr.requestPinAppWidget(new ComponentName(getContext(), kind.provider), null, null);
+            // Nach dem Ablegen direkt die Einstellungen zeigen (Android trägt die Widget-ID ein)
+            Intent config = new Intent(getContext(), WidgetConfigActivity.class);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent placed = PendingIntent.getActivity(getContext(), kind.ordinal(), config, flags);
+            ok = mgr != null && mgr.isRequestPinAppWidgetSupported() && mgr.requestPinAppWidget(new ComponentName(getContext(), kind.provider), null, placed);
         }
         call.resolve(new JSObject().put("ok", ok));
     }
