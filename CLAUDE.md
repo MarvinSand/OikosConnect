@@ -23,6 +23,7 @@
 - **Übernehmen ohne Änderung** legt keine Kopie an, sondern eine Zeile in `creed_pins` (nur selbst sichtbar); angepinnte stehen oben unter „Meine Bekenntnisse“ und zeigen immer das Original. Mit Änderung entsteht wie bisher eine Kopie (`source_creed_id`). `adoption_count` zählt beides.
 - **Wer bekennt mit:** nur mit `creed_confessions.show_public` (Standard aus, je Bekenntnis) und `count > 0`; Laden über `loadConfessors()`. Der Verlauf (`creed_confession_logs`) bleibt privat.
 - **Audio:** Kopien offizieller Bekenntnisse bekommen `/audio/…` immer (auch per Trigger). Aufnahmen anderer Personen lassen sich nicht in Kopien übernehmen (`creeds_audio_path_check`), sie bleiben beim Original.
+- phase160 ist live (30.12.2026, beide Sicherheitstests bestanden).
 - Sicherheitstest: `security_regression_2.sql`, Teil 6. Die Zeile mit `delete from creed_pins` löst über den Supabase-MCP eine Rückfrage aus, dort weglassen.
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
