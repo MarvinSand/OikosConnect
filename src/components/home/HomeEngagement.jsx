@@ -64,7 +64,7 @@ export function LivePrayerCard({ live }) {
   if (live === undefined) return <Skeleton h={150} />
   const count = live?.count || 0
   return (
-    <section className="eg-card live-card" onClick={() => navigate('/live')}>
+    <section data-tour="live" className="eg-card live-card" onClick={() => navigate('/live')}>
       {STARS.map(([x, y, s], i) => <i key={i} className="live-star" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, animationDelay: `${i * 0.47}s` }} />)}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span className="live-badge"><i />LIVE</span>

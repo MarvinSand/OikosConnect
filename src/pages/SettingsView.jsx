@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, MailWarning, User, ShieldCheck, Shield, ChevronRight,
-  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle } from 'lucide-react'
+  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle, Compass } from 'lucide-react'
 import { LEGAL, TERMS_PATH, PRIVACY_PATH, IMPRINT_PATH } from '../lib/legal'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -19,6 +19,7 @@ import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { syncRegionGroupsFromCoords } from '../lib/regionGroups'
 import ChurchPicker from '../components/common/ChurchPicker'
 import LanguageSwitcher from '../components/common/LanguageSwitcher'
+import { openEngage } from '../lib/engage'
 import { useT, tr } from '../i18n'
 
 // Lazy: AddressAutocomplete zieht den Google-Maps-Loader (~161 kB) mit und
@@ -697,6 +698,7 @@ export default function SettingsView() {
               desc={t('Nachricht direkt in der App senden')}
               onClick={() => setShowContact(true)}
             />
+            <MenuRow icon={Compass} title={t('Tour durch die App')} desc={t('Alle Bereiche noch einmal kennenlernen')} onClick={() => openEngage('tour')} />
             <MenuRow icon={FileText} title={t('Nutzungsbedingungen')} onClick={() => navigate(TERMS_PATH)} />
             <MenuRow icon={Lock} title={t('Datenschutzerklärung')} onClick={() => navigate(PRIVACY_PATH)} />
             <MenuRow icon={FileText} title={t('Impressum')} onClick={() => navigate(IMPRINT_PATH)} />

@@ -14,6 +14,7 @@ import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
 import { useHomeEngagement } from '../hooks/useHomeEngagement'
 import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, EventPhotoCard, ReviewCard, useAutoStart } from '../components/home/HomeEngagement'
+import { useAutoTour } from '../lib/tour'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -87,7 +88,8 @@ export default function Home() {
   const tabs = HOME_TABS.map(x => (x.key === 'aktuelles' ? { ...x, badge: highlights } : x))
 
   const engage = useHomeEngagement() // null = lädt noch
-  useAutoStart(engage?.start)
+  const touring = useAutoTour() // neue Konten: erst die Tour, danach „Start in 3 Schritten“
+  useAutoStart(touring ? null : engage?.start)
 
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0

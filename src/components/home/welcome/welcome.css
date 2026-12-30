@@ -1,0 +1,99 @@
+/* „Willkommen“ auf der Startseite: Bildkarten, Fenster „Mehr lesen“, Bewegung der Bilder */
+
+.wl { font-family: var(--font-ui); color: var(--color-text); min-width: 0; }
+.wl-head { display: flex; align-items: flex-end; gap: 12px; }
+.wl-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.025em; line-height: 1.22; text-wrap: balance; }
+.wl-sub { margin: 3px 0 0; font-size: 14px; color: var(--color-text-secondary); }
+.wl-arrows { display: none; gap: 6px; }
+.wl-arrows button { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; cursor: pointer; background: var(--color-fill); color: var(--color-text); }
+@media (hover: hover) and (min-width: 768px) { .wl-arrows { display: flex; } }
+
+.wl-chips { display: flex; gap: 7px; margin: 14px -16px 0; padding: 0 16px; overflow-x: auto; }
+.wl-chips button {
+  flex-shrink: 0; min-height: 36px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  background: var(--color-fill); color: var(--color-text-secondary); font-family: inherit; font-size: 13.5px; font-weight: 600;
+}
+.wl-chips button.on { background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+
+.wl-row {
+  position: relative; display: flex; gap: 12px; margin: 14px -16px 0; padding: 0 16px 2px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; transition: opacity .2s ease;
+}
+.wl-row::-webkit-scrollbar { display: none; }
+.wl-card {
+  flex: 0 0 min(86%, 330px); min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; scroll-snap-align: start; cursor: pointer;
+  border-radius: 24px; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border);
+}
+.wl-pic { position: relative; aspect-ratio: 320 / 200; flex-shrink: 0; overflow: hidden; background: #14283A; }
+.ws { display: block; width: 100%; height: 100%; user-select: none; }
+.wl-new {
+  display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; background: var(--color-accent); color: var(--color-on-accent);
+  font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.4;
+}
+.wl-body { flex: 1; display: flex; flex-direction: column; padding: 16px 16px 14px; }
+.wl-body h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.wl-body p { margin: 5px 0 14px; font-size: 14.5px; line-height: 1.45; color: var(--color-text-secondary); text-wrap: pretty; }
+.wl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: auto; }
+.wl-act .eg-btn { font-size: 14px; padding: 8px 15px; }
+.wl-more { min-height: 44px; padding: 0 10px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--color-accent-dark); }
+.wl-dots { display: flex; justify-content: center; gap: 5px; margin-top: 13px; }
+.wl-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--color-border); transition: width .3s, background-color .3s; }
+.wl-dots i.on { width: 18px; background: var(--color-accent); }
+
+.wl-tour {
+  display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 16px; padding: 13px 14px; box-sizing: border-box; border-radius: 20px; cursor: pointer; text-align: left;
+  background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); font-family: inherit;
+}
+.wl-tour-ic { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--color-accent-light); color: var(--color-accent-dark); }
+.wl-tour b { display: block; font-size: 15px; font-weight: 700; }
+.wl-tour small { display: block; margin-top: 1px; font-size: 13px; color: var(--color-text-secondary); }
+
+/* ── Fenster „Mehr lesen“ ── */
+.fs-pic { border-radius: 20px; margin-top: 4px; }
+.fs-title { margin: 18px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.fs-text { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--color-text-secondary); text-wrap: pretty; }
+.fs-points { list-style: none; margin: 16px 0 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; border-radius: 18px; background: var(--color-bg-secondary); }
+.fs-points li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.4; font-weight: 500; }
+.fs-points svg { flex-shrink: 0; margin-top: 1.5px; color: var(--color-accent-dark); }
+.fs-h { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
+.fs-h svg { color: var(--color-accent-dark); }
+.fs-p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.58; color: var(--color-text); text-wrap: pretty; }
+.wl-verse { margin: 14px 0 0; padding: 15px 17px; border-radius: 18px; background: var(--q-bg); }
+.wl-verse blockquote { margin: 0; font-family: 'Lora', Georgia, serif; font-size: 16.5px; line-height: 1.5; color: var(--color-text); text-wrap: pretty; }
+.wl-verse figcaption, .wl-verse figcaption button { font-family: var(--font-ui); font-size: 13px; font-weight: 700; color: var(--color-accent-dark); }
+.wl-verse figcaption { margin-top: 7px; }
+.wl-verse figcaption button { padding: 6px 0; margin: -6px 0; border: none; background: none; cursor: pointer; }
+.fs-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 14px 0 22px; font-size: 13.5px; color: var(--color-text-secondary); }
+.fs-refs button { min-height: 36px; padding: 0 13px; border: none; border-radius: 999px; cursor: pointer; background: var(--color-fill); color: var(--color-accent-dark); font-family: inherit; font-size: 13.5px; font-weight: 700; }
+
+/* ── Bewegung in den Bildern: nur auf der aktiven Karte ── */
+.ws [class^="ws-"] { transform-box: fill-box; transform-origin: center; }
+.on .ws-pulse { animation: wsPulse 2.4s ease-out infinite; }
+.on .ws-blink { animation: wsBlink 1.8s ease-in-out infinite; }
+.on .ws-ring { animation: wsBlink 1.3s ease-in-out infinite; }
+.on .ws-mark { animation: wsMark 3.2s ease-in-out infinite; }
+.on .ws-float { animation: wsFloat 3.6s ease-in-out infinite; }
+.on .ws-float.late { animation-delay: -1.8s; }
+.on .ws-wave { animation: wsWave 1.1s ease-in-out infinite; }
+.on .ws-type { animation: wsType 1.2s ease-in-out infinite; }
+.on .ws-dash { animation: wsDash 1.4s linear infinite; }
+.on .ws-glow { animation: wsGlow 2.6s ease-in-out infinite; }
+.on .ws-flame { transform-origin: 50% 100%; animation: wsFlame 1.5s ease-in-out infinite; }
+.on .ws-pop { animation: wsPop 2.8s ease-in-out infinite; }
+.on .ws-pop.late { animation-delay: -1.4s; }
+.on .ws-goal { animation: wsGoal 1.6s cubic-bezier(.2, .8, .2, 1); }
+.ws-rise { opacity: .95; }
+.on .ws-rise { animation: wsRise 2.8s ease-out infinite; }
+.on .ws-rise.late { animation-delay: -1.4s; }
+@keyframes wsPulse { from { transform: scale(1); opacity: .9 } to { transform: scale(2.1); opacity: 0 } }
+@keyframes wsBlink { 50% { opacity: .35 } }
+@keyframes wsMark { 50% { opacity: .55 } }
+@keyframes wsFloat { 50% { transform: translateY(-4px) } }
+@keyframes wsWave { 50% { transform: scaleY(.5) } }
+@keyframes wsType { 0%, 60%, 100% { transform: none; opacity: .6 } 30% { transform: translateY(-4px); opacity: 1 } }
+@keyframes wsDash { to { stroke-dashoffset: -16 } }
+@keyframes wsGlow { 50% { opacity: .78 } }
+@keyframes wsFlame { 50% { transform: scale(1.05, .95) rotate(-1.5deg) } }
+@keyframes wsPop { 0%, 80%, 100% { transform: none } 90% { transform: scale(1.22) } }
+@keyframes wsGoal { from { stroke-dasharray: 0 365 } }
+@keyframes wsRise { 0% { transform: translateY(16px) scale(.7); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(-26px) scale(1.1); opacity: 0 } }

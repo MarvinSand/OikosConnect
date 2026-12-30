@@ -32,6 +32,7 @@ export default function SideNav() {
           return (
             <button
               key={path}
+              data-tour-tab={path}
               onClick={() => navigate(path)}
               aria-label={news > 0 ? t('{label}, {n} neu', { label: t(label), n: news }) : t(label)}
               aria-current={isActive ? 'page' : undefined}

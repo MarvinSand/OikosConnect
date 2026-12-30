@@ -1,0 +1,47 @@
+/* App-Tour: abgedunkelte App mit Ausschnitt, Karte über der Navigation, Vollbild am Anfang und Ende */
+
+.tour { position: fixed; inset: 0; z-index: 10500; font-family: var(--font-ui); color: var(--color-text); touch-action: none; animation: tourIn .3s ease; }
+@keyframes tourIn { from { opacity: 0 } }
+.tour-shade { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(3, 8, 16, .72); }
+.tour-hole { fill: #000; animation: tourIn .35s ease; }
+.tour-ring {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; border: 2.5px solid var(--color-accent); pointer-events: none;
+  animation: tourIn .35s ease, tourRing 1.9s ease-out .3s infinite;
+}
+@keyframes tourRing { from { box-shadow: 0 0 0 0 rgba(90, 200, 250, .55) } to { box-shadow: 0 0 0 13px rgba(90, 200, 250, 0) } }
+
+.tour-card {
+  position: absolute; left: 12px; right: 12px; bottom: calc(var(--bottom-nav-h, 64px) + 12px); max-width: 460px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; max-height: calc(82dvh - var(--bottom-nav-h, 64px)); padding: 14px 18px 16px; border-radius: 26px; outline: none;
+  background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.tour-bar { display: flex; gap: 4px; padding-right: 40px; }
+.tour-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--color-fill); transition: background-color .3s; }
+.tour-bar i.on { background: var(--color-accent); }
+.tour-x { position: absolute; top: 0; right: 4px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; color: var(--color-text-secondary); }
+.tour-body { min-height: 0; margin-top: 12px; overflow-y: auto; padding-bottom: 6px; overscroll-behavior: contain; touch-action: pan-y; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); animation: tourStep .38s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tourStep { from { opacity: 0; transform: translateX(22px) } }
+.tour-step { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.tour-body h2 { margin: 2px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.028em; line-height: 1.22; }
+.tour-text { margin: 6px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--color-text-secondary); text-wrap: pretty; }
+.tour-why h3 { margin: 16px 0 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+.tour-why p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.tour-more { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--color-accent-dark); }
+.tour-nav { display: flex; gap: 10px; margin-top: 4px; }
+.tour-nav .eg-btn { flex: 1; min-height: 50px; }
+.tour-nav .eg-btn.soft { flex: 0 0 auto; }
+@media (min-width: 768px) { .tour-card { left: auto; right: 28px; bottom: 28px; width: 420px; max-height: calc(100dvh - 56px); } }
+
+.tour-full {
+  position: fixed; inset: 0; z-index: 10500; display: flex; flex-direction: column; box-sizing: border-box; outline: none;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px)); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); animation: tourIn .35s ease;
+}
+.tour-full-in { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; width: 100%; max-width: 480px; margin: 0 auto; padding: 0 20px 16px; box-sizing: border-box; }
+.tour-full-in::before, .tour-full-in::after { content: ''; margin: auto; }
+.tour-pic { border-radius: 28px; animation: tourPic .7s cubic-bezier(.2, .9, .25, 1); }
+@keyframes tourPic { from { opacity: 0; transform: scale(.92) translateY(18px) } }
+.tour-full h1 { margin: 26px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.14; text-wrap: balance; }
+.tour-full-in > p { margin: 10px 0 4px; font-size: 16.5px; line-height: 1.52; color: var(--color-text-secondary); text-wrap: pretty; }
+.tour-full-foot { width: 100%; max-width: 480px; margin: 0 auto; padding: 10px 20px calc(14px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; text-align: center; }
+.tour-full-foot p { margin: 12px 0 6px; font-size: 13px; color: var(--color-text-secondary); }
+.tour-skip { min-height: 44px; margin-top: 4px; padding: 0 16px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--color-text-secondary); }

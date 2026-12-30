@@ -1,97 +1,132 @@
-import { useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  MapPin, HandHeart, ListChecks, Target, Users, Globe,
-  Newspaper, MessageCircle, Moon, ChevronRight, ChevronDown, ChevronUp,
-} from 'lucide-react'
-import { useT, tr } from '../../i18n'
+import { ChevronLeft, ChevronRight, Compass } from 'lucide-react'
+import { GROUPS, getFeatures, isNew } from '../../lib/features'
+import { openEngage } from '../../lib/engage'
+import { haptic } from '../../lib/haptics'
+import { useT } from '../../i18n'
+import '../engage/engage.css'
+import './welcome/welcome.css'
 
-// Alle Kernfunktionen der App – eine Karte, ein Überblick, direkt navigierbar.
-const FEATURES = [
-  { icon: MapPin,      get title() { return tr('Oikos Map') },                   get text() { return tr('Begleite Menschen aus deinem Umfeld im Gebet – dein persönliches Beziehungsnetz.') }, target: '/profile' },
-  { icon: HandHeart,   get title() { return tr('Geführter Gebetsmodus') },        get text() { return tr('Bete fokussiert durch Listen, Ziele & die Oikos Map.') }, target: '/prayers?open=mode' },
-  { icon: ListChecks,  get title() { return tr('Gebetslisten') },                 get text() { return tr('Anliegen merken und in eigenen Listen sammeln.') }, target: '/prayers?open=lists' },
-  { icon: Target,      get title() { return tr('Gebetsziele & Gruppengebete') },  get text() { return tr('Setzt euch gemeinsame Ziele und betet miteinander.') }, target: '/prayers?view=goals' },
-  { icon: Users,       get title() { return tr('Community') },                    get text() { return tr('Finde Geschwister, tritt Communities bei und betet gemeinsam.') }, target: '/?tab=community' },
-  { icon: Globe,       get title() { return tr('Weltkarte') },                    get text() { return tr('Sieh Events und wo deine Geschwister weltweit unterwegs sind.') }, target: '/worldmap' },
-  { icon: Newspaper,   get title() { return tr('For-You-Feed') },                 get text() { return tr('Anliegen teilen, kommentieren, reagieren & weiterleiten.') }, target: '/friends?tab=feed' },
-  { icon: MessageCircle, get title() { return tr('Chats & Benachrichtigungen') }, get text() { return tr('Direkt mit Geschwistern austauschen und nichts verpassen.') }, target: '/chats' },
-  { icon: Moon,        get title() { return tr('Dark Mode') },                    get text() { return tr('Augenschonendes dunkles Design, umschaltbar in den Einstellungen.') }, target: '/settings' },
-]
+const Scene = lazy(() => import('./welcome/Scene'))
 
-const INITIAL_COUNT = 4
+const AUTO_MS = 5000 // so lange steht eine Karte
+const REST_MS = 9000 // Ruhe nach eigenem Wischen
 
-// Dauerhaft eingeblendete Willkommens- & Funktionsübersicht auf der Home-Startseite.
+// „Willkommen“ auf der Startseite: alle Bereiche als Bildkarten, die von selbst
+// weiterschieben. Texte: lib/features.js, Bilder: welcome/scenes.jsx.
 export default function WelcomeBanner() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const navigate = useNavigate()
-  const [expanded, setExpanded] = useState(false)
-  const visible = expanded ? FEATURES : FEATURES.slice(0, INITIAL_COUNT)
-  const hiddenCount = FEATURES.length - INITIAL_COUNT
+  const features = useMemo(getFeatures, [lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [idx, setIdx] = useState(0)
+  const [near, setNear] = useState(false) // Bilder erst laden, wenn der Bereich in Sicht kommt
+  const [seen, setSeen] = useState(false)
+  const row = useRef(null)
+  const auto = useRef(0) // bis wann das Scrollen von uns selbst kommt
+  const rest = useRef(0) // bis wann Ruhe ist
+  const hold = useRef(false) // Maus darüber, Finger drauf oder Tastatur-Fokus
 
+  const goal = i => {
+    const el = row.current
+    const card = el.children[i]
+    return Math.min(card.offsetLeft - el.children[0].offsetLeft, el.scrollWidth - el.clientWidth)
+  }
+  function go(i, smooth = true) {
+    const el = row.current
+    if (!el) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const back = i === 0 && el.scrollLeft > el.clientWidth * 2
+    setIdx(i)
+    auto.current = Date.now() + 900
+    if (back && !reduce) { // vom Ende zum Anfang: kurz ausblenden statt an allen Karten vorbeizurasen
+      el.style.opacity = 0
+      setTimeout(() => { el.scrollLeft = 0; el.style.opacity = '' }, 220)
+    } else el.scrollTo({ left: goal(i), behavior: smooth && !reduce ? 'smooth' : 'auto' })
+  }
+  const jump = i => { rest.current = Date.now() + REST_MS; haptic('light'); go(i) }
+
+  function onScroll() {
+    if (Date.now() < auto.current) return
+    const el = row.current
+    const at = features.map((_, i) => Math.abs(goal(i) - el.scrollLeft))
+    const best = Math.min(...at)
+    rest.current = Date.now() + REST_MS
+    // Am PC passen mehrere Karten nebeneinander: Die letzten teilen sich dieselbe Position.
+    if (at[idx] > best + 2) setIdx(at.indexOf(best))
+  }
+
+  useLayoutEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true) }, { rootMargin: '500px' })
+    const vis = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.6 })
+    io.observe(row.current); vis.observe(row.current)
+    return () => { io.disconnect(); vis.disconnect() }
+  }, [])
+
+  useEffect(() => {
+    if (!seen || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    let left = AUTO_MS
+    const id = setInterval(() => {
+      if (document.hidden || hold.current || Date.now() < rest.current) return
+      left -= 250
+      if (left <= 0) go((idx + 1) % features.length)
+    }, 250)
+    return () => clearInterval(id)
+  }, [seen, idx, features]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const group = features[idx].group
   return (
-    <div
-      style={{
-        position: 'relative',
-        borderRadius: 20,
-        padding: 18,
-        backgroundColor: 'var(--color-surface)',
-        border: '1px solid var(--color-border)',
-        overflow: 'hidden',
-      }}
-    >
-      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 17, fontWeight: 700, letterSpacing: '-0.2px', color: 'var(--color-text)', margin: '0 0 4px' }}>{t('Willkommen bei Oikos Connect! 🌱')}</p>
-      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: '0 0 14px' }}>{t('Schön, dass du da bist. Das kannst du hier entdecken:')}</p>
+    <section className="wl" aria-labelledby="wl-title">
+      <div className="wl-head">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h2 id="wl-title" className="wl-title">{t('Willkommen bei Oikos Connect')}</h2>
+          <p className="wl-sub">{t('Das kannst du hier entdecken')}</p>
+        </div>
+        <div className="wl-arrows">
+          <button type="button" onClick={() => jump((idx || features.length) - 1)} aria-label={t('Zurück')}><ChevronLeft size={20} /></button>
+          <button type="button" onClick={() => jump((idx + 1) % features.length)} aria-label={t('Weiter')}><ChevronRight size={20} /></button>
+        </div>
+      </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {visible.map(({ icon: Icon, title, text, target }) => (
-          <button
-            key={title}
-            onClick={() => navigate(target)}
-            aria-label={t('{title} öffnen', { title })}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left',
-              padding: 6, margin: -6, borderRadius: 12, border: 'none', background: 'none',
-              cursor: 'pointer', transition: 'background-color 0.15s',
-            }}
-            onMouseDown={e => { e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)' }}
-            onMouseUp={e => { e.currentTarget.style.backgroundColor = 'transparent' }}
-            onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent' }}
-          >
-            <div style={{
-              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'var(--color-accent-light)',
-              color: 'var(--color-accent-dark)',
-            }}>
-              <Icon size={19} strokeWidth={2.1} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: '0 0 1px' }}>
-                {title}
-              </p>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.45, margin: 0 }}>
-                {text}
-              </p>
-            </div>
-            <ChevronRight size={16} color="var(--color-text-tertiary)" style={{ flexShrink: 0 }} />
-          </button>
+      <div className="wl-chips hide-scrollbar" data-no-pager-swipe="">
+        {GROUPS.map(g => (
+          <button key={g.key} type="button" aria-pressed={g.key === group} className={g.key === group ? 'on' : ''} onClick={() => jump(features.findIndex(f => f.group === g.key))}>{g.label}</button>
         ))}
       </div>
 
-      {hiddenCount > 0 && (
-        <button
-          onClick={() => setExpanded(v => !v)}
-          style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-            width: '100%', marginTop: 12, padding: '8px 0', borderRadius: 10,
-            border: 'none', background: 'none', cursor: 'pointer',
-            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)',
-          }}
-        >
-          {expanded ? <>{t('Weniger anzeigen')}{' '}<ChevronUp size={15} /></> : <>{t('Alle Funktionen anzeigen')}{' '}<ChevronDown size={15} /></>}
-        </button>
-      )}
-    </div>
+      <div
+        ref={row} className="wl-row" data-no-pager-swipe="" onScroll={onScroll}
+        onPointerEnter={e => { if (e.pointerType === 'mouse') hold.current = true }}
+        onPointerLeave={e => { if (e.pointerType === 'mouse') hold.current = false }}
+        onTouchStart={() => { hold.current = true; auto.current = 0 }}
+        onTouchEnd={() => { hold.current = false; rest.current = Date.now() + REST_MS }}
+        onTouchCancel={() => { hold.current = false; rest.current = Date.now() + REST_MS }}
+        onFocus={e => { if (e.target.matches(':focus-visible')) hold.current = true }}
+        onBlur={() => { hold.current = false }}
+      >
+        {features.map((f, i) => (
+          <article key={f.key} className={`wl-card${i === idx ? ' on' : ''}`} onClick={() => openEngage('feature', { id: f.key })}>
+            <div className="wl-pic">
+              {near && <Suspense fallback={null}><Scene id={f.key} /></Suspense>}
+            </div>
+            <div className="wl-body">
+              <h3>{f.title}{isNew(f) && <span className="wl-new">{t('Neu')}</span>}</h3>
+              <p>{f.text}</p>
+              <div className="wl-act">
+                <button type="button" className="eg-btn press-scale" onClick={e => { e.stopPropagation(); navigate(f.to) }} aria-label={f.cta}>{t('Öffnen')}</button>
+                <button type="button" className="wl-more" onClick={e => { e.stopPropagation(); openEngage('feature', { id: f.key }) }} aria-label={t('Mehr lesen über {title}', { title: f.title })}>{t('Mehr lesen')}</button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="wl-dots" aria-hidden="true">{features.map((f, i) => <i key={f.key} className={i === idx ? 'on' : ''} />)}</div>
+
+      <button type="button" className="wl-tour press-scale" onClick={() => openEngage('tour')}>
+        <span className="wl-tour-ic"><Compass size={22} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b>{t('Tour durch die App')}</b><small>{t('In zwei Minuten alles kennenlernen')}</small></span>
+        <ChevronRight size={18} color="var(--color-text-secondary)" />
+      </button>
+    </section>
   )
 }

@@ -1,5 +1,5 @@
-import { useState, useRef, lazy, Suspense } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Settings, QrCode, Camera, MapPin, Church, Map as MapIcon, Newspaper, HandHeart,
   Loader2, Maximize2, X, Repeat2, ScrollText, UserPlus, ChevronRight,
@@ -108,6 +108,8 @@ function InlineMapPreview({ ownerId, mapId, onClose, onFullscreen }) {
 }
 
 // ─── Main ─────────────────────────────────────────────────────
+const PROFILE_TABS = ['maps', 'creeds', 'posts', 'prayers', 'reposts']
+
 export default function ProfileView() {
   const { t } = useT()
   const navigate = useNavigate()
@@ -121,7 +123,11 @@ export default function ProfileView() {
   const { showToast } = useToast()
   const { requests } = useNavCounts()
   const fileInputRef = useRef(null)
-  const [activeTab, setActiveTab] = useState('maps')
+  // Link /profile?tab=creeds (Willkommen-Karte, App-Tour), auch wenn die Seite schon offen ist
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(PROFILE_TABS.includes(tabParam) ? tabParam : 'maps')
+  useEffect(() => { if (PROFILE_TABS.includes(tabParam)) setActiveTab(tabParam) }, [tabParam])
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [settingsMap, setSettingsMap] = useState(null)
   const [showQr, setShowQr] = useState(false)
@@ -412,7 +418,7 @@ export default function ProfileView() {
 
       {/* Category tabs */}
       <div
-        data-sticky-top="" className="flex sticky z-10"
+        data-sticky-top="" data-tour="profile-tabs" className="flex sticky z-10"
         style={{
           top: 52,
           backgroundColor: 'var(--color-bg)',
