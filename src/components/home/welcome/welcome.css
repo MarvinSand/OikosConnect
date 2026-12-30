@@ -4,20 +4,11 @@
 .wl-head { display: flex; align-items: flex-end; gap: 12px; }
 .wl-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.025em; line-height: 1.22; text-wrap: balance; }
 .wl-sub { margin: 3px 0 0; font-size: 14px; color: var(--color-text-secondary); }
-.wl-arrows { display: none; gap: 6px; }
-.wl-arrows button { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; cursor: pointer; background: var(--color-fill); color: var(--color-text); }
-@media (hover: hover) and (min-width: 768px) { .wl-arrows { display: flex; } }
-
-.wl-chips { display: flex; gap: 7px; margin: 14px -16px 0; padding: 0 16px; overflow-x: auto; }
-.wl-chips button {
-  flex-shrink: 0; min-height: 36px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  background: var(--color-fill); color: var(--color-text-secondary); font-family: inherit; font-size: 13.5px; font-weight: 600;
-}
-.wl-chips button.on { background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+.wl-head .wl-x { width: 44px; height: 44px; margin: -8px -10px 0 0; align-self: flex-start; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; color: var(--color-text-secondary); }
 
 .wl-row {
   position: relative; display: flex; gap: 12px; margin: 14px -16px 0; padding: 0 16px 2px; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; transition: opacity .2s ease;
+  scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none;
 }
 .wl-row::-webkit-scrollbar { display: none; }
 .wl-card {
@@ -40,8 +31,27 @@
 .wl-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--color-border); transition: width .3s, background-color .3s; }
 .wl-dots i.on { width: 18px; background: var(--color-accent); }
 
+.wl-open {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 16px; padding: 8px 18px; box-sizing: border-box; border: none; border-radius: 16px; cursor: pointer;
+  background: var(--color-accent); color: var(--color-on-accent); font-family: inherit; font-size: 15.5px; text-align: left;
+}
+.wl-open b { flex: 1; font-weight: 700; }
+.wl-open small { font-size: 13.5px; font-weight: 600; }
+.wl-open svg { flex-shrink: 0; transition: transform .25s; }
+.wl-open[aria-expanded="true"] { background: var(--color-fill); color: var(--color-text); }
+.wl-all { margin-top: 4px; animation: wlOpen .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes wlOpen { from { opacity: 0; transform: translateY(-10px) } }
+.wl-group { margin: 20px 0 9px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; }
+.wl-list { border-radius: 20px; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); }
+.wl-item { display: flex; align-items: center; gap: 13px; width: 100%; padding: 11px 12px; box-sizing: border-box; border: none; background: none; cursor: pointer; text-align: left; color: var(--color-text); font-family: inherit; }
+.wl-item + .wl-item { border-top: 1px solid var(--color-border); }
+.wl-thumb { width: 104px; aspect-ratio: 320 / 200; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: #14283A; }
+.wl-item b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+.wl-item small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.38; color: var(--color-text-secondary); }
+@media (max-width: 359px) { .wl-thumb { width: 80px; } }
+
 .wl-tour {
-  display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 16px; padding: 13px 14px; box-sizing: border-box; border-radius: 20px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 10px; padding: 13px 14px; box-sizing: border-box; border-radius: 20px; cursor: pointer; text-align: left;
   background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); font-family: inherit;
 }
 .wl-tour-ic { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--color-accent-light); color: var(--color-accent-dark); }

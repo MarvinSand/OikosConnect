@@ -11,7 +11,10 @@ const listeners = new Set()
 const emit = () => listeners.forEach(l => l())
 const subscribe = l => { listeners.add(l); return () => listeners.delete(l) }
 
-export function openEngage(kind, props = {}) { open = { kind, props, key: Date.now() }; prompt = null; emit() }
+export function openEngage(kind, props = {}) {
+  if (open?.kind === 'tour' && kind !== 'tour') return // Während der Tour ersetzt kein anderes Fenster sie
+  open = { kind, props, key: Date.now() }; prompt = null; emit()
+}
 export function closeEngage() { if (open) { open = null; emit() } }
 export const useEngage = () => useSyncExternalStore(subscribe, () => open)
 

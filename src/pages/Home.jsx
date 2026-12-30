@@ -13,8 +13,9 @@ import GoalCard from '../components/prayer/GoalCard'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import { useNavCounts, useMarkSeen } from '../hooks/useNavCounts'
 import { useHomeEngagement } from '../hooks/useHomeEngagement'
-import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, EventPhotoCard, ReviewCard, useAutoStart } from '../components/home/HomeEngagement'
-import { useAutoTour } from '../lib/tour'
+import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, EventPhotoCard, ReviewCard, useAutoStart, useDismissed } from '../components/home/HomeEngagement'
+import { isNewAccount, useAutoTour } from '../lib/tour'
+import { useAuth } from '../hooks/useAuth'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
 import { useT, tr } from '../i18n'
 
@@ -91,6 +92,11 @@ export default function Home() {
   const touring = useAutoTour() // neue Konten: erst die Tour, danach „Start in 3 Schritten“
   useAutoStart(touring ? null : engage?.start)
 
+  // Neue Konten sehen „Willkommen“ ganz oben, bis sie es wegtippen. Danach steht es am Ende.
+  const { user } = useAuth()
+  const [moved, moveDown] = useDismissed(`oikos_welcome_top:${user?.id}`)
+  const welcomeFirst = isNewAccount(user) && !moved
+
   const rootRef = useRef(null)
   const tabIndex = tab === 'community' ? 1 : 0
 
@@ -113,6 +119,8 @@ export default function Home() {
           paneClassName="mobile-nav-padding"
           renderPane={i => i === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 28, padding: '20px 16px 0' }}>
+              {welcomeFirst && <WelcomeBanner onHide={moveDown} />}
+
               {/* Serie, Woche, für wen man betet → „Mein Gebet“ */}
               <PrayerMiniCard />
 
@@ -142,7 +150,7 @@ export default function Home() {
               <ProfileCompletionCard />
 
               {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
-              <WelcomeBanner />
+              {!welcomeFirst && <WelcomeBanner />}
             </div>
           ) : (
             <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>
