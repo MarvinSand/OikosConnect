@@ -91,4 +91,10 @@ export default {
   'Dieses Format geht nicht. Bitte MP3 oder M4A wählen.': 'This format is not supported. Please choose MP3 or M4A.',
   'Die Datei ist zu groß (max. 15 MB).': 'The file is too large (max. 15 MB).',
   'Mikrofon nicht verfügbar': 'Microphone not available',
+  // Vorlesen mit Mitlesen, Karten und Editor
+  'Abhaken': 'Check off',
+  'Bekenntnis anpassen': 'Adjust the confession',
+  'Mitlesen': 'Follow along',
+  'Vorheriges Bekenntnis': 'Previous confession',
+  'Nächstes Bekenntnis': 'Next confession',
 }
