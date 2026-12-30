@@ -3,6 +3,7 @@ import ShareSheet from '../common/ShareSheet'
 import { useAuth } from '../../hooks/useAuth'
 import { supabase } from '../../lib/supabase'
 import { profileLink } from '../../lib/qrLinks'
+import { creedDesign } from '../../lib/shareDesigns'
 import { useT } from '../../i18n'
 
 // Teilen-Fenster für ein Bekenntnis: Titel + Zeilen als Text; der Link führt (bei
@@ -38,6 +39,7 @@ export default function CreedShareSheet({ creed, lines: initialLines, onClose })
       preview={{ title: creed.title, subtitle: author || t('{n} Zeilen', { n: lines.length }), emoji: '📜' }}
       url={url}
       text={text}
+      design={isPublic || creed.user_id === user?.id ? creedDesign(creed, lines, url) : undefined}
       onClose={onClose}
     />
   )

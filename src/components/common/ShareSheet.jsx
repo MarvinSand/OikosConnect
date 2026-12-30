@@ -1,32 +1,36 @@
-import { useState, lazy, Suspense } from 'react'
-import { X, Link2, Send, Check, Users, Newspaper, Share2, Copy, Download } from 'lucide-react'
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
+import { X, Link2, Check, Newspaper, Share, Copy, Download, Palette, Loader2, Users } from 'lucide-react'
 import BodyPortal from './BodyPortal'
-import ForwardSheet from '../prayer/ForwardSheet'
+import Sheet from '../engage/Sheet'
+import SearchField from './SearchField'
+import Avatar, { initialsOf } from './Avatar'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
-import SheetHandle from './SheetHandle'
 import { canSaveImage, canShareImage, saveImage, shareImage } from '../../lib/shareImage'
+import { cachedShareTargets, loadShareTargets, sendToTargets, sortByRecent } from '../../lib/shareTargets'
+import { haptic } from '../../lib/haptics'
+import './share.css'
 
 const FeedPostSheet = lazy(() => import('../feed/FeedPostSheet'))
+const QuotePostSheet = lazy(() => import('../feed/QuotePostSheet'))
+const ShareStudio = lazy(() => import('../share/ShareStudio'))
 
-// Gemeinsames Teilen-Fenster (wie bei Instagram) für ALLE Stellen der App:
-//   1. An Geschwister senden (Direktnachricht)
-//   2. In einer Community teilen (Community-Chat)
-//   3. Als Feed-Beitrag teilen
-//   4. Link kopieren
-//   5. Mit anderen Apps teilen (System-Teilen-Dialog, nur wo vorhanden)
+// Gemeinsames Teilen-Fenster (wie bei Instagram) für ALLE Stellen der App: oben Geschwister und
+// Communities zum Antippen, unten eine Reihe runder Knöpfe (Feed, Story & Bild, Link, WhatsApp, mehr).
 //
 // Props:
 //   heading   Titel des Fensters („Bibelstudium teilen“)
-//   preview   { title, subtitle?, emoji?, image? } – Vorschau-Karte
+//   preview   { title, subtitle?, emoji?, image? }
 //   url       teilbarer Link (optional; ohne Link wird `text` kopiert/geteilt)
-//   text      kurzer Begleittext (System-Teilen, Standard-Nachricht, Feed-Text)
+//   text      kurzer Begleittext (WhatsApp, andere Apps, Standard-Nachricht, Feed-Text)
 //   message   Felder der Chat-Nachricht (Objekt oder Funktion); Standard = Text + Link
-//   feed      false = ohne Feed-Option; sonst { body?, title?, category?, verse?, photo? } als Vorbelegung
-//             (photo: Blob oder Funktion, die eines liefert)
-//   image     { blob, name } – ein fertiges Bild teilen (Verskarte, Rückblick) statt Link/Text:
-//             geht als Foto in Chats, an andere Apps (Instagram, WhatsApp …) oder aufs Gerät
+//   feed      false = ohne Feed-Option · { shared, photo? } = Original eingebettet (lib/sharedContent) ·
+//             sonst { body?, title?, category?, verse?, photo? } als Vorbelegung (photo: Blob oder Funktion)
+//   design    Inhalt für „Story & Bild“ (siehe share/ShareStudio.jsx); ohne = Knopf fehlt
+//   image     { blob, name } – ein fertiges Bild teilen statt Link/Text: geht als Foto in Chats,
+//             an andere Apps (Instagram, WhatsApp …) oder aufs Gerät
+//   external  false = nichts aus der App hinausgeben (Inhalt ist nicht für alle bestimmt)
 //   onShared  wird nach einem erfolgreich geposteten Feed-Beitrag aufgerufen
 //   layer     z-index (Standard 10000, über Karten/Sheets/Nav)
 export default function ShareSheet(props) {
@@ -35,34 +39,44 @@ export default function ShareSheet(props) {
   return <div style={{ display: 'contents' }} onClick={e => e.stopPropagation()}><ShareSheetInner {...props} /></div>
 }
 
-function ShareSheetInner({ heading, preview, url, text, message, feed, image, layer = 10000, onShared, onClose }) {
+function ShareSheetInner({ heading, preview, url, text, message, feed, design, image, external = true, layer = 10000, onShared, onClose }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
-  const [view, setView] = useState('main') // 'main' | 'dm' | 'community' | 'feed'
+  const [view, setView] = useState('main') // 'main' | 'feed' | 'design'
   const [copied, setCopied] = useState(false)
   const [feedPhoto, setFeedPhoto] = useState(null)
+  const [targets, setTargets] = useState(() => cachedShareTargets(user?.id))
+  const [failed, setFailed] = useState(false)
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState([])
+  const [note, setNote] = useState('')
+  const [sending, setSending] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    let off = false
+    loadShareTargets(user.id).then(l => { if (!off) setTargets(l) }, () => { if (!off) setFailed(true) })
+    return () => { off = true }
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const list = useMemo(() => {
+    const sorted = sortByRecent(user?.id, targets || [])
+    const q = query.trim().toLowerCase()
+    return q ? sorted.filter(x => x.name.toLowerCase().includes(q)) : sorted
+  }, [targets, query, user?.id])
 
   const plain = [text, url].filter(Boolean).join('\n\n')
-  const canSystemShare = image ? canShareImage() : typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   const buildMessage = convId => (image ? photoMessage(image.blob, convId, user.id) : (typeof message === 'function' ? message() : message) || { type: 'text', text: plain })
-  const previewTitle = preview?.title
   const back = () => setView('main')
+  const posted = () => { onShared?.(); onClose() }
 
-  if (view === 'dm' || view === 'community') {
-    return (
-      <ForwardSheet
-        previewTitle={previewTitle}
-        mode={view === 'dm' ? 'friends' : 'communities'}
-        heading={view === 'dm' ? t('An Geschwister senden') : t('In Community teilen')}
-        layer={layer}
-        buildMessage={buildMessage}
-        onBack={back}
-        onClose={onClose}
-      />
-    )
+  if (view === 'design') {
+    return <Suspense fallback={null}><ShareStudio {...design} feed={feed} layer={layer + 10} onShared={posted} onClose={back} /></Suspense>
   }
-
+  if (view === 'feed' && feed?.shared) {
+    return <Suspense fallback={null}><QuotePostSheet shared={feed.shared} photo={feedPhoto} layer={layer + 10} onClose={back} onPosted={posted} /></Suspense>
+  }
   if (view === 'feed') {
     const f = feed || {}
     return (
@@ -78,7 +92,7 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, image, la
             onSubmit={async (data) => {
               const { createFeedPost } = await import('../../hooks/useFeed')
               const post = user ? await createFeedPost(user.id, data) : null
-              if (post) { showToast(t('Beitrag geteilt 🙌')); onShared?.(); onClose() }
+              if (post) { showToast(t('Beitrag geteilt 🙌')); posted() }
               else showToast(t('Fehler beim Posten'), 'error')
             }}
           /></Suspense>
@@ -87,10 +101,26 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, image, la
     )
   }
 
+  function toggle(key) {
+    haptic('light')
+    setSelected(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]))
+  }
+
+  async function send() {
+    if (!selected.length || sending) return
+    setSending(true)
+    const ok = await sendToTargets(user.id, selected, buildMessage, note.trim())
+    setSending(false)
+    if (!ok) { showToast(t('Senden hat nicht geklappt'), 'error'); return }
+    haptic('success')
+    showToast(ok < selected.length ? t('An {ok} von {n} gesendet', { ok, n: selected.length }) : ok === 1 ? t('Gesendet ✓') : t('An {ok} Chats gesendet ✓', { ok }))
+    onClose()
+  }
+
   async function copy() {
-    const value = url || text || ''
     try {
-      await navigator.clipboard.writeText(value)
+      await navigator.clipboard.writeText(url || text || '')
+      haptic('light')
       setCopied(true)
       showToast(url ? t('Link kopiert ✓') : t('Text kopiert ✓'))
       setTimeout(onClose, 700)
@@ -113,85 +143,101 @@ function ShareSheetInner({ heading, preview, url, text, message, feed, image, la
       return
     }
     try {
-      await navigator.share({ title: previewTitle || t('Oikos Connect'), text: text || previewTitle || '', ...(url ? { url } : {}) })
+      await navigator.share({ title: preview?.title || t('Oikos Connect'), text: text || preview?.title || '', ...(url ? { url } : {}) })
       onClose()
     } catch {
       // Nutzer hat den Share-Dialog abgebrochen – nichts tun
     }
   }
 
-  const row = { display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '11px 14px', borderRadius: 14, border: '1.5px solid var(--color-warm-3)', background: 'var(--color-bg)', cursor: 'pointer', textAlign: 'left' }
-  const icon = bg => ({ width: 38, height: 38, borderRadius: '50%', backgroundColor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 })
-  const h = { fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }
-  const sub = { fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-muted)', margin: 0 }
-  const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+  function whatsapp() {
+    window.open(`https://wa.me/?text=${encodeURIComponent(plain)}`, '_blank', 'noopener')
+    onClose()
+  }
+
+  const canSystem = external && (image ? canShareImage() : typeof navigator !== 'undefined' && typeof navigator.share === 'function')
+  const actions = [
+    image && canSystem && { id: 'apps', icon: Share, label: t('Instagram & Co.'), look: 'story', run: system },
+    feed !== false && { id: 'feed', icon: Newspaper, label: t('Feed'), look: 'accent', run: openFeed },
+    design && external && !image && { id: 'design', icon: Palette, label: t('Story & Bild'), look: 'story', run: () => setView('design') },
+    !image && (url || external) && { id: 'copy', icon: copied ? Check : url ? Link2 : Copy, label: url ? t('Link kopieren') : t('Text kopieren'), run: copy },
+    !image && external && plain && { id: 'whatsapp', icon: WhatsAppIcon, label: 'WhatsApp', look: 'whatsapp', run: whatsapp },
+    image && canSaveImage() && { id: 'save', icon: Download, label: t('Speichern'), run: () => { saveImage(image.blob, image.name); showToast(t('Bild gespeichert ✓')); onClose() } },
+    !image && canSystem && { id: 'more', icon: Share, label: t('Mehr'), run: system },
+  ].filter(Boolean)
+
+  const loading = !targets && !failed
 
   return (
-    <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: layer }} />
-      <div role="dialog" aria-label={heading} style={{
-        position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480,
-        backgroundColor: 'var(--color-white)', borderRadius: '20px 20px 0 0', zIndex: layer + 1,
-        padding: '16px 20px calc(24px + env(safe-area-inset-bottom, 0px))', animation: 'sheetSlideUp 0.3s ease-out',
-        maxHeight: '92vh', overflowY: 'auto',
-      }}>
-        <SheetHandle onClose={onClose} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{heading || t('Teilen')}</h3>
-          <button onClick={onClose} aria-label={t('Schließen')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}><X size={18} /></button>
+    <Sheet onClose={onClose} label={heading || t('Teilen')} layer={layer} padding="14px 20px" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', maxHeight: '88dvh' }}>
+      <div className="share-head" data-sheet-drag>
+        {preview && (preview.image
+          ? <img src={preview.image} alt="" className="share-thumb" />
+          : <span className="share-thumb" aria-hidden>{preview.emoji || '🔗'}</span>)}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h3>{heading || t('Teilen')}</h3>
+          {preview?.title && <p>{preview.title}</p>}
         </div>
+        <button type="button" className="share-x" onClick={onClose} aria-label={t('Schließen')}><X size={20} /></button>
+      </div>
 
-        {previewTitle && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 14, backgroundColor: 'var(--color-bg-secondary)', marginBottom: 12 }}>
-            {preview.image
-              ? <img src={preview.image} alt="" style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
-              : <div style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: 'var(--color-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{preview.emoji || '🔗'}</div>}
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <p style={{ ...h, ...ellipsis }}>{previewTitle}</p>
-              {preview.subtitle && <p style={{ ...sub, ...ellipsis }}>{preview.subtitle}</p>}
-            </div>
+      {(loading || targets?.length > 0) && (
+        <>
+          <SearchField value={query} onChange={setQuery} placeholder={t('Geschwister & Communities suchen…')} onCard />
+          <div className="share-grid hide-scrollbar" role="group" aria-label={t('Senden an')}>
+            {loading && Array.from({ length: 8 }, (_, i) => <span key={i} className="share-skeleton" />)}
+            {list.map(x => {
+              const on = selected.includes(x.key)
+              return (
+                <button key={x.key} type="button" className="share-person press-scale" aria-pressed={on} onClick={() => toggle(x.key)}>
+                  <span className={`share-face${x.community ? ' is-community' : ''}`}>
+                    {x.community && !x.avatar_url
+                      ? <span className="share-tile">{initialsOf(x.name)}</span>
+                      : <Avatar person={x} size={60} style={x.community ? { borderRadius: 19 } : undefined} />}
+                    {x.community && !on && <span className="share-kind"><Users size={11} strokeWidth={2.6} /></span>}
+                    {on && <span className="share-check"><Check size={13} strokeWidth={3.2} /></span>}
+                  </span>
+                  <span className="share-name">{x.name}</span>
+                </button>
+              )
+            })}
+            {!loading && !list.length && <p className="share-empty">{t('Niemand gefunden')}</p>}
+          </div>
+        </>
+      )}
+      {!loading && !targets?.length && <p className="share-empty" style={{ padding: '10px 0 18px' }}>{failed ? t('Kontakte konnten nicht geladen werden.') : t('Sobald du mit Geschwistern verbunden oder in einer Community bist, kannst du hier direkt an sie senden.')}</p>}
+
+      <div className="share-bottom">
+        {selected.length > 0 ? (
+          <div className="share-send">
+            <input value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} maxLength={500}
+              placeholder={t('Nachricht hinzufügen …')} aria-label={t('Nachricht hinzufügen …')} />
+            <button type="button" className="press-scale" onClick={send} disabled={sending}>
+              {sending ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : selected.length > 1 ? t('Senden ({length})', { length: selected.length }) : t('Senden')}
+            </button>
+          </div>
+        ) : (
+          <div className="share-actions hide-scrollbar">
+            {actions.map(({ id, icon: Icon, label, look, run }) => (
+              <button key={id} type="button" className="press-scale" onClick={run}>
+                <span className={`share-round${look ? ` is-${look}` : ''}`}><Icon size={23} strokeWidth={1.9} /></span>
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         )}
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <button onClick={() => setView('dm')} style={row}>
-            <div style={icon('var(--color-accent-light)')}><Send size={17} color="var(--color-accent-dark)" /></div>
-            <div style={{ flex: 1 }}><p style={h}>{t('An Geschwister senden')}</p><p style={sub}>{t('Als Direktnachricht in Oikos Connect')}</p></div>
-          </button>
-          <button onClick={() => setView('community')} style={row}>
-            <div style={icon('var(--color-accent-light)')}><Users size={17} color="var(--color-accent-dark)" /></div>
-            <div style={{ flex: 1 }}><p style={h}>{t('In Community teilen')}</p><p style={sub}>{t('In den Chat einer deiner Communities')}</p></div>
-          </button>
-          {feed !== false && (
-            <button onClick={openFeed} style={row}>
-              <div style={icon('var(--color-accent-light)')}><Newspaper size={17} color="var(--color-accent-dark)" /></div>
-              <div style={{ flex: 1 }}><p style={h}>{t('Als Feed-Beitrag teilen')}</p><p style={sub}>{t('Als eigenen Beitrag im Feed posten')}</p></div>
-            </button>
-          )}
-          {!image && (
-            <button onClick={copy} style={row}>
-              <div style={icon('var(--color-warm-4)')}>{copied ? <Check size={17} color="var(--color-warm-1)" /> : url ? <Link2 size={17} color="var(--color-warm-1)" /> : <Copy size={17} color="var(--color-warm-1)" />}</div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={h}>{url ? t('Link kopieren') : t('Text kopieren')}</p>
-                <p style={{ ...sub, ...ellipsis }}>{url || text}</p>
-              </div>
-            </button>
-          )}
-          {image && canSaveImage() && (
-            <button onClick={() => { saveImage(image.blob, image.name); showToast(t('Bild gespeichert ✓')); onClose() }} style={row}>
-              <div style={icon('var(--color-warm-4)')}><Download size={17} color="var(--color-warm-1)" /></div>
-              <div style={{ flex: 1 }}><p style={h}>{t('Bild speichern')}</p><p style={sub}>{t('Auf diesem Gerät')}</p></div>
-            </button>
-          )}
-          {canSystemShare && (
-            <button onClick={system} style={row}>
-              <div style={icon('var(--color-warm-4)')}><Share2 size={17} color="var(--color-warm-1)" /></div>
-              <div style={{ flex: 1 }}><p style={h}>{t('Mit anderen Apps teilen')}</p><p style={sub}>{image ? t('Instagram, WhatsApp, Fotos …') : t('Messenger, E-Mail … – auch an Leute ohne App')}</p></div>
-            </button>
-          )}
-        </div>
       </div>
-    </BodyPortal>
+    </Sheet>
+  )
+}
+
+// Hörer in der Sprechblase (eigene, vereinfachte Zeichnung)
+function WhatsAppIcon({ size }) {
+  return (
+    <svg width={size + 3} height={size + 3} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 20.5l1.2-4.2a8.5 8.5 0 1 1 3.2 3.1z" />
+      <path d="M9 8.3c-.9.9-.6 2.6 1.3 4.6s3.8 2.3 4.7 1.4l.5-.5-1.9-1.5-.9.6c-.8-.3-1.7-1.2-2-2l.6-.9L9.6 7.7z" fill="currentColor" stroke="none" />
+    </svg>
   )
 }
 

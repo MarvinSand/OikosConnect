@@ -22,6 +22,7 @@ export const FEED_CATEGORIES = [
   { key: 'frage',       get label() { return tr('Frage') },       emoji: '❓' },
   { key: 'meilenstein', get label() { return tr('Meilenstein') }, emoji: '🏔' },
   { key: 'ermutigung',  get label() { return tr('Ermutigung') },  emoji: '💛' },
+  { key: 'gebet',       get label() { return tr('Gebetsanliegen') }, emoji: '🙏', sharedOnly: true }, // entsteht beim Teilen eines Gebets
   { key: 'sonstiges',   get label() { return tr('Sonstiges') },   emoji: '💬' },
 ]
 
@@ -332,7 +333,7 @@ export default function FeedPostSheet({
             {/* 2) Kategorie */}
             <p style={fSecTitle}>{t('2 · Kategorie')}</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-              {FEED_CATEGORIES.map(c => (
+              {FEED_CATEGORIES.filter(c => !c.sharedOnly).map(c => (
                 <button key={c.key} onClick={() => setCategory(category === c.key ? null : c.key)} style={fChip(category === c.key)}>
                   <span style={{ fontSize: 20 }}>{c.emoji}</span>
                   <span style={{ fontSize: 12, fontWeight: 600 }}>{c.label}</span>

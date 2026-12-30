@@ -5,6 +5,7 @@ import { uploadMedia } from '../lib/media'
 import { compressImage } from '../lib/image'
 import { verseFieldsFromAttachment, verseFieldsFromAttachments } from '../lib/bibleLink'
 import { readCache, writeCache } from '../lib/swrCache'
+import { sharedColumns } from '../lib/sharedContent'
 
 const PAGE_SIZE = 20
 
@@ -12,7 +13,7 @@ export const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
   is_public, visibility_mode,
-  visibility_user_ids, excluded_user_ids, view_count, bookmark_count, created_at, updated_at, moderation_hidden_at,
+  visibility_user_ids, excluded_user_ids, view_count, bookmark_count, created_at, updated_at, moderation_hidden_at, shared_kind,
   question_id, question_day, question:question_id(id, emoji, de, en),
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
@@ -23,7 +24,7 @@ export const POST_CREATED_EVENT = 'oikos:post-created'
 
 
 // Kategorie-Filter → category-Wert (null = alle)
-const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage: 'frage', meilenstein: 'meilenstein', ermutigung: 'ermutigung' }
+const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage: 'frage', meilenstein: 'meilenstein', ermutigung: 'ermutigung', gebet: 'gebet' }
 
 // Eine Feed-Seite in EINEM Request (get_feed_page, phase88) – bei Last kostet
 // jeder zusätzliche Round-Trip mehrere Sekunden. Fehlt die Funktion (Migration
@@ -71,6 +72,7 @@ export function useFeed(filter = 'all') {
     else if (filter === 'frage')        q = q.eq('category', 'frage')
     else if (filter === 'meilenstein')  q = q.eq('category', 'meilenstein')
     else if (filter === 'ermutigung')   q = q.eq('category', 'ermutigung')
+    else if (filter === 'gebet')        q = q.eq('category', 'gebet')
     else if (filter.startsWith('question:')) q = q.eq('question_day', filter.slice(9))
 
     return q
@@ -300,6 +302,7 @@ export async function createFeedPost(userId, {
   bibleVerseRef = null,
   bibleVerses = null,
   question = null, // Frage des Tages: { id, day }
+  shared = null, // geteiltes Gebet / geteilter Beitrag (lib/sharedContent), nur als Verweis
 }) {
   // Step 1: optional photo upload to Supabase Storage
   let photo_url = null
@@ -355,6 +358,7 @@ export async function createFeedPost(userId, {
     visibility_user_ids: visibilityMode === 'specific_include' ? visibilityUserIds : [],
     excluded_user_ids: excludedUserIds,
     ...(question ? { question_id: question.id, question_day: question.day } : {}),
+    ...sharedColumns(shared),
   }
 
   const { data, error } = await supabase
@@ -374,7 +378,7 @@ export async function createFeedPost(userId, {
       .insert(communityIds.map(cid => ({ post_id: data.id, community_id: cid })))
   }
 
-  const post = { ...data, reactions: [], reposts: [], commentCount: 0 }
+  const post = { ...data, reactions: [], reposts: [], commentCount: 0, ...(shared ? { shared } : {}) }
   window.dispatchEvent(new CustomEvent(POST_CREATED_EVENT, { detail: post }))
   return post
 }

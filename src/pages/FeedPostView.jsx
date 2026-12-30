@@ -20,6 +20,8 @@ import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
 import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
+import SharedContentCard from '../components/feed/SharedContentCard'
+import { isAutoBody } from '../lib/sharedContent'
 import { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import { useT, tr, getLang, getLocale } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
@@ -66,7 +68,7 @@ function UserAvatar({ profile, size = 40 }) {
 const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
   bible_reference, bible_verse, bible_id, bible_book, bible_chapter, bible_verse_start, bible_verse_end, bible_verses,
-  is_public, view_count, bookmark_count, created_at, question_id, question_day, question:question_id(id, emoji, de, en),
+  is_public, view_count, bookmark_count, created_at, shared_kind, question_id, question_day, question:question_id(id, emoji, de, en),
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
 
@@ -290,9 +292,10 @@ export default function FeedPostView() {
             {post.type === 'photo' && post.photo_url && (
               <ZoomImage src={post.photo_url} style={{ width: '100%', maxHeight: 480, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 12, marginBottom: 10, display: 'block' }} />
             )}
-            <Translatable text={post.body}>
+            {!isAutoBody(post.body) && <Translatable text={post.body}>
               {shown => <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7 }}><VerseInlineText text={shown} attachments={versesFromRow(post)} /></p>}
-            </Translatable>
+            </Translatable>}
+            <SharedContentCard post={post} />
           </div>
 
           {/* Engagement */}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { X, ArrowRight, Send, ChevronRight, Share2 } from 'lucide-react'
 import ShareEntitySheet from './ShareEntitySheet'
+import { churchDesign } from '../../lib/shareDesigns'
 import { gemeindeUrl } from '../../lib/shareLinks'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunityMembersPreview, fetchMemberCounts } from '../../hooks/useCommunityMembersPreview'
@@ -146,6 +147,7 @@ export default function GemeindePinSheet({ gemeinde, onClose }) {
             subtitle={gemeinde.address || undefined}
             text={`🏠 ${gemeinde.name}${gemeinde.address ? ` – ${gemeinde.address}` : ''}`}
             url={gemeindeUrl(gemeinde.id)}
+            design={churchDesign(gemeinde, gemeindeUrl(gemeinde.id))}
             onClose={() => setSharing(false)}
           />
         )}
