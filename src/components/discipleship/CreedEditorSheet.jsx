@@ -24,14 +24,6 @@ const VISIBILITY_OPTIONS = [
 ]
 
 const field = { width: '100%', padding: '10px 12px', borderRadius: 10, fontSize: 14, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', color: 'var(--color-text)', outline: 'none', boxSizing: 'border-box', display: 'block' }
-function row(active) {
-  return {
-    display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 12,
-    border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-    background: active ? 'var(--color-bg-secondary)' : 'var(--color-bg)',
-    cursor: 'pointer', textAlign: 'left', width: '100%',
-  }
-}
 
 // Erstellen/Bearbeiten eines eigenen Bekenntnisses (Titel + Zeilen, pro Zeile
 // optional eine exakte, per VersePickerSheet ausgewählte Bibelstelle,
@@ -132,13 +124,20 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
         style={{
           position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480,
           backgroundColor: 'var(--color-bg)', borderRadius: '20px 20px 0 0', zIndex: 50,
-          padding: '16px 20px calc(28px + env(safe-area-inset-bottom, 0px))', maxHeight: '90vh', overflowY: 'auto',
+          padding: '0 20px calc(28px + env(safe-area-inset-bottom, 0px))', maxHeight: '90vh', overflowY: 'auto',
         }}
       >
-        <SheetHandle onClose={onClose} margin="-4px auto 12px" />
-        <div className="flex items-center justify-between mb-4">
-          <p className="font-bold" style={{ color: 'var(--color-text)' }}>{initial?.id ? t('Bekenntnis bearbeiten') : t('Neues Bekenntnis')}</p>
-          <button onClick={onClose}><X size={18} style={{ color: 'var(--color-text-tertiary)' }} /></button>
+        {/* Kopf bleibt beim Scrollen stehen: Speichern ist immer erreichbar. */}
+        <div style={{ position: 'sticky', top: 0, zIndex: 2, margin: '0 -20px 12px', padding: '12px 20px 10px', backgroundColor: 'var(--color-bg)', borderBottom: '1px solid var(--color-border)', borderRadius: '20px 20px 0 0' }}>
+          <SheetHandle onClose={onClose} margin="0 auto 10px" />
+          <div className="flex items-center gap-3">
+            <button onClick={onClose} aria-label={t('Schließen')} className="p-1 -ml-1 flex-shrink-0"><X size={20} style={{ color: 'var(--color-text-tertiary)' }} /></button>
+            <p className="font-bold text-sm flex-1 min-w-0 truncate" style={{ color: 'var(--color-text)' }}>{initial?.id ? t('Bekenntnis bearbeiten') : t('Neues Bekenntnis')}</p>
+            <button onClick={save} disabled={!valid || saving} className="px-4 rounded-full font-semibold text-sm flex-shrink-0"
+              style={{ height: 36, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: valid ? 1 : 0.5 }}>
+              {saving ? t('Speichert…') : t('Speichern')}
+            </button>
+          </div>
         </div>
 
         <input
@@ -149,6 +148,42 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
           style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}
         />
 
+        <p className="text-xs font-bold uppercase mb-2" style={{ color: 'var(--color-text-tertiary)', letterSpacing: '0.4px' }}>{t('Wer soll es sehen?')}</p>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {VISIBILITY_OPTIONS.map(o => {
+            const Icon = o.icon
+            const active = visibility === o.key
+            return (
+              <button key={o.key} onClick={() => setVisibility(o.key)} aria-pressed={active} className="flex items-center gap-1.5 rounded-full px-3"
+                style={{ height: 34, fontSize: 12.5, fontWeight: 600, border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`, backgroundColor: active ? 'var(--color-accent-light)' : 'transparent', color: active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)' }}>
+                <Icon size={14} /> {o.label}
+              </button>
+            )
+          })}
+        </div>
+        {visibility === 'community' && (
+          myCommunities.length === 0 ? (
+            <p className="text-xs mb-3" style={{ color: 'var(--color-text-tertiary)' }}>{t('Du bist noch in keiner Community.')}</p>
+          ) : (
+            <select value={selectedCommunity || ''} onChange={e => setSelectedCommunity(e.target.value || null)} style={{ ...field, marginBottom: 12, appearance: 'none' }}>
+              <option value="">{t('— Community auswählen —')}</option>
+              {myCommunities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          )
+        )}
+        {visibility === 'specific_include' && (
+          <div className="mb-3">
+            <SiblingPicker selected={selectedSiblings} onChange={setSelectedSiblings} />
+          </div>
+        )}
+
+        <CreedAudioField
+          audio={audio}
+          onChange={next => { setAudio(next); setAudioChanged(true) }}
+          onRecordingChange={setRecording}
+        />
+
+        <p className="text-xs font-bold uppercase mt-4 mb-2" style={{ color: 'var(--color-text-tertiary)', letterSpacing: '0.4px' }}>{t('Bekenntnis anpassen')}</p>
         <div className="space-y-2.5 mb-3">
           {lines.map((line, i) => (
             <div key={i} className="rounded-xl p-3" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
@@ -157,7 +192,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
                   value={line.body}
                   onChange={e => updateLine(i, { body: e.target.value })}
                   placeholder={t('Zeile {v1}', { v1: i + 1 })}
-                  rows={2}
+                  rows={Math.min(8, Math.max(2, Math.ceil(line.body.length / 32)))}
                   className="flex-1 px-2.5 py-1.5 rounded-lg text-sm"
                   style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)', border: 'none', resize: 'vertical' }}
                 />
@@ -183,52 +218,8 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
           ))}
         </div>
 
-        <button onClick={addLine} className="flex items-center gap-1.5 text-sm font-medium mb-4" style={{ color: 'var(--color-accent-dark)' }}>
+        <button onClick={addLine} className="flex items-center gap-1.5 text-sm font-medium" style={{ color: 'var(--color-accent-dark)' }}>
           <Plus size={15} />{' '}{t('Zeile hinzufügen')}</button>
-
-        <CreedAudioField
-          audio={audio}
-          onChange={next => { setAudio(next); setAudioChanged(true) }}
-          onRecordingChange={setRecording}
-        />
-
-        <p className="text-xs font-bold uppercase mb-2" style={{ color: 'var(--color-text-tertiary)', letterSpacing: '0.4px' }}>{t('Wer soll es sehen?')}</p>
-        <div className="flex flex-col gap-2 mb-3">
-          {VISIBILITY_OPTIONS.map(o => {
-            const Icon = o.icon
-            const active = visibility === o.key
-            return (
-              <button key={o.key} onClick={() => setVisibility(o.key)} style={row(active)}>
-                <Icon size={17} color={active ? 'var(--color-accent-dark)' : 'var(--color-text-secondary)'} />
-                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: active ? 'var(--color-accent-dark)' : 'var(--color-text)' }}>{o.label}</span>
-              </button>
-            )
-          })}
-        </div>
-        {visibility === 'community' && (
-          myCommunities.length === 0 ? (
-            <p className="text-xs mb-3" style={{ color: 'var(--color-text-tertiary)' }}>{t('Du bist noch in keiner Community.')}</p>
-          ) : (
-            <select value={selectedCommunity || ''} onChange={e => setSelectedCommunity(e.target.value || null)} style={{ ...field, marginBottom: 12, appearance: 'none' }}>
-              <option value="">{t('— Community auswählen —')}</option>
-              {myCommunities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          )
-        )}
-        {visibility === 'specific_include' && (
-          <div className="mb-3">
-            <SiblingPicker selected={selectedSiblings} onChange={setSelectedSiblings} />
-          </div>
-        )}
-
-        <button
-          onClick={save}
-          disabled={!valid || saving}
-          className="w-full py-3 rounded-xl font-semibold"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: valid ? 1 : 0.5 }}
-        >
-          {saving ? t('Speichert…') : t('Speichern')}
-        </button>
       </div>
 
       {versePickerFor !== null && (

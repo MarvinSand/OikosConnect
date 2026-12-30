@@ -2,6 +2,8 @@
 
 ## Vorlese-Audio bei Bekenntnissen (28.12.2026, phase158)
 
+- **Mitlesen (30.12.2026):** Für mitgelieferte Audios stehen die Startzeiten je Zeile in `lib/creedCues.js` (aus Wort-Zeitstempeln, Zuordnung zur Zeile über den Text). Dann zeigt `CreedRow` den `CreedAudioPlayer` (klebt oben unter den Reitern mit `data-sticky-top`, ein Segment je Bekenntnis, Auto-Scroll, Balken rechts). **Ändert sich Text oder Audio, auch die Zeiten neu messen.** Eigene Aufnahmen haben keine Zeiten und nutzen den `VoicePlayer`.
+
 - `creeds.audio_path/audio_duration`: eigene Aufnahme oder Datei im Bucket `media` (`<user>/creeds/…`, max. 10 Min. / 15 MB) oder mit der App ausgelieferte Datei `/audio/…` (public/audio, für offizielle Bekenntnisse). `mediaUrl()` kennt beides. Beim Übernehmen wandert nur `/audio/…` mit. phase158 ist live.
 - Offizielles „Mein tägliches Glaubensbekenntnis“: `public/audio/glaubensbekenntnis.mp3` (Higgsfield, Modell `elevenlabs_v4`, Stimme Arthur, ohne Bibelstellen-Angaben). Ändert sich der Text, das Audio neu erzeugen.
 

@@ -6,9 +6,9 @@ import { haptic } from '../../lib/haptics'
 import { useT, getLocale } from '../../i18n'
 import { Waveform } from './Waveform'
 
-const RATE_KEY = 'oikos-voice-rate'
-const RATES = [1, 1.5, 2]
-function readRate() { const r = Number(localStorage.getItem(RATE_KEY)); return RATES.includes(r) ? r : 1 }
+export const RATE_KEY = 'oikos-voice-rate'
+export const RATES = [1, 1.5, 2]
+export function readRate() { const r = Number(localStorage.getItem(RATE_KEY)); return RATES.includes(r) ? r : 1 }
 
 // Echte Wellenform laden, sobald der Player in Sicht kommt; bis dahin Ersatzform.
 function usePeaks(src, given, rootRef) {

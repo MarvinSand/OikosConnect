@@ -570,7 +570,7 @@ export default function UserProfile() {
 
       {/* Category tabs */}
       <div
-        className="flex sticky z-10"
+        data-sticky-top="" className="flex sticky z-10"
         style={{
           top: 52,
           backgroundColor: 'var(--color-bg)',
