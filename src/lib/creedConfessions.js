@@ -35,3 +35,37 @@ export async function removeConfessionLog(userId, creedId, logId, nextCount) {
   }, { onConflict: 'user_id,creed_id' })
   return last
 }
+
+
+// Angepinnt = Verweis auf das Original (Übernehmen ohne Änderung), keine Kopie.
+export function pinCreed(userId, creedId) {
+  return supabase.from('creed_pins').upsert({ user_id: userId, creed_id: creedId }, { onConflict: 'user_id,creed_id', ignoreDuplicates: true })
+}
+
+export function unpinCreed(userId, creedId) {
+  return supabase.from('creed_pins').delete().eq('user_id', userId).eq('creed_id', creedId)
+}
+
+// Freiwillig: andere sehen, dass ich das bekenne (erst sichtbar, wenn mindestens einmal abgehakt).
+export function setShowConfession(userId, creedId, show) {
+  return supabase.from('creed_confessions').upsert({ user_id: userId, creed_id: creedId, show_public: show }, { onConflict: 'user_id,creed_id' })
+}
+
+// Wer bekennt mit? Nur Personen, die das selbst freigegeben haben: { creedId: [Profil] }.
+export async function loadConfessors(userId, creedIds) {
+  if (!creedIds.length) return {}
+  const { data, error } = await supabase
+    .from('creed_confessions')
+    .select('creed_id, user_id, last_confessed_at')
+    .eq('show_public', true).gt('count', 0).neq('user_id', userId).in('creed_id', creedIds)
+    .order('last_confessed_at', { ascending: false })
+  if (error) throw error
+  if (!data?.length) return {}
+  const { data: profiles, error: profileError } = await supabase
+    .from('profiles').select('id, username, full_name, avatar_url').in('id', [...new Set(data.map(r => r.user_id))])
+  if (profileError) throw profileError
+  const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]))
+  const out = {}
+  for (const r of data) if (byId[r.user_id]) (out[r.creed_id] ||= []).push(byId[r.user_id])
+  return out
+}

@@ -14,6 +14,13 @@
 - `creeds.audio_path/audio_duration`: eigene Aufnahme oder Datei im Bucket `media` (`<user>/creeds/…`, max. 10 Min. / 15 MB) oder mit der App ausgelieferte Datei `/audio/…` (public/audio, für offizielle Bekenntnisse). `mediaUrl()` kennt beides. Beim Übernehmen wandert nur `/audio/…` mit. phase158 ist live.
 - Offizielles „Mein tägliches Glaubensbekenntnis“: `public/audio/glaubensbekenntnis.mp3` (Higgsfield, Modell `elevenlabs_v4`, Stimme Arthur, ohne Bibelstellen-Angaben). Ändert sich der Text, das Audio neu erzeugen.
 
+## Bekenntnisse: anpinnen und „wer bekennt mit“ (30.12.2026, phase160)
+
+- **Übernehmen ohne Änderung** legt keine Kopie an, sondern eine Zeile in `creed_pins` (nur selbst sichtbar); angepinnte stehen oben unter „Meine Bekenntnisse“ und zeigen immer das Original. Mit Änderung entsteht wie bisher eine Kopie (`source_creed_id`). `adoption_count` zählt beides.
+- **Wer bekennt mit:** nur mit `creed_confessions.show_public` (Standard aus, je Bekenntnis) und `count > 0`; Laden über `loadConfessors()`. Der Verlauf (`creed_confession_logs`) bleibt privat.
+- **Audio:** Kopien offizieller Bekenntnisse bekommen `/audio/…` immer (auch per Trigger). Aufnahmen anderer Personen lassen sich nicht in Kopien übernehmen (`creeds_audio_path_check`), sie bleiben beim Original.
+- Sicherheitstest: `security_regression_2.sql`, Teil 6. Die Zeile mit `delete from creed_pins` löst über den Supabase-MCP eine Rückfrage aus, dort weglassen.
+
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
 - **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–45, fünf Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.

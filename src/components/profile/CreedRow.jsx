@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2, Volume2 } from 'lucide-react'
+import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2, Volume2, Pin } from 'lucide-react'
 import CreedComments from './CreedComments'
 import VoicePlayer from '../common/VoicePlayer'
 import CreedAudioPlayer from './CreedAudioPlayer'
+import CreedConfessors from './CreedConfessors'
 import { creedCues, lineKey } from '../../lib/creedCues'
 import { mediaUrl } from '../../lib/media'
 import { useT, getLang, getLocale } from '../../i18n'
@@ -29,6 +30,7 @@ export function formatConfessedAt(iso) {
 export function CreedRow({
   creed, isOwn, isOfficial, expanded, lines, confessionCount, historyOpen, history,
   commentCount, onCommentCountChange,
+  pinned, onUnpin, confessors, shown, onToggleShown,
   onToggleExpand, onEdit, onShare, onAdopt, onReport, onConfess, onDeleteConfession, onToggleHistory, onOpenLine,
 }) {
   const { t } = useT()
@@ -39,6 +41,8 @@ export function CreedRow({
   const playerRef = useRef(null)
   const reading = expanded && cue >= 0
   const cueOfLine = line => cues?.items.find(it => it.key === lineKey(line.body))?.i ?? -1
+  // Der Schalter lohnt sich nur, wo andere das Bekenntnis überhaupt sehen und ich es bekannt habe.
+  const canShow = onToggleShown && confessionCount > 0 && !(isOwn && creed.visibility === 'private')
   const meta = (isOwn
     ? [creed.visibility === 'public' ? t('Öffentlich') : creed.visibility === 'private' ? t('Privat') : null, creed.source_creed_id ? t('Kopie') : null]
     : [isOfficial ? t('Offiziell') : t('von {name}', { name: creed.profiles?.full_name || creed.profiles?.username || t('Jemandem') }), creed.created_at ? formatCreedDate(creed.created_at) : null]
@@ -50,6 +54,7 @@ export function CreedRow({
         <div className="flex-1 min-w-0">
           <p style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.35, color: 'var(--color-text)' }}>{creed.title}</p>
           <p style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--color-text-tertiary)', marginTop: 2 }}>
+            {pinned && <Pin size={13} aria-label={t('Angepinnt')} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5, color: 'var(--color-accent-dark)' }} />}
             {creed.audio_path && <Volume2 size={13} aria-label={t('Mit Audio')} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5, color: 'var(--color-accent-dark)' }} />}
             {isOwn && (creed.visibility === 'public' ? <Globe size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} /> : <Lock size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />)}
             {meta}
@@ -98,19 +103,28 @@ export function CreedRow({
           {onShare && (
             <button onClick={onShare} aria-label={t('Teilen')} className="p-2"><Share2 size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
           )}
-          {isOwn && onEdit && (
-            <button onClick={onEdit} aria-label={t('Bearbeiten')} className="p-2"><Pencil size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
+          {(isOwn || pinned) && onEdit && (
+            <button onClick={onEdit} aria-label={pinned ? t('Anpassen') : t('Bearbeiten')} title={pinned ? t('Anpassen') : t('Bearbeiten')} className="p-2"><Pencil size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
           )}
           {!isOwn && !isOfficial && onReport && (
             <button onClick={onReport} aria-label={t('Melden')} className="p-2"><Flag size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
           )}
-          {!isOwn && onAdopt && (
+          {pinned && (
+            <button onClick={onUnpin} title={t('Loslösen')} aria-label={t('Angepinnt, antippen zum Loslösen')} className="flex items-center gap-1.5 px-3 rounded-full" style={{ height: 34, fontSize: 12.5, fontWeight: 700, border: '1px solid var(--color-accent)', backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', whiteSpace: 'nowrap' }}>
+              <Pin size={13} /> {t('Angepinnt')}
+            </button>
+          )}
+          {!isOwn && !pinned && onAdopt && (
             <button onClick={onAdopt} className="flex items-center gap-1.5 px-3 rounded-full" style={{ height: 34, fontSize: 12.5, fontWeight: 700, backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', whiteSpace: 'nowrap' }}>
               <Copy size={13} /> {t('Übernehmen')}
             </button>
           )}
         </div>
       </div>
+
+      {(confessors?.length > 0 || canShow) && (
+        <CreedConfessors people={confessors} shown={shown} onToggle={canShow ? onToggleShown : null} />
+      )}
 
       {expanded && (
         <>

@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159, 160).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -476,4 +476,68 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 5): %', bad; end if;
+end $t$;
+
+-- ─── Teil 6 (46–50): Bekenntnisse anpinnen und „wer bekennt mit“ (phase160) ───
+do $t$
+declare
+  v uuid := gen_random_uuid(); a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); -- Verfasser, Bekennende, Betrachter
+  pubc uuid; privc uuid; offc uuid; kop uuid; n int; x text;
+  bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[v,a,b]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[v,a,b]) u on conflict (id) do nothing;
+    insert into creeds(user_id,title,visibility,audio_path,audio_duration) values (null,'SecTest offiziell','public','/audio/sectest.mp3',5) returning id into offc;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into creeds(user_id,title,visibility) values (v,'offen','public') returning id into pubc;
+    insert into creeds(user_id,title,visibility) values (v,'geheim','private') returning id into privc;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    begin insert into creed_pins(user_id,creed_id) values (a,pubc); exception when others then bad:=bad||'FUNKTION Anpinnen ('||sqlerrm||'); '; end;
+    begin insert into creed_pins(user_id,creed_id) values (a,privc); bad:=bad||'46a fremdes privates Bekenntnis angepinnt; '; exception when insufficient_privilege then null; end;
+    begin insert into creed_pins(user_id,creed_id) values (b,pubc); bad:=bad||'46b fuer andere angepinnt; '; exception when insufficient_privilege then null; end;
+    select adoption_count into n from creeds where id=pubc; if n<>1 then bad:=bad||'FUNKTION Zaehler nach Anpinnen='||n||'; '; end if;
+    insert into creeds(user_id,title,visibility,source_creed_id) values (a,'Kopie','private',offc) returning audio_path into x;
+    if x is distinct from '/audio/sectest.mp3' then bad:=bad||'FUNKTION Kopie ohne Audio; '; end if;
+
+    insert into creed_confessions(user_id,creed_id,count,last_confessed_at) values (a,pubc,1,now());
+    perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true);
+    select count(*) into n from creed_pins; if n>0 then bad:=bad||'46c fremde Pins sichtbar; '; end if;
+    select count(*) into n from creed_confessions where creed_id=pubc; if n>0 then bad:=bad||'47a Bekennen ohne Zustimmung sichtbar; '; end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    insert into creed_confessions(user_id,creed_id,show_public) values (a,pubc,true) on conflict (user_id,creed_id) do update set show_public=excluded.show_public;
+    insert into creed_confessions(user_id,creed_id,count,show_public) values (a,privc,1,true);
+    perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true);
+    select count(*) into n from creed_confessions where creed_id=pubc and user_id=a; if n<>1 then bad:=bad||'FUNKTION freigegebenes Bekennen unsichtbar; '; end if;
+    select count(*) into n from creed_confessions where creed_id=privc; if n>0 then bad:=bad||'48 Bekennen zu privatem Bekenntnis sichtbar; '; end if;
+    update creed_confessions set show_public=false, count=99 where user_id=a; get diagnostics n = row_count; if n>0 then bad:=bad||'47b fremdes Bekennen geaendert; '; end if;
+    select count(*) into n from creed_confession_logs where user_id=a; if n>0 then bad:=bad||'47c fremder Verlauf sichtbar; '; end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    update creed_confessions set count=0 where user_id=a and creed_id=pubc;
+    perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true);
+    select count(*) into n from creed_confessions where creed_id=pubc; if n>0 then bad:=bad||'49 zurueckgenommenes Bekennen sichtbar; '; end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    update creed_confessions set count=1 where user_id=a and creed_id=pubc;
+    select count(*) into n from creed_confessions where creed_id=pubc; if n<>1 then bad:=bad||'FUNKTION eigenes Bekennen unsichtbar; '; end if;
+    insert into user_blocks(blocker_id,blocked_id) values (a,b);
+    perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true);
+    select count(*) into n from creed_confessions where user_id=a; if n>0 then bad:=bad||'50 blockiert und trotzdem sichtbar; '; end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    delete from creed_pins where user_id=a and creed_id=pubc;
+    perform set_config('role','postgres',true);
+    select adoption_count into n from creeds where id=pubc; if n<>0 then bad:=bad||'FUNKTION Zaehler nach Loesen='||n||'; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 6): %', bad; end if;
 end $t$;

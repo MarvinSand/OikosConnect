@@ -5,7 +5,7 @@ import { useT } from '../../i18n'
 import { parseGermanReference } from '../../lib/bibleBooks'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
-import { addConfession, removeConfessionLog, adoptedAudio } from '../../lib/creedConfessions'
+import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
 const ReportSheet = lazy(() => import('../discipleship/ReportSheet'))
@@ -27,6 +27,8 @@ export default function UserCreedsTab({ userId, displayName }) {
   const [loading, setLoading] = useState(true)
   const [confessionByCreed, setConfessionByCreed] = useState({})
   const [commentCounts, setCommentCounts] = useState({})
+  const [pinnedIds, setPinnedIds] = useState(() => new Set())
+  const [confessors, setConfessors] = useState({})
   const [expandedId, setExpandedId] = useState(null)
   const [linesByCreed, setLinesByCreed] = useState({})
   const [historyOpenId, setHistoryOpenId] = useState(null)
@@ -38,7 +40,6 @@ export default function UserCreedsTab({ userId, displayName }) {
   const [showEditor, setShowEditor] = useState(false)
 
   async function load() {
-    setLoading(true)
     const { data } = await supabase
       .from('creeds')
       .select('id, title, audio_path, audio_duration, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
@@ -55,12 +56,19 @@ export default function UserCreedsTab({ userId, displayName }) {
     if (user && data?.length > 0) {
       const { data: confessions } = await supabase
         .from('creed_confessions')
-        .select('creed_id, count, last_confessed_at')
+        .select('creed_id, count, last_confessed_at, show_public')
         .eq('user_id', user.id)
         .in('creed_id', data.map(c => c.id))
       const map = {}
-      for (const c of confessions || []) map[c.creed_id] = { count: c.count, lastConfessedAt: c.last_confessed_at }
+      for (const c of confessions || []) map[c.creed_id] = { count: c.count, lastConfessedAt: c.last_confessed_at, shown: c.show_public }
       setConfessionByCreed(map)
+      const ids = data.map(c => c.id)
+      const [{ data: pins }, people] = await Promise.all([
+        supabase.from('creed_pins').select('creed_id').eq('user_id', user.id).in('creed_id', ids),
+        loadConfessors(user.id, ids).catch(() => ({})),
+      ])
+      setPinnedIds(new Set((pins || []).map(p => p.creed_id)))
+      setConfessors(people)
     }
     setLoading(false)
   }
@@ -100,7 +108,7 @@ export default function UserCreedsTab({ userId, displayName }) {
     const nowIso = new Date().toISOString()
     const logId = crypto.randomUUID()
     const next = (confessionByCreed[creedId]?.count || 0) + 1
-    setConfessionByCreed(prev => ({ ...prev, [creedId]: { count: next, lastConfessedAt: nowIso } }))
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next, lastConfessedAt: nowIso } }))
     setHistoryByCreed(prev => prev[creedId]
       ? { ...prev, [creedId]: [{ id: logId, confessed_at: nowIso }, ...prev[creedId]] }
       : prev)
@@ -113,12 +121,24 @@ export default function UserCreedsTab({ userId, displayName }) {
     setHistoryByCreed(prev => ({ ...prev, [creedId]: (prev[creedId] || []).filter(h => h.id !== logId) }))
     setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next } }))
     const last = await removeConfessionLog(user.id, creedId, logId, next)
-    setConfessionByCreed(prev => ({ ...prev, [creedId]: { count: next, lastConfessedAt: last } }))
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next, lastConfessedAt: last } }))
+  }
+
+  async function toggleShown(creedId) {
+    const shown = !confessionByCreed[creedId]?.shown
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], shown } }))
+    const { error } = await setShowConfession(user.id, creedId, shown)
+    if (error) setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], shown: !shown } }))
+  }
+
+  async function unpin(creedId) {
+    setPinnedIds(prev => { const next = new Set(prev); next.delete(creedId); return next })
+    await unpinCreed(user.id, creedId)
   }
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id, ...adoptedAudio(creed) })
+    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, shown: !!confessionByCreed[creed.id]?.shown, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 
@@ -145,6 +165,8 @@ export default function UserCreedsTab({ userId, displayName }) {
                 commentCount={commentCounts[c.id] || 0}
                 onCommentCountChange={n => setCommentCounts(prev => prev[c.id] === n ? prev : { ...prev, [c.id]: n })}
                 historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
+                pinned={pinnedIds.has(c.id)} onUnpin={() => unpin(c.id)}
+                confessors={confessors[c.id]} shown={!!confessionByCreed[c.id]?.shown} onToggleShown={() => toggleShown(c.id)}
                 onToggleExpand={() => toggleExpand(c)}
                 onShare={() => setShareCreed(c)}
                 onAdopt={() => adoptCreed(c)}
@@ -169,6 +191,7 @@ export default function UserCreedsTab({ userId, displayName }) {
           <CreedEditorSheet
             initial={editorInitial}
             onClose={() => setShowEditor(false)}
+            onSaved={load}
           />
         )}
       </Suspense>

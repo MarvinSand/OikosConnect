@@ -7,7 +7,7 @@ import { parseGermanReference } from '../../lib/bibleBooks'
 import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
-import { addConfession, removeConfessionLog, adoptedAudio } from '../../lib/creedConfessions'
+import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
 
 const CreedEditorSheet = lazy(() => import('../discipleship/CreedEditorSheet'))
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -57,6 +57,8 @@ export default function CreedsTab() {
   const [ownCreeds, setOwnCreeds] = useState(cached?.ownCreeds ?? [])
   const [publicCreeds, setPublicCreeds] = useState(cached?.publicCreeds ?? [])
   const [publicSearch, setPublicSearch] = useState('')
+  const [pinnedCreeds, setPinnedCreeds] = useState(cached?.pinnedCreeds ?? [])
+  const [confessors, setConfessors] = useState(cached?.confessors ?? {})
   const [sortBy, setSortBy] = useState('newest')
   const [loading, setLoading] = useState(!cached)
   const [confessionByCreed, setConfessionByCreed] = useState(cached?.confessionByCreed ?? {})
@@ -78,33 +80,42 @@ export default function CreedsTab() {
     // (oder nach dem Speichern im Editor) soll der bereits sichtbare Stand
     // nicht wieder durch das Skelett ersetzt werden.
     try {
-      const [{ data: mine, error: mineError }, { data: allPublic, error: publicError }] = await Promise.all([
+      const [{ data: mine, error: mineError }, { data: allPublic, error: publicError }, { data: pins, error: pinError }] = await Promise.all([
         supabase.from('creeds').select('id, title, audio_path, audio_duration, visibility, visibility_community_id, visibility_user_ids, source_creed_id, adoption_count, created_at, updated_at, creed_comments(count)').eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('creeds').select('id, title, audio_path, audio_duration, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)').eq('visibility', 'public').is('source_creed_id', null).order('updated_at', { ascending: false }),
+        supabase.from('creed_pins').select('created_at, creed:creeds (id, title, audio_path, audio_duration, user_id, visibility, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count))').eq('user_id', user.id).order('created_at', { ascending: false }),
       ])
-      if (mineError || publicError) throw mineError || publicError
+      if (mineError || publicError || pinError) throw mineError || publicError || pinError
+
+      // Nicht mehr sichtbare Originale liefert die Datenbank als null.
+      const pinned = (pins || []).map(p => p.creed).filter(c => c && c.user_id !== user.id)
+      const pinnedIds = new Set(pinned.map(c => c.id))
 
       // .neq('user_id', ...) würde die offizielle Zeile (user_id IS NULL)
       // wegen SQL-NULL-Semantik mit rausfiltern - deshalb client-seitig filtern.
-      const others = (allPublic || []).filter(c => c.user_id !== user.id)
+      const others = (allPublic || []).filter(c => c.user_id !== user.id && !pinnedIds.has(c.id))
       others.sort((a, b) => (a.user_id === null ? -1 : b.user_id === null ? 1 : 0))
 
       let confessionMap = {}
-      const allIds = [...(mine || []).map(c => c.id), ...others.map(c => c.id)]
+      const all = [...(mine || []), ...pinned, ...others]
+      const allIds = all.map(c => c.id)
       if (allIds.length > 0) {
-        const { data: confessions, error: confError } = await supabase.from('creed_confessions').select('creed_id, count, last_confessed_at').eq('user_id', user.id).in('creed_id', allIds)
+        const { data: confessions, error: confError } = await supabase.from('creed_confessions').select('creed_id, count, last_confessed_at, show_public').eq('user_id', user.id).in('creed_id', allIds)
         if (confError) throw confError
-        for (const c of confessions || []) confessionMap[c.creed_id] = { count: c.count, lastConfessedAt: c.last_confessed_at }
+        for (const c of confessions || []) confessionMap[c.creed_id] = { count: c.count, lastConfessedAt: c.last_confessed_at, shown: c.show_public }
       }
 
       const counts = {}
-      for (const c of [...(mine || []), ...others]) counts[c.id] = c.creed_comments?.[0]?.count || 0
+      for (const c of all) counts[c.id] = c.creed_comments?.[0]?.count || 0
+      const people = await loadConfessors(user.id, allIds)
 
       setOwnCreeds(mine || [])
       setPublicCreeds(others)
       setConfessionByCreed(confessionMap)
       setCommentCounts(counts)
-      writeCache(user.id, 'creedsTab', { ownCreeds: mine || [], publicCreeds: others, confessionByCreed: confessionMap, commentCounts: counts })
+      setPinnedCreeds(pinned)
+      setConfessors(people)
+      writeCache(user.id, 'creedsTab', { ownCreeds: mine || [], publicCreeds: others, pinnedCreeds: pinned, confessors: people, confessionByCreed: confessionMap, commentCounts: counts })
     } catch {
       // Netzwerk-/Backend-Fehler: bisherigen (ggf. gecachten) Stand behalten
       // statt ihn mit leeren Listen zu überschreiben.
@@ -148,7 +159,7 @@ export default function CreedsTab() {
     const nowIso = new Date().toISOString()
     const logId = crypto.randomUUID()
     const next = (confessionByCreed[creedId]?.count || 0) + 1
-    setConfessionByCreed(prev => ({ ...prev, [creedId]: { count: next, lastConfessedAt: nowIso } }))
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next, lastConfessedAt: nowIso } }))
     setHistoryByCreed(prev => prev[creedId]
       ? { ...prev, [creedId]: [{ id: logId, confessed_at: nowIso }, ...prev[creedId]] }
       : prev)
@@ -161,7 +172,20 @@ export default function CreedsTab() {
     setHistoryByCreed(prev => ({ ...prev, [creedId]: (prev[creedId] || []).filter(h => h.id !== logId) }))
     setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next } }))
     const last = await removeConfessionLog(user.id, creedId, logId, next)
-    setConfessionByCreed(prev => ({ ...prev, [creedId]: { count: next, lastConfessedAt: last } }))
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], count: next, lastConfessedAt: last } }))
+  }
+
+  async function toggleShown(creedId) {
+    const shown = !confessionByCreed[creedId]?.shown
+    setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], shown } }))
+    const { error } = await setShowConfession(user.id, creedId, shown)
+    if (error) setConfessionByCreed(prev => ({ ...prev, [creedId]: { ...prev[creedId], shown: !shown } }))
+  }
+
+  async function unpin(creedId) {
+    setPinnedCreeds(prev => prev.filter(c => c.id !== creedId))
+    await unpinCreed(user.id, creedId)
+    loadAll()
   }
 
   function setCommentCount(creedId, n) {
@@ -180,7 +204,7 @@ export default function CreedsTab() {
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: t('{title} (Kopie)', { title: creed.title }), visibility: 'private', lines: lines || [], sourceCreedId: creed.id, ...adoptedAudio(creed) })
+    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, shown: !!confessionByCreed[creed.id]?.shown, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 
@@ -204,7 +228,7 @@ export default function CreedsTab() {
                 <Plus size={16} /> {t('Neu')}
               </button>
             </div>
-            {ownCreeds.length === 0 && (
+            {ownCreeds.length === 0 && pinnedCreeds.length === 0 && (
               <p className="mb-6" style={{ fontSize: 13.5, color: 'var(--color-text-tertiary)' }}>{t('Du hast noch kein eigenes Bekenntnis erstellt.')}</p>
             )}
             {ownCreeds.length > 0 && (
@@ -232,6 +256,25 @@ export default function CreedsTab() {
               </div>
             )}
             <div className="space-y-2 mb-6">
+              {sortOwnCreeds(pinnedCreeds, sortBy, confessionByCreed).map(c => (
+                <CreedRow
+                  key={c.id} creed={c} isOwn={false} pinned isOfficial={c.user_id === null}
+                  expanded={expandedId === c.id} lines={linesByCreed[c.id]}
+                  confessionCount={confessionByCreed[c.id]?.count || 0}
+                  commentCount={commentCounts[c.id] || 0} onCommentCountChange={n => setCommentCount(c.id, n)}
+                  historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
+                  confessors={confessors[c.id]} shown={!!confessionByCreed[c.id]?.shown} onToggleShown={() => toggleShown(c.id)}
+                  onToggleExpand={() => toggleExpand(c)}
+                  onShare={() => setShareCreed(c)}
+                  onEdit={() => adoptCreed(c)}
+                  onUnpin={() => unpin(c.id)}
+                  onReport={() => setReportTarget(c.id)}
+                  onConfess={() => confess(c.id)}
+                  onDeleteConfession={logId => deleteConfession(c.id, logId)}
+                  onToggleHistory={() => toggleHistory(c)}
+                  onOpenLine={openLine}
+                />
+              ))}
               {sortedOwnCreeds.map(c => (
                 <CreedRow
                   key={c.id} creed={c} isOwn isOfficial={false}
@@ -239,6 +282,7 @@ export default function CreedsTab() {
                   confessionCount={confessionByCreed[c.id]?.count || 0}
                   commentCount={commentCounts[c.id] || 0} onCommentCountChange={n => setCommentCount(c.id, n)}
                   historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
+                  confessors={confessors[c.id]} shown={!!confessionByCreed[c.id]?.shown} onToggleShown={() => toggleShown(c.id)}
                   onToggleExpand={() => toggleExpand(c)}
                   onShare={() => setShareCreed(c)}
                   onEdit={() => openOwnCreed(c)}
@@ -269,6 +313,7 @@ export default function CreedsTab() {
                   confessionCount={confessionByCreed[c.id]?.count || 0}
                   commentCount={commentCounts[c.id] || 0} onCommentCountChange={n => setCommentCount(c.id, n)}
                   historyOpen={historyOpenId === c.id} history={historyByCreed[c.id]}
+                  confessors={confessors[c.id]} shown={!!confessionByCreed[c.id]?.shown} onToggleShown={() => toggleShown(c.id)}
                   onToggleExpand={() => toggleExpand(c)}
                   onShare={() => setShareCreed(c)}
                   onAdopt={() => adoptCreed(c)}
