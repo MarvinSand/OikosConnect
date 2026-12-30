@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { subscribeShared } from '../lib/realtime'
 import { readCache, writeCache } from '../lib/swrCache'
 import { useAuth } from './useAuth'
+import { useEngage } from '../lib/engage'
 
 // Zahlen für „Neues“ in Navigation, Reitern und Kopfleiste – EIN geteilter Store und
 // EIN Request (RPC get_nav_counts, phase146) statt einer Abfrage pro Stelle.
@@ -73,8 +74,10 @@ export function useNavCounts() {
 }
 
 // Bereich gilt als gesehen, solange er sichtbar ist (key = null: gerade nicht).
-export function useMarkSeen(key) {
+// Die App-Tour blättert nur durch die Bereiche: Dabei gilt nichts als gesehen.
+export function useMarkSeen(area) {
   const { user } = useAuth()
+  const key = useEngage()?.kind === 'tour' ? null : area
   useEffect(() => {
     if (!key || !user?.id) return undefined
     viewing.set(key, (viewing.get(key) || 0) + 1)

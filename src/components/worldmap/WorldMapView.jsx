@@ -23,6 +23,7 @@ import { ensureRegionGroups, assistRegionBackfill } from '../../lib/regionGroups
 import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import SheetHandle from '../common/SheetHandle'
 import { useNavCounts, useMarkSeen } from '../../hooks/useNavCounts'
+import { useEngage } from '../../lib/engage'
 
 // ─── Palette (Phase 27: schwarz/weiß + babyblauer Akzent) ──
 const C = {
@@ -109,6 +110,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
   const [drawerLift, setDrawerLift] = useState(DRAWER_PEEK)
   const [hideLocationHint, setHideLocationHint] = useState(() => { try { return localStorage.getItem('oikos_hide_location_hint') === '1' } catch { return false } })
   const [showPrivacyBanner, setShowPrivacyBanner] = useState(false)
+  const touring = useEngage()?.kind === 'tour' // Hinweis erst beim ersten eigenen Besuch
   const [showLocationSettings, setShowLocationSettings] = useState(false)
   const [selectedOikosPerson, setSelectedOikosPerson] = useState(null)
   // Pins, die zu nah beieinander liegen → Listen-Sheet
@@ -580,7 +582,7 @@ export default function WorldMapView({ onNavigateToProfile }) {
         />
 
         {/* Privacy banner */}
-        {showPrivacyBanner && (
+        {showPrivacyBanner && !touring && (
           <PrivacyBanner
             onClose={closePrivacyBanner}
             hasLocation={hasOwnLocation}

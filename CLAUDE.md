@@ -1,5 +1,12 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Willkommen-Karten, „Mehr lesen“ und App-Tour (30.12.2026)
+
+- **Eine Quelle für alle Funktions-Texte:** `lib/features.js` (`getFeatures()`: Titel, Kurztext, Punkte, Vision, „Was die Bibel dazu sagt“, Vers). Daraus speisen sich das Karussell auf der Startseite (`home/WelcomeBanner.jsx`), das Fenster „Mehr lesen“ (`home/welcome/FeatureSheet.jsx`) und die Tour. **Neue Funktion** = Eintrag dort + Bild in `home/welcome/scenes.jsx` (SVG 320×200, Bausteine in `kit.jsx`), bei Bedarf eine Station in `tour/steps.js`. „Neu“ steht an Einträgen mit `fresh` bis zum Datum in `isNew`.
+- **App-Tour** `components/tour/AppTour.jsx` (`openEngage('tour')`): springt per `navigate(…, { replace: true })` durch 11 Stationen; Ziele sind `data-tour="…"` (Elemente) und `data-tour-tab="<Pfad>"` (Navigation). Beim Umbauen dieser Stellen die Attribute mitnehmen; fehlt ein Ziel, leuchtet die ganze Seite. Startet nur bei Konten bis 14 Tage von selbst, einmal je Gerät (`lib/tour.js`), danach folgt `StartGuide`. Während der Tour zählt `useMarkSeen` nichts als gesehen, `#root` ist `inert`.
+- **Bibeltexte** darin sind Luther 1912 / King James (gemeinfrei) und wörtlich geprüft; Auslassungen mit „…“. Nicht frei umformulieren.
+- **Lektion SVG:** Eine CSS-Animation mit `transform` überschreibt das `transform`-Attribut desselben Elements, `transform-box: fill-box` verschiebt auch dessen Drehpunkt. Position auf ein äußeres `<g>`, Bewegung auf ein inneres.
+
 ## Vorlese-Audio bei Bekenntnissen (28.12.2026, phase158)
 
 - **Mitlesen (30.12.2026):** Für mitgelieferte Audios stehen die Startzeiten je Zeile in `lib/creedCues.js` (aus Wort-Zeitstempeln, Zuordnung zur Zeile über den Text). Dann zeigt `CreedRow` den `CreedAudioPlayer` (klebt oben unter den Reitern mit `data-sticky-top`, ein Segment je Bekenntnis, Auto-Scroll, Balken rechts). **Ändert sich Text oder Audio, auch die Zeiten neu messen.** Eigene Aufnahmen haben keine Zeiten und nutzen den `VoicePlayer`.

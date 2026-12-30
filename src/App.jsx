@@ -211,6 +211,7 @@ function AppShellInner() {
 
       <div
         ref={contentRef}
+        data-tour="page"
         className={`flex-1 min-h-0 min-w-0 hide-scrollbar ${
           isFullScreenRoute ? 'overflow-clip' : 'overflow-y-auto mobile-nav-padding'
         }`}

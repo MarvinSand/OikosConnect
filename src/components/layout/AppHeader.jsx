@@ -56,7 +56,7 @@ export default function AppHeader() {
           <QrCode size={22} strokeWidth={2} />
         </button>
 
-        <button onClick={() => navigate('/chats')} aria-label={unreadChats > 0 ? t('{label}, {n} neu', { label: t('Nachrichten'), n: unreadChats }) : t('Nachrichten')} style={iconBtn}>
+        <button data-tour="chats" onClick={() => navigate('/chats')} aria-label={unreadChats > 0 ? t('{label}, {n} neu', { label: t('Nachrichten'), n: unreadChats }) : t('Nachrichten')} style={iconBtn}>
           <MessageCircle size={22} strokeWidth={2} />
           <HeaderCount n={unreadChats} />
         </button>

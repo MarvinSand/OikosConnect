@@ -13,6 +13,8 @@ const SHEETS = {
   chainCreate: lazy(() => import('../prayer/me/CreateChainSheet')),
   personPrayer: lazy(() => import('../prayer/me/PersonPrayerSheet')),
   review: lazy(() => import('../prayer/me/MonthReview')),
+  feature: lazy(() => import('../home/welcome/FeatureSheet')),
+  tour: lazy(() => import('../tour/AppTour')),
 }
 const PromptCard = lazy(() => import('./PromptCard'))
 const StreakCelebration = lazy(() => import('./StreakCelebration'))
