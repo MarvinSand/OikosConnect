@@ -9,7 +9,7 @@ const POST_SELECT = `
   is_public, visibility_mode,
   visibility_user_ids, excluded_user_ids, view_count, bookmark_count, created_at,
   question_id, question_day, question:question_id(id, emoji, de, en),
-  moderation_hidden_at,
+  moderation_hidden_at, shared_kind,
   profiles:author_id(id, full_name, username, avatar_url, is_christian)
 `
 

@@ -4,6 +4,8 @@ import PrayerCard from './PrayerCard'
 import AddToListSheet from './AddToListSheet'
 import ShareSheet from '../common/ShareSheet'
 import { publicOrigin } from '../../lib/platform'
+import { isOpenPrayer, sharedFromPrayer } from '../../lib/sharedContent'
+import { prayerDesign } from '../../lib/shareDesigns'
 import { usePrayerEngagement } from '../../hooks/usePrayerEngagement'
 import { usePrayerActions } from '../../hooks/usePrayerActions'
 import { useAuth } from '../../hooks/useAuth'
@@ -173,17 +175,30 @@ export default function PrayerCardList({
       {listPrayer && (
         <AddToListSheet prayer={listPrayer} onClose={() => setListPrayer(null)} />
       )}
-      {forwardPrayer && (
-        <ShareSheet
-          heading={t('Gebet teilen')}
-          preview={{ title: forwardPrayer.title, subtitle: forwardPrayer.description || undefined, emoji: '🙏' }}
-          // Link nur bei öffentlichen Gebeten – für andere gäbe er ins Leere
-          url={forwardPrayer.visibility === 'public' && forwardPrayer.kind === 'personal' ? `${publicOrigin()}/prayer/${forwardPrayer.id}` : undefined}
-          text={[`🙏 ${forwardPrayer.title}`, forwardPrayer.description].filter(Boolean).join('\n\n')}
-          message={() => forwardMessageFields(forwardPrayer)}
-          onClose={() => setForwardPrayer(null)}
-        />
-      )}
+      {forwardPrayer && <PrayerShareSheet prayer={forwardPrayer} onClose={() => setForwardPrayer(null)} />}
     </>
+  )
+}
+
+// Feed und Bild nur für offene und eigene Anliegen: Was jemand nur Geschwistern oder einer
+// Community anvertraut hat, verlässt diesen Kreis nicht.
+function PrayerShareSheet({ prayer, onClose }) {
+  const { t } = useT()
+  const { user } = useAuth()
+  const open = isOpenPrayer(prayer)
+  const mine = !!user && prayer.ownerId === user.id
+  const url = open ? `${publicOrigin()}/prayer/${prayer.id}` : undefined // sonst liefe der Link ins Leere
+  return (
+    <ShareSheet
+      heading={t('Gebet teilen')}
+      preview={{ title: prayer.title, subtitle: prayer.description || undefined, emoji: '🙏' }}
+      url={url}
+      text={[`🙏 ${prayer.title}`, prayer.description].filter(Boolean).join('\n\n')}
+      message={() => forwardMessageFields(prayer)}
+      feed={open || mine ? { shared: sharedFromPrayer(prayer) } : false}
+      design={open || mine ? prayerDesign(prayer, mine, url) : undefined}
+      external={open || mine}
+      onClose={onClose}
+    />
   )
 }

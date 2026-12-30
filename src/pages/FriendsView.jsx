@@ -38,6 +38,8 @@ import BibleReferenceChip from '../components/bible/BibleReferenceChip'
 import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineText'
 import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
+import SharedContentCard from '../components/feed/SharedContentCard'
+import { isAutoBody } from '../lib/sharedContent'
 import FeedPostSheet, { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
 import ModerationSheet from '../components/common/ModerationSheet'
 import AdminContentMenuItems from '../components/moderation/AdminContentMenuItems'
@@ -906,13 +908,13 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
           <ZoomImage src={post.photo_url} loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 420, objectFit: 'contain', backgroundColor: 'var(--color-bg-secondary)', borderRadius: 10, marginBottom: 8, display: 'block' }} />
         )}
 
-        <Translatable text={post.body}>
+        {!isAutoBody(post.body) && <Translatable text={post.body}>
           {shown => (
             <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--color-text)', margin: 0, lineHeight: 1.5, fontSize: 15, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
               <VerseInlineText text={shown === post.body ? displayBody : (bodyLong && !expanded ? shown.slice(0, 240) + '…' : shown)} attachments={versesFromRow(post)} />
             </p>
           )}
-        </Translatable>
+        </Translatable>}
         {bodyLong && (
           <button
             onClick={e => { e.stopPropagation(); setExpanded(v => !v) }}
@@ -921,6 +923,7 @@ export function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRe
             {expanded ? t('Weniger lesen') : t('Mehr lesen')}
           </button>
         )}
+        <SharedContentCard post={post} />
       </div>
 
       {/* Engagement */}

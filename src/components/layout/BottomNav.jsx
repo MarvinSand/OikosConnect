@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useT } from '../../i18n'
 import { useNavCounts } from '../../hooks/useNavCounts'
@@ -43,6 +43,10 @@ export default function BottomNav() {
 
   const activeIndex = NAV_TABS.findIndex(tab => isTabActive(location.pathname, tab.match))
 
+  // Von welchem Tab die Markierung zum aktiven gleitet (-1 = vorher keiner)
+  const [slide, setSlide] = useState({ at: activeIndex, from: -1 })
+  if (slide.at !== activeIndex) setSlide({ at: activeIndex, from: slide.at })
+
   return (
     <nav
       ref={navRef}
@@ -50,17 +54,20 @@ export default function BottomNav() {
       className="bottom-nav md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40"
     >
       <div className="bottom-nav-row">
-        {/* Slider: gleitet per transform zum aktiven Tab (GPU, kein Layout) */}
-        <span
-          aria-hidden="true"
-          className="bottom-nav-slider"
-          style={{
-            transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`,
-            opacity: activeIndex < 0 ? 0 : 1,
-          }}
-        >
-          <span className="bottom-nav-slider-pill" />
-        </span>
+        {/* Markierung: liegt per `left` fest auf dem aktiven Tab und wird je Tab
+            neu eingesetzt (key). Früher ein dauerhaftes Element, das per
+            transform-Transition wanderte – auf dem iPhone blieb es dabei auf
+            „For You“ stehen, obwohl längst ein anderer Tab aktiv war. */}
+        {activeIndex >= 0 && (
+          <span
+            key={activeIndex}
+            aria-hidden="true"
+            className={`bottom-nav-slider${slide.from >= 0 ? ' slides' : ''}`}
+            style={{ '--tab': activeIndex, '--slide-from': `${(slide.from - activeIndex) * 100}%` }}
+          >
+            <span className="bottom-nav-slider-pill" />
+          </span>
+        )}
 
         {NAV_TABS.map(tab => {
           const { path, icon: Icon, label, match } = tab

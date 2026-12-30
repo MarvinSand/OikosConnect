@@ -1,5 +1,5 @@
-// Verskarten: Bibelvers auf einem Hintergrund, komplett auf dem Gerät gezeichnet
-// (Canvas, keine Bilddienste). Hintergründe sind gemalte Landschaften (`draw`),
+// Hintergründe für Bilder zum Teilen (lib/shareCard.js, Monatsrückblick), komplett auf dem
+// Gerät gezeichnet (Canvas, keine Bilddienste). Hintergründe sind gemalte Landschaften (`draw`),
 // eigene App-Fotos (`src`) oder ein Foto des Nutzers.
 export const FORMATS = {
   story: { w: 1080, h: 1920, label: 'Story' },
@@ -8,6 +8,7 @@ export const FORMATS = {
 }
 export const FONTS = {
   classic: { label: 'Klassisch', css: s => `500 ${s}px Lora, Georgia, serif`, load: '500 60px Lora', line: 1.36, max: 1, track: -0.01 },
+  italic: { label: 'Elegant', css: s => `italic 500 ${s}px Lora, Georgia, serif`, load: 'italic 500 60px Lora', line: 1.34, max: 1.04, track: -0.01 },
   bold: { label: 'Kräftig', css: s => `800 ${s}px Inter, sans-serif`, load: '800 60px Inter', line: 1.2, max: 0.96, track: -0.035 },
   hand: { label: 'Handschrift', css: s => `600 ${s}px Caveat, cursive`, load: '600 60px Caveat', line: 1.12, max: 1.42, track: 0 },
 }
@@ -29,7 +30,7 @@ function sky(c, w, h, stops) {
   stops.forEach(([p, col]) => g.addColorStop(p, col))
   c.fillStyle = g; c.fillRect(0, 0, w, h)
 }
-function glow(c, x, y, r, stops, mode = 'screen') {
+export function glow(c, x, y, r, stops, mode = 'screen') {
   const g = c.createRadialGradient(x, y, 0, x, y, r)
   stops.forEach(([p, col]) => g.addColorStop(p, col))
   c.save(); c.globalCompositeOperation = mode; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore()
@@ -69,7 +70,7 @@ function pines(c, w, at, seed, color, count, size) {
     c.closePath(); c.fill()
   }
 }
-function layer(w, h) { const k = document.createElement('canvas'); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h)); return k }
+export function layer(w, h) { const k = document.createElement('canvas'); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h)); return k }
 // Weichzeichnen ohne ctx.filter (fehlt in Safari): klein malen, groß ziehen
 function soft(c, w, h, div, paint, mode = 'source-over', alpha = 1) {
   const k = layer(w / div, h / div); const kc = k.getContext('2d'); kc.scale(k.width / w, k.height / h); paint(kc)
@@ -77,7 +78,7 @@ function soft(c, w, h, div, paint, mode = 'source-over', alpha = 1) {
   c.save(); c.globalCompositeOperation = mode; c.globalAlpha = alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(m, 0, 0, w, h); c.restore()
 }
 let grainTile = null
-function grain(c, w, h, alpha = 0.05) { // gegen Farbstreifen, wirkt wie Film
+export function grain(c, w, h, alpha = 0.05) { // gegen Farbstreifen, wirkt wie Film
   if (!grainTile) {
     grainTile = layer(220, 220); const g = grainTile.getContext('2d'); const d = g.createImageData(220, 220); const r = rng(9)
     for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 }
@@ -250,8 +251,9 @@ export const OWN = { id: 'own', label: 'Eigenes Foto', ...LIGHT, shade: 0.5, dim
 
 // ─── Zeichnen ────────────────────────────────────────────────
 const images = new Map()
+// Bilder aus dem Speicher brauchen crossOrigin, sonst lässt sich die Karte nicht exportieren
 export function loadImage(src) {
-  if (!images.has(src)) images.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = e => { images.delete(src); no(e) }; i.src = src }))
+  if (!images.has(src)) images.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = e => { images.delete(src); no(e) }; if (/^https?:/.test(src)) i.crossOrigin = 'anonymous'; i.src = src }))
   return images.get(src)
 }
 function cover(c, img, w, h, focus = 0.5) {
@@ -267,71 +269,6 @@ export async function paintScene(canvas, scene, w, h, photo) {
   else scene.draw?.(c, w, h)
   if (scene.dim) { c.fillStyle = `rgba(0,0,0,${scene.dim})`; c.fillRect(0, 0, w, h) }
   return canvas
-}
-
-function wrap(c, text, width) {
-  const lines = []
-  for (const part of text.split('\n')) {
-    let line = ''
-    for (const word of part.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word
-      if (line && c.measureText(next).width > width) { lines.push(line); line = word } else line = next
-    }
-    lines.push(line)
-  }
-  return lines
-}
-const spacing = (c, px) => { if ('letterSpacing' in c) c.letterSpacing = `${px}px` }
-
-// Schriftgröße so groß wie möglich, Zeilen möglichst gleich lang (wie text-wrap: balance)
-function fit(c, text, font, width, height) {
-  const len = text.length
-  const top = Math.round((len < 60 ? 104 : len < 120 ? 88 : len < 220 ? 72 : 60) * font.max)
-  let size = top; let lines = []
-  for (; size >= 24; size -= 2) {
-    c.font = font.css(size); spacing(c, size * font.track)
-    lines = wrap(c, text, width)
-    if (lines.length * size * font.line <= height && lines.every(l => c.measureText(l).width <= width)) break
-  }
-  let lo = width * 0.5; let hi = width
-  for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (wrap(c, text, m).length <= lines.length) hi = m; else lo = m }
-  return { size, lines: wrap(c, text, hi) }
-}
-
-const PAD = { story: 0.11, post: 0.1, square: 0.09 }
-export async function drawVerseCard(canvas, { bg, scene, format, font: fontId = 'classic', text, reference, version }) {
-  const { w, h } = FORMATS[format]; const font = FONTS[fontId]
-  await Promise.all([document.fonts?.load(font.load, text), document.fonts?.load('700 30px Inter'), document.fonts?.load('600 30px Inter')]).catch(() => {})
-  canvas.width = w; canvas.height = h
-  const c = canvas.getContext('2d')
-  c.drawImage(bg, 0, 0, w, h)
-  const width = w * (1 - PAD[format] * 2)
-  const { size, lines } = fit(c, text, font, width, h * (scene.room || 0.54) - 110)
-  const lh = size * font.line; const refSize = 37; const gap = Math.max(40, size * 0.72)
-  const block = lines.length * lh + gap + refSize
-  const top = Math.max(h * (format === 'story' ? 0.13 : 0.07), h * (format === 'story' ? scene.y : Math.min(0.46, scene.y + 0.05)) - block / 2)
-  if (scene.shade) { // ruhige Fläche hinter dem Text
-    c.save(); c.translate(w / 2, top + block / 2); c.scale(1, Math.max(0.55, (block * 0.95) / w))
-    const g = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.78); g.addColorStop(0, `rgba(6,8,22,${scene.shade})`); g.addColorStop(0.55, `rgba(6,8,22,${scene.shade * 0.72})`); g.addColorStop(1, 'rgba(6,8,22,0)')
-    c.fillStyle = g; c.fillRect(-w, -w, w * 2, w * 2); c.restore()
-  }
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = scene.ink
-  c.font = font.css(size); spacing(c, size * font.track)
-  if (scene.shade) { c.shadowColor = 'rgba(0,0,10,.38)'; c.shadowBlur = size * 0.35; c.shadowOffsetY = size * 0.04 }
-  lines.forEach((l, i) => c.fillText(l, w / 2, top + lh * i + size * 0.86 + (lh - size) / 2))
-  const ry = top + lines.length * lh + gap
-  c.fillStyle = scene.soft; c.font = `700 ${refSize}px Inter, sans-serif`; spacing(c, refSize * 0.09)
-  c.fillText(reference.toLocaleUpperCase('de'), w / 2, ry + refSize * 0.8)
-  if (version) { c.font = `600 ${refSize * 0.7}px Inter, sans-serif`; spacing(c, refSize * 0.05); c.globalAlpha = 0.8; c.fillText(version, w / 2, ry + refSize * 2.05); c.globalAlpha = 1 }
-  // Absender, dezent
-  const by = h - (format === 'story' ? 150 : 74)
-  c.font = '700 30px Inter, sans-serif'; spacing(c, 0.4)
-  const dark = scene.shade || scene.id === 'ink' || scene.id === 'sea' || scene.id === 'peaks'
-  c.fillStyle = dark ? 'rgba(255,255,255,.88)' : scene.soft
-  if (dark) { c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 12; c.shadowOffsetY = 1 }
-  c.fillText('Oikos Connect', w / 2, by)
-  c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; spacing(c, 0)
-  return { size }
 }
 
 export const toBlob = (canvas, type = 'image/jpeg', q = 0.92) => new Promise((ok, no) => canvas.toBlob(b => (b ? ok(b) : no(new Error('toBlob'))), type, q))
