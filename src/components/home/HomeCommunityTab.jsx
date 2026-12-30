@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Compass, Hash, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Hash, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 import { useCommunities } from '../../hooks/useCommunities'
 import { useCommunityMembersPreview } from '../../hooks/useCommunityMembersPreview'
 import { useAuth } from '../../hooks/useAuth'
@@ -11,6 +11,10 @@ import { readCache, writeCache } from '../../lib/swrCache'
 import CommunityCard from '../community/CommunityCard'
 import CommunityWithSubgroups from '../community/CommunityWithSubgroups'
 import { useCommunityHierarchy } from '../../hooks/useCommunityHierarchy'
+import { useConversations } from '../../hooks/useConversations'
+import { groupStates, orderDiscover, orderMine, orderMyRegions } from '../../lib/communityOrder'
+import MyCommunityList from '../community/MyCommunityList'
+import HomeSection from './HomeSection'
 import SiblingsSection from './SiblingsSection'
 import { useT } from '../../i18n'
 
@@ -20,10 +24,7 @@ const CreateCommunitySheet = lazy(() => import('../community/CommunitySheets').t
 const JoinCommunityModal = lazy(() => import('../community/CommunitySheets').then(m => ({ default: m.JoinCommunityModal })))
 const RequestJoinSheet = lazy(() => import('../community/CommunitySheets').then(m => ({ default: m.RequestJoinSheet })))
 
-const sectionLabel = {
-  fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)',
-  textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0,
-}
+const MINE_MAX = 6 // darüber klappt „Alle anzeigen“ auf
 
 // Kompakte Zeile für Regions-Gruppen (Land / Bundesland)
 function RegionRow({ community, joining, onOpen, onJoin }) {
@@ -59,15 +60,16 @@ function ToggleMore({ open, count, onClick }) {
   return (
     <button
       onClick={onClick}
-      style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+      style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '12px', borderRadius: 12, border: '1.5px solid var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
     >
       {open ? <><ChevronUp size={15} />{' '}{t('Weniger anzeigen')}</> : <><ChevronDown size={15} />{' '}{t('Alle anzeigen ({n})', { n: count })}</>}
     </button>
   )
 }
 
-// Community-Tab auf Home: eigene Communities, öffentliche zum Beitreten,
-// und ein Sprung zum Geschwister-Tab.
+// Community-Tab auf Home, von „meins“ nach „neu“: eigene Communities (zuletzt aktive
+// zuerst), eigene Region, Geschwister finden, Entdecken, übrige Regionen (zugeklappt).
+// Reihenfolge der Einträge: lib/communityOrder.js.
 export default function HomeCommunityTab() {
   const { t } = useT()
   const navigate = useNavigate()
@@ -82,6 +84,8 @@ export default function HomeCommunityTab() {
   const [query, setQuery] = useState('')
   const [showAllManual, setShowAllManual] = useState(false)
   const [showAllRegions, setShowAllRegions] = useState(false)
+  const [showAllMine, setShowAllMine] = useState(false)
+  const [regionsOpen, setRegionsOpen] = useState(false)
   const [regionTab, setRegionTab] = useState('countries')
   const q = query.trim()
   const [joining, setJoining] = useState(null)
@@ -93,36 +97,27 @@ export default function HomeCommunityTab() {
   const { childrenByParent, parentOf, childIds } = useCommunityHierarchy()
   const myIds = new Set(myCommunities.map(c => c.id))
   const matches = (c) => !q || `${c.name} ${c.description || ''}`.toLowerCase().includes(q.toLowerCase())
-  // Untergruppen stehen nicht einzeln da, sondern unter ihrer Obergruppe
-  // (nur ohne Suche – sonst wären sie über den Namen nicht auffindbar).
-  const nestedHere = (c, listIds) => !q && parentOf.has(c.id) && listIds.has(parentOf.get(c.id).id)
-  const shownMine = myCommunities.filter(matches).filter(c => !nestedHere(c, myIds))
+  const { communityChats } = useConversations()
+  const chats = new Map(communityChats.map(c => [c.community?.id, c]))
+  // Untergruppen stehen unter ihrer Obergruppe, bei einer Suche jede für sich
+  // (sonst wären sie über den Namen nicht auffindbar).
+  const found = myCommunities.filter(matches)
+  const mine = orderMine(q ? found : found.filter(c => !c.region_key), { chats, childrenByParent, parentOf, flat: !!q })
+  const shownMine = q || showAllMine ? mine : mine.slice(0, MINE_MAX)
+  const myRegions = q ? [] : orderMyRegions(found.filter(c => c.region_key)).map(community => ({ community, mine: [], others: [] }))
   // Entdecken: erst manuell erstellte Communities, darunter die automatischen
   // Regions-Gruppen (Länder/Bundesländer).
   const discoverAll = allPublic.filter(c => !myIds.has(c.id)).filter(c => q || !childIds.has(c.id))
-  const manualAll = discoverAll.filter(c => !c.region_key)
+  const manualAll = orderDiscover(discoverAll.filter(c => !c.region_key))
   const regionAll = discoverAll.filter(c => c.region_key)
   const publicCommunities = (q || showAllManual) ? manualAll : manualAll.slice(0, 6)
-  const countryList = regionAll.filter(c => c.region_key.startsWith('country:'))
+  const countryList = orderDiscover(regionAll.filter(c => c.region_key.startsWith('country:')))
   const stateList = regionAll.filter(c => c.region_key.startsWith('state:'))
-  // Bundesländer nach Land gruppiert (Länder-Kopf: Name der Länder-Gruppe, sonst Code)
-  const stateGroups = (() => {
-    const byCode = new Map()
-    for (const c of stateList) {
-      const code = c.region_key.split(':')[1]
-      if (!byCode.has(code)) byCode.set(code, [])
-      byCode.get(code).push(c)
-    }
-    const countryName = code => allPublic.concat(myCommunities).find(x => x.region_key === `country:${code}`)?.name || code
-    return [...byCode.entries()]
-      .map(([code, items]) => ({ code, label: countryName(code), items }))
-      .sort((x, y) => x.label.localeCompare(y.label))
-  })()
+  const stateGroups = groupStates(stateList, allPublic.concat(myCommunities), new Set(myCommunities.filter(c => c.region_key).map(c => c.region_key.split(':')[1])))
+  // Gibt es in einem Reiter nichts (mehr) zum Beitreten, gleich den anderen zeigen
+  const shownRegionTab = regionTab === 'countries' && countryList.length === 0 ? 'states' : regionTab === 'states' && stateList.length === 0 ? 'countries' : regionTab
 
-  const previews = useCommunityMembersPreview([
-    ...shownMine.map(c => c.id),
-    ...publicCommunities.map(c => c.id),
-  ])
+  const previews = useCommunityMembersPreview(publicCommunities.map(c => c.id))
 
   // Ohne Suchbegriff sofort/aus dem Cache, mit Suchbegriff serverseitig (entprellt).
   useEffect(() => {
@@ -174,65 +169,48 @@ export default function HomeCommunityTab() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28, minWidth: 0, maxWidth: '100%' }}>
-      {/* Geschwister direkt oben (wenige, „Alle anzeigen“ für die volle Liste) */}
-      <SiblingsSection />
-
-      {/* Erstellen / Beitreten */}
-      <div style={{ display: 'flex', gap: 10 }}>
-        <button
-          onClick={() => setShowCreate(true)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-        >
-          <Plus size={15} />{' '}{t('Erstellen')}</button>
-        <button
-          onClick={() => setShowJoin(true)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px', borderRadius: 999, border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-        >
-          <Hash size={15} />{' '}{t('Beitreten')}</button>
-      </div>
-
-      {/* Suche */}
+    <div className="home-page">
       <SearchField value={query} onChange={setQuery} placeholder={t('Communities suchen…')} />
 
-      {/* Meine Communities */}
-      <div>
-        <p style={{ ...sectionLabel, marginBottom: 12 }}>{t('Meine Communities')}</p>
-
+      <HomeSection title={t('Meine Communities')}>
         {loading && (
           <div style={{ height: 150, borderRadius: 18, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />
         )}
 
-        {!loading && myCommunities.length === 0 && (
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Du bist noch in keiner Community – erstelle eine oder tritt per Code bei.')}</p>
+        {!loading && mine.length === 0 && (
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: 1.5, color: 'var(--color-text-secondary)', margin: 0 }}>
+            {q ? t('Keine passende eigene Community.') : t('Du bist noch in keiner Community – erstelle eine oder tritt per Code bei.')}
+          </p>
         )}
 
-        {!loading && myCommunities.length > 0 && shownMine.length === 0 && (
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', textAlign: 'center', padding: '8px 0 4px', margin: 0 }}>{t('Keine passende eigene Community.')}</p>
+        {shownMine.length > 0 && <MyCommunityList items={shownMine} chats={chats} />}
+        {!q && mine.length > MINE_MAX && (
+          <ToggleMore open={showAllMine} count={mine.length} onClick={() => setShowAllMine(v => !v)} />
         )}
 
-        {!loading && shownMine.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {shownMine.map(c => (
-              <CommunityWithSubgroups key={c.id} subgroups={q ? [] : (childrenByParent.get(c.id) || [])}>
-                <CommunityCard
-                  community={c}
-                  members={previews[c.id] || []}
-                  variant="member"
-                  parentName={parentOf.get(c.id)?.name}
-                  onOpen={() => navigate(`/community/${c.id}`)}
-                />
-              </CommunityWithSubgroups>
-            ))}
+        {!q && (
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              onClick={() => setShowCreate(true)}
+              style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap', padding: '13px 6px', borderRadius: 999, border: 'none', backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+            >
+              <Plus size={16} />{' '}{t('Erstellen')}</button>
+            <button
+              onClick={() => setShowJoin(true)}
+              style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap', padding: '13px 6px', borderRadius: 999, border: 'none', background: 'var(--color-bg-secondary)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+            >
+              <Hash size={15} />{' '}{t('Code eingeben')}</button>
           </div>
         )}
-      </div>
 
-      {/* Entdecken: erst selbst erstellte Communities */}
-      <div>
-        <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 12 }}>
-          <Compass size={12} />{' '}{t('Entdecken')}</p>
+        {myRegions.length > 0 && <p className="mc-label">{t('Deine Region')}</p>}
+        {myRegions.length > 0 && <MyCommunityList items={myRegions} chats={chats} />}
+      </HomeSection>
 
+      {/* Bei der Suche nach Communities ausgeblendet, damit die Treffer beieinander stehen */}
+      <div style={{ display: q ? 'none' : undefined }}><SiblingsSection /></div>
+
+      <HomeSection title={t('Entdecken')}>
         {loadingPublic && (
           <div style={{ height: 150, borderRadius: 18, backgroundColor: 'var(--color-bg-secondary)', animation: 'pulse 1.5s ease-in-out infinite' }} />
         )}
@@ -265,22 +243,32 @@ export default function HomeCommunityTab() {
         {!q && manualAll.length > 6 && (
           <ToggleMore open={showAllManual} count={manualAll.length} onClick={() => setShowAllManual(v => !v)} />
         )}
-      </div>
+      </HomeSection>
 
-      {/* Regionen (automatische Regions-Gruppen: Länder + Bundesländer/Gebiete) */}
-      {!loadingPublic && regionAll.length > 0 && (
-        <div>
-          <p style={{ ...sectionLabel, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 10 }}>
-            <MapPin size={12} />{' '}{t('Regionen')}</p>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
-            {[['countries', t('Länder'), countryList.length], ['states', t('Bundesländer'), stateList.length]].map(([k, label, n]) => (
+      {/* Übrige Regions-Gruppen (Länder + Bundesländer): selten gebraucht, daher zugeklappt */}
+      {!loadingPublic && regionAll.length > 0 && !q && !regionsOpen && (
+        <div className="set-group">
+          <button type="button" className="set-row mc-row" onClick={() => setRegionsOpen(true)}>
+            <span className="mc-pic" style={{ background: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' }}><MapPin size={20} /></span>
+            <span className="mc-main"><b>{t('Weitere Regionen')}</b><small>{t('{n} Länder und Bundesländer', { n: regionAll.length })}</small></span>
+            <ChevronDown size={18} color="var(--color-text-tertiary)" style={{ flexShrink: 0 }} />
+          </button>
+        </div>
+      )}
+      {!loadingPublic && regionAll.length > 0 && (q || regionsOpen) && (
+        <HomeSection
+          title={t('Weitere Regionen')}
+          action={!q && <button type="button" className="home-sec-link" onClick={() => setRegionsOpen(false)}>{t('Weniger anzeigen')}</button>}
+        >
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[['countries', t('Länder'), countryList.length], ['states', t('Bundesländer'), stateList.length]].filter(x => x[2] > 0).map(([k, label, n]) => (
               <button key={k} onClick={() => { setRegionTab(k); setShowAllRegions(false) }}
-                style={{ padding: '7px 14px', borderRadius: 999, border: regionTab === k ? 'none' : '1.5px solid var(--color-border)', backgroundColor: regionTab === k ? 'var(--color-accent)' : 'var(--color-bg)', color: regionTab === k ? 'var(--color-on-accent)' : 'var(--color-text-secondary)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                {label} · {n}
+                style={{ padding: '9px 14px', borderRadius: 999, border: 'none', backgroundColor: shownRegionTab === k ? 'var(--color-accent)' : 'var(--color-fill)', color: shownRegionTab === k ? 'var(--color-on-accent)' : 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                {label} ({n})
               </button>
             ))}
           </div>
-          {regionTab === 'countries' ? (
+          {shownRegionTab === 'countries' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {(showAllRegions ? countryList : countryList.slice(0, 6)).map(c => (
                 <RegionRow key={c.id} community={c} joining={joining === c.id}
@@ -305,7 +293,7 @@ export default function HomeCommunityTab() {
               ))}
             </div>
           )}
-        </div>
+        </HomeSection>
       )}
 
       <Suspense fallback={null}>

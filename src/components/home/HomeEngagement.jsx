@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Check, ChevronRight, Mic, PenLine, X } from 'lucide-react'
 import Avatar, { AvatarStack, firstName } from '../common/Avatar'
+import HomeSection from './HomeSection'
 import { useAuth } from '../../hooks/useAuth'
 import { markGreeted, useGreeted } from '../../lib/greeted'
 import { questionText } from '../../lib/dailyQuestion'
@@ -12,7 +13,6 @@ import { useT, getLocale } from '../../i18n'
 import '../engage/engage.css'
 
 const Skeleton = ({ h }) => <div style={{ height: h, borderRadius: 22, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-export const sectionLabel = { fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }
 
 // Gemerkt auf dem Gerät: vom Nutzer weggetippte Karten
 export function useDismissed(key) {
@@ -142,11 +142,10 @@ export function NewcomersCard({ people }) {
   const list = (people || []).filter(p => !first.includes(p.id))
   if (!list.length) return null
   return (
-    <section>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
-        <p style={sectionLabel}>{t('Neu dabei: Sag Hallo')}</p>
-        <button type="button" onClick={() => navigate('/?tab=community')} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, color: 'var(--color-accent-dark)' }}>{t('Alle')}</button>
-      </div>
+    <HomeSection
+      title={t('Neu dabei: Sag Hallo')}
+      action={<button type="button" className="home-sec-link" onClick={() => navigate('/?tab=community', { state: { people: 'new' } })}>{t('Alle')}</button>}
+    >
       <div className="nw-row" data-no-pager-swipe="">
         {list.map(p => {
           const done = greeted.includes(p.id)
@@ -161,7 +160,7 @@ export function NewcomersCard({ people }) {
           )
         })}
       </div>
-    </section>
+    </HomeSection>
   )
 }
 function sinceDays(iso, t) {

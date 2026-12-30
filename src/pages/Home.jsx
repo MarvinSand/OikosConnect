@@ -17,6 +17,7 @@ import { DailyQuestionCard, LivePrayerCard, StartStepsCard, NewcomersCard, Event
 import { isNewAccount, useAutoTour } from '../lib/tour'
 import { useAuth } from '../hooks/useAuth'
 import SegmentedTabs from '../components/layout/SegmentedTabs'
+import HomeSection from '../components/home/HomeSection'
 import { useT, tr } from '../i18n'
 
 // Lazy: zieht sonst PeopleYouMayKnow, CommunityCard, CreateCommunitySheet
@@ -74,6 +75,7 @@ const HOME_TABS = [
 ]
 
 export default function Home() {
+  const { t } = useT()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = searchParams.get('tab') === 'community' ? 'community' : 'aktuelles'
 
@@ -118,42 +120,39 @@ export default function Home() {
           syncRef={rootRef}
           paneClassName="mobile-nav-padding"
           renderPane={i => i === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 28, padding: '20px 16px 0' }}>
+            <div className="home-page">
+              {/* 1. Einstieg für Neue: „Willkommen“ bis zum X, die 3 Schritte bis sie erledigt sind */}
               {welcomeFirst && <WelcomeBanner onHide={moveDown} />}
-
-              {/* Serie, Woche, für wen man betet → „Mein Gebet“ */}
-              <PrayerMiniCard />
-
-              {/* Einstieg für Neue (verschwindet nach den 3 Schritten) */}
               <StartStepsCard start={engage?.start} />
 
-              {/* Frage des Tages: weit oben, weil daraus die meisten Beiträge entstehen */}
-              <DailyQuestionCard q={engage?.question} />
-
-              <FeedbackButton />
-
-              {/* Von Moderatoren gesetzt: Updates, hervorgehobene Events & Gebete */}
+              {/* 2. Von Moderatoren gesetzt: Updates, hervorgehobene Events & Gebete */}
               <HomeHighlights />
 
-              <LivePrayerCard live={engage?.live} />
-              <ReviewCard review={engage?.review} />
-              <EventPhotoCard event={engage?.event} />
+              {/* 3. Persönliches: Serie, Frage des Tages, Rückblick, eigenes Event */}
+              <HomeSection title={t('Für dich')}>
+                <PrayerMiniCard />
+                <DailyQuestionCard q={engage?.question} />
+                <ReviewCard review={engage?.review} />
+                <EventPhotoCard event={engage?.event} />
+              </HomeSection>
+
+              {/* 4. Alles zum Mitbeten beieinander */}
+              <HomeSection title={t('Gemeinsam beten')}>
+                <LivePrayerCard live={engage?.live} />
+                <TopPrayerToday />
+                <TopGroupGoal />
+              </HomeSection>
+
+              {/* 5. Neue Geschwister */}
               <NewcomersCard people={engage?.newcomers} />
 
-              {/* Gebet mit den meisten Interaktionen heute */}
-              <TopPrayerToday />
-
-              {/* Gruppengebet mit meistem Engagement */}
-              <TopGroupGoal />
-
-              {/* Profil-Fortschritt (verschwindet, sobald das Profil vollständig ist) */}
+              {/* 6. Rund um die App: Profil-Fortschritt, Funktionsübersicht, Feedback */}
               <ProfileCompletionCard />
-
-              {/* Willkommens- & Funktionsübersicht (dauerhaft) */}
               {!welcomeFirst && <WelcomeBanner />}
+              <FeedbackButton />
             </div>
           ) : (
-            <div style={{ padding: '20px 16px 0', minWidth: 0, overflowX: 'hidden' }}>
+            <div style={{ minWidth: 0, overflowX: 'hidden' }}>
               <Suspense fallback={<div style={{ height: 200, borderRadius: 18, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />}>
                 <HomeCommunityTab />
               </Suspense>

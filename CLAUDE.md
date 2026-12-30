@@ -1,5 +1,13 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Startseite: Reihenfolge von „Aktuelles“ und „Community“ (30.12.2026)
+
+- **Bereiche statt Kartenstapel:** `components/home/HomeSection.jsx` (Überschrift + Karten, Stile `home.css`). Zeigt keine Karte etwas an, verschwindet der Bereich samt Überschrift (`:has(:empty)`), Karten liefern dafür einfach `null`. Neue Karte = in den passenden Bereich in `Home.jsx`, nicht irgendwo dazwischen.
+- **„Aktuelles“:** Einstieg für Neue → Aktuelles aus OIKOS → Für dich (Serie, Frage des Tages, Rückblick, Event-Foto) → Gemeinsam beten (Live, meistbewegtes Gebet, Gruppengebet) → Neu dabei → Profil, Willkommen, Feedback.
+- **„Community“:** Suche → Meine Communities → Deine Region → Geschwister finden (3, `state: { people: 'new' }` öffnet „Neu dabei“) → Entdecken (größte zuerst) → Weitere Regionen (zugeklappt).
+- **Sortierung nur in `lib/communityOrder.js`:** eigene nach letzter Nachricht bzw. Beitritt; eigene Untergruppen stehen sichtbar unter der Obergruppe (`MyCommunityList`), nur die übrigen sind zugeklappt. Ungelesen-Zahl und Zeit kommen aus `useConversations`.
+- Prüfen: `node order.cjs NAME dark|light mobile|small|desktop [none|regions|search|new]` (Testordner im Projekt).
+
 ## Willkommen-Karten, „Mehr lesen“ und App-Tour (30.12.2026)
 
 - **Eine Quelle für alle Funktions-Texte:** `lib/features.js` (`getFeatures()`: Titel, Kurztext, Punkte, Vision, „Was die Bibel dazu sagt“, Vers). Daraus speisen sich der Willkommen-Bereich (`home/WelcomeBanner.jsx`), das Fenster „Mehr lesen“ (`home/welcome/FeatureSheet.jsx`) und die Tour. **Neue Funktion** = Eintrag dort + Bild in `home/welcome/scenes.jsx` (SVG 320×200, Bausteine in `kit.jsx`) + Schlüssel in `GROUPS` (`WelcomeBanner.jsx`), bei Bedarf eine Station in `tour/steps.js`. „Neu“ steht an Einträgen mit `fresh` bis zum Datum in `isNew`.
@@ -136,7 +144,7 @@
 
 ## Geschwister im Community-Tab (Dez. 2026, phase119)
 
-- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab: 5 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt. **Gesamtzahl (phase123, live):** „Alle anzeigen (N)“ = RPC `get_total_user_count()` (SECURITY DEFINER, `count(*)` aus `profiles`, nur `authenticated`), gecacht per `swrCache`.
+- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab (seit 30.12.2026 unter den eigenen Communities): 3 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt. **Gesamtzahl (phase123, live):** „Alle anzeigen (N)“ = RPC `get_total_user_count()` (SECURITY DEFINER, `count(*)` aus `profiles`, nur `authenticated`), gecacht per `swrCache`.
 
 ## Community-Chat = DM-Chat, Suche & Entdecken (Nov. 2026, phase114)
 
