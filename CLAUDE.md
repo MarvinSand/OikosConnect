@@ -1,5 +1,15 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Widgets für iPhone und Android (30.12.2026, phase161)
+
+- **Acht Widgets:** `prayers, creeds, streak, people, verse, question, next, quick`. Alle Daten aus **einer** RPC `get_widget_data(token, kind, source, lang)` (ohne Anmeldung aufrufbar, prüft den Schlüssel selbst; `null` = Schlüssel ungültig). phase161 ist live.
+- **Schlüssel statt Anmeldung:** je Gerät ein nur lesender Schlüssel (`create_widget_token`, in der DB nur als Hash). Neues Passwort, Sperre oder Abmelden macht ihn ungültig. Neue Datenquelle = Zweig in der RPC mit derselben Sichtbarkeits-Prüfung wie in der App + Angriff in `security_regression_2.sql`, Teil 7.
+- **Web-Seite:** `lib/widgets.js` (Plugin `OikosWidgets`, `widgetsAvailable` ist im Browser und in älteren Apps `false`), `NativeWidgets` in `App.jsx`, Seite `/settings/widgets` (`WidgetsView`, Vorschau `components/widgets/WidgetPreview.jsx`). Nach einem Gebet aktualisiert `prayedNow()` die Widgets, sonst das Verlassen der App.
+- **Android:** `java/…/widgets` (Regeln `WidgetKind`, Zeichnen `WidgetRenderer`, Laden `WidgetSync`, Einstellungen `WidgetConfigActivity`). **iOS:** Target `OikosWidgets` (ab iOS 17), Regeln `WidgetContent.swift`, Ansicht `WidgetViews.swift`, Einstellungen `WidgetIntents.swift`. **Texte, Farben und Regeln auf beiden Seiten gleich halten** (dritte Stelle: `WidgetPreview.jsx`).
+- **iOS-Zugang** liegt im gemeinsamen Schlüsselbund (`WidgetSession.swift`, `keychain-access-groups` in beiden Entitlements), bewusst keine App Group. Tipp auf ein Widget = `oikoswidget://open?path=…`, abgefangen in `SceneDelegate`. Eigene Plugins ohne npm-Paket meldet `OikosBridgeViewController` an.
+- **Store-Build:** Die App-ID `app.oikos.mobile.widgets` legt Fastlane beim ersten Lauf an, `match` erzeugt das Profil dazu. `MARKETING_VERSION` steht jetzt für App **und** Widgets im `project.pbxproj` (viermal), immer alle ändern, sonst lehnt Apple ab.
+- **Prüfen ohne Mac/Android-SDK:** Workflow „Native check“ läuft bei PRs mit Änderungen an `android/` oder `ios/`, baut beide Apps und schreibt gezeichnete Widget-Bilder als base64 ins Protokoll (`@@IMG name … @@END`, WebP). Die Logik im Web testet `widgets.cjs` (Testordner im Projekt, mit nachgebautem Plugin).
+
 ## Startseite: Reihenfolge von „Aktuelles“ und „Community“ (30.12.2026)
 
 - **Bereiche statt Kartenstapel:** `components/home/HomeSection.jsx` (Überschrift + Karten, Stile `home.css`). Zeigt keine Karte etwas an, verschwindet der Bereich samt Überschrift (`:has(:empty)`), Karten liefern dafür einfach `null`. Neue Karte = in den passenden Bereich in `Home.jsx`, nicht irgendwo dazwischen.

@@ -230,7 +230,7 @@ function Widgets() {
       <rect x="88" y="100" width="68" height="68" rx="17" fill="#17336A" />
       <g transform="translate(97 110) scale(.42)"><path d={FLAME[0]} fill="#FF7A1E" /><path d={FLAME[1]} fill="#FFE08A" /></g>
       <Txt x="126" y="131" size="21" weight="800">12</Txt>
-      <Txt x="99" y="156" size="9" weight="600" fillOpacity=".8">{t('Tage in Folge')}</Txt>
+      <Txt x="98" y="156" size="8.2" weight="600" fillOpacity=".8">{t('Tage in Folge')}</Txt>
       <rect x="164" y="100" width="68" height="68" rx="17" fill="#8C4C6C" />
       <Lines text={t('Jesus|ist mein|Herr')} x={175} y={121} lh={16} size={12.5} serif />
     </Frame>

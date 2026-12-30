@@ -413,11 +413,12 @@ begin
     select count(*) into n from storage.objects; if n>0 then bad:=bad||'41 ohne Anmeldung Dateien gelistet; '; end if;
     perform set_config('role','postgres',true);
 
-    -- 42 Neue Tabellen/Funktionen: RLS an, fester search_path, ohne Anmeldung nur die öffentlichen Vorschauen
+    -- 42 Neue Tabellen/Funktionen: RLS an, fester search_path, ohne Anmeldung nur die öffentlichen Vorschauen und die
+    -- Widget-Daten (prüfen selbst einen geheimen Schlüssel je Gerät, siehe Teil 7)
     select string_agg(k.relname,', ') into x from pg_class k join pg_namespace ns on ns.oid=k.relnamespace where ns.nspname='public' and k.relkind in ('r','p') and not k.relrowsecurity; if x is not null then bad:=bad||'42a ohne RLS: '||x||'; '; end if;
     select string_agg(p.proname,', ') into x from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace where ns.nspname='public' and p.prosecdef and coalesce(array_to_string(p.proconfig,','),'') not like '%search_path%'; if x is not null then bad:=bad||'42b ohne search_path: '||x||'; '; end if;
     select string_agg(p.proname,', ') into x from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace where ns.nspname='public' and p.prosecdef and p.prorettype <> 'trigger'::regtype and has_function_privilege('anon',p.oid,'execute')
-      and p.proname not in ('get_public_event_preview','get_public_gemeinde_preview','get_public_learn_preview','is_username_available'); if x is not null then bad:=bad||'42c ohne Anmeldung ausführbar: '||x||'; '; end if;
+      and p.proname not in ('get_public_event_preview','get_public_gemeinde_preview','get_public_learn_preview','is_username_available','get_widget_data','revoke_widget_token'); if x is not null then bad:=bad||'42c ohne Anmeldung ausführbar: '||x||'; '; end if;
     perform set_config('role','postgres',true);
     raise exception 'SECTEST_ROLLBACK';
   exception when others then
