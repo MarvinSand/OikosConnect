@@ -58,8 +58,9 @@ jobs:
           retention-days: 7
 
   ios:
-    runs-on: macos-26
-    timeout-minutes: 40
+    # Intel, weil die ARM-Rechner oft stundenlang belegt sind (30.12.2026)
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -69,7 +70,7 @@ jobs:
         run: |
           mkdir -p /tmp/snaps
           cd ios/App
-          swiftc -parse-as-library -target arm64-apple-macos14.0 -o /tmp/snap \
+          swiftc -parse-as-library -target "$(uname -m)-apple-macos14.0" -o /tmp/snap \
             App/WidgetSession.swift OikosWidgets/WidgetContent.swift OikosWidgets/WidgetLoader.swift \
             OikosWidgets/WidgetIntents.swift OikosWidgets/WidgetViews.swift OikosWidgetsSnapshots/Snapshots.swift
           /tmp/snap /tmp/snaps
