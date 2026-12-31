@@ -81,10 +81,8 @@ jobs:
             base64 -b 3000 -i /tmp/s.webp
             echo "@@END"
           done
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
+      # Node bringt der Mac schon mit (setup-node hing dort über 15 Minuten)
+      - run: node -v && npm ci
       - run: mkdir -p dist && echo '<!doctype html>' > dist/index.html && npx cap sync ios
       - name: Build app with widgets
         working-directory: ios/App
