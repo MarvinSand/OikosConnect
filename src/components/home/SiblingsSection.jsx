@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { UserPlus, Check, ChevronDown, ChevronUp, Users, Loader2 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { UserPlus, Check, ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useFriendships } from '../../hooks/useFriendships'
 import { supabase } from '../../lib/supabase'
@@ -10,7 +10,7 @@ import { profilePreviewState } from '../../lib/profilePreview'
 import SearchField from '../common/SearchField'
 import { useT, tr } from '../../i18n'
 
-const PREVIEW_COUNT = 5
+const PREVIEW_COUNT = 3
 const PAGE = 20
 
 function initialsOf(name) {
@@ -74,7 +74,7 @@ function normalize(rows) {
   }))
 }
 
-// Geschwister direkt oben im Community-Tab: standardmäßig die „passendsten“
+// Geschwister finden im Community-Tab: standardmäßig die „passendsten“
 // (meiste gemeinsame Geschwister), wenige sichtbar, „Alle anzeigen“ klappt die
 // volle Liste auf. Suche, Sortierung nach Name und nach Kontoalter.
 export default function SiblingsSection() {
@@ -86,6 +86,17 @@ export default function SiblingsSection() {
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)
   const q = query.trim()
+
+  // „Neu dabei → Alle“ auf „Aktuelles“ führt direkt zu den Neuen
+  const location = useLocation()
+  const rootRef = useRef(null)
+  const wantsNew = location.state?.people === 'new'
+  useEffect(() => {
+    if (!wantsNew) return undefined
+    setSort('new'); setExpanded(true)
+    const timer = setTimeout(() => rootRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 500) // erst wechselt der Reiter
+    return () => clearTimeout(timer)
+  }, [location.key, wantsNew])
 
   const [cached] = useState(() => readCache(user?.id, 'siblingDirectory:mutual'))
   const [rows, setRows] = useState(cached ?? [])
@@ -188,13 +199,8 @@ export default function SiblingsSection() {
   }
 
   return (
-    <div>
-      {/* Kopf */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
-          <Users size={12} />{' '}{t('Geschwister')}
-        </p>
-      </div>
+    <div ref={rootRef} style={{ scrollMarginTop: 16 }}>
+      <div className="home-sec-head"><h2>{t('Geschwister finden')}</h2></div>
 
       {/* Suche */}
       <div style={{ marginBottom: 12 }}><SearchField value={query} onChange={setQuery} placeholder={t('Name oder Username suchen…')} /></div>

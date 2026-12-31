@@ -9,6 +9,7 @@ import { useHomeHighlights } from '../../hooks/useHomeHighlights'
 import { useT, getLang, getLocale } from '../../i18n'
 import { isRecurring, nextOccurrence } from '../../lib/recurrence'
 import HighlightComposerSheet from './HighlightComposerSheet'
+import HomeSection from './HomeSection'
 import ZoomImage from '../common/ZoomImage'
 
 function fmtDate(iso) {
@@ -59,21 +60,17 @@ export default function HomeHighlights() {
   }
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
-          {t('Aktuelles aus OIKOS')}
-        </p>
-        {isAppAdmin && (
-          <button
-            onClick={() => setShowComposer(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', cursor: 'pointer', padding: '5px 12px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600 }}
-          >
-            <Plus size={13} /> {t('Hinzufügen')}
-          </button>
-        )}
-      </div>
-
+    <HomeSection
+      title={t('Aktuelles aus OIKOS')}
+      action={isAppAdmin && (
+        <button
+          onClick={() => setShowComposer(true)}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', cursor: 'pointer', padding: '7px 13px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-text)', fontFamily: 'var(--font-ui)', fontSize: 12.5, fontWeight: 600, flexShrink: 0 }}
+        >
+          <Plus size={13} /> {t('Hinzufügen')}
+        </button>
+      )}
+    >
       {items.length === 0 && isAppAdmin && (
         <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>
           {t('Noch nichts hervorgehoben. Tippe auf „Hinzufügen“, um ein Update, ein Event oder ein Gebet anzuzeigen.')}
@@ -88,7 +85,7 @@ export default function HomeHighlights() {
       {showComposer && (
         <HighlightComposerSheet onClose={() => setShowComposer(false)} onCreated={() => { setShowComposer(false); reload() }} />
       )}
-    </div>
+    </HomeSection>
   )
 }
 

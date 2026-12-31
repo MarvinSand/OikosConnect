@@ -3,13 +3,21 @@
 ## Bibel anhören (30.12.2026)
 
 - **Quelle:** Audio-Bibel-API von YouVersion über den bestehenden Proxy `bible-api` (`/v1/audio-bibles?bible_id=`, `/v1/audio-bibles/<id>/books/<BUCH>/chapters/<n>`), keine Migration, keine eigenen Dateien. Deutsch haben nur **Hoffnung für alle (73, Standard)** und **Luther 1912 (51)** eine Aufnahme (ganze Bibel, mit Verszeiten), Elberfelder 1871 nicht. Dann bietet der Player die beiden an (`WITH_AUDIO`).
-- **Code:** `lib/bibleAudio.js` (Laden, Merken, Verszeiten), `components/bible/BibleAudioPlayer.jsx` (eigener Lazy-Chunk, klebt über der Nav) und `BibleAudioSettings.jsx` (Tempo, Einschlaf-Timer, automatisch weiter, Stimme, Rechte-Angabe). Start: „Anhören“ im Kopf oder „Ab hier anhören“ im Vers-Sheet. Der Player folgt immer dem Kapitel im `BibleReader`. Nicht im Raum-Fenster (`embedded`) und nicht während eines Anrufs.
+- **Code:** `lib/bibleAudio.js` (Laden, Merken, Verszeiten), `components/bible/BibleAudioPlayer.jsx` (eigener Lazy-Chunk, klebt über der Nav) und `BibleAudioSettings.jsx` (Tempo, Einschlaf-Timer, automatisch weiter, Stimme, aufklappbare Rechte-Angabe; Umschalter `Segments` über die ganze Breite statt einzelner Chips, `bas-…` in `bibleAudio.css`). Start: „Anhören“ im Kopf oder „Ab hier anhören“ im Vers-Sheet. Der Player folgt immer dem Kapitel im `BibleReader`. Nicht im Raum-Fenster (`embedded`) und nicht während eines Anrufs.
 - **Regeln:** Antworten sind `private` → **nie in `bible_passage_cache`** oder einen anderen gemeinsamen Cache, nur im Gerätespeicher (Kapitel 50 Min.). Aufnahme-`id` nie speichern, dauerhaft ist nur `stable_id`. Titel und Copyright der Aufnahme müssen einsehbar bleiben. Abgerufen wird erst beim Antippen (2 Anfragen je Start, 1 je weiterem Kapitel, Kontingent!).
 - **iPhone:** Ton muss direkt im Antippen starten, die Aufnahme kommt erst nach zwei Abrufen. Deshalb spielt `startListening()` sofort `SILENCE` auf demselben `<audio>`; dieses Element beim Umbauen im Leser lassen.
 - **Zusammengefasste Verse** (Hfa „3-4“): Im HTML steht `<span class="yv-v" ev="4" v="3">`, `data-verse` ist also die erste Nummer; die Verszeiten nennen beide mit gleicher Startzeit.
 - **`position: sticky; bottom`** rechnet ab dem inneren Rand des Scrollbereichs: `.mobile-nav-padding` (Nav + 24 px) zählt schon mit, daher `bottom: -16px`.
 - **Offen:** In der iPhone-App stoppt der Ton bei gesperrtem Bildschirm (braucht `UIBackgroundModes: audio` und einen neuen Store-Build). Auf echten Geräten noch nicht getestet.
 - Prüfen ohne Backend (Testordner im Projekt): `node bibleaudio.cjs mobile|small|desktop dark|light`.
+
+## Startseite: Reihenfolge von „Aktuelles“ und „Community“ (30.12.2026)
+
+- **Bereiche statt Kartenstapel:** `components/home/HomeSection.jsx` (Überschrift + Karten, Stile `home.css`). Zeigt keine Karte etwas an, verschwindet der Bereich samt Überschrift (`:has(:empty)`), Karten liefern dafür einfach `null`. Neue Karte = in den passenden Bereich in `Home.jsx`, nicht irgendwo dazwischen.
+- **„Aktuelles“:** Einstieg für Neue → Aktuelles aus OIKOS → Für dich (Serie, Frage des Tages, Rückblick, Event-Foto) → Gemeinsam beten (Live, meistbewegtes Gebet, Gruppengebet) → Neu dabei → Profil, Willkommen, Feedback.
+- **„Community“:** Geschwister finden (3, ganz oben ist Marvins Wunsch; `state: { people: 'new' }` öffnet „Neu dabei“) → Suche → Meine Communities → Deine Region → Entdecken (größte zuerst) → Weitere Regionen (zugeklappt).
+- **Sortierung nur in `lib/communityOrder.js`:** eigene nach letzter Nachricht bzw. Beitritt; eigene Untergruppen stehen sichtbar unter der Obergruppe (`MyCommunityList`), nur die übrigen sind zugeklappt. Ungelesen-Zahl und Zeit kommen aus `useConversations`.
+- Prüfen: `node order.cjs NAME dark|light mobile|small|desktop [none|regions|search|new]` (Testordner im Projekt).
 
 ## Willkommen-Karten, „Mehr lesen“ und App-Tour (30.12.2026)
 
@@ -147,7 +155,7 @@
 
 ## Geschwister im Community-Tab (Dez. 2026, phase119)
 
-- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab: 5 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt. **Gesamtzahl (phase123, live):** „Alle anzeigen (N)“ = RPC `get_total_user_count()` (SECURITY DEFINER, `count(*)` aus `profiles`, nur `authenticated`), gecacht per `swrCache`.
+- `components/home/SiblingsSection.jsx` ersetzt den Geschwister-Button + `PeopleYouMayKnow` oben im Community-Tab (steht dort ganz oben): 3 Einträge, „Alle anzeigen“ klappt auf (+ „Mehr laden“), Suche (antippbar → Profil), Sortierung Passend (meiste gemeinsame Geschwister) / A–Z / Neu dabei. Alles über RPC `get_sibling_directory(p_sort, p_query, p_limit, p_offset)` (SECURITY DEFINER, ohne Verbundene und geblockte Paare, `mutual_people` bis 30 Profile; Tipp auf „X gemeinsame Geschwister“ → `ProfileListOverlay`). `phase119` live eingespielt. **Gesamtzahl (phase123, live):** „Alle anzeigen (N)“ = RPC `get_total_user_count()` (SECURITY DEFINER, `count(*)` aus `profiles`, nur `authenticated`), gecacht per `swrCache`.
 
 ## Community-Chat = DM-Chat, Suche & Entdecken (Nov. 2026, phase114)
 
