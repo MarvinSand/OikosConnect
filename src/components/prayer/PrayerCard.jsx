@@ -2,8 +2,7 @@ import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   MoreVertical, Pencil, Check, Trash2, Pin, Lock, Globe, Flag,
-  MessageCircle, BookmarkPlus, Share2, ChevronDown, ChevronUp,
-  CornerUpLeft,
+  MessageCircle, MessageSquare, BookmarkPlus, Share, Share2, ChevronDown, ChevronUp, MoreHorizontal,
 } from 'lucide-react'
 import Confetti from '../ui/Confetti'
 import ProgressBar from './ProgressBar'
@@ -28,6 +27,10 @@ import {
   timeAgo, formatLastPrayed, getInitials, authorName as displayName, KIND_OIKOS,
   prayerContext,
 } from '../../lib/prayerModel'
+import { topicInfo, kindInfo } from '../../lib/feedKinds'
+import FeedCardFrame, { CONTENT_INSET } from '../feed/FeedCardFrame'
+import KindLabel from '../feed/KindLabel'
+import './prayer-feed.css'
 import { useT, tr } from '../../i18n'
 
 // ════════════════════════════════════════════════════════════════════════
@@ -40,6 +43,8 @@ import { useT, tr } from '../../i18n'
 // logs    – Gebets-Logs dieses Anliegens (aus usePrayerEngagement)
 // notes   – Kommentare
 // goal    – optionales verknüpftes Gebetsziel
+// variant – 'card' (Standard) oder 'feed': im gemeinsamen Feed sitzt das Gebet im selben
+//           Rahmen wie ein Beitrag, das Anliegen selbst in einem blau getönten Feld.
 
 function AvatarBubble({ name, size = 42, isChristian, avatarUrl, fill = false }) {
   if (avatarUrl) {
@@ -56,7 +61,7 @@ function AvatarBubble({ name, size = 42, isChristian, avatarUrl, fill = false })
   )
 }
 
-function OverlappingPrayerAvatars({ prayersByUser, currentUserId }) {
+function OverlappingPrayerAvatars({ prayersByUser, currentUserId, ring = 'var(--color-white)' }) {
   const shown = prayersByUser.slice(0, 3)
   return (
     <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -69,7 +74,7 @@ function OverlappingPrayerAvatars({ prayersByUser, currentUserId }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: p.profile?.is_christian ? 'var(--color-on-accent)' : 'var(--color-text-secondary)',
             fontFamily: 'var(--font-ui)', fontSize: 8, fontWeight: 700,
-            border: '2px solid var(--color-white)', marginLeft: i > 0 ? -8 : 0,
+            border: `2px solid ${ring}`, marginLeft: i > 0 ? -8 : 0,
             position: 'relative', zIndex: 3 - i,
           }}>{p.profile?.avatar_url ? <img src={p.profile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : getInitials(name)}</div>
         )
@@ -80,15 +85,6 @@ function OverlappingPrayerAvatars({ prayersByUser, currentUserId }) {
 
 // Woher stammt dieses Gebet – kleiner Kontext-Hinweis, damit im
 // „Alle Gebete"-Feed erkennbar bleibt, worüber man es sieht.
-const CATEGORIES = [
-  { key: 'heilung',   get label() { return tr('Heilung') },   emoji: '🌿' },
-  { key: 'weisheit',  get label() { return tr('Weisheit') },  emoji: '🕊️' },
-  { key: 'erweckung', get label() { return tr('Erweckung') }, emoji: '🔥' },
-  { key: 'wahrheit',  get label() { return tr('Wahrheit') },  emoji: '📖' },
-  { key: 'liebe',     get label() { return tr('Liebe') },     emoji: '❤️' },
-  { key: 'sonstiges', get label() { return tr('Sonstiges') }, emoji: '🙏' },
-]
-
 const SOURCE_LABELS = {
   get oikos() { return 'Oikos' },
   get community() { return tr('Community') },
@@ -202,6 +198,7 @@ function CommentThread({ note, replies, currentUserId, replyingTo, setReplyingTo
 }
 
 export default function PrayerCard({
+  variant = 'card',
   prayer,
   logs,
   notes,
@@ -245,6 +242,7 @@ export default function PrayerCard({
 
   const isOwner = !!currentUserId && prayer.ownerId === currentUserId
   const isAnswered = prayer.isAnswered
+  const feed = variant === 'feed'
   const author = prayer.author
   const name = displayName(prayer, currentUserId)
   const desc = prayer.description || ''
@@ -256,7 +254,7 @@ export default function PrayerCard({
   const peopleCount = prayersByUser.length
 
   const sourceLabel = showSourceBadge ? SOURCE_LABELS[prayer.source] : null
-  const cat = CATEGORIES.find(c => c.key === prayer.category)
+  const cat = topicInfo(prayer.category)
   const context = showContext ? prayerContext(prayer) : null
 
   async function handlePray() {
@@ -276,6 +274,281 @@ export default function PrayerCard({
   }
 
   if (moderationDeleted) return null
+
+  // Bausteine, die beide Darstellungen teilen
+  const menu = showMenu && (
+    <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setShowMenu(false)} minWidth={215} preferred={feed ? 'auto' : 'above'}>
+      {extraMenuItems.map((mi) => (
+        <button
+          key={mi.label}
+          onClick={() => { setShowMenu(false); mi.onClick() }}
+          style={{ ...anchoredMenuItemStyle, ...(mi.danger ? { color: 'var(--color-error)' } : {}) }}
+        >
+          {mi.label}
+        </button>
+      ))}
+      <button onClick={() => { setShowMenu(false); onAddToList?.(prayer) }} style={anchoredMenuItemStyle}>
+        <BookmarkPlus size={15} />{' '}{t('Zur Gebetsliste hinzufügen')}</button>
+      <button onClick={() => { setShowMenu(false); onLaterPray?.(prayer) }} style={anchoredMenuItemStyle}>{t('⏰ Später beten')}</button>
+      {isOwner && (
+        <>
+          {feed && (
+            <button onClick={() => { setShowMenu(false); onUpdate?.(prayer, { is_pinned: !prayer.isPinned }) }} style={anchoredMenuItemStyle}>
+              <Pin size={15} /> {prayer.isPinned ? t('Nicht mehr anpinnen') : t('Oben anpinnen')}
+            </button>
+          )}
+          <button onClick={() => { setShowMenu(false); setShowEdit(true) }} style={anchoredMenuItemStyle}>
+            <Pencil size={15} />{' '}{t('Bearbeiten')}</button>
+          <button onClick={() => { setShowMenu(false); handleToggleAnswered() }} style={anchoredMenuItemStyle}>
+            <Check size={15} /> {isAnswered ? t('Als offen markieren') : t('Als erhört markieren')}
+          </button>
+          {/* Community-Anliegen behalten ihre Community-Sichtbarkeit –
+              ein Privat-Schalter würde sie aus der Community entfernen. */}
+          {prayer.visibility !== 'community' && (
+            <button
+              onClick={() => { setShowMenu(false); onUpdate?.(prayer, prayer.kind === KIND_OIKOS ? { is_public: !prayer.isPublic } : { visibility: prayer.isPublic ? 'private' : 'public' }) }}
+              style={anchoredMenuItemStyle}
+            >
+              {prayer.isPublic ? <><Lock size={15} />{' '}{t('Privat machen')}</> : <><Globe size={15} />{' '}{t('Öffentlich machen')}</>}
+            </button>
+          )}
+          <button onClick={() => { setShowMenu(false); onDelete?.(prayer) }} style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}>
+            <Trash2 size={15} />{' '}{t('Löschen')}</button>
+        </>
+      )}
+      {prayer.kind !== KIND_OIKOS && prayer.visibility === 'public' && (
+        <AdminHighlightMenuItem kind="prayer" refId={prayer.id} label={prayer.title} onClose={() => setShowMenu(false)} />
+      )}
+      {!isOwner && prayer.ownerId && (
+        <button onClick={() => { setShowMenu(false); setShowModeration(true) }} style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}>
+          <Flag size={15} />{' '}{t('Melden / Blockieren')}</button>
+      )}
+      {isAppAdmin && !isOwner && prayer.kind !== KIND_OIKOS && (
+        <AdminContentMenuItems
+          contentType="personal_prayer_request"
+          contentId={prayer.id}
+          hiddenAt={prayer.raw?.moderation_hidden_at}
+          onClose={() => setShowMenu(false)}
+        />
+      )}
+    </AnchoredMenu>
+  )
+
+  const moderation = showModeration && (
+    <ModerationSheet
+      contentType={prayer.kind === KIND_OIKOS ? 'prayer_request' : 'personal_prayer_request'}
+      contentId={prayer.id}
+      authorId={prayer.ownerId}
+      authorName={author?.full_name || author?.username}
+      onClose={() => setShowModeration(false)}
+    />
+  )
+
+  const comments = showComments && (
+    <div style={{ marginTop: 10 }}>
+      {commentList.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 10 }}>
+          {commentList.filter(n => !n.reply_to_id).map(n => (
+            <CommentThread
+              key={n.id}
+              note={n}
+              replies={commentList.filter(r => r.reply_to_id === n.id)}
+              currentUserId={currentUserId}
+              replyingTo={replyingTo}
+              setReplyingTo={setReplyingTo}
+              onSubmitReply={x => onComment?.(prayer, x.text, true, n.id, x)}
+              onUpdate={(note, x) => onUpdateComment?.(prayer, note, x.text, x.isPublic, x)}
+              onDelete={note => onDeleteComment?.(prayer, note)}
+              onPrivateReply={note => onPrivateReply?.(prayer, note)}
+            />
+          ))}
+        </div>
+      )}
+      <CommentInput onSubmit={x => onComment?.(prayer, x.text, x.isPublic, null, x)} />
+    </div>
+  )
+
+  const text = (
+    <>
+      {/* Beschreibung */}
+      {desc && (
+        <div style={{ marginBottom: 4 }}>
+          <Translatable text={desc}>
+            {shown => (
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
+                <VerseInlineText text={shown === desc ? (expanded ? desc : shortDesc) : (expanded || shown.length <= 120 ? shown : shown.slice(0, 120) + '…')} attachments={prayer.bibleVerses} />
+              </p>
+            )}
+          </Translatable>
+          {desc.length > 120 && (
+            <button onClick={() => setExpanded(v => !v)} style={linkBtn}>
+              {expanded ? t('Weniger anzeigen') : t('Mehr anzeigen')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Verknüpfte Bibelstelle */}
+      {verseBlocks(prayer.raw, desc).map(att => (
+        <BibleReferenceChip key={att.referenceLabel} attachment={att} variant="block" openAsSheet />
+      ))}
+    </>
+  )
+
+  const origin = (
+    <>
+      {/* Herkunft: für wen / aus welcher Map / von wem – bzw. Community */}
+      {context && (
+        <button
+          onClick={() => context.to && navigate(context.to)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6, marginTop: 10,
+            border: 'none', background: 'none', padding: 0, textAlign: 'left',
+            cursor: context.to ? 'pointer' : 'default',
+            fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)',
+          }}
+        >
+          <span style={{ flexShrink: 0 }}>{context.icon}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {context.text}
+          </span>
+        </button>
+      )}
+
+      {/* Gebetsziel */}
+      {goal && (
+        <div
+          onClick={() => onOpenGoal?.(goal)}
+          style={{ marginTop: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', cursor: onOpenGoal ? 'pointer' : 'default' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: goal.goal_type === 'custom' ? 0 : 8 }}>
+            <span style={{ fontSize: 15 }}>{goal.icon || '🎯'}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+              {goal.goal_type === 'hours' ? t('Stunden-Ziel') : goal.goal_type === 'days' ? t('Tage-Ziel') : goal.goal_type === 'custom' ? t('Individuelles Ziel') : t('Personen-Ziel')}
+            </span>
+            {goal.goal_type !== 'custom' && (
+              <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--color-text-tertiary)' }}>
+                🙏 {goal.participant_count || 0}{' '}{t('dabei')}</span>
+            )}
+          </div>
+          {goal.goal_type === 'custom' ? (
+            <p style={{ margin: '4px 0 0', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{goal.title}</p>
+          ) : (
+            <ProgressBar
+              value={Number(goal.current_value) || 0}
+              target={Number(goal.target_value)}
+              color={goal.color || 'var(--color-accent)'}
+              unitLabel={goal.goal_type === 'hours' ? 'Std' : goal.goal_type === 'days' ? 'Tage' : 'Pers.'}
+            />
+          )}
+        </div>
+      )}
+    </>
+  )
+
+  const sheets = (
+    <>
+      {showPrayedBy && (
+        <PrayedBySheet
+          prayersByUser={prayersByUser}
+          totalCount={totalCount}
+          currentUserId={currentUserId}
+          onClose={() => setShowPrayedBy(false)}
+        />
+      )}
+      {showEdit && (
+        <EditPrayerSheet
+          prayer={prayer}
+          onSave={updates => onUpdate?.(prayer, updates)}
+          onClose={() => setShowEdit(false)}
+        />
+      )}
+    </>
+  )
+
+  if (feed) {
+    const prayedToday = !!myLastPrayedAt && new Date(myLastPrayedAt).toDateString() === new Date().toDateString()
+    const goToOwner = prayer.ownerId ? () => navigate(`/user/${prayer.ownerId}`) : undefined
+    return (
+      <>
+        <Confetti show={confetti} />
+        <div id={'prayer-' + prayer.id} className="pf">
+          <FeedCardFrame>
+            {prayer.kind !== KIND_OIKOS && prayer.raw?.moderation_hidden_at && (
+              <div style={{ padding: '10px 16px 0' }}>
+                <ModerationHiddenNotice contentType="personal_prayer_request" contentId={prayer.id} hiddenAt={prayer.raw.moderation_hidden_at} />
+              </div>
+            )}
+            <div className="pf-head">
+              <button className="pf-plain" onClick={goToOwner} disabled={!goToOwner} aria-label={name}>
+                <AvatarBubble name={name} size={40} isChristian={author?.is_christian} avatarUrl={author?.avatar_url} fill />
+              </button>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <button className="pf-plain pf-name" onClick={goToOwner} disabled={!goToOwner}>
+                  <span>{name}</span>
+                  {prayer.isPinned && isOwner && <Pin size={12} fill="currentColor" aria-label={t('Angepinnt')} />}
+                </button>
+                <span className="pf-meta">
+                  <span>{timeAgo(prayer.createdAt)}</span>
+                  <span aria-hidden>·</span>
+                  <KindLabel kind="gebet" />
+                  {!prayer.isPublic && isOwner && <span className="pf-lock"><Lock size={11} aria-hidden />{t('Nur du')}</span>}
+                </span>
+              </div>
+              <button ref={menuBtnRef} className="pf-more" onClick={() => setShowMenu(v => !v)} aria-label={t('Weitere Optionen')}>
+                <MoreHorizontal size={18} />
+              </button>
+              {menu}
+            </div>
+
+            <div style={{ padding: `0 16px 0 ${CONTENT_INSET}px` }}>
+              <div className={'kind pf-panel' + (isAnswered ? ' is-answered' : '')} style={{ '--k': isAnswered ? '#30B158' : kindInfo('gebet').color }}>
+                {(isAnswered || cat) && (
+                  <div className="pf-tags">
+                    {isAnswered && <span className="pf-tag is-done">{t('🎉 Erhört')}</span>}
+                    {cat && <span className="pf-tag">{cat.emoji} {cat.label}</span>}
+                  </div>
+                )}
+                <h3 className="pf-title">{prayer.title}</h3>
+                {text}
+                {origin}
+                <div className="pf-foot">
+                  <button className="pf-plain pf-people" onClick={() => setShowPrayedBy(true)} disabled={!peopleCount}>
+                    {peopleCount > 0 ? (
+                      <>
+                        <OverlappingPrayerAvatars prayersByUser={prayersByUser} currentUserId={currentUserId} ring="var(--k-soft)" />
+                        <span>{peopleCount === 1 ? t('1 betet mit') : t('{n} beten mit', { n: peopleCount })}</span>
+                      </>
+                    ) : engagementPending
+                      ? <span aria-hidden className="animate-pulse pf-wait" />
+                      : <span>{t('Noch keine Gebete')}</span>}
+                  </button>
+                  <button className={'pf-pray' + (prayedToday ? ' is-done' : '')} onClick={handlePray}>
+                    {prayedToday ? <><Check size={15} strokeWidth={2.8} aria-hidden />{t('Gebetet')}</> : t('🙏 Beten')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="pf-bar" style={{ paddingLeft: CONTENT_INSET - 4 }}>
+              <button onClick={() => setShowComments(v => !v)} aria-expanded={showComments} aria-label={t('Kommentieren')}>
+                <MessageSquare size={18} strokeWidth={1.8} />{commentList.length > 0 && commentList.length}
+              </button>
+              <button onClick={() => onAddToList?.(prayer)} aria-label={t('Zur Gebetsliste hinzufügen')}>
+                <BookmarkPlus size={18} strokeWidth={1.8} />{t('Liste')}
+              </button>
+              <button onClick={() => onForward?.(prayer)} aria-label={t('Teilen')}>
+                <Share size={18} strokeWidth={1.8} />
+              </button>
+            </div>
+            {comments && <div style={{ padding: '0 16px 14px' }}>{comments}</div>}
+          </FeedCardFrame>
+        </div>
+        {moderation}
+        {sheets}
+      </>
+    )
+  }
 
   return (
     <>
@@ -363,75 +636,9 @@ export default function PrayerCard({
           {prayer.title}
         </h3>
 
-        {/* Beschreibung */}
-        {desc && (
-          <div style={{ marginBottom: 4 }}>
-            <Translatable text={desc}>
-              {shown => (
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14.5, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
-                  <VerseInlineText text={shown === desc ? (expanded ? desc : shortDesc) : (expanded || shown.length <= 120 ? shown : shown.slice(0, 120) + '…')} attachments={prayer.bibleVerses} />
-                </p>
-              )}
-            </Translatable>
-            {desc.length > 120 && (
-              <button onClick={() => setExpanded(v => !v)} style={linkBtn}>
-                {expanded ? t('Weniger anzeigen') : t('Mehr anzeigen')}
-              </button>
-            )}
-          </div>
-        )}
+        {text}
 
-        {/* Verknüpfte Bibelstelle */}
-        {verseBlocks(prayer.raw, desc).map(att => (
-          <BibleReferenceChip key={att.referenceLabel} attachment={att} variant="block" openAsSheet />
-        ))}
-
-        {/* Herkunft: für wen / aus welcher Map / von wem – bzw. Community */}
-        {context && (
-          <button
-            onClick={() => context.to && navigate(context.to)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6, marginTop: 10,
-              border: 'none', background: 'none', padding: 0, textAlign: 'left',
-              cursor: context.to ? 'pointer' : 'default',
-              fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)',
-            }}
-          >
-            <span style={{ flexShrink: 0 }}>{context.icon}</span>
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {context.text}
-            </span>
-          </button>
-        )}
-
-        {/* Gebetsziel */}
-        {goal && (
-          <div
-            onClick={() => onOpenGoal?.(goal)}
-            style={{ marginTop: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', cursor: onOpenGoal ? 'pointer' : 'default' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: goal.goal_type === 'custom' ? 0 : 8 }}>
-              <span style={{ fontSize: 15 }}>{goal.icon || '🎯'}</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-                {goal.goal_type === 'hours' ? t('Stunden-Ziel') : goal.goal_type === 'days' ? t('Tage-Ziel') : goal.goal_type === 'custom' ? t('Individuelles Ziel') : t('Personen-Ziel')}
-              </span>
-              {goal.goal_type !== 'custom' && (
-                <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--color-text-tertiary)' }}>
-                  🙏 {goal.participant_count || 0}{' '}{t('dabei')}</span>
-              )}
-            </div>
-            {goal.goal_type === 'custom' ? (
-              <p style={{ margin: '4px 0 0', fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{goal.title}</p>
-            ) : (
-              <ProgressBar
-                value={Number(goal.current_value) || 0}
-                target={Number(goal.target_value)}
-                color={goal.color || 'var(--color-accent)'}
-                unitLabel={goal.goal_type === 'hours' ? 'Std' : goal.goal_type === 'days' ? 'Tage' : 'Pers.'}
-              />
-            )}
-          </div>
-        )}
+        {origin}
 
         {/* Gebets-Zeile */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--color-border)' }}>
@@ -481,111 +688,15 @@ export default function PrayerCard({
             <button ref={menuBtnRef} onClick={() => setShowMenu(v => !v)} aria-label={t('Weitere Optionen')} style={{ ...actionBtn, padding: '6px 10px' }}>
               <MoreVertical size={16} />
             </button>
-            {showMenu && (
-              <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setShowMenu(false)} minWidth={215} preferred="above">
-                {extraMenuItems.map((mi) => (
-                  <button
-                    key={mi.label}
-                    onClick={() => { setShowMenu(false); mi.onClick() }}
-                    style={{ ...anchoredMenuItemStyle, ...(mi.danger ? { color: 'var(--color-error)' } : {}) }}
-                  >
-                    {mi.label}
-                  </button>
-                ))}
-                <button onClick={() => { setShowMenu(false); onAddToList?.(prayer) }} style={anchoredMenuItemStyle}>
-                  <BookmarkPlus size={15} />{' '}{t('Zur Gebetsliste hinzufügen')}</button>
-                <button onClick={() => { setShowMenu(false); onLaterPray?.(prayer) }} style={anchoredMenuItemStyle}>{t('⏰ Später beten')}</button>
-                {isOwner && (
-                  <>
-                    <button onClick={() => { setShowMenu(false); setShowEdit(true) }} style={anchoredMenuItemStyle}>
-                      <Pencil size={15} />{' '}{t('Bearbeiten')}</button>
-                    <button onClick={() => { setShowMenu(false); handleToggleAnswered() }} style={anchoredMenuItemStyle}>
-                      <Check size={15} /> {isAnswered ? t('Als offen markieren') : t('Als erhört markieren')}
-                    </button>
-                    {/* Community-Anliegen behalten ihre Community-Sichtbarkeit –
-                        ein Privat-Schalter würde sie aus der Community entfernen. */}
-                    {prayer.visibility !== 'community' && (
-                      <button
-                        onClick={() => { setShowMenu(false); onUpdate?.(prayer, prayer.kind === KIND_OIKOS ? { is_public: !prayer.isPublic } : { visibility: prayer.isPublic ? 'private' : 'public' }) }}
-                        style={anchoredMenuItemStyle}
-                      >
-                        {prayer.isPublic ? <><Lock size={15} />{' '}{t('Privat machen')}</> : <><Globe size={15} />{' '}{t('Öffentlich machen')}</>}
-                      </button>
-                    )}
-                    <button onClick={() => { setShowMenu(false); onDelete?.(prayer) }} style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}>
-                      <Trash2 size={15} />{' '}{t('Löschen')}</button>
-                  </>
-                )}
-                {prayer.kind !== KIND_OIKOS && prayer.visibility === 'public' && (
-                  <AdminHighlightMenuItem kind="prayer" refId={prayer.id} label={prayer.title} onClose={() => setShowMenu(false)} />
-                )}
-                {!isOwner && prayer.ownerId && (
-                  <button onClick={() => { setShowMenu(false); setShowModeration(true) }} style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}>
-                    <Flag size={15} />{' '}{t('Melden / Blockieren')}</button>
-                )}
-                {isAppAdmin && !isOwner && prayer.kind !== KIND_OIKOS && (
-                  <AdminContentMenuItems
-                    contentType="personal_prayer_request"
-                    contentId={prayer.id}
-                    hiddenAt={prayer.raw?.moderation_hidden_at}
-                    onClose={() => setShowMenu(false)}
-                  />
-                )}
-              </AnchoredMenu>
-            )}
+            {menu}
           </div>
         </div>
-        {showModeration && (
-          <ModerationSheet
-            contentType={prayer.kind === KIND_OIKOS ? 'prayer_request' : 'personal_prayer_request'}
-            contentId={prayer.id}
-            authorId={prayer.ownerId}
-            authorName={author?.full_name || author?.username}
-            onClose={() => setShowModeration(false)}
-          />
-        )}
+        {moderation}
 
-        {/* Kommentar-Bereich */}
-        {showComments && (
-          <div style={{ marginTop: 10 }}>
-            {commentList.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 10 }}>
-                {commentList.filter(n => !n.reply_to_id).map(n => (
-                  <CommentThread
-                    key={n.id}
-                    note={n}
-                    replies={commentList.filter(r => r.reply_to_id === n.id)}
-                    currentUserId={currentUserId}
-                    replyingTo={replyingTo}
-                    setReplyingTo={setReplyingTo}
-                    onSubmitReply={x => onComment?.(prayer, x.text, true, n.id, x)}
-                    onUpdate={(note, x) => onUpdateComment?.(prayer, note, x.text, x.isPublic, x)}
-                    onDelete={note => onDeleteComment?.(prayer, note)}
-                    onPrivateReply={note => onPrivateReply?.(prayer, note)}
-                  />
-                ))}
-              </div>
-            )}
-            <CommentInput onSubmit={x => onComment?.(prayer, x.text, x.isPublic, null, x)} />
-          </div>
-        )}
+        {comments}
       </div>
 
-      {showPrayedBy && (
-        <PrayedBySheet
-          prayersByUser={prayersByUser}
-          totalCount={totalCount}
-          currentUserId={currentUserId}
-          onClose={() => setShowPrayedBy(false)}
-        />
-      )}
-      {showEdit && (
-        <EditPrayerSheet
-          prayer={prayer}
-          onSave={updates => onUpdate?.(prayer, updates)}
-          onClose={() => setShowEdit(false)}
-        />
-      )}
+      {sheets}
     </>
   )
 }
@@ -618,9 +729,4 @@ const commentActionLink = {
   display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', whiteSpace: 'nowrap',
   cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600,
   color: 'var(--color-text-secondary)', padding: '3px 0',
-}
-const menuItem = {
-  display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '11px 16px',
-  border: 'none', background: 'none', fontFamily: 'var(--font-ui)', fontSize: 14,
-  color: 'var(--color-text)', cursor: 'pointer', textAlign: 'left',
 }

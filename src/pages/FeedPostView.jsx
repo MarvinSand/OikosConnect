@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import MediaPlayer from '../components/common/MediaPlayer'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useGoBack } from '../hooks/useGoBack'
-import { Send, BookOpen, HandHeart, HelpCircle, MessageSquare, MoreHorizontal } from 'lucide-react'
+import { Send, MoreHorizontal } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import NotFoundState from '../components/common/NotFoundState'
 import ModerationSheet from '../components/common/ModerationSheet'
@@ -22,19 +22,12 @@ import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
 import SharedContentCard from '../components/feed/SharedContentCard'
 import { isAutoBody } from '../lib/sharedContent'
-import { FEED_CATEGORIES } from '../components/feed/FeedPostSheet'
-import { useT, tr, getLang, getLocale } from '../i18n'
+import KindLabel from '../components/feed/KindLabel'
+import { postKind } from '../lib/feedKinds'
+import { useT, tr, getLocale } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
 
 // ─── Helpers ─────────────────────────────────────────────────
-const TYPE_CONFIG = {
-  text:      { icon: MessageSquare, get label() { return tr('Gedanke') },    color: 'var(--color-warm-1)' },
-  bible:     { icon: BookOpen,      get label() { return tr('Bibelstelle') }, color: 'var(--color-accent-dark)' },
-  testimony: { icon: HandHeart,     get label() { return tr('Zeugnis') },    color: 'var(--color-warm-1)' },
-  question:  { icon: HelpCircle,    get label() { return tr('Frage') },      color: '#3B82F6' },
-  photo:     { icon: MessageSquare, get label() { return tr('Foto') },       color: 'var(--color-warm-1)' },
-}
-
 function timeAgo(iso) {
   const d = new Date(iso)
   const diff = Math.floor((new Date() - d) / 60000)
@@ -224,7 +217,6 @@ export default function FeedPostView() {
     return <NotFoundState title={t('Beitrag')} text={t('Beitrag nicht gefunden')} />
   }
 
-  const cfg = TYPE_CONFIG[post.type] || TYPE_CONFIG.text
   const reposted = reposts.some(r => r.user_id === user?.id)
 
   const topComments = comments.filter(c => !c.parent_id)
@@ -245,18 +237,7 @@ export default function FeedPostView() {
               </p>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
             </div>
-            {(() => {
-              const catCfg = post.question ? { emoji: post.question.emoji, label: t('Frage des Tages') } : FEED_CATEGORIES.find(c => c.key === post.category)
-              return catCfg ? (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'var(--font-ui)', fontWeight: 700, color: 'var(--color-accent-dark)', padding: '3px 10px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', border: 'none', whiteSpace: 'nowrap' }}>
-                  <span style={{ fontSize: 13 }}>{catCfg.emoji}</span> {catCfg.label}
-                </span>
-              ) : (
-                <span style={{ fontSize: 10, fontFamily: 'var(--font-ui)', color: cfg.color, padding: '2px 8px', borderRadius: 20, border: `1px solid ${cfg.color}20`, backgroundColor: `${cfg.color}10`, fontWeight: 600 }}>
-                  {cfg.label}
-                </span>
-              )
-            })()}
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13 }}><KindLabel kind={postKind(post)} label={post.question ? t('Frage des Tages') : undefined} /></span>
             {post.author_id !== user?.id && (
               <button onClick={() => setShowModeration(true)} aria-label={t('Melden oder blockieren')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', display: 'flex' }}>
                 <MoreHorizontal size={18} />

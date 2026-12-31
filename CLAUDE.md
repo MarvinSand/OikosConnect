@@ -1,5 +1,15 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Ein Feed für Gebete und Beiträge („Für dich“, 31.12.2026)
+
+- **Eine Seite** `pages/ForYou.jsx` für `/prayers` und `/friends` (ohne `tab=chats|friends|communities`): Reiter „Feed | Gebete“ gibt es nicht mehr. Ansicht kommt aus der Adresse (`lib/prayerFeedRoute.js`: `feedPath('all'|'gebet'|<Art>)`), alte Links (`?focus`, `?open=mode|lists`, `?view=goals`, `?create=1`, `?compose=1`) gelten weiter.
+- **Arten, Farben, Symbole, Themen, Kreise nur in `lib/feedKinds.js`.** Neue Beitragsart = Eintrag in `FEED_KINDS` (+ `FILTER_CATEGORY` in `useFeed`, `FEED_CATEGORIES` in `FeedPostSheet`). Farbe je Element: Klasse `kind` + `--k` → `--k-ink` (Text), `--k-soft` (Fläche), `--k-line` (Rand), siehe `feed/kind.css`. Styles der Seite: `components/foryou/foryou.css` (`fy-…`).
+- **Mischen:** Beiträge kommen seitenweise, Gebete auf einmal (`usePrayerFeed()` ohne Argumente). Gebete, die älter sind als der letzte geladene Beitrag, warten auf die nächste Seite, sonst rutschen Beiträge nachträglich dazwischen.
+- **„Dein Feed“** (`FeedOptions.jsx`, Store `useFeedView`, localStorage `oikos_feed_view:<uid>`, also je Gerät) wirkt nur auf „Für dich“, nie auf die einzelnen Reiter. Gespeichert wird, was **aus** ist: Neue Arten erscheinen dadurch von selbst. Handy = Fenster, ab 1100 px = Spalte rechts.
+- **Gebets-Filter** (`PrayerFilters.jsx`): alles aus den geladenen Gebeten abgeleitet, keine eigenen Requests; es steht nur zur Wahl, wozu es Gebete gibt, jeweils mit Anzahl.
+- **Karten:** Beitrag `feed/PostCard.jsx`, Gebet `PrayerCard variant="feed"` (gleicher Rahmen `FeedCardFrame`, getöntes Feld); außerhalb des Feeds bleibt `variant="card"`. Für gemischte Listen `usePrayerCards(prayers)` → `{ render, sheets }`.
+- Prüfen: `node foryou.cjs check`, `node foryou.cjs shots mobile|small|desktop dark|light NAME`, `node foryou2.cjs` (Testordner im Projekt).
+
 ## Widgets für iPhone und Android (30.12.2026, phase161)
 
 - **Acht Widgets:** `prayers, creeds, streak, people, verse, question, next, quick`. Alle Daten aus **einer** RPC `get_widget_data(token, kind, source, lang)` (ohne Anmeldung aufrufbar, prüft den Schlüssel selbst; `null` = Schlüssel ungültig). phase161 ist live.
@@ -169,7 +179,7 @@
 ## Bibelstellen im Feed-Post (Nov. 2026, phase112)
 
 - **Mehrere Stellen pro Beitrag:** `feed_posts.bible_verses` (jsonb-Array `{bibleId, book, chapter, verseStart, verseEnd, referenceLabel}`); die alten Einzel-Spalten (`bible_reference`, …) werden weiter mit der ersten Stelle befüllt. Lesen immer über `versesFromRow(row)`, schreiben über `createFeedPost({ bibleVerses })` (`verseFieldsFromAttachments`). Neue Select-Listen für Beiträge brauchen `bible_verses`.
-- **Im Text:** Beim Anhängen wird der Stellenname im `FeedPostSheet` an der Cursorposition in den Text eingefügt; ein **Zitat steht direkt dahinter** im Text (`Johannes 3,16 „…“`, Helfer `insertVerseIntoText`/`setVerseQuoteInText`/`removeVerseFromText` in `lib/bibleLink.js`; Haken „Vers im Beitrag zitieren“ je Stelle; Text-Limit 2000). `components/bible/VerseInlineText.jsx` macht jeden Stellennamen im Beitrag blau + antippbar (Sheet mit Vers + „Kontext ansehen“) und das Zitat dahinter kursiv – in `FriendsView` (Feed-Karte) und `FeedPostView`. `verseBlocks(post)` liefert Blöcke unter dem Beitrag nur für alte Einzel-Beiträge mit Zitat (`bible_verse`) und als Fallback für Stellen, deren Name nicht mehr im Text steht. Der Name muss exakt wie `referenceLabel` im Text stehen. **Gebete genauso (phase113):** `personal_prayer_requests.bible_verses`, Composer in `Prayers.jsx` (`CreatePrayerSheet`, Haken „Vers im Gebet zitieren“, Standard aus), Anzeige in `PrayerCard` (`prayer.bibleVerses`, `verseBlocks(prayer.raw, desc)`); `createRequest({ bibleVerses })`. Oikos-Anliegen (`prayer_requests`) haben keine Bibel-Spalten.
+- **Im Text:** Beim Anhängen wird der Stellenname im `FeedPostSheet` an der Cursorposition in den Text eingefügt; ein **Zitat steht direkt dahinter** im Text (`Johannes 3,16 „…“`, Helfer `insertVerseIntoText`/`setVerseQuoteInText`/`removeVerseFromText` in `lib/bibleLink.js`; Haken „Vers im Beitrag zitieren“ je Stelle; Text-Limit 2000). `components/bible/VerseInlineText.jsx` macht jeden Stellennamen im Beitrag blau + antippbar (Sheet mit Vers + „Kontext ansehen“) und das Zitat dahinter kursiv – in `feed/PostCard` (Feed-Karte) und `FeedPostView`. `verseBlocks(post)` liefert Blöcke unter dem Beitrag nur für alte Einzel-Beiträge mit Zitat (`bible_verse`) und als Fallback für Stellen, deren Name nicht mehr im Text steht. Der Name muss exakt wie `referenceLabel` im Text stehen. **Gebete genauso (phase113):** `personal_prayer_requests.bible_verses`, Composer in `prayer/CreatePrayerSheet.jsx` ( Haken „Vers im Gebet zitieren“, Standard aus), Anzeige in `PrayerCard` (`prayer.bibleVerses`, `verseBlocks(prayer.raw, desc)`); `createRequest({ bibleVerses })`. Oikos-Anliegen (`prayer_requests`) haben keine Bibel-Spalten.
 
 ## Gemeinden: Erstellen auf der Karte & mehrere Standorte (Nov. 2026, phase107)
 
@@ -285,7 +295,7 @@
 
 ## Sheets im SwipePager: `position: fixed` landet im Track (Okt. 2026)
 
-`SwipePager` verschiebt einen 200 %-breiten Track per `transform`/`will-change`. Jeder Vorfahre mit `transform` macht `position: fixed` relativ zu sich selbst (nicht zum Viewport) und `overflow: hidden` schneidet ab → Gebete-Sheets (z. B. „Oikos-Gebete auswählen“) saßen um eine halbe Viewport-Breite nach rechts verschoben und abgeschnitten. **Fix:** Sheets/Overlays in Panes immer in `components/common/BodyPortal.jsx` (Portal an `document.body`) rendern. Neue Sheets unter `pages/Prayers`/`FeedTab`/Home-Panes also gleich portalen.
+`SwipePager` verschiebt einen 200 %-breiten Track per `transform`/`will-change`. Jeder Vorfahre mit `transform` macht `position: fixed` relativ zu sich selbst (nicht zum Viewport) und `overflow: hidden` schneidet ab → Gebete-Sheets (z. B. „Oikos-Gebete auswählen“) saßen um eine halbe Viewport-Breite nach rechts verschoben und abgeschnitten. **Fix:** Sheets/Overlays in Panes immer in `components/common/BodyPortal.jsx` (Portal an `document.body`) rendern. Neue Sheets unter Home-Panes also gleich portalen.
 
 ## Systemkarte „Meine Geschwister in Christus" (Okt. 2026, phase75)
 

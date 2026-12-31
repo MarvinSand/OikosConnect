@@ -5,7 +5,7 @@ import { ArrowLeft, Bookmark } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useSavedPosts } from '../hooks/useSavedPosts'
 import { useBookmarkCollections } from '../hooks/useBookmarkCollections'
-import { PostCard } from './FriendsView'
+import PostCard from '../components/feed/PostCard'
 import ShareSheet from '../components/feed/ShareSheet'
 import { useT } from '../i18n'
 

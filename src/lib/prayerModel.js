@@ -9,6 +9,7 @@
 // kommen.
 
 import { verseAttachmentFromRow, versesFromRow } from './bibleLink'
+import { topicInfo } from './feedKinds'
 import { tr, getLang, getLocale } from '../i18n'
 
 export const KIND_OIKOS = 'oikos'
@@ -26,8 +27,7 @@ export function logColumn(kind) {
   return kind === KIND_OIKOS ? 'prayer_request_id' : 'request_id'
 }
 // Emoji einer Kategorie (dieselben wie in der Gebets-Karte); null ohne Kategorie
-const CATEGORY_EMOJI = { heilung: '🌿', weisheit: '🕊️', erweckung: '🔥', wahrheit: '📖', liebe: '❤️', sonstiges: '🙏' }
-export const categoryEmoji = key => CATEGORY_EMOJI[key] || null
+export const categoryEmoji = key => topicInfo(key)?.emoji || null
 export function listColumn(kind) {
   return kind === KIND_OIKOS ? 'prayer_request_id' : 'personal_prayer_request_id'
 }
@@ -85,6 +85,7 @@ export function normalizePrayer(row, { kind = null, source = null } = {}) {
     mapOwnerName: null,
     isOwnMap: false,
     source: source || (isOikos ? 'oikos' : 'personal'),
+    sources: [source || (isOikos ? 'oikos' : 'personal')], // alle Wege, siehe dedupePrayers
     // Nur personal_prayer_requests hat Bibel-Spalten; für prayer_requests
     // liefert verseAttachmentFromRow() zuverlässig null.
     bibleVerse: verseAttachmentFromRow(row),
@@ -130,7 +131,9 @@ export function dedupePrayers(prayers) {
   const byKey = new Map()
   for (const p of prayers) {
     if (!p) continue
-    if (!byKey.has(p.key)) byKey.set(p.key, p)
+    const known = byKey.get(p.key)
+    if (!known) byKey.set(p.key, p)
+    else byKey.set(p.key, { ...known, sources: [...new Set([...known.sources, ...p.sources])] })
   }
   return [...byKey.values()]
 }

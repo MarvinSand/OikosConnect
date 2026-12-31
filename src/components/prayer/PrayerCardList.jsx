@@ -16,30 +16,17 @@ import { offerTestimony } from '../../lib/testimony'
 import { useT, tr } from '../../i18n'
 
 // ════════════════════════════════════════════════════════════════════════
-// Liste von Gebets-Karten mit allen Aktionen
+// Gebets-Karten mit allen Aktionen
 // ════════════════════════════════════════════════════════════════════════
-// Lädt Logs + Kommentare gesammelt, verdrahtet Beten/Kommentieren/Bearbeiten
-// und mountet die Sheets „Zu Liste hinzufügen" und „Weiterleiten" einmal für
-// die ganze Liste. Wird von der Oikos-Person-Ansicht, der Community, dem
-// For-You-Feed und den Gebetslisten verwendet.
+// usePrayerCards lädt Logs + Kommentare gesammelt, verdrahtet Beten/Kommentieren/
+// Bearbeiten und liefert:
+//   render(prayer, props) – die fertige Karte (z. B. { variant: 'feed' } im gemeinsamen Feed)
+//   sheets                – „Zu Liste hinzufügen" und „Weiterleiten", einmal je Seite einsetzen
 //
-// prayers   – normalisierte Gebete (lib/prayerModel)
+// prayers   – normalisierte Gebete (lib/prayerModel). Im Feed alle geladenen übergeben,
+//             nicht nur die gefilterten: sonst lädt jeder Filterwechsel die Zahlen neu.
 // goalByKey – optional: Gebetsziel je prayer.key
-export default function PrayerCardList({
-  prayers,
-  goalByKey = null,
-  showSourceBadge = false,
-  showContext = true,
-  // Zusatz-Einträge im ⋯-Menü bzw. Badge je Gebet – z.B. „Aus Liste
-  // entfernen" in einer Gebetsliste oder die Ampel-Markierung.
-  extraMenuItems = null,
-  extraBadge = null,
-  onOpenGoal,
-  onChanged,
-  // Nach jedem protokollierten Gebet (z. B. um eine Statistik neu zu laden)
-  onPrayed,
-  renderBetween,
-}) {
+export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChanged, onPrayed } = {}) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -138,44 +125,74 @@ export default function PrayerCardList({
     }
   }
 
+  const render = (prayer, props) => (
+    <PrayerCard
+      prayer={prayer}
+      logs={logsMap[prayer.key]}
+      engagementPending={pending && !logsMap[prayer.key]}
+      notes={notesMap[prayer.key]}
+      currentUserId={user?.id}
+      goal={goalByKey?.get(prayer.key) || null}
+      onPray={handlePray}
+      onComment={handleComment}
+      onDeleteComment={handleDeleteComment}
+      onUpdateComment={handleUpdateComment}
+      onPrivateReply={handlePrivateReply}
+      onUpdate={handleUpdate}
+      onToggleAnswered={handleToggleAnswered}
+      onDelete={handleDelete}
+      onAddToList={setListPrayer}
+      onLaterPray={handleLaterPray}
+      onForward={setForwardPrayer}
+      onOpenGoal={onOpenGoal}
+      {...props}
+    />
+  )
+
+  const sheets = (
+    <>
+      {listPrayer && (
+        <AddToListSheet prayer={listPrayer} onClose={() => setListPrayer(null)} />
+      )}
+      {forwardPrayer && <PrayerShareSheet prayer={forwardPrayer} onClose={() => setForwardPrayer(null)} />}
+    </>
+  )
+
+  return { render, sheets }
+}
+
+// Einfache Liste, z. B. für Oikos-Person, Community und Gebetslisten
+export default function PrayerCardList({
+  prayers,
+  goalByKey = null,
+  showSourceBadge = false,
+  showContext = true,
+  // Zusatz-Einträge im ⋯-Menü bzw. Badge je Gebet – z.B. „Aus Liste
+  // entfernen" in einer Gebetsliste oder die Ampel-Markierung.
+  extraMenuItems = null,
+  extraBadge = null,
+  onOpenGoal,
+  onChanged,
+  // Nach jedem protokollierten Gebet (z. B. um eine Statistik neu zu laden)
+  onPrayed,
+  renderBetween,
+}) {
+  const { render, sheets } = usePrayerCards(prayers, { goalByKey, onOpenGoal, onChanged, onPrayed })
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {prayers.map((prayer, index) => (
           <div key={prayer.key}>
-            <PrayerCard
-              prayer={prayer}
-              logs={logsMap[prayer.key]}
-              engagementPending={pending && !logsMap[prayer.key]}
-              notes={notesMap[prayer.key]}
-              currentUserId={user?.id}
-              goal={goalByKey?.get(prayer.key) || null}
-              showSourceBadge={showSourceBadge}
-              showContext={showContext}
-              extraMenuItems={extraMenuItems?.(prayer) || []}
-              extraBadge={extraBadge?.(prayer) || null}
-              onPray={handlePray}
-              onComment={handleComment}
-              onDeleteComment={handleDeleteComment}
-              onUpdateComment={handleUpdateComment}
-              onPrivateReply={handlePrivateReply}
-              onUpdate={handleUpdate}
-              onToggleAnswered={handleToggleAnswered}
-              onDelete={handleDelete}
-              onAddToList={setListPrayer}
-              onLaterPray={handleLaterPray}
-              onForward={setForwardPrayer}
-              onOpenGoal={onOpenGoal}
-            />
+            {render(prayer, {
+              showSourceBadge, showContext,
+              extraMenuItems: extraMenuItems?.(prayer) || [],
+              extraBadge: extraBadge?.(prayer) || null,
+            })}
             {renderBetween?.(prayer, index)}
           </div>
         ))}
       </div>
-
-      {listPrayer && (
-        <AddToListSheet prayer={listPrayer} onClose={() => setListPrayer(null)} />
-      )}
-      {forwardPrayer && <PrayerShareSheet prayer={forwardPrayer} onClose={() => setForwardPrayer(null)} />}
+      {sheets}
     </>
   )
 }

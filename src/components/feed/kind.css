@@ -1,0 +1,12 @@
+/* Farbe einer Art (Gebet, Zeugnis, Frage …): --k setzt das Element selbst (lib/feedKinds.js),
+   daraus Schrift und zarte Fläche passend zu Hell und Dunkel. */
+.kind {
+  --k-ink: color-mix(in srgb, var(--k) 62%, var(--color-text));
+  --k-soft: color-mix(in srgb, var(--k) 15%, var(--color-bg));
+  --k-line: color-mix(in srgb, var(--k) 45%, transparent);
+}
+.kind-label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-weight: 650; color: var(--k-ink); }
+
+/* Hinweis „ausgeblendet“ über der Karte: ohne Hinweis kein Leerraum */
+.feed-notice { padding: 10px 16px 0; }
+.feed-notice:empty { padding: 0; }

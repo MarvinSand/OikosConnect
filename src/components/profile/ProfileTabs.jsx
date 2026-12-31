@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   Settings, Lock, Globe, Users as UsersIcon, Home as HomeIcon, Loader2,
 } from 'lucide-react'
-import { PostCard } from '../../pages/FriendsView'
+import PostCard from '../feed/PostCard'
 import PrayerCardList from '../prayer/PrayerCardList'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../../lib/prayerModel'
 import ShareSheet from '../feed/ShareSheet'

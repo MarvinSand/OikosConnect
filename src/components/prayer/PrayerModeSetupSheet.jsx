@@ -3,21 +3,13 @@ import { X, Globe, UserCheck, Home as HomeIcon, ListChecks, MapPin, Eye, Shuffle
 import { usePrayerLists } from '../../hooks/usePrayerLists'
 import { useCommunities } from '../../hooks/useCommunities'
 import { useAuth } from '../../hooks/useAuth'
+import { PRAYER_TOPICS } from '../../lib/feedKinds'
 import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
 import { fetchPrayerModeItems, sortItems } from '../../hooks/usePrayerModeSource'
 import BodyPortal from '../common/BodyPortal'
 import { useT, tr } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
-
-const CATEGORIES = [
-  { key: 'heilung',    get label() { return tr('Heilung') },    emoji: '🌿' },
-  { key: 'weisheit',   get label() { return tr('Weisheit') },   emoji: '🕊️' },
-  { key: 'erweckung',  get label() { return tr('Erweckung') },  emoji: '🔥' },
-  { key: 'wahrheit',   get label() { return tr('Wahrheit') },   emoji: '📖' },
-  { key: 'liebe',      get label() { return tr('Liebe') },      emoji: '❤️' },
-  { key: 'sonstiges',  get label() { return tr('Sonstiges') },  emoji: '🙏' },
-]
 
 const SOURCES = [
   { key: 'list',      get label() { return tr('Liste') },       icon: ListChecks },
@@ -175,7 +167,7 @@ export default function PrayerModeSetupSheet({ onClose, onStart, visibleItems = 
         {/* Kategorien */}
         <label style={lbl}>{t('Kategorien (optional)')}</label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-          {CATEGORIES.map(c => {
+          {PRAYER_TOPICS.map(c => {
             const active = categories.includes(c.key)
             return (
               <button

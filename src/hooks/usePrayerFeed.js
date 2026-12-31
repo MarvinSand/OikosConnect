@@ -10,18 +10,11 @@ import {
 // ════════════════════════════════════════════════════════════════════════
 // Der Gebete-Feed
 // ════════════════════════════════════════════════════════════════════════
-// Liefert normalisierte Gebete je Quelle. „alle" vereint sämtliche Gebete,
-// die für den Nutzer sichtbar sind – eigene und öffentliche Anliegen,
-// Anliegen von Geschwistern, Oikos-Anliegen, Community-Anliegen und im Chat
-// geteilte Gebete – dedupliziert und nach Datum sortiert.
-
-export const PRAYER_SOURCES = [
-  { key: 'all',         label: 'Alle' },
-  { key: 'siblings',    label: 'Geschwister' },
-  { key: 'oikos',       label: 'Oikos' },
-  { key: 'communities', label: 'Communities' },
-  { key: 'shared',      label: 'Geteilt' },
-]
+// Vereint sämtliche Gebete, die für den Nutzer sichtbar sind – eigene und
+// öffentliche Anliegen, Anliegen von Geschwistern, Oikos-Anliegen, Community-
+// Anliegen und im Chat geteilte Gebete – dedupliziert und nach Datum sortiert.
+// Offen/Erhört, Kreis und Thema filtert der Feed selbst (pages/ForYou), damit
+// ein Filterwechsel nichts neu laden muss.
 
 const PROFILE_SELECT = 'profiles!owner_id(id, username, full_name, gender, is_christian, avatar_url)'
 
@@ -33,17 +26,11 @@ function rowsOrThrow({ data, error }) {
   return data || []
 }
 
-function applyStatus(query, statusFilter) {
-  if (statusFilter === 'answered') return query.eq('is_answered', true)
-  if (statusFilter === 'all') return query
-  return query.eq('is_answered', false)
-}
-
 // Verbundene Geschwister (akzeptierte Freundschaften).
 // 'Alle' lädt Geschwister- UND Oikos-Gebete parallel – beide brauchen die
 // Freundesliste. Kurz gehaltenes Promise, damit nur ein Request rausgeht.
 let siblingIdsMemo = { userId: null, at: 0, promise: null }
-function fetchSiblingIds(userId) {
+export function fetchSiblingIds(userId) {
   const now = Date.now()
   if (siblingIdsMemo.userId === userId && now - siblingIdsMemo.at < 3000) return siblingIdsMemo.promise
   const promise = fetchSiblingIdsRaw(userId).catch(err => { siblingIdsMemo = { userId: null, at: 0, promise: null }; throw err })
@@ -61,97 +48,53 @@ async function fetchSiblingIdsRaw(userId) {
 }
 
 // ── Einzelne Quellen ────────────────────────────────────────────────────
+const LIMIT = 150 // je Quelle
+const personalQuery = () => supabase.from('personal_prayer_requests')
+  .select(`*, ${PROFILE_SELECT}`).order('created_at', { ascending: false }).limit(LIMIT)
+const personal = (res, source) => rowsOrThrow(res).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source }))
 
-// Öffentliche Anliegen (inkl. eigener) – der klassische For-You-Feed.
-async function fetchForYou(statusFilter, limit) {
-  const data = rowsOrThrow(await applyStatus(
-    supabase.from('personal_prayer_requests').select(`*, ${PROFILE_SELECT}`),
-    statusFilter,
-  ).eq('visibility', 'public').order('created_at', { ascending: false }).limit(limit))
-  return data.map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'personal' }))
-}
+// Öffentliche Anliegen (inkl. eigener)
+const fetchPublic = async () => personal(await personalQuery().eq('visibility', 'public'), 'personal')
 
 // Eigene Anliegen – unabhängig von der Sichtbarkeit (privat, Geschwister,
-// bestimmte Personen, Community, öffentlich). fetchForYou liefert nur
-// öffentliche, sodass nicht-öffentliche eigene Anliegen im Feed fehlten.
-async function fetchOwnPersonal(userId, statusFilter, limit) {
-  const data = rowsOrThrow(await applyStatus(
-    supabase.from('personal_prayer_requests').select(`*, ${PROFILE_SELECT}`),
-    statusFilter,
-  ).eq('owner_id', userId).order('created_at', { ascending: false }).limit(limit))
-  return data.map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'personal' }))
-}
+// bestimmte Personen, Community, öffentlich).
+const fetchOwn = async userId => personal(await personalQuery().eq('owner_id', userId), 'personal')
 
-// Öffentliche Oikos-Anliegen verbundener Geschwister.
-async function fetchSiblingOikos(siblingIds, statusFilter, limit, source) {
-  if (siblingIds.length === 0) return []
-  // Kein profiles!owner_id-Embed: prayer_requests.owner_id verweist auf
+// Anliegen verbundener Geschwister: persönliche und Oikos-Anliegen
+async function fetchSiblings(userId) {
+  const ids = await fetchSiblingIds(userId)
+  if (ids.length === 0) return []
+  // Kein profiles!owner_id-Embed bei prayer_requests: owner_id verweist auf
   // auth.users, nicht auf profiles – PostgREST kann den Join nicht auflösen
   // und lässt die ganze Abfrage leer laufen. Profile werden in
   // attachPrayerContext() separat nachgeladen (wie usePrayerRequests.js).
-  const data = rowsOrThrow(await applyStatus(
-    supabase.from('prayer_requests').select('*'),
-    statusFilter,
-  ).in('owner_id', siblingIds).not('person_id', 'is', null)
-    .order('created_at', { ascending: false }).limit(limit))
-  return data.map(r => normalizePrayer(r, { kind: KIND_OIKOS, source }))
-}
-
-// Anliegen verbundener Geschwister – persönliche und Oikos-Anliegen.
-async function fetchSiblings(userId, statusFilter, limit) {
-  const siblingIds = await fetchSiblingIds(userId)
-  if (siblingIds.length === 0) return []
-
-  const [personalRes, oikos] = await Promise.all([
-    applyStatus(
-      supabase.from('personal_prayer_requests').select(`*, ${PROFILE_SELECT}`),
-      statusFilter,
-    ).in('owner_id', siblingIds).in('visibility', ['public', 'siblings'])
-      .order('created_at', { ascending: false }).limit(limit),
-    fetchSiblingOikos(siblingIds, statusFilter, limit, 'sibling'),
+  const [own, oikos] = await Promise.all([
+    personalQuery().in('owner_id', ids).in('visibility', ['public', 'siblings']),
+    supabase.from('prayer_requests').select('*').in('owner_id', ids).not('person_id', 'is', null)
+      .order('created_at', { ascending: false }).limit(LIMIT),
   ])
-  const personal = rowsOrThrow(personalRes)
-
   return [
-    ...(personal || []).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'sibling' })),
-    ...oikos,
+    ...personal(own, 'sibling'),
+    // zählt zu „Geschwister“ und zu „Oikos“
+    ...rowsOrThrow(oikos).map(r => ({ ...normalizePrayer(r, { kind: KIND_OIKOS, source: 'oikos' }), sources: ['oikos', 'sibling'] })),
   ]
 }
 
-// Eigene Oikos-Anliegen (alle eigenen Maps) UND die öffentlichen Oikos-
-// Anliegen verbundener Geschwister. Welche Map wem gehört, steht danach auf
-// der Karte und lässt sich im Feed filtern.
-async function fetchOikos(userId, statusFilter, limit) {
-  const [ownPrayers, siblingIds] = await Promise.all([
-    fetchOwnOikos(userId, statusFilter, limit),
-    fetchSiblingIds(userId),
-  ])
-  const siblingPrayers = await fetchSiblingOikos(siblingIds, statusFilter, limit, 'oikos')
-  return [...ownPrayers, ...siblingPrayers]
-}
-
-async function fetchOwnOikos(userId, statusFilter, limit) {
+async function fetchOwnOikos() {
   // Maps -> Personen -> Anliegen früher 3 Requests in Reihe; die RPC (phase77)
   // läuft als SECURITY INVOKER und liefert dieselben Zeilen in einem.
-  const data = rowsOrThrow(await supabase.rpc('get_own_oikos_prayers', { p_status: statusFilter, p_limit: limit }))
+  const data = rowsOrThrow(await supabase.rpc('get_own_oikos_prayers', { p_status: 'all', p_limit: LIMIT }))
   return data.map(r => normalizePrayer(r, { kind: KIND_OIKOS, source: 'oikos' }))
 }
 
 // Anliegen aus allen Communities, in denen der Nutzer Mitglied ist.
-async function fetchCommunities(userId, statusFilter, limit) {
-  // Keine Mitgliedschafts-Vorab-Query: die Policy "Read personal_prayer_requests"
-  // zeigt Community-Anliegen ohnehin nur Mitgliedern der jeweiligen Community.
-  const data = rowsOrThrow(await applyStatus(
-    supabase.from('personal_prayer_requests').select(`*, ${PROFILE_SELECT}`),
-    statusFilter,
-  ).eq('visibility', 'community').not('visibility_community_id', 'is', null)
-    .order('created_at', { ascending: false }).limit(limit))
-
-  return data.map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'community' }))
-}
+// Keine Mitgliedschafts-Vorab-Query: die Policy "Read personal_prayer_requests"
+// zeigt Community-Anliegen ohnehin nur Mitgliedern der jeweiligen Community.
+const fetchCommunities = async () => personal(
+  await personalQuery().eq('visibility', 'community').not('visibility_community_id', 'is', null), 'community')
 
 // Gebete, die in einem Chat geteilt wurden (Direktnachricht oder Community).
-async function fetchShared(userId, statusFilter, limit) {
+async function fetchShared() {
   // Keine conversation_members-Vorab-Query: die Policy "conversation members
   // can read messages" liefert ohnehin nur Nachrichten eigener Chats.
   const msgs = rowsOrThrow(await supabase
@@ -160,24 +103,19 @@ async function fetchShared(userId, statusFilter, limit) {
     .eq('type', 'prayer_request')
     .neq('is_deleted', true)
     .order('created_at', { ascending: false })
-    .limit(limit))
+    .limit(LIMIT))
 
-  const personalIds = [...new Set(msgs.map(m => m.personal_prayer_request_id).filter(Boolean))]
-  const oikosIds = [...new Set(msgs.map(m => m.prayer_request_id).filter(Boolean))]
-  if (personalIds.length === 0 && oikosIds.length === 0) return []
-
-  const [{ data: personal }, { data: oikos }] = await Promise.all([
-    personalIds.length
-      ? applyStatus(supabase.from('personal_prayer_requests').select(`*, ${PROFILE_SELECT}`), statusFilter).in('id', personalIds)
-      : Promise.resolve({ data: [] }),
-    oikosIds.length
-      ? applyStatus(supabase.from('prayer_requests').select('*'), statusFilter).in('id', oikosIds)
-      : Promise.resolve({ data: [] }),
+  const ids = column => [...new Set(msgs.map(m => m[column]).filter(Boolean))]
+  const personalIds = ids('personal_prayer_request_id')
+  const oikosIds = ids('prayer_request_id')
+  const none = Promise.resolve({ data: [] })
+  const [own, oikos] = await Promise.all([
+    personalIds.length ? personalQuery().in('id', personalIds) : none,
+    oikosIds.length ? supabase.from('prayer_requests').select('*').in('id', oikosIds) : none,
   ])
-
   return [
-    ...(personal || []).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'shared' })),
-    ...(oikos || []).map(r => normalizePrayer(r, { kind: KIND_OIKOS, source: 'shared' })),
+    ...(own.data || []).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'shared' })),
+    ...(oikos.data || []).map(r => normalizePrayer(r, { kind: KIND_OIKOS, source: 'shared' })),
   ]
 }
 
@@ -229,67 +167,39 @@ async function attachPrayerContext(prayers, userId) {
   })
 }
 
-// Alle Gebete einer Quelle (oder aller Quellen) laden.
-export async function fetchPrayersBySource(source, userId, statusFilter = 'open', limit = 100) {
-  const finish = async prayers =>
-    sortByCreatedDesc(await attachPrayerContext(dedupePrayers(prayers), userId))
-
-  if (source === 'foryou') {
-    const [pub, own] = await Promise.all([
-      fetchForYou(statusFilter, limit), fetchOwnPersonal(userId, statusFilter, limit),
-    ])
-    return finish([...pub, ...own])
-  }
-  if (source === 'siblings') return finish(await fetchSiblings(userId, statusFilter, limit))
-  if (source === 'oikos') return finish(await fetchOikos(userId, statusFilter, limit))
-  if (source === 'communities') return finish(await fetchCommunities(userId, statusFilter, limit))
-  if (source === 'shared') return finish(await fetchShared(userId, statusFilter, limit))
-
-  // 'all' – alles zusammen, dedupliziert. Ein Gebet kann über mehrere Wege
-  // sichtbar sein (z.B. Community-Anliegen, das jemand im Chat geteilt hat).
+async function fetchPrayers(userId) {
+  // Ein Gebet kann über mehrere Wege sichtbar sein (z.B. Community-Anliegen,
+  // das jemand im Chat geteilt hat) – dedupePrayers merkt sich alle.
   const groups = await Promise.all([
-    fetchForYou(statusFilter, limit),
-    fetchOwnPersonal(userId, statusFilter, limit),
-    fetchSiblings(userId, statusFilter, limit),
-    fetchOikos(userId, statusFilter, limit),
-    fetchCommunities(userId, statusFilter, limit),
-    fetchShared(userId, statusFilter, limit),
+    fetchPublic(), fetchOwn(userId), fetchSiblings(userId), fetchOwnOikos(), fetchCommunities(), fetchShared(),
   ])
-  return finish(groups.flat())
+  return sortByCreatedDesc(await attachPrayerContext(dedupePrayers(groups.flat()), userId))
 }
 
-export function usePrayerFeed(source = 'all', statusFilter = 'open') {
+const CACHE = 'prayerFeed'
+
+export function usePrayerFeed() {
   const { user } = useAuth()
-  const cacheName = `prayerFeed:${source}:${statusFilter}`
-  const [prayers, setPrayers] = useState(() => readCache(user?.id, cacheName) ?? [])
-  const [loading, setLoading] = useState(() => readCache(user?.id, cacheName) === undefined)
-  // Beim schnellen Filterwechsel darf eine verspätete Antwort für den alten
-  // Filter nicht die Liste des neuen überschreiben
-  const latestRef = useRef(cacheName)
+  // Letzten Stand (siehe swrCache.js) sofort zeigen, still aktualisieren
+  const [prayers, setPrayers] = useState(() => readCache(user?.id, CACHE) ?? [])
+  const [loading, setLoading] = useState(() => readCache(user?.id, CACHE) === undefined)
+  // Zwei Ladevorgänge zugleich (Öffnen + Speichern): nur die jüngste Antwort zählt
+  const runRef = useRef(0)
 
   const load = useCallback(async () => {
     if (!user) return
-    latestRef.current = cacheName
-    // Gecachten Stand (siehe swrCache.js) sofort zeigen, still aktualisieren
-    const cached = readCache(user.id, cacheName)
-    if (cached !== undefined) {
-      setPrayers(cached)
-      setLoading(false)
-    } else {
-      setLoading(true)
-    }
+    const run = ++runRef.current
     try {
-      const fresh = await fetchPrayersBySource(source, user.id, statusFilter)
-      writeCache(user.id, cacheName, fresh)
-      if (latestRef.current !== cacheName) return
+      const fresh = await fetchPrayers(user.id)
+      if (run !== runRef.current) return
+      writeCache(user.id, CACHE, fresh)
       setPrayers(fresh)
     } catch (err) {
       console.error('[usePrayerFeed] Laden fehlgeschlagen:', err)
-      if (latestRef.current === cacheName && cached === undefined) setPrayers([])
     } finally {
-      if (latestRef.current === cacheName) setLoading(false)
+      if (run === runRef.current) setLoading(false)
     }
-  }, [cacheName, source, statusFilter, user?.id])
+  }, [user?.id])
 
   useEffect(() => { load() }, [load])
 
