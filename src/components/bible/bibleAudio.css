@@ -57,28 +57,48 @@
 /* Gesprochener Vers: geht über eine eigene Farbmarkierung, solange er gelesen wird */
 .bible-verse.is-spoken { background-color: var(--color-accent-light) !important; color: var(--color-text) !important; }
 
-.bible-audio-sheet {
-  max-height: 85dvh; overflow-y: auto; border-radius: 20px 20px 0 0; font-family: var(--font-ui); color: var(--color-text);
-  padding: 10px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); background-color: var(--color-bg); animation: worldSheetUp 0.22s ease-out;
+/* Hör-Einstellungen: eine Karte mit Umschaltern über die ganze Breite */
+.bas {
+  max-height: 85dvh; overflow-y: auto; border-radius: 22px 22px 0 0; font-family: var(--font-ui); color: var(--color-text);
+  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); background-color: var(--color-bg); animation: worldSheetUp 0.22s ease-out;
 }
-.bible-audio-sheet h2 { font-size: 17px; font-weight: 700; }
-.bible-audio-sheet h3 { font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); margin: 16px 0 8px; }
-.bible-audio-sheet button { border: none; cursor: pointer; color: var(--color-text); }
-.bible-audio-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.bible-audio-sheet .bible-audio-chip { padding: 9px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background-color: var(--color-fill); }
-.bible-audio-sheet .bible-audio-chip[data-on] { background-color: var(--color-accent); color: var(--color-on-accent); }
-.bible-audio-switch { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px 0; background: none; font-size: 15px; text-align: left; }
-.bible-audio-switch i { position: relative; width: 44px; height: 26px; border-radius: 13px; flex-shrink: 0; background-color: var(--color-border); transition: background-color 0.15s; }
-.bible-audio-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: left 0.15s; }
-.bible-audio-switch i[data-on] { background-color: var(--color-accent); }
-.bible-audio-switch i[data-on]::after { left: 20px; }
-.bible-audio-voices { border-radius: 14px; overflow: hidden; background-color: var(--color-surface); border: 1px solid var(--color-border); }
-.bible-audio-voices button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: none; font-size: 14px; text-align: left; }
-.bible-audio-voices button + button { border-top: 1px solid var(--color-border); }
-.bible-audio-voices small { display: block; font-size: 12px; color: var(--color-text-secondary); }
-.bible-audio-rights { margin-top: 16px; font-size: 11.5px; line-height: 1.5; color: var(--color-text-secondary); white-space: pre-line; }
+.bas button { border: none; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.bas h2 { margin: 2px 0 14px; text-align: center; font-size: 16px; font-weight: 700; }
+.bas h3 { margin: 20px 16px 8px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+.bas-card { border-radius: 18px; overflow: hidden; background-color: var(--color-surface); border: 1px solid var(--color-border); }
+.bas-card > * + * { border-top: 1px solid var(--color-border) !important; }
+.bas-card section { padding-bottom: 14px; }
+.bas-head { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; text-align: left; font-size: 15px; font-weight: 600; }
+.bas-head > svg { flex-shrink: 0; color: var(--color-text-secondary); }
+.bas-head > span { flex: 1; min-width: 0; }
+.bas-head > b { flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.bas-head > b[data-on] { color: var(--color-accent-dark); }
+.bas-seg { display: flex; margin: 0 14px; padding: 3px; border-radius: 12px; background-color: var(--color-fill); }
+.bas-seg button {
+  flex: 1 1 0; min-width: 0; height: 38px; padding: 0 2px; border-radius: 9px; white-space: nowrap;
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); transition: background-color 0.15s, color 0.15s;
+}
+/* Schmale Handys: nur die Zahl, die Einheit steht oben beim Wert */
+@media (max-width: 374px) {
+  .bas-seg em { display: none; }
+  .bas .bas-seg button { flex: 1 0 auto; padding: 0 5px; font-size: 13.5px; }
+}
+.bas-seg em { font-style: normal; }
+.bas-seg button[aria-pressed='true'] { background-color: var(--color-accent); color: var(--color-on-accent); }
+.bas-head > i { position: relative; width: 48px; height: 28px; border-radius: 14px; flex-shrink: 0; background-color: var(--color-border); transition: background-color 0.15s; }
+.bas-head > i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: left 0.15s; }
+.bas-head[aria-checked='true'] > i { background-color: var(--color-accent); }
+.bas-head[aria-checked='true'] > i::after { left: 22px; }
+.bas-voice { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 9px 16px; font-size: 15px; font-weight: 500; text-align: left; }
+.bas-voice span { min-width: 0; }
+.bas-voice small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 400; color: var(--color-text-secondary); }
+.bas-voice svg { flex-shrink: 0; color: var(--color-accent-dark); }
+.bas .bas-rights { display: flex; align-items: center; gap: 4px; margin: 8px auto 0; padding: 10px 12px; font-size: 12.5px; color: var(--color-text-secondary); }
+.bas-rights svg { transition: rotate 0.15s; }
+.bas-rights[aria-expanded='true'] svg { rotate: 180deg; }
+.bas-rights-text { padding: 0 12px 6px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--color-text-secondary); white-space: pre-line; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bible-audio, .bible-audio-sheet { animation: none; }
+  .bible-audio, .bas { animation: none; }
   .bible-audio-spin { animation-duration: 3s; }
 }
