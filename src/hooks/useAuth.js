@@ -4,6 +4,7 @@ import { clearAllCaches } from '../lib/swrCache'
 import { passwordError } from '../lib/passwordError'
 import { publicOrigin } from '../lib/platform'
 import { unregisterCurrentDevice } from '../lib/nativePush'
+import { disconnectWidgets } from '../lib/widgets'
 
 // ─────────────────────────────────────────────────────────────
 // Ein einziger, geteilter Auth-Store für die ganze App.
@@ -192,12 +193,12 @@ async function resendSignupCode(email) {
 }
 
 async function logout() {
-  // Push-Token dieses Geräts entfernen, solange die Session noch gilt – sonst
+  // Push-Token und Widget-Zugang dieses Geräts entfernen, solange die Session noch gilt – sonst
   // bekäme das Gerät nach dem Abmelden weiter die Benachrichtigungen des
   // Kontos (bzw. der nächste Nutzer auf dem Gerät fremde). Best effort, max. 3 s.
   try {
     await Promise.race([
-      unregisterCurrentDevice(state.user?.id),
+      Promise.allSettled([unregisterCurrentDevice(state.user?.id), disconnectWidgets()]),
       new Promise(resolve => setTimeout(resolve, 3000)),
     ])
   } catch { /* nicht kritisch */ }

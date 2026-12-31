@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayers">Prayer requests</string>
+    <string name="widget_prayers_desc">Requests from everyone, your Oikos Map, siblings or communities. You choose how often it changes.</string>
+    <string name="widget_creeds">Creed</string>
+    <string name="widget_creeds_desc">Always a new line from your own or the official creeds, every hour for example.</string>
+    <string name="widget_streak">Prayer streak</string>
+    <string name="widget_streak_desc">Your days in a row and this week at a glance.</string>
+    <string name="widget_people">Pray today for</string>
+    <string name="widget_people_desc">Each day one person from your Oikos Map.</string>
+    <string name="widget_verse">Verse of the day</string>
+    <string name="widget_verse_desc">A word for the day. Tap to open the Bible.</string>
+    <string name="widget_question">Question of the day</string>
+    <string name="widget_question_desc">The question everyone is talking about today.</string>
+    <string name="widget_next">Up next</string>
+    <string name="widget_next_desc">Your next Bible study or event.</string>
+    <string name="widget_quick">Quick access</string>
+    <string name="widget_quick_desc">Pray, live prayer, Bible and creeds with one tap.</string>
+    <string name="widget_settings">Set up widget</string>
+</resources>

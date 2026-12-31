@@ -7,7 +7,7 @@ import './welcome.css'
 // Je Funktion ein kleines Bild, das zeigt, was man dort tut. Bewegung läuft nur,
 // solange die Karte aktiv ist (Klasse „on“ am Karten-Element).
 
-const DUSK = { study: ['#0C2B4E', '#1C5C8C'], bible: ['#4A2A18', '#B0713A'], creeds: ['#2A1657', '#7B3FA0'], map: ['#0A1630', '#23407A'], mode: ['#08353A', '#1C8278'], live: ['#0A0F2C', '#2B1D52'], goals: ['#3D2508', '#B9822A'], streak: ['#3A1212', '#B4472A'], community: ['#12324A', '#2A7F9E'], feed: ['#3B1440', '#B0447A'], chat: ['#0B2740', '#176A94'], world: ['#CFE6D2', '#E9F0DC'], events: ['#4B1530', '#D9653B'] }
+const DUSK = { study: ['#0C2B4E', '#1C5C8C'], bible: ['#4A2A18', '#B0713A'], creeds: ['#2A1657', '#7B3FA0'], map: ['#0A1630', '#23407A'], mode: ['#08353A', '#1C8278'], live: ['#0A0F2C', '#2B1D52'], goals: ['#3D2508', '#B9822A'], streak: ['#3A1212', '#B4472A'], widgets: ['#1B2A63', '#7A5AA8'], community: ['#12324A', '#2A7F9E'], feed: ['#3B1440', '#B0447A'], chat: ['#0B2740', '#176A94'], world: ['#CFE6D2', '#E9F0DC'], events: ['#4B1530', '#D9653B'] }
 
 function Frame({ kind, children }) {
   const id = `ws${useId().replace(/:/g, '')}`
@@ -214,6 +214,29 @@ function Streak() {
   )
 }
 
+// ─── Widgets: Handy mit Anliegen, Serie und Bekenntnis ───────
+function Widgets() {
+  const { t } = useT()
+  return (
+    <Frame kind="widgets">
+      <circle cx="270" cy="30" r="80" fill="#FFB08A" opacity=".2" />
+      <rect x="76" y="16" width="168" height="210" rx="30" fill="#060D20" stroke="#fff" strokeOpacity=".28" strokeWidth="2" />
+      <g className="ws-float">
+        <rect x="88" y="30" width="144" height="62" rx="17" fill="#17336A" />
+        <Txt x="101" y="48" size="9.5" weight="700" fill={BLUE}>{t('Gebetsanliegen')}</Txt>
+        <Lines text={t('Bitte betet für|meine Prüfung')} x={101} y={64} lh={15} size={12.5} weight={700} />
+        <Face who="mia" x={212} y={72} r={11} />
+      </g>
+      <rect x="88" y="100" width="68" height="68" rx="17" fill="#17336A" />
+      <g transform="translate(97 110) scale(.42)"><path d={FLAME[0]} fill="#FF7A1E" /><path d={FLAME[1]} fill="#FFE08A" /></g>
+      <Txt x="126" y="131" size="21" weight="800">12</Txt>
+      <Txt x="98" y="156" size="8.2" weight="600" fillOpacity=".8">{t('Tage in Folge')}</Txt>
+      <rect x="164" y="100" width="68" height="68" rx="17" fill="#8C4C6C" />
+      <Lines text={t('Jesus|ist mein|Herr')} x={175} y={121} lh={16} size={12.5} serif />
+    </Frame>
+  )
+}
+
 // ─── Communities: alles an einem Ort ─────────────────────────
 function Community() {
   const { t } = useT()
@@ -341,4 +364,4 @@ function Events() {
   )
 }
 
-export const SCENES = { study: Study, bible: Bible, creeds: Creeds, map: OikosMap, mode: PrayerMode, live: Live, goals: Goals, streak: Streak, community: Community, feed: Feed, chat: Chat, world: World, events: Events }
+export const SCENES = { study: Study, bible: Bible, creeds: Creeds, map: OikosMap, mode: PrayerMode, live: Live, goals: Goals, streak: Streak, widgets: Widgets, community: Community, feed: Feed, chat: Chat, world: World, events: Events }
