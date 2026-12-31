@@ -26,6 +26,7 @@
 		AA0161000000000000000046 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000015 /* WidgetViews.swift */; };
 		AA0161000000000000000047 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000016 /* WidgetIntents.swift */; };
 		AA0161000000000000000048 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA016100000000000000002A /* Localizable.strings */; };
+		AA016100000000000000004A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0161000000000000000017 /* Assets.xcassets */; };
 		AA0161000000000000000049 /* OikosWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA016100000000000000002D /* OikosWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -73,6 +74,7 @@
 		AA0161000000000000000014 /* WidgetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLoader.swift; sourceTree = "<group>"; };
 		AA0161000000000000000015 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		AA0161000000000000000016 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
+		AA0161000000000000000017 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0161000000000000000028 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0161000000000000000029 /* OikosWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OikosWidgets.entitlements; sourceTree = "<group>"; };
 		AA016100000000000000002B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -145,6 +147,7 @@
 				AA0161000000000000000014 /* WidgetLoader.swift */,
 				AA0161000000000000000015 /* WidgetViews.swift */,
 				AA0161000000000000000016 /* WidgetIntents.swift */,
+				AA0161000000000000000017 /* Assets.xcassets */,
 				AA016100000000000000002A /* Localizable.strings */,
 				AA0161000000000000000028 /* Info.plist */,
 				AA0161000000000000000029 /* OikosWidgets.entitlements */,
@@ -256,6 +259,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA016100000000000000004A /* Assets.xcassets in Resources */,
 				AA0161000000000000000048 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

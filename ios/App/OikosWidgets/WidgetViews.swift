@@ -42,6 +42,35 @@ func widgetLink(_ path: String) -> URL {
     return c.url ?? URL(string: "oikoswidget://open")!
 }
 
+/// Symbol in Schriftgröße
+struct WidgetIcon: View {
+    let name: String
+    let size: CGFloat
+    var weight = Font.Weight.semibold
+
+    static func image(_ name: String) -> Image {
+        guard name == "pray" else { return Image(systemName: name) }
+        #if os(macOS) // Vorschaubilder ohne App-Paket, siehe Snapshots.swift
+        let i = NSImage(contentsOfFile: "OikosWidgets/Assets.xcassets/pray.imageset/pray.svg") ?? NSImage()
+        i.isTemplate = true
+        return Image(nsImage: i)
+        #else
+        return Image("pray")
+        #endif
+    }
+
+    var body: some View {
+        Group {
+            if name == "pray" {
+                Self.image(name).resizable().scaledToFit().frame(width: size * 1.3, height: size * 1.3)
+            } else {
+                Self.image(name).font(.system(size: size, weight: weight))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct WidgetContentView: View {
     let kind: WidgetKind
     let content: WidgetContent
@@ -69,16 +98,17 @@ struct WidgetContentView: View {
     private var item: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                Image(systemName: kind.icon).font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                Text(content.label).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                Spacer(minLength: 4)
+                WidgetIcon(name: kind.icon, size: 12)
+                Text(content.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
                 if content.canNext {
                     Button(intent: NextWidgetItem(kind: kind.rawValue, source: settings.source)) {
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(look.sub)
-                            .frame(width: 34, height: 28).contentShape(Rectangle())
+                            .frame(width: 32, height: 28).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.trailing, -12)
+                    .padding(.trailing, -11)
+                    .padding(.leading, -5)
                     .padding(.vertical, -6)
                     .accessibilityLabel(de ? "Nächster Eintrag" : "Next entry")
                 }
@@ -90,7 +120,7 @@ struct WidgetContentView: View {
                 .font(.system(size: size == .large ? 26 : size == .medium ? 20 : 17, weight: serif ? .medium : .semibold, design: serif ? .serif : .default))
                 .minimumScaleFactor(0.55)
                 .foregroundStyle(look.text)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: serif ? .leading : .bottomLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: serif || size == .large ? .leading : .bottomLeading)
                 .padding(.vertical, 4)
                 .privacySensitive(isPrivate)
 
@@ -118,7 +148,7 @@ struct WidgetContentView: View {
                 .lineLimit(1)
             }
             .frame(maxHeight: .infinity)
-            Text(content.body ?? "").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.accent).lineLimit(2).minimumScaleFactor(0.85)
+            Text(content.body ?? "").font(.system(size: 12, weight: .semibold)).foregroundStyle(look.accent).lineLimit(s.today ? 1 : 2).minimumScaleFactor(0.8)
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { i in
                     let on = s.week[i]
@@ -138,23 +168,29 @@ struct WidgetContentView: View {
 
     private var quick: some View {
         let tiles: [(String, String, String)] = [
-            ("hands.and.sparkles.fill", de ? "Beten" : "Pray", "/prayers"),
+            ("pray", de ? "Beten" : "Pray", "/prayers"),
             ("dot.radiowaves.left.and.right", "Live", "/live"),
             ("book.fill", de ? "Bibel" : "Bible", "/bible"),
             ("quote.opening", de ? "Bekennen" : "Confess", "/profile?tab=creeds"),
         ]
         return HStack(spacing: 8) {
             ForEach(tiles, id: \.2) { icon, text, path in
-                Link(destination: widgetLink(path)) {
-                    VStack(spacing: 8) {
-                        Image(systemName: icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(look.accent).frame(height: 26).widgetAccentable()
-                        Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(look.tile))
-                }
+                #if os(macOS) // Links lassen sich dort nicht als Bild zeichnen
+                quickTile(icon, text)
+                #else
+                Link(destination: widgetLink(path)) { quickTile(icon, text) }
+                #endif
             }
         }
+    }
+
+    private func quickTile(_ icon: String, _ text: String) -> some View {
+        VStack(spacing: 8) {
+            WidgetIcon(name: icon, size: 22).foregroundStyle(look.accent).frame(height: 28).widgetAccentable()
+            Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(look.text).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(look.tile))
     }
 
     // ── Sperrbildschirm (Farben bestimmt das System) ──
@@ -162,7 +198,7 @@ struct WidgetContentView: View {
     private var rectangle: some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 4) {
-                Image(systemName: kind.icon).font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
+                WidgetIcon(name: kind.icon, size: 11)
                 Text(kind == .prayers ? content.footer ?? content.label : kind == .verse ? content.footer ?? content.label : content.label)
                     .font(.system(size: 12, weight: .semibold)).lineLimit(1).privacySensitive(isPrivate)
             }
@@ -178,7 +214,7 @@ struct WidgetContentView: View {
 
     private var circle: some View {
         VStack(spacing: 0) {
-            Image(systemName: kind.icon).font(.system(size: kind == .streak ? 15 : 24, weight: .semibold)).widgetAccentable()
+            WidgetIcon(name: kind.icon, size: kind == .streak ? 15 : 24).widgetAccentable()
             if let s = content.streak { Text("\(s.days)").font(.system(size: 20, weight: .bold, design: .rounded)).minimumScaleFactor(0.6).lineLimit(1) }
         }
         .accessibilityElement(children: .ignore)
@@ -188,7 +224,7 @@ struct WidgetContentView: View {
     private var inline: some View {
         Label {
             Text(kind == .next ? [content.body, content.title].compactMap { $0 }.joined(separator: " · ") : content.title)
-        } icon: { Image(systemName: kind.icon) }
+        } icon: { WidgetIcon.image(kind.icon) }
         .privacySensitive(isPrivate)
     }
 }

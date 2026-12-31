@@ -5,16 +5,17 @@ import Foundation
 enum WidgetKind: String {
     case prayers, creeds, streak, people, verse, question, next, quick
 
+    /// Name eines SF-Symbols, „pray“ = eigenes Bild in Assets.xcassets (Apple hat keine betenden Hände)
     var icon: String {
         switch self {
-        case .prayers: return "hands.and.sparkles.fill"
+        case .prayers: return "pray"
         case .creeds: return "quote.opening"
         case .streak: return "flame.fill"
         case .people: return "heart.fill"
         case .verse: return "book.fill"
         case .question: return "questionmark.bubble.fill"
         case .next: return "calendar"
-        case .quick: return "hands.and.sparkles.fill"
+        case .quick: return "pray"
         }
     }
 

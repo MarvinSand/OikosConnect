@@ -102,3 +102,4 @@ jobs:
             echo "$k App=$A Widgets=$B"; [ "$A" = "$B" ]
           done
           test -d "$EXT/Metadata.appintents"
+          test -f "$EXT/Assets.car"

@@ -18,7 +18,7 @@ func tile(_ kind: WidgetKind, _ size: WidgetSize, _ look: String, empty: Bool = 
     let lock = [.rectangle, .circle, .inline].contains(size)
     let settings = WidgetSettings(minutes: 60, look: look)
     var content = WidgetContent.make(kind, settings, empty ? nil : WidgetSamples.of(kind, de: true), offset: 0, now: Date(), de: true)
-    content.canNext = kind.rotates && !lock
+    content.canNext = kind.rotates && !lock && !empty
     return WidgetContentView(kind: kind, content: content, settings: settings, size: size, de: true)
         .padding(lock ? 0 : 16)
         .frame(width: d.width, height: d.height)
@@ -38,8 +38,8 @@ struct Snapshots {
                     if k != .quick { tile(k, .small, "light"); tile(k, .small, look(k)) }
                     tile(k, .medium, look(k))
                     VStack(alignment: .leading, spacing: 10) {
-                        tile(k, .rectangle, "night")
-                        HStack { tile(k, .circle, "night"); tile(k, .inline, "night") }
+                        if k != .quick { tile(k, .rectangle, "night") }
+                        HStack { tile(k, .circle, "night"); if k != .quick { tile(k, .inline, "night") } }
                     }
                 }
             }
