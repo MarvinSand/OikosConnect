@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Settings, QrCode, Camera, MapPin, Church, Map as MapIcon, Newspaper, HandHeart,
+  Settings, QrCode, Camera, MapPin, Map as MapIcon, Newspaper, HandHeart,
   Loader2, Maximize2, X, Repeat2, ScrollText, UserPlus, ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -12,6 +12,7 @@ import { useNavCounts } from '../hooks/useNavCounts'
 import { useOikosMaps } from '../hooks/useOikosMaps'
 import { usePublicMap } from '../hooks/usePublicMap'
 import CountBadge from '../components/common/CountBadge'
+import ChurchLabel from '../components/common/ChurchLabel'
 import SuggestedPeople from '../components/profile/SuggestedPeople'
 import StreakRow from '../components/prayer/me/StreakRow'
 const QrHubSheet = lazy(() => import('../components/common/QrHubSheet'))
@@ -375,11 +376,7 @@ export default function ProfileView() {
                 <MapPin size={13} /> {profile.city}
               </span>
             ))}
-            {churchVisible && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Church size={13} /> {profile.church_name}
-              </span>
-            )}
+            {churchVisible && <ChurchLabel userId={user.id} name={profile.church_name} />}
           </p>
         )}
 

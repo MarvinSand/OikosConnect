@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { X, ExternalLink } from 'lucide-react'
 import { useT } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
+import ChurchLabel from '../common/ChurchLabel'
 
 const C = {
   accent: 'var(--color-accent)',
@@ -85,7 +86,7 @@ export default function UserPinSheet({ user, onClose }) {
             )}
             {user.church_name && (
               <p style={{ fontSize: 12, color: C.textSec, margin: '2px 0 0' }}>
-                ⛪ {user.church_name}
+                <ChurchLabel userId={user.id} name={user.church_name} icon="⛪" onOpen={onClose} />
               </p>
             )}
             <p style={{ fontSize: 12, color: C.accentDark, margin: '5px 0 0', fontWeight: 600 }}>
