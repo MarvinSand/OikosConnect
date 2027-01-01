@@ -1,5 +1,5 @@
 import { MessageSquare, Repeat2, Heart, Bookmark, Share } from 'lucide-react'
-import { CONTENT_INSET } from './FeedCardFrame'
+import { CARD_INSET } from './FeedCardFrame'
 import { useT } from '../../i18n'
 import { haptic } from '../../lib/haptics'
 
@@ -28,7 +28,7 @@ export default function PostEngagementBar({
   onShare,
   // Linke Einrückung: in Listen fluchtet die Leiste mit dem Text neben dem
   // Avatar, bei fokussierten Beiträgen läuft sie über die volle Breite.
-  inset = CONTENT_INSET,
+  inset = CARD_INSET,
 }) {
   const { t } = useT()
   const item = (active, activeColor) => ({
@@ -38,7 +38,7 @@ export default function PostEngagementBar({
   })
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: `2px 16px 8px ${inset - 4}px` }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: `2px 16px 8px calc(${typeof inset === 'number' ? `${inset}px` : inset} - 4px)` }}>
       <button onClick={e => { e.stopPropagation(); onComment?.() }} style={{ ...item(false), flex: 1 }} aria-label={t('Kommentieren')}>
         <MessageSquare size={18} strokeWidth={1.8} />
         {commentCount > 0 && <span>{fmtCount(commentCount)}</span>}

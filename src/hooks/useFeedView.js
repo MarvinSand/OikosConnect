@@ -8,7 +8,7 @@ const DEFAULTS = {
   prayersOff: [],  // ausgeblendete Gebets-Kreise (PRAYER_GROUPS)
   answered: true,  // erhörte Gebete zeigen
   authors: 'all',  // Beiträge von: 'all' | 'siblings'
-  quickOff: [],    // ausgeblendete Schnellzugriffe (components/foryou/QuickTiles)
+  pray: true,      // Karte „Jetzt beten“ über dem Feed
 }
 const storageKey = uid => `oikos_feed_view:${uid}`
 
@@ -26,10 +26,6 @@ export function useFeedView() {
     return next
   }), [user?.id])
 
-  const toggle = useCallback((list, key) => {
-    update({ [list]: view[list].includes(key) ? view[list].filter(k => k !== key) : [...view[list], key] })
-  }, [update, view])
-
   const customized = view.off.length > 0 || view.prayersOff.length > 0 || !view.answered || view.authors !== 'all'
-  return { view, update, toggle, reset: () => update(DEFAULTS), customized, changed: customized || view.quickOff.length > 0 }
+  return { view, update, reset: () => update(DEFAULTS), customized, changed: customized || !view.pray }
 }

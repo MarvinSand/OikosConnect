@@ -6,6 +6,7 @@
   --k-line: color-mix(in srgb, var(--k) 45%, transparent);
 }
 .kind-label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-weight: 650; color: var(--k-ink); }
+.kind-label.is-badge { flex-shrink: 0; height: 25px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--k-soft); font: 650 12px var(--font-ui); white-space: nowrap; }
 
 /* Hinweis „ausgeblendet“ über der Karte: ohne Hinweis kein Leerraum */
 .feed-notice { padding: 10px 16px 0; }

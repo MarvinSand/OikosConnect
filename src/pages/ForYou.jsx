@@ -11,10 +11,11 @@ import ShareSheet from '../components/feed/ShareSheet'
 import FeedPostSheet from '../components/feed/FeedPostSheet'
 import CreatePrayerSheet from '../components/prayer/CreatePrayerSheet'
 import { usePrayerCards } from '../components/prayer/PrayerCardList'
-import KindPills from '../components/foryou/KindPills'
-import QuickTiles from '../components/foryou/QuickTiles'
-import PrayerFilters, { filterPrayers, filtersActive, NO_FILTERS } from '../components/foryou/PrayerFilters'
-import FeedOptions, { FeedOptionsSheet } from '../components/foryou/FeedOptions'
+import FeedTabs, { ChipRow } from '../components/foryou/FeedTabs'
+import PrayNow from '../components/foryou/PrayNow'
+import FeedSheet from '../components/foryou/FeedSheet'
+import PrayerFilters, { ActiveFilters, circleItems, detailsActive, filterPrayers, filtersActive, NO_FILTERS } from '../components/foryou/PrayerFilters'
+import FeedOptions, { AuthorSwitch } from '../components/foryou/FeedOptions'
 import { useAuth } from '../hooks/useAuth'
 import { useFeed } from '../hooks/useFeed'
 import { useFeedView } from '../hooks/useFeedView'
@@ -26,10 +27,10 @@ import { usePrayerGoals } from '../hooks/usePrayerGoals'
 import { useStreak } from '../hooks/useStreak'
 import { useToast } from '../context/ToastContext'
 import { FEED_KINDS, kindInfo, postKind, prayerGroup, PRAYER_CIRCLES, PRAYER_KIND } from '../lib/feedKinds'
-import { EMPTY_DATE_FILTER, isDateFilterActive, matchesDateFilter } from '../lib/dateFilter'
-import { feedPath } from '../lib/prayerFeedRoute'
+import { daysAgo, EMPTY_DATE_FILTER, isDateFilterActive, matchesDateFilter } from '../lib/dateFilter'
+import { feedPath, POSTS_VIEW } from '../lib/prayerFeedRoute'
 import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
-import { useT } from '../i18n'
+import { getLocale, tr, useT } from '../i18n'
 import '../components/feed/kind.css'
 import '../components/foryou/foryou.css'
 
@@ -40,12 +41,15 @@ const GuidedPrayerMode = lazy(() => import('../components/prayer/GuidedPrayerMod
 const STEP = 20 // so viele Karten kommen beim Scrollen dazu
 
 // ════════════════════════════════════════════════════════════════════════
-// „Für dich“: Beiträge und Gebete in EINEM Feed
+// Beiträge und Gebete in EINEM Feed
 // ════════════════════════════════════════════════════════════════════════
 // view (aus der Adresse, siehe lib/prayerFeedRoute):
-//   'all'    alles nach Datum gemischt – was dazugehört, bestimmt „Dein Feed“ (useFeedView)
-//   'gebet'  nur Gebete, mit Filtern (PrayerFilters)
-//   sonst    nur diese Art von Beitrag
+//   'all'        alles nach Datum gemischt – was dazugehört, bestimmt „Dein Feed“ (useFeedView)
+//   'gebet'      nur Gebete, mit Filtern (PrayerFilters)
+//   'beitraege'  nur Beiträge
+//   sonst        nur diese Art von Beitrag
+// Aufbau: Alles | Gebete | Beiträge (FeedTabs), darunter höchstens eine Zeile zum Verfeinern,
+// alles Weitere hinter dem Regler. Ab 1100 px steht dessen Inhalt rechts neben dem Feed.
 export default function ForYou() {
   const { t } = useT()
   const { user } = useAuth()
@@ -54,7 +58,8 @@ export default function ForYou() {
   const { pathname } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const show = searchParams.get('show')
-  const view = pathname === '/prayers' ? PRAYER_KIND : FEED_KINDS.some(k => k.key === show) && show !== PRAYER_KIND ? show : 'all'
+  const view = pathname === '/prayers' ? PRAYER_KIND : show === POSTS_VIEW || (FEED_KINDS.some(k => k.key === show) && show !== PRAYER_KIND) ? show : 'all'
+  const postsView = view !== 'all' && view !== PRAYER_KIND
 
   const scrollRef = useRef(null)
   const topRef = useRef(null)
@@ -68,9 +73,11 @@ export default function ForYou() {
   const feedView = useFeedView()
   const mix = feedView.view
   // Antworten auf die Frage des Tages stehen in der DB unter „sonstiges“, deshalb filtert „Fragen“ hier
-  const feed = useFeed(['all', PRAYER_KIND, 'frage'].includes(view) ? 'all' : view)
+  const feed = useFeed(['all', PRAYER_KIND, POSTS_VIEW, 'frage'].includes(view) ? 'all' : view)
   const { prayers, loading: prayersLoading, reload } = usePrayerFeed()
-  const siblingIds = useSiblingIds(view === 'all' && mix.authors === 'siblings')
+  const [postAuthors, setPostAuthors] = useState('all')
+  const onlySiblings = (view === 'all' ? mix.authors : postsView ? postAuthors : 'all') === 'siblings'
+  const siblingIds = useSiblingIds(onlySiblings)
   const { createRequest } = usePersonalPrayer()
   const { createGoal, publicGoals, myGoals, communityGoals, sharedGoals } = usePrayerGoals()
   const goalByKey = useMemo(() => new Map(
@@ -99,8 +106,8 @@ export default function ForYou() {
   const wantsPosts = view !== PRAYER_KIND && !(view === 'all' && FEED_KINDS.every(k => k.key === PRAYER_KIND || mix.off.includes(k.key)))
   const shownPosts = !wantsPosts ? [] : feed.posts.filter(p => {
     const kind = postKind(p)
-    if (view === 'all' ? mix.off.includes(kind) : kind !== view) return false
-    if (view === 'all' && mix.authors === 'siblings' && p.author_id !== user?.id && !siblingIds?.has(p.author_id)) return false
+    if (view === 'all' ? mix.off.includes(kind) : view !== POSTS_VIEW && kind !== view) return false
+    if (onlySiblings && p.author_id !== user?.id && !siblingIds?.has(p.author_id)) return false
     return found(p.created_at, p.title, p.body, p.bible_reference, p.bible_verse, p.profiles?.full_name, p.profiles?.username)
   })
 
@@ -116,7 +123,7 @@ export default function ForYou() {
   const [limit, setLimit] = useState(STEP)
   const visible = items.slice(0, limit)
   const loading = (wantsPosts && feed.loading) || ((view === 'all' ? !mix.off.includes(PRAYER_KIND) : view === PRAYER_KIND) && prayersLoading)
-    || (wantsPosts && view === 'all' && mix.authors === 'siblings' && !siblingIds)
+    || (wantsPosts && onlySiblings && !siblingIds)
   const more = items.length > limit || morePosts
 
   // Weiter unten nachladen. Der Beobachter wird nach jeder Änderung neu gesetzt: Bleibt das
@@ -140,7 +147,7 @@ export default function ForYou() {
   function closeSearch() { setSearching(false); setQuery(''); setDateFilter(EMPTY_DATE_FILTER) }
 
   // ── Fenster ────────────────────────────────────────────────
-  const [sheet, setSheet] = useState(null) // 'options' | 'lists' | 'mode' | 'prayer' | 'post' | 'menu'
+  const [sheet, setSheet] = useState(null) // 'filter' | 'lists' | 'mode' | 'prayer' | 'post' | 'menu'
   const [sharePost, setSharePost] = useState(null)
   const [modeItems, setModeItems] = useState(null)
   const close = () => setSheet(null)
@@ -148,7 +155,7 @@ export default function ForYou() {
   function openQuick(key) {
     if (key === 'live') navigate('/live')
     else if (key === 'saved') navigate('/feed/saved')
-    else setSheet(key)
+    else setSheet(key) // 'mode' | 'lists'
   }
   function onCreate() {
     if (view === PRAYER_KIND) setSheet('prayer')
@@ -222,47 +229,71 @@ export default function ForYou() {
     request: { ...p.raw, profiles: p.author || p.raw?.profiles || (p.personName ? { full_name: p.personName } : null) },
     ampel: null,
   }))
-  const modeLabel = view === PRAYER_KIND ? PRAYER_CIRCLES.find(c => c.key === filters.circle)?.label : t('Für dich')
+  const modeLabel = view === PRAYER_KIND ? PRAYER_CIRCLES.find(c => c.key === filters.circle)?.label : t('Dein Feed')
 
-  const quick = <QuickTiles off={mix.quickOff} live={live} onOpen={openQuick} />
-  const showTiles = (view === 'all' || view === PRAYER_KIND) && !searchActive
+  const showPray = mix.pray && !postsView && !searchActive
+  const prayNow = <PrayNow count={modeSource.length} live={live} onOpen={openQuick} />
+
+  // Regler: je Ansicht ein eigener Inhalt, auf dem Handy im Fenster, am PC rechts neben dem Feed
+  const ctx = { uid: user?.id, goalByKey }
+  const changeFilters = f => { setFilters(f); setLimit(STEP) }
+  const panel = view === 'all'
+    ? { title: t('Dein Feed'), open: t('Feed anpassen'), on: feedView.customized, reset: feedView.changed && feedView.reset, body: <FeedOptions feedView={feedView} /> }
+    : view === PRAYER_KIND
+      ? {
+          title: t('Gebete filtern'), open: t('Gebete filtern'), on: detailsActive(filters),
+          done: shownPrayers.length === 1 ? t('1 Gebet anzeigen') : t('{n} Gebete anzeigen', { n: shownPrayers.length }),
+          reset: detailsActive(filters) && (() => changeFilters({ ...NO_FILTERS, circle: filters.circle })),
+          body: <PrayerFilters prayers={searchedPrayers} filters={filters} onChange={changeFilters} {...ctx} />,
+        }
+      : {
+          title: t('Beiträge filtern'), open: t('Beiträge filtern'), on: postAuthors !== 'all', reset: postAuthors !== 'all' && (() => setPostAuthors('all')),
+          body: <div className="fy-filters"><AuthorSwitch value={postAuthors} onChange={setPostAuthors} /></div>,
+        }
 
   return (
-    <div className="fy h-full flex flex-col bg-bg page-col">
+    <div className="fy h-full flex flex-col page-col">
       <AppHeader />
 
-      <div className="fy-bar" data-tour="feed-bar">
-        <KindPills active={view} off={mix.off} onSelect={select} />
-        <button className="fy-tool" aria-label={t('Suchen')} aria-expanded={searching} onClick={() => (searching ? closeSearch() : setSearching(true))}>
-          {searching ? <X size={18} strokeWidth={2.3} /> : <Search size={18} strokeWidth={2.3} />}
-        </button>
-        <button className="fy-tool fy-only-small" aria-label={t('Feed anpassen')} data-on={feedView.customized} onClick={() => setSheet('options')}>
-          <SlidersHorizontal size={18} strokeWidth={2.3} />
-        </button>
-      </div>
-
-      {searching && (
-        <div className="fy-search">
-          <div className="fy-search-row"><SearchField autoFocus value={query} onChange={setQuery} placeholder={view === PRAYER_KIND ? t('Gebet suchen…') : t('Gebete und Beiträge suchen…')} /></div>
-          <DateFilterControl value={dateFilter} onChange={setDateFilter} />
+      <div className="fy-top" data-tour="feed-bar">
+        <div className="fy-bar">
+          <FeedTabs view={view} onSelect={select} />
+          <button className="fy-tool" aria-label={t('Suchen')} aria-expanded={searching} onClick={() => (searching ? closeSearch() : setSearching(true))}>
+            {searching ? <X size={18} strokeWidth={2.3} /> : <Search size={18} strokeWidth={2.3} />}
+          </button>
+          <button className="fy-tool fy-only-small" aria-label={panel.open} data-on={panel.on} onClick={() => setSheet('filter')}>
+            <SlidersHorizontal size={18} strokeWidth={2.3} />
+          </button>
         </div>
-      )}
+
+        {searching && (
+          <div className="fy-search">
+            <div className="fy-search-row"><SearchField autoFocus value={query} onChange={setQuery} placeholder={view === PRAYER_KIND ? t('Gebet suchen…') : t('Gebete und Beiträge suchen…')} /></div>
+            <DateFilterControl value={dateFilter} onChange={setDateFilter} />
+          </div>
+        )}
+
+        {view === PRAYER_KIND && (
+          <ChipRow label={t('Von wem')} items={circleItems(searchedPrayers, filters, ctx)} active={filters.circle}
+            onSelect={key => changeFilters({ ...filters, circle: filters.circle === key ? 'all' : key, picks: {} })} />
+        )}
+        {postsView && (
+          <ChipRow label={t('Was möchtest du sehen?')} active={view} onSelect={select}
+            items={[{ key: POSTS_VIEW, label: t('Alle') }, ...FEED_KINDS.filter(k => k.key !== PRAYER_KIND)]} />
+        )}
+      </div>
 
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto hide-scrollbar mobile-nav-padding">
         <div ref={topRef} className="fy-body">
           <main style={{ minWidth: 0 }}>
-            {showTiles && <div className="fy-only-small">{quick}</div>}
-            {view === PRAYER_KIND && (loading || prayers.length > 0) && (
-              <PrayerFilters
-                prayers={searchedPrayers} filters={filters} onChange={f => { setFilters(f); setLimit(STEP) }}
-                uid={user?.id} goalByKey={goalByKey} count={shownPrayers.length} loading={loading}
-              />
-            )}
+            {showPray && <div className="fy-only-small">{prayNow}</div>}
+            {view === PRAYER_KIND && !loading && <ActiveFilters prayers={prayers} filters={filters} onChange={changeFilters} uid={user?.id} count={shownPrayers.length} />}
 
             {loading ? [0, 1, 2].map(i => <div key={i} className="fy-ghost animate-pulse" aria-hidden><i /><span><b /><b /></span></div>) : (
               <>
-                {visible.map(({ key, post, prayer }) => (
+                {visible.map(({ key, at, post, prayer }, i) => (
                   <Fragment key={key}>
+                    {(i === 0 || dayLabel(at) !== dayLabel(visible[i - 1].at)) && <h2 className="fy-day">{dayLabel(at)}</h2>}
                     {prayer ? <div className={prayer.id === glowId ? 'fy-glow' : undefined}>{cards.render(prayer, { variant: 'feed' })}</div> : (
                       <PostCard
                         post={post} currentUserId={user?.id}
@@ -275,13 +306,13 @@ export default function ForYou() {
                 ))}
                 {more && <div ref={endRef} style={{ height: 40 }} />}
                 {!more && !items.length && (
-                  <Empty view={view} filtered={searchActive || (view === PRAYER_KIND && filtersActive(filters))} custom={view === 'all' && feedView.customized}
-                    onReset={() => { closeSearch(); setFilters(NO_FILTERS) }} onCustomize={feedView.reset} onCreate={() => setSheet(view === PRAYER_KIND || view === 'all' ? 'prayer' : 'post')} />
+                  <Empty view={view} filtered={searchActive || (view === PRAYER_KIND && filtersActive(filters)) || (postsView && onlySiblings)} custom={view === 'all' && feedView.customized}
+                    onReset={() => { closeSearch(); setFilters(NO_FILTERS); setPostAuthors('all') }} onCustomize={feedView.reset} onCreate={() => setSheet(view === PRAYER_KIND || view === 'all' ? 'prayer' : 'post')} />
                 )}
                 {!more && items.length > 0 && (
                   <p className="fy-end">
                     {t('Du bist auf dem neuesten Stand.')}
-                    {view === 'all' && feedView.customized && <><br /><button onClick={() => setSheet('options')}>{t('Du hast einiges ausgeblendet. Ändern')}</button></>}
+                    {view === 'all' && feedView.customized && <><br /><button className="fy-only-small" onClick={() => setSheet('filter')}>{t('Du hast einiges ausgeblendet. Ändern')}</button></>}
                   </p>
                 )}
               </>
@@ -289,8 +320,11 @@ export default function ForYou() {
           </main>
 
           <aside className="fy-side hide-scrollbar">
-            {mix.quickOff.length < 4 && <div className="fy-card">{quick}</div>}
-            <div className="fy-card"><h3>{t('Dein Feed')}</h3><FeedOptions feedView={feedView} /></div>
+            {mix.pray && !postsView && prayNow}
+            <div className="fy-card">
+              <div className="fy-card-head"><h3>{panel.title}</h3>{panel.reset && <button className="fy-text-btn" onClick={panel.reset}>{t('Zurücksetzen')}</button>}</div>
+              {panel.body}
+            </div>
           </aside>
         </div>
       </div>
@@ -311,8 +345,8 @@ export default function ForYou() {
           <CreatePrayerSheet onClose={close} onCreate={createPrayer} onCreateGoal={createPrayerGoal} onDone={() => { close(); showToast(t('Gebet erstellt 🙏')) }} />
         </BodyPortal>
       )}
-      {sheet === 'post' && <FeedPostSheet initialCategory={view === 'all' || view === PRAYER_KIND ? null : view} onClose={close} onSubmit={createPost} />}
-      {sheet === 'options' && <FeedOptionsSheet feedView={feedView} onClose={close} />}
+      {sheet === 'post' && <FeedPostSheet initialCategory={postsView && view !== POSTS_VIEW ? view : null} onClose={close} onSubmit={createPost} />}
+      {sheet === 'filter' && <FeedSheet title={panel.title} done={panel.done} onReset={panel.reset || undefined} onClose={close}>{panel.body}</FeedSheet>}
       {sharePost && <ShareSheet post={sharePost} onClose={() => setSharePost(null)} />}
       <Suspense fallback={null}>
         {sheet === 'lists' && <PrayerListsSheet onClose={close} />}
@@ -324,7 +358,16 @@ export default function ForYou() {
   )
 }
 
-// Geschwister-IDs, nur geladen, wenn „Beiträge von: meinen Geschwistern“ an ist
+// Überschriften im Feed: Heute · Gestern · Letzte 7 Tage · Monat
+function dayLabel(date) {
+  const days = daysAgo(date)
+  if (!days) return tr('Heute')
+  if (days === 1) return tr('Gestern')
+  if (days <= 7) return tr('Letzte 7 Tage')
+  return date.toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' })
+}
+
+// Geschwister-IDs, nur geladen, wenn nur Beiträge von Geschwistern erscheinen sollen
 function useSiblingIds(enabled) {
   const { user } = useAuth()
   const [ids, setIds] = useState(null)
@@ -339,7 +382,7 @@ function useSiblingIds(enabled) {
 
 function Empty({ view, filtered, custom, onReset, onCustomize, onCreate }) {
   const { t } = useT()
-  const info = view === 'all' ? { icon: Layers, color: '#0A9BE8' } : kindInfo(view)
+  const info = view === 'all' || view === POSTS_VIEW ? { icon: Layers, color: '#0A9BE8' } : kindInfo(view)
   const Icon = filtered ? Search : info.icon
   return (
     <div className="kind fy-empty" style={{ '--k': info.color }}>

@@ -7,7 +7,7 @@ import ReactionRow from './ReactionRow'
 import QuestionChip from './QuestionChip'
 import SharedContentCard from './SharedContentCard'
 import KindLabel from './KindLabel'
-import FeedCardFrame, { CONTENT_INSET } from './FeedCardFrame'
+import FeedCardFrame, { CARD_INSET } from './FeedCardFrame'
 import MediaPlayer from '../common/MediaPlayer'
 import ZoomImage from '../common/ZoomImage'
 import Translatable from '../common/Translatable'
@@ -23,6 +23,7 @@ import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import { useBlocks } from '../../hooks/useBlocks'
 import { versesFromRow } from '../../lib/bibleLink'
 import { isAutoBody } from '../../lib/sharedContent'
+import { daysAgo } from '../../lib/dateFilter'
 import { postKind } from '../../lib/feedKinds'
 import { useT, tr, getLocale } from '../../i18n'
 
@@ -35,7 +36,7 @@ function timeAgoFeed(iso) {
   if (diff < 60) return tr('vor {n} Min.', { n: diff })
   const h = Math.floor(diff / 60)
   if (h < 24) return tr('vor {n} Std.', { n: h })
-  const days = Math.floor(h / 24)
+  const days = daysAgo(d)
   if (days === 1) return tr('gestern')
   if (days < 7) return tr('vor {n} Tagen', { n: days })
   return d.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })
@@ -101,16 +102,15 @@ export default function PostCard({ post, currentUserId, onReact, onDelete, onCli
               {author?.full_name || author?.username || t('Geschwister')}
             </span>
             {author?.is_christian && (
-              <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'var(--font-ui)' }}>{t('Geschwister')}</span>
+              <span className="feed-sibling" style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent-dark)', fontFamily: 'var(--font-ui)' }}>{t('Geschwister')}</span>
             )}
           </div>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 1, fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
             {timeAgoFeed(post.created_at)}
-            <span aria-hidden>·</span>
-            <KindLabel kind={postKind(post)} label={post.question ? t('Frage des Tages') : undefined} />
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <KindLabel kind={postKind(post)} badge />
           {!isOwn && (
             <>
               <button ref={postMenuBtnRef} onClick={() => setShowMenu(v => !v)} aria-label={t('Optionen')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', display: 'flex' }}>
@@ -167,7 +167,7 @@ export default function PostCard({ post, currentUserId, onReact, onDelete, onCli
       </div>
 
       {/* Content – links auf Höhe des Namens eingerückt (Avatar-Spalte bleibt für die Linie frei) */}
-      <div onClick={() => onClick(post)} style={{ padding: `0 16px 10px ${CONTENT_INSET}px`, cursor: 'pointer' }}>
+      <div onClick={() => onClick(post)} style={{ padding: `0 16px 10px ${CARD_INSET}`, cursor: 'pointer' }}>
         <QuestionChip post={post} />
         {post.title && (
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: '0 0 6px' }}>{post.title}</p>
@@ -206,7 +206,7 @@ export default function PostCard({ post, currentUserId, onReact, onDelete, onCli
       </div>
 
       {/* Engagement */}
-      <ReactionRow reactions={post.reactions} userId={currentUserId} onReact={type => onReact(post.id, type)} style={{ padding: `0 16px 4px ${CONTENT_INSET}px` }} />
+      <ReactionRow reactions={post.reactions} userId={currentUserId} onReact={type => onReact(post.id, type)} style={{ padding: `0 16px 4px ${CARD_INSET}` }} />
       <PostEngagementBar
         commentCount={post.commentCount}
         onComment={() => onClick(post)}

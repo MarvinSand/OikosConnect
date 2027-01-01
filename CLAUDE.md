@@ -1,13 +1,14 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
-## Ein Feed für Gebete und Beiträge („Für dich“, 31.12.2026)
+## Ein Feed für Gebete und Beiträge („Für dich“, 01.01.2027)
 
-- **Eine Seite** `pages/ForYou.jsx` für `/prayers` und `/friends` (ohne `tab=chats|friends|communities`): Reiter „Feed | Gebete“ gibt es nicht mehr. Ansicht kommt aus der Adresse (`lib/prayerFeedRoute.js`: `feedPath('all'|'gebet'|<Art>)`), alte Links (`?focus`, `?open=mode|lists`, `?view=goals`, `?create=1`, `?compose=1`) gelten weiter.
+- **Eine Seite** `pages/ForYou.jsx` für `/prayers` und `/friends` (ohne `tab=chats|friends|communities`). Die Ansicht kommt aus der Adresse (`lib/prayerFeedRoute.js`: `feedPath('all'|'gebet'|'beitraege'|<Art>)`), alte Links (`?focus`, `?open=mode|lists`, `?view=goals`, `?create=1`, `?compose=1`) gelten weiter.
+- **Aufbau (Marvins Wunsch: übersichtlicher, ruhiger):** oben drei Reiter „Alles | Gebete | Beiträge“ (`FeedTabs.jsx`), darunter höchstens **eine** Chip-Reihe (`ChipRow`: Gebete = von wem, Beiträge = Art), alles Weitere hinter **einem** Regler: Fenster (`FeedSheet.jsx`), ab 1100 px Spalte rechts. Darunter eine Karte „Jetzt beten“ (`PrayNow.jsx`: Live, Listen, Gemerkt), dann Karten unter Tages-Überschriften. Keine weitere Knopfreihe ergänzen, neue Einstellungen gehören in den Regler.
 - **Arten, Farben, Symbole, Themen, Kreise nur in `lib/feedKinds.js`.** Neue Beitragsart = Eintrag in `FEED_KINDS` (+ `FILTER_CATEGORY` in `useFeed`, `FEED_CATEGORIES` in `FeedPostSheet`). Farbe je Element: Klasse `kind` + `--k` → `--k-ink` (Text), `--k-soft` (Fläche), `--k-line` (Rand), siehe `feed/kind.css`. Styles der Seite: `components/foryou/foryou.css` (`fy-…`).
 - **Mischen:** Beiträge kommen seitenweise, Gebete auf einmal (`usePrayerFeed()` ohne Argumente). Gebete, die älter sind als der letzte geladene Beitrag, warten auf die nächste Seite, sonst rutschen Beiträge nachträglich dazwischen.
-- **„Dein Feed“** (`FeedOptions.jsx`, Store `useFeedView`, localStorage `oikos_feed_view:<uid>`, also je Gerät) wirkt nur auf „Für dich“, nie auf die einzelnen Reiter. Gespeichert wird, was **aus** ist: Neue Arten erscheinen dadurch von selbst. Handy = Fenster, ab 1100 px = Spalte rechts.
-- **Gebets-Filter** (`PrayerFilters.jsx`): alles aus den geladenen Gebeten abgeleitet, keine eigenen Requests; es steht nur zur Wahl, wozu es Gebete gibt, jeweils mit Anzahl.
-- **Karten:** Beitrag `feed/PostCard.jsx`, Gebet `PrayerCard variant="feed"` (gleicher Rahmen `FeedCardFrame`, getöntes Feld); außerhalb des Feeds bleibt `variant="card"`. Für gemischte Listen `usePrayerCards(prayers)` → `{ render, sheets }`.
+- **„Dein Feed“** (`FeedOptions.jsx`, Store `useFeedView`, localStorage `oikos_feed_view:<uid>`, also je Gerät): Schalter in den Gruppen Gebete und Beiträge, wirkt nur auf „Alles“. Gespeichert wird, was **aus** ist: Neue Arten erscheinen dadurch von selbst.
+- **Gebets-Filter** (`PrayerFilters.jsx`): alles aus den geladenen Gebeten abgeleitet, keine eigenen Requests; es steht nur zur Wahl, wozu es Gebete gibt, jeweils mit Anzahl. Die Auswahl steht als entfernbare Chips über der Liste (`ActiveFilters`).
+- **Karten:** Beitrag `feed/PostCard.jsx`, Gebet `PrayerCard variant="feed"` (`prayer-feed.css`, hellblau, erhört grün), Rahmen `FeedCardFrame` (`--card-inset` = Einzug, im Feed 16 px). Auf `.fy` sind es einzelne runde Karten, auf anderen Seiten bleiben es Zeilen mit Trennlinie. Farben der Art nur am kleinen Schild rechts oben (`KindLabel badge`). Außerhalb des Feeds bleibt `variant="card"`. Für gemischte Listen `usePrayerCards(prayers)` → `{ render, sheets }`.
 - Prüfen: `node foryou.cjs check`, `node foryou.cjs shots mobile|small|desktop dark|light NAME`, `node foryou2.cjs` (Testordner im Projekt).
 
 ## Widgets für iPhone und Android (30.12.2026, phase161)

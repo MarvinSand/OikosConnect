@@ -27,8 +27,8 @@ import {
   timeAgo, formatLastPrayed, getInitials, authorName as displayName, KIND_OIKOS,
   prayerContext,
 } from '../../lib/prayerModel'
-import { topicInfo, kindInfo } from '../../lib/feedKinds'
-import FeedCardFrame, { CONTENT_INSET } from '../feed/FeedCardFrame'
+import { topicInfo } from '../../lib/feedKinds'
+import FeedCardFrame from '../feed/FeedCardFrame'
 import KindLabel from '../feed/KindLabel'
 import './prayer-feed.css'
 import { useT, tr } from '../../i18n'
@@ -44,7 +44,8 @@ import { useT, tr } from '../../i18n'
 // notes   – Kommentare
 // goal    – optionales verknüpftes Gebetsziel
 // variant – 'card' (Standard) oder 'feed': im gemeinsamen Feed sitzt das Gebet im selben
-//           Rahmen wie ein Beitrag, das Anliegen selbst in einem blau getönten Feld.
+//           Rahmen wie ein Beitrag, die ganze Karte ist zart blau getönt.
+const GOAL_UNIT = { hours: 'Std', days: 'Tage' }
 
 function AvatarBubble({ name, size = 42, isChristian, avatarUrl, fill = false }) {
   if (avatarUrl) {
@@ -415,8 +416,15 @@ export default function PrayerCard({
         </button>
       )}
 
-      {/* Gebetsziel */}
-      {goal && (
+      {/* Gebetsziel: im Feed nur der Balken, sonst ein eigenes Feld */}
+      {goal && feed && (
+        <button className="pf-plain pf-goal" onClick={() => onOpenGoal?.(goal)}>
+          {goal.goal_type === 'custom' ? <b>{goal.icon || '🎯'} {goal.title}</b> : (
+            <ProgressBar value={Number(goal.current_value) || 0} target={Number(goal.target_value)} color={goal.color || 'var(--color-accent)'} height={6} unitLabel={GOAL_UNIT[goal.goal_type] || 'Pers.'} />
+          )}
+        </button>
+      )}
+      {goal && !feed && (
         <div
           onClick={() => onOpenGoal?.(goal)}
           style={{ marginTop: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-secondary)', cursor: onOpenGoal ? 'pointer' : 'default' }}
@@ -438,7 +446,7 @@ export default function PrayerCard({
               value={Number(goal.current_value) || 0}
               target={Number(goal.target_value)}
               color={goal.color || 'var(--color-accent)'}
-              unitLabel={goal.goal_type === 'hours' ? 'Std' : goal.goal_type === 'days' ? 'Tage' : 'Pers.'}
+              unitLabel={GOAL_UNIT[goal.goal_type] || 'Pers.'}
             />
           )}
         </div>
@@ -472,7 +480,7 @@ export default function PrayerCard({
     return (
       <>
         <Confetti show={confetti} />
-        <div id={'prayer-' + prayer.id} className="pf">
+        <div id={'prayer-' + prayer.id} className={'kind pf' + (isAnswered ? ' is-answered' : '')}>
           <FeedCardFrame>
             {prayer.kind !== KIND_OIKOS && prayer.raw?.moderation_hidden_at && (
               <div style={{ padding: '10px 16px 0' }}>
@@ -490,55 +498,43 @@ export default function PrayerCard({
                 </button>
                 <span className="pf-meta">
                   <span>{timeAgo(prayer.createdAt)}</span>
-                  <span aria-hidden>·</span>
-                  <KindLabel kind="gebet" />
-                  {!prayer.isPublic && isOwner && <span className="pf-lock"><Lock size={11} aria-hidden />{t('Nur du')}</span>}
+                  {cat && <><span aria-hidden>·</span><span className="pf-topic">{cat.emoji} {cat.label}</span></>}
+                  {!prayer.isPublic && isOwner && <span className="pf-lock" title={t('Nur du')}><Lock size={12} role="img" aria-label={t('Nur du')} /></span>}
                 </span>
               </div>
+              {isAnswered
+                ? <span className="kind kind-label is-badge" style={{ '--k': '#30B158' }}><Check size={13} strokeWidth={2.8} aria-hidden />{t('Erhört')}</span>
+                : <KindLabel kind="gebet" badge />}
               <button ref={menuBtnRef} className="pf-more" onClick={() => setShowMenu(v => !v)} aria-label={t('Weitere Optionen')}>
                 <MoreHorizontal size={18} />
               </button>
               {menu}
             </div>
 
-            <div style={{ padding: `0 16px 0 ${CONTENT_INSET}px` }}>
-              <div className={'kind pf-panel' + (isAnswered ? ' is-answered' : '')} style={{ '--k': isAnswered ? '#30B158' : kindInfo('gebet').color }}>
-                {(isAnswered || cat) && (
-                  <div className="pf-tags">
-                    {isAnswered && <span className="pf-tag is-done">{t('🎉 Erhört')}</span>}
-                    {cat && <span className="pf-tag">{cat.emoji} {cat.label}</span>}
-                  </div>
-                )}
-                <h3 className="pf-title">{prayer.title}</h3>
-                {text}
-                {origin}
-                <div className="pf-foot">
-                  <button className="pf-plain pf-people" onClick={() => setShowPrayedBy(true)} disabled={!peopleCount}>
-                    {peopleCount > 0 ? (
-                      <>
-                        <OverlappingPrayerAvatars prayersByUser={prayersByUser} currentUserId={currentUserId} ring="var(--k-soft)" />
-                        <span>{peopleCount === 1 ? t('1 betet mit') : t('{n} beten mit', { n: peopleCount })}</span>
-                      </>
-                    ) : engagementPending
-                      ? <span aria-hidden className="animate-pulse pf-wait" />
-                      : <span>{t('Noch keine Gebete')}</span>}
-                  </button>
-                  <button className={'pf-pray' + (prayedToday ? ' is-done' : '')} onClick={handlePray}>
-                    {prayedToday ? <><Check size={15} strokeWidth={2.8} aria-hidden />{t('Gebetet')}</> : t('🙏 Beten')}
-                  </button>
-                </div>
-              </div>
+            <div className="pf-body">
+              <h3 className="pf-title">{prayer.title}</h3>
+              {text}
+              {origin}
+              {peopleCount > 0 ? (
+                <button className="pf-plain pf-people" onClick={() => setShowPrayedBy(true)}>
+                  <OverlappingPrayerAvatars prayersByUser={prayersByUser} currentUserId={currentUserId} ring="var(--pf-bg)" />
+                  <span>{peopleCount === 1 ? t('1 betet mit') : t('{n} beten mit', { n: peopleCount })}</span>
+                </button>
+              ) : engagementPending && <span aria-hidden className="animate-pulse pf-people pf-wait" />}
             </div>
 
-            <div className="pf-bar" style={{ paddingLeft: CONTENT_INSET - 4 }}>
+            <div className="pf-bar">
+              <button className={'pf-pray' + (prayedToday ? ' is-done' : '')} onClick={handlePray}>
+                {prayedToday ? <><Check size={15} strokeWidth={2.8} aria-hidden />{t('Gebetet')}</> : t('🙏 Beten')}
+              </button>
               <button onClick={() => setShowComments(v => !v)} aria-expanded={showComments} aria-label={t('Kommentieren')}>
-                <MessageSquare size={18} strokeWidth={1.8} />{commentList.length > 0 && commentList.length}
+                <MessageSquare size={19} strokeWidth={1.8} />{commentList.length > 0 && commentList.length}
               </button>
               <button onClick={() => onAddToList?.(prayer)} aria-label={t('Zur Gebetsliste hinzufügen')}>
-                <BookmarkPlus size={18} strokeWidth={1.8} />{t('Liste')}
+                <BookmarkPlus size={19} strokeWidth={1.8} />
               </button>
               <button onClick={() => onForward?.(prayer)} aria-label={t('Teilen')}>
-                <Share size={18} strokeWidth={1.8} />
+                <Share size={19} strokeWidth={1.8} />
               </button>
             </div>
             {comments && <div style={{ padding: '0 16px 14px' }}>{comments}</div>}

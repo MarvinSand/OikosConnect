@@ -8,6 +8,7 @@
 // normalisierten Objekt – so sehen Gebete überall gleich aus, egal woher sie
 // kommen.
 
+import { daysAgo } from './dateFilter'
 import { verseAttachmentFromRow, versesFromRow } from './bibleLink'
 import { topicInfo } from './feedKinds'
 import { tr, getLang, getLocale } from '../i18n'
@@ -161,8 +162,8 @@ export function timeAgo(dateStr) {
   if (mins < 60) return tr('vor {n} Min.', { n: mins })
   const hours = Math.floor(mins / 60)
   if (hours < 24) return tr('vor {n} Std.', { n: hours })
-  if (hours < 48) return tr('gestern')
-  const days = Math.floor(hours / 24)
+  const days = daysAgo(dateStr)
+  if (days === 1) return tr('gestern')
   if (days < 7) return tr('vor {n} Tagen', { n: days })
   return new Date(dateStr).toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' })
 }
