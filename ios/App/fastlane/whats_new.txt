@@ -1,4 +1,5 @@
 • Neu: Widgets für Home- und Sperrbildschirm, z. B. Gebetsanliegen, Bekenntnisse, Gebetsserie und Vers des Tages (ab iOS 17)
+• Bibel anhören: Kapitel vorlesen lassen und mitlesen, mit Tempo und Einschlaf-Timer (Hoffnung für alle und Luther 1912)
 • Teilen neu: übersichtliches Menü, Gebete und Beiträge im Feed teilen, Bilder für Story und Beitrag selbst gestalten
 • Bekenntnisse anhören und mitlesen, anpinnen und auf Wunsch zeigen, dass du mitbekennst
 • Geführte App-Tour und neuer Willkommen-Bereich
