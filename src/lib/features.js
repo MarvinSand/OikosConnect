@@ -39,7 +39,7 @@ export const getFeatures = () => [
     title: tr('Bibel lesen'),
     text: tr('Markiere Verse, schreibe Notizen und finde verwandte Stellen.'),
     cta: tr('Bibel öffnen'),
-    points: [tr('Viele Übersetzungen und Sprachen'), tr('Querverweise zu jedem Vers'), tr('Farben, Notizen und Lesezeichen'), tr('Verse als schönes Bild teilen')],
+    points: [tr('Viele Übersetzungen und Sprachen'), tr('Kapitel anhören und Vers für Vers mitlesen'), tr('Querverweise zu jedem Vers'), tr('Farben, Notizen und Lesezeichen'), tr('Verse als schönes Bild teilen')],
     vision: tr('Alles in dieser App soll aus Gottes Wort kommen und wieder dorthin führen. Deshalb ist die Bibel immer nur einen Tipp entfernt, egal wo du gerade bist.'),
     why: tr('Gottes Wort zeigt uns, wer er ist und wohin der nächste Schritt geht. Es ist Licht für den Alltag, nicht nur für den Sonntag.'),
     verse: { ...ref('PSA', 119, 105), text: tr('Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Wege.') },
