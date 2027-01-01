@@ -74,10 +74,20 @@
 
 ## Vorlese-Audio bei Bekenntnissen (28.12.2026, phase158)
 
-- **Mitlesen (30.12.2026):** Für mitgelieferte Audios stehen die Startzeiten je Zeile in `lib/creedCues.js` (aus Wort-Zeitstempeln, Zuordnung zur Zeile über den Text). Dann zeigt `CreedRow` den `CreedAudioPlayer` (klebt oben unter den Reitern mit `data-sticky-top`, ein Segment je Bekenntnis, Auto-Scroll, Balken rechts). **Ändert sich Text oder Audio, auch die Zeiten neu messen.** Eigene Aufnahmen haben keine Zeiten und nutzen den `VoicePlayer`.
+- **Mitlesen (30.12.2026):** Für mitgelieferte Audios stehen die Startzeiten je Zeile in `lib/creedCues.js` (aus Wort-Zeitstempeln, Zuordnung zur Zeile über den Text). Dann zeigt `CreedRow` den `CreedAudioPlayer` (klebt oben unter den Reitern mit `data-sticky-top`, ein Segment je Bekenntnis, Auto-Scroll, Balken rechts). **Ändert sich Text oder Audio, auch die Zeiten neu messen.** Mit dem Bekenntnis geteilte Aufnahmen (`creeds.audio_path` im Bucket `media`) haben keine Zeiten und nutzen den `VoicePlayer`.
 
 - `creeds.audio_path/audio_duration`: eigene Aufnahme oder Datei im Bucket `media` (`<user>/creeds/…`, max. 10 Min. / 15 MB) oder mit der App ausgelieferte Datei `/audio/…` (public/audio, für offizielle Bekenntnisse). `mediaUrl()` kennt beides. Beim Übernehmen wandert nur `/audio/…` mit. phase158 ist live.
 - Offizielles „Mein tägliches Glaubensbekenntnis“: `public/audio/glaubensbekenntnis.mp3` (Higgsfield, Modell `elevenlabs_v4`, Stimme Arthur, ohne Bibelstellen-Angaben). Ändert sich der Text, das Audio neu erzeugen.
+
+## Bekenntnisse: laut bekennen, Zeilen abhaken, eigene Stimme (01.01.2027, phase166)
+
+- **Spracherkennung nur auf dem Gerät** (`lib/speech/`): Vosk als WebAssembly in einem Worker (`@lichess-org/vosk-browser`), deutsches Modell `public/speech/vosk-de-1.bin` (32 MB, `Cache-Control: immutable`, neue Fassung = neuer Dateiname in `MODELS`). Im Web wird es beim ersten „Beginnen“ geladen und im Cache-Speicher behalten, in den Apps liegt es bei (Store-Datei rund 35 MB größer). Der Ton wird nie übertragen, das steht so in der App und in der Datenschutzerklärung. Andere Sprachen: nur antippen (`speechLang`).
+- **Zuordnung** `lib/speech/creedMatch.js` (ohne React, in Node prüfbar): Die Erkennung bekommt Zeilen + Füllwörter als Wortliste, `createMatcher` folgt dem Text (Versprecher, Auslassen, Springen), ab 62 % einer Zeile gilt sie als gesprochen.
+- **„Laut bekennen“** `components/creed/SpeakMode.jsx` (`speak.css`, baut auf `.pm…` aus `mode.css` auf), Mikrofon in `hooks/useCreedListener.js`, Himmel `HeavenLight.jsx` (Canvas: geht mit jeder Zeile weiter auf; `isLite` und `prefers-reduced-motion` beachtet). Ohne Mikrofon geht alles per Antippen.
+- **Haken je Zeile** (`lib/creedTicks.js`): gelten für heute, je Gerät (localStorage `oikos_creed_lines:<uid>:<creed>`). Sind alle gesetzt, zählt das einmal wie „Abhaken“ (+1 in `creed_confessions`). Anzeige im aufgeklappten Bekenntnis: `profile/CreedText.jsx` + `creedRow.css` (`CreedRow` ist nur noch der Kopf).
+- **Eigene Aufnahme ist freiwillig** (Marvins Vorgabe: Standard ist keine Aufnahme): nur mit dem Schalter „Aufnahme behalten“ und nach „Aufnahme speichern“. Eine je Person und Bekenntnis in `creed_voice_recordings` (nur selbst lesbar) + privater Bucket `creed-voices`, Zugriff nur über `lib/creedVoice.js` (signierte Adresse, Startzeiten je Zeile fürs Mitlesen). Abspielen: Wahl „Sprecher | Meine Stimme“. Der Bucket steht in `unused_storage_files()`.
+- phase166 ist live, Sicherheitstest `security_regression_2.sql`, Teil 12. Auf echten Handys noch nicht getestet.
+- Prüfen (Testordner im Projekt): `MIC=<wav>%noloop node speak.cjs mobile|small|desktop dark|light NAME "Titel" keep go 4000 shot end shot` (Steps im Dateikopf), `creeds.cjs`, Erkennung `speech.cjs` + `match.mjs`.
 
 ## Bekenntnisse: anpinnen und „wer bekennt mit“ (30.12.2026, phase160)
 
@@ -89,7 +99,7 @@
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
-- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–74, elf Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
+- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–79, zwölf Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
 - **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
 - **Sichtbarkeit nicht nachbauen,** sondern `can_see_feed_post`, `_can_see_prayer_as`, `can_see_activity`, `is_map_visible_to` und `is_blocked_pair` nutzen.
 - **Neue Tabelle mit Nutzerinhalten** braucht: RESTRICTIVE „Hide blocked users“, `banned_cannot_insert`/`banned_cannot_update` (Listen in phase147, Teil 10), Trigger `guard_author_client('<spalte>')` (Autor = angemeldete Person) und `guard_foreign_community_client('<spalte>')` (nur eigene Communities), dazu einen Angriff in `security_regression_2.sql`.
@@ -100,7 +110,7 @@
 - **Client:** fremde Profile aus Listen durch `withoutHidden()` (`lib/hiddenFields.js`), Ziele aus Links und Benachrichtigungen durch `safePath()` (`lib/safePath.js`).
 - **Muster für Live-Änderungen:** DDL und Angriffstest in einem `do`-Block. Der Test rollt sich per `raise` selbst zurück; schlägt er fehl, verschwindet auch die DDL wieder.
 - **Ausgeblendete Profil-Angaben (phase148, live):** Ist „Öffentlich anzeigen“ aus, stehen Ort, Gemeinde, Bio und „zuletzt aktiv“ nicht mehr in `profiles`, sondern in `profile_hidden_values` (Trigger `trg_hide_*`). Das eigene Profil deshalb nur über `get_my_profile`/`get_my_profile_bootstrap` laden, sonst speichert ein Formular die Felder leer. Neues ausblendbares Feld = Eintrag in beiden Listen in phase148.
-- **Dateien ohne Verwendung (phase149, live):** Der Cron-Job `oikos-storage-cleanup` (täglich 03:40 UTC) löscht über die Edge Function `storage-cleanup` endgültig alle Dateien, die älter als 7 Tage sind und deren Pfad in keiner Tabelle von `public` mehr steht. **Datei-Adressen deshalb immer mit vollem Pfad in einer Tabelle speichern**, nie nur im localStorage oder erst im Client zusammengesetzt, sonst ist das Bild nach einer Woche weg. Neue Tabellen und Spalten werden von selbst durchsucht, ein neuer öffentlicher Bucket muss in `unused_storage_files()`. Probelauf: `select * from unused_storage_files()`, Protokoll: Tabelle `storage_cleanup`. Findet er auffällig viele auf einmal (über 50 und über ein Viertel), löscht er nichts und wirft einen Fehler (`cron.job_run_details`).
+- **Dateien ohne Verwendung (phase149, live):** Der Cron-Job `oikos-storage-cleanup` (täglich 03:40 UTC) löscht über die Edge Function `storage-cleanup` endgültig alle Dateien, die älter als 7 Tage sind und deren Pfad in keiner Tabelle von `public` mehr steht. **Datei-Adressen deshalb immer mit vollem Pfad in einer Tabelle speichern**, nie nur im localStorage oder erst im Client zusammengesetzt, sonst ist das Bild nach einer Woche weg. Neue Tabellen und Spalten werden von selbst durchsucht, ein neuer Bucket muss in `unused_storage_files()`. Probelauf: `select * from unused_storage_files()`, Protokoll: Tabelle `storage_cleanup`. Findet er auffällig viele auf einmal (über 50 und über ein Viertel), löscht er nichts und wirft einen Fehler (`cron.job_run_details`).
 
 ## UI-Feinschliff & kleine Handys (27.12.2026)
 

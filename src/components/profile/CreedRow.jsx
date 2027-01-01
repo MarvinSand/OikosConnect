@@ -1,11 +1,8 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Trash2, Volume2, Pin } from 'lucide-react'
 import CreedComments from './CreedComments'
-import VoicePlayer from '../common/VoicePlayer'
-import CreedAudioPlayer from './CreedAudioPlayer'
+import CreedText from './CreedText'
 import CreedConfessors from './CreedConfessors'
-import { creedCues, lineKey } from '../../lib/creedCues'
-import { mediaUrl } from '../../lib/media'
 import { useT, getLang, getLocale } from '../../i18n'
 
 const loc = () => getLocale()
@@ -35,12 +32,6 @@ export function CreedRow({
 }) {
   const { t } = useT()
   const [commentsOpen, setCommentsOpen] = useState(false)
-  // Mitlesen: nur für Audios mit gemessenen Zeitstempeln (lib/creedCues.js).
-  const cues = creed.audio_path ? creedCues(creed.audio_path, creed.audio_duration) : null
-  const [cue, setCue] = useState(-1)
-  const playerRef = useRef(null)
-  const reading = expanded && cue >= 0
-  const cueOfLine = line => cues?.items.find(it => it.key === lineKey(line.body))?.i ?? -1
   // Der Schalter lohnt sich nur, wo andere das Bekenntnis überhaupt sehen und ich es bekannt habe.
   const canShow = onToggleShown && confessionCount > 0 && !(isOwn && creed.visibility === 'private')
   const meta = (isOwn
@@ -128,53 +119,7 @@ export function CreedRow({
 
       {expanded && (
         <>
-        <div className="px-4 pb-4">
-          {creed.audio_path && cues && (
-            <CreedAudioPlayer ref={playerRef} src={mediaUrl(creed.audio_path)} cues={cues} linesReady={!!lines} onCue={setCue} />
-          )}
-          {creed.audio_path && !cues && (
-            <div className="mb-3 rounded-xl px-3 py-2" style={{ backgroundColor: 'var(--color-bg)', color: 'var(--color-text)' }}>
-              <p style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-tertiary)' }}>{t('Vorlesen lassen')}</p>
-              <VoicePlayer src={mediaUrl(creed.audio_path)} duration={creed.audio_duration} maxWidth="100%" />
-            </div>
-          )}
-          {!lines && <p style={{ fontSize: 13, color: 'var(--color-text-tertiary)' }}>{t('Lädt…')}</p>}
-          {lines?.map(line => {
-            const ci = cues ? cueOfLine(line) : -1
-            const active = reading && ci === cue
-            const isTitle = line.bible_reference === null && line.body.startsWith('§ ')
-            // Während des Vorlesens springt ein Tipp auf die Zeile dorthin, die Stelle öffnet weiter die Bibel.
-            const jump = reading && ci >= 0
-            const onTap = jump ? () => playerRef.current?.seekLine(ci) : line.bible_reference ? () => onOpenLine(line) : null
-            return (
-              <div
-                key={line.id} data-cue={ci >= 0 ? ci : undefined} aria-current={active || undefined}
-                onClick={onTap || undefined}
-                onKeyDown={onTap ? e => { if (e.key === 'Enter' && e.target === e.currentTarget) onTap() } : undefined}
-                role={onTap ? 'button' : undefined} tabIndex={onTap ? 0 : undefined}
-                className={isTitle ? 'mt-3 mb-1 first:mt-0' : 'py-1'}
-                style={{ position: 'relative', margin: cues ? '0 -8px' : undefined, padding: cues ? '4px 14px 4px 8px' : undefined, marginTop: isTitle && cues ? 12 : undefined, borderRadius: 8, cursor: onTap ? 'pointer' : 'default', backgroundColor: active ? 'var(--color-accent-light)' : 'transparent', transition: 'background-color .25s' }}
-              >
-                {isTitle ? (
-                  <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--color-accent-dark)' }}>
-                    {line.body.replace(/^§\s*/, '')}
-                  </p>
-                ) : (
-                  <p style={{ fontSize: 14, color: 'var(--color-text)', lineHeight: 1.6 }}>
-                    {line.body}
-                    {line.bible_reference && (
-                      <>{' '}<span
-                        onClick={e => { e.stopPropagation(); onOpenLine(line) }}
-                        style={{ fontSize: 11.5, color: 'var(--color-accent-dark)', fontWeight: 600, cursor: 'pointer' }}
-                      >{line.bible_reference}</span></>
-                    )}
-                  </p>
-                )}
-                {active && <span aria-hidden style={{ position: 'absolute', top: 4, bottom: 4, right: 3, width: 4, borderRadius: 2, backgroundColor: 'var(--color-accent)' }} />}
-              </div>
-            )
-          })}
-        </div>
+        <CreedText creed={creed} lines={lines} confessionCount={confessionCount} onConfess={onConfess} onOpenLine={onOpenLine} />
         <button
           onClick={() => setCommentsOpen(v => !v)}
           className="flex items-center gap-1.5 px-4 pb-3"

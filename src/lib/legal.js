@@ -17,7 +17,7 @@ export const LEGAL = {
   contactEmail: import.meta.env.VITE_SUPPORT_EMAIL || '',
   phone: import.meta.env.VITE_LEGAL_PHONE || '',
   extra: (import.meta.env.VITE_LEGAL_EXTRA || '').split('|').map(x => x.trim()).filter(Boolean),
-  lastUpdated: 'September 2026',
+  lastUpdated: 'Januar 2027',
 }
 
 export const TERMS_PATH = '/terms'

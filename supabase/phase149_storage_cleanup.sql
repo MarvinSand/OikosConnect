@@ -7,7 +7,7 @@
 -- `storage-cleanup` löscht sie endgültig (per SQL verschwände nur der Eintrag, nicht die Datei).
 --
 -- Neue Tabellen und Spalten mit Datei-Adressen brauchen hier nichts, gesucht wird in allen Tabellen von `public`.
--- Ein neuer öffentlicher Bucket gehört in die Liste in unused_storage_files().
+-- Ein neuer Bucket für Nutzer-Dateien gehört in die Liste in unused_storage_files().
 -- Probelauf ohne Löschen:  select * from public.unused_storage_files();
 
 -- Auftragsliste und Protokoll in einem: offene Zeilen löscht die Edge Function, danach steht deleted_at
@@ -36,7 +36,7 @@ declare
   tabelle regclass;
 begin
   select coalesce(array_agg(o.id), '{}') into dateien from storage.objects o
-    where o.bucket_id in ('avatars', 'chat-files', 'chat-photos', 'community-avatars', 'community-banners', 'feed-photos', 'media', 'oikos-map-backgrounds')
+    where o.bucket_id in ('avatars', 'chat-files', 'chat-photos', 'community-avatars', 'community-banners', 'creed-voices', 'feed-photos', 'media', 'oikos-map-backgrounds')
       and greatest(o.created_at, o.updated_at) < now() - p_min_age
       and o.owner_id is not null                                -- im Dashboard hochgeladen = kein Besitzer, bleibt immer
       and o.name ~ '^[0-9a-f-]{36}/[A-Za-z0-9._/-]+$';          -- so benennt die App jede Datei

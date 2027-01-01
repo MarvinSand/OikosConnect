@@ -31,7 +31,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Oikos Connect benötigt Zugriff auf die Kamera, damit du Fotos für dein Profil, Beiträge und Chats aufnehmen, QR-Codes scannen und in Videoräumen dein Bild zeigen kannst.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Oikos Connect benötigt das Mikrofon für Sprach- und Videoräume in deiner Community.</string>
+	<string>Oikos Connect benötigt das Mikrofon für Sprach- und Videoräume, Sprachnachrichten und damit die App beim lauten Bekennen erkennt, was du sprichst.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Oikos Connect speichert deine Verskarten und Rückblicke in deinen Fotos, wenn du im Teilen-Fenster „Bild sichern“ wählst.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -3,6 +3,7 @@ import { Play, Pause, Mic } from 'lucide-react'
 import { fmtDuration } from '../../lib/media'
 import { cachedPeaks, loadPeaks, placeholderPeaks } from '../../lib/waveform'
 import { haptic } from '../../lib/haptics'
+import { seekAudio } from '../../lib/seekAudio'
 import { useT, getLocale } from '../../i18n'
 import { Waveform } from './Waveform'
 
@@ -80,24 +81,7 @@ export default function VoicePlayer({ src, duration, peaks: givenPeaks = null, a
     if (el.paused) play(); else el.pause()
   }
 
-  // Aufnahmen aus Chrome/Android kennen ihre Länge nicht (WebM ohne Kopfdaten) und
-  // lassen sich erst spulen, nachdem einmal ans Ende gesprungen wurde.
-  function applySeek(sec) {
-    const el = audioRef.current
-    if (isFinite(el.duration)) { el.currentTime = Math.min(sec, Math.max(0, el.duration - 0.05)); return }
-    const wasPlaying = !el.paused
-    fixingRef.current = true
-    el.pause()
-    const done = () => {
-      if (!isFinite(el.duration)) return
-      el.removeEventListener('durationchange', done)
-      fixingRef.current = false
-      el.currentTime = Math.min(sec, Math.max(0, el.duration - 0.05))
-      if (wasPlaying) el.play().catch(() => {})
-    }
-    el.addEventListener('durationchange', done)
-    el.currentTime = 1e101
-  }
+  const applySeek = sec => seekAudio(audioRef.current, sec, fixingRef)
   function seek(sec) {
     const el = audioRef.current
     if (!el) return
