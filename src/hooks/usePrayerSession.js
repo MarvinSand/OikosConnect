@@ -1,209 +1,131 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { haptic } from '../lib/haptics'
 import { useAuth } from './useAuth'
 import { prayedNow } from './useStreak'
-import { userTimeZone } from '../lib/prayerDays'
 
-export function usePrayerSession() {
+// Länger als das wird an einem Stück nie gezählt (Handy gesperrt, App im Hintergrund)
+const MAX_GAP = 5 * 60000
+
+// Ablauf einer Gebetszeit: Karten, Zeit je Anliegen, Pause, Speichern.
+// Jedes Anliegen zählt je Sitzung höchstens einmal als gebetet, auch nach „Zurück“.
+export function usePrayerSession({ onExpire } = {}) {
   const { user } = useAuth()
   const [cards, setCards] = useState([])
-  const [listId, setListId] = useState(null)
   const [cardIndex, setCardIndex] = useState(0)
-  const [prayedSet, setPrayedSet] = useState(new Set())
+  const [prayed, setPrayed] = useState(() => new Set()) // Positionen der gebeteten Karten
   const [timerDuration, setTimerDuration] = useState(60)
   const [timeLeft, setTimeLeft] = useState(60)
-  const [timerExpired, setTimerExpired] = useState(false)
-  const [isActive, setIsActive] = useState(false)
-  const [isFinished, setIsFinished] = useState(false)
-  const [sessionSummary, setSessionSummary] = useState(null)
+  const [elapsed, setElapsed] = useState(0) // Sekunden ohne Pausen
+  const [paused, setPaused] = useState(false)
+  const [phase, setPhase] = useState('idle') // idle | running | finished
+  const [summary, setSummary] = useState(null)
 
-  const sessionStartRef = useRef(null)
-  const prayedSetRef = useRef(new Set())
-  const prayedCountRef = useRef(0)
-  const wakeLockRef = useRef(null)
-  const cardsRef = useRef([])
-  const cardIndexRef = useRef(0)
-  const goalIdRef = useRef(null)
-  const dailyIdRef = useRef(null)
+  // Aktueller Stand für Timer und Aktionen (unabhängig vom letzten Render)
+  const live = useRef({ cards: [], index: 0, prayed: new Set(), left: 0, activeMs: 0, startedAt: 0 })
+  const ids = useRef({}) // { listId, goalId, dailyPrayerId }
+  const expire = useRef(onExpire); expire.current = onExpire
 
-  const currentCard = cards[cardIndex] || null
-  const totalCards = cards.length
-  const prayedCount = prayedSet.size
+  const running = phase === 'running'
 
-  // Timer countdown – resets when cardIndex or timerDuration changes
+  // Bildschirm anlassen, solange gebetet wird
   useEffect(() => {
-    if (!isActive || isFinished || timerDuration === 0) return
-    setTimeLeft(timerDuration)
-    setTimerExpired(false)
-    const interval = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(interval)
-          setTimerExpired(true)
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200])
-          return 0
-        }
-        return prev - 1
-      })
+    if (!running) return undefined
+    let lock = null; let gone = false
+    const get = async () => {
+      if (document.hidden) return
+      try { const l = await navigator.wakeLock?.request('screen'); if (gone) l?.release(); else lock = l } catch { /* nicht überall erlaubt */ }
+    }
+    get()
+    document.addEventListener('visibilitychange', get)
+    return () => { gone = true; document.removeEventListener('visibilitychange', get); lock?.release?.().catch(() => {}) }
+  }, [running])
+
+  // Zeit je Anliegen und Gesamtzeit
+  useEffect(() => {
+    if (!running || paused) return undefined
+    let last = Date.now()
+    const count = () => {
+      const now = Date.now()
+      live.current.activeMs += Math.min(now - last, MAX_GAP)
+      last = now
+    }
+    const id = setInterval(() => {
+      count()
+      setElapsed(Math.floor(live.current.activeMs / 1000))
+      if (!timerDuration || live.current.left <= 0) return
+      live.current.left -= 1
+      setTimeLeft(live.current.left)
+      if (live.current.left === 0) { haptic('success'); expire.current?.() }
     }, 1000)
-    return () => clearInterval(interval)
-  }, [isActive, isFinished, cardIndex, timerDuration]) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { count(); clearInterval(id) }
+  }, [running, paused, timerDuration])
 
-  async function acquireWakeLock() {
-    if ('wakeLock' in navigator) {
-      try { wakeLockRef.current = await navigator.wakeLock.request('screen') } catch { /* non-critical */ }
-    }
+  function show(index) {
+    live.current.index = index
+    live.current.left = timerDuration
+    setCardIndex(index)
+    setTimeLeft(timerDuration)
+    setPaused(false)
   }
 
-  function releaseWakeLock() {
-    if (wakeLockRef.current) { wakeLockRef.current.release().catch(() => {}); wakeLockRef.current = null }
+  function start(items, { seconds = 60, listId = null, goalId = null, dailyPrayerId = null } = {}) {
+    ids.current = { listId, goalId, dailyPrayerId }
+    live.current = { cards: items, index: 0, prayed: new Set(), left: seconds, activeMs: 0, startedAt: Date.now() }
+    setCards(items); setCardIndex(0); setPrayed(new Set()); setElapsed(0)
+    setTimerDuration(seconds); setTimeLeft(seconds); setPaused(false); setSummary(null)
+    setPhase('running')
   }
 
-  function startSession(itemCards, listIdentifier, durationSeconds = 60, opts = {}) {
-    prayedSetRef.current = new Set()
-    prayedCountRef.current = 0
-    cardsRef.current = itemCards
-    cardIndexRef.current = 0
-    goalIdRef.current = opts.goalId || null
-    dailyIdRef.current = opts.dailyPrayerId || null
-    setCards(itemCards)
-    setListId(listIdentifier)
-    setCardIndex(0)
-    setPrayedSet(new Set())
-    setTimerDuration(durationSeconds)
-    setTimeLeft(durationSeconds)
-    setTimerExpired(false)
-    setIsFinished(false)
-    setSessionSummary(null)
-    sessionStartRef.current = Date.now()
-    setIsActive(true)
-    acquireWakeLock()
-  }
-
-  async function logPrayer(card) {
-    if (!card?.request || !user) return
+  async function log(card) {
+    if (!card?.request || !user || card.type === 'topic') return // Themen zählen über prayer_sessions
     try {
-      if (card.type === 'personal') {
-        await supabase.from('personal_prayer_logs').insert({ request_id: card.request.id, user_id: user.id })
-      } else if (card.type === 'oikos') {
-        await supabase.from('prayer_logs').insert({ prayer_request_id: card.request.id, user_id: user.id })
-      }
-      // type === 'topic' (Gebetsziel/Thema): zählt über prayer_sessions
-      if (card.type !== 'topic') prayedNow()
-    } catch { /* non-critical in session */ }
+      if (card.type === 'personal') await supabase.from('personal_prayer_logs').insert({ request_id: card.request.id, user_id: user.id })
+      else await supabase.from('prayer_logs').insert({ prayer_request_id: card.request.id, user_id: user.id })
+      prayedNow()
+    } catch { /* die Gebetszeit läuft trotzdem weiter */ }
   }
 
-  async function finishSession(finalPrayedCount) {
-    setIsActive(false)
-    setIsFinished(true)
-    releaseWakeLock()
-    const duration = Math.round((Date.now() - sessionStartRef.current) / 1000)
-    const contributedMinutes = Math.max(1, Math.round(duration / 60))
-    let streak = 0
+  async function save({ count, duration, minutes }) {
+    const { listId, goalId, dailyPrayerId } = ids.current
+    const quiet = async run => { try { await run() } catch { /* die Zusammenfassung steht schon */ } }
+    await quiet(() => supabase.from('prayer_sessions').insert({
+      user_id: user.id, list_id: listId, prayers_count: count, duration_seconds: duration,
+      started_at: new Date(live.current.startedAt).toISOString(), ended_at: new Date().toISOString(),
+    }))
+    if (goalId) await quiet(() => supabase.rpc('contribute_to_prayer_goal', { p_goal_id: goalId, p_minutes: minutes }))
+    if (dailyPrayerId) await quiet(() => supabase.from('daily_prayer_logs').insert({ daily_prayer_id: dailyPrayerId, user_id: user.id }))
+    prayedNow()
+  }
 
-    try {
-      try {
-        await supabase.from('prayer_sessions').insert({
-          user_id: user.id,
-          list_id: listId || null,
-          started_at: new Date(sessionStartRef.current).toISOString(),
-          ended_at: new Date().toISOString(),
-          prayers_count: finalPrayedCount,
-          duration_seconds: duration,
-        })
-      } catch { /* non-critical */ }
+  function finish() {
+    const count = live.current.prayed.size
+    const duration = Math.round(live.current.activeMs / 1000)
+    const minutes = Math.max(1, Math.round(duration / 60))
+    setPhase('finished')
+    setSummary({ count, duration, goalMinutes: ids.current.goalId && count > 0 ? minutes : 0 })
+    if (count > 0 && user) save({ count, duration, minutes })
+  }
 
-      // Beitrag zu Gruppen-Ziel (Stunden werden über die Gebetszeit erfasst)
-      if (goalIdRef.current && finalPrayedCount > 0) {
-        try {
-          await supabase.rpc('contribute_to_prayer_goal', { p_goal_id: goalIdRef.current, p_minutes: contributedMinutes })
-        } catch { /* non-critical */ }
-      }
-      if (dailyIdRef.current && finalPrayedCount > 0) {
-        try {
-          await supabase.from('daily_prayer_logs').insert({ daily_prayer_id: dailyIdRef.current, user_id: user.id })
-        } catch { /* non-critical (z.B. bereits heute gebetet) */ }
-      }
+  function next() {
+    const index = live.current.index + 1
+    if (index >= live.current.cards.length) finish()
+    else show(index)
+  }
 
-      try {
-        const { data: stats } = await supabase.rpc('get_my_streak', { p_tz: userTimeZone() })
-        streak = stats?.current || 0
-        if (finalPrayedCount > 0) prayedNow()
-      } catch { /* non-critical */ }
-    } finally {
-      // Summary IMMER setzen, sonst hängt der SummaryScreen ohne Daten.
-      setSessionSummary({
-        prayedCount: finalPrayedCount,
-        duration,
-        streak,
-        goalContribution: goalIdRef.current ? contributedMinutes : 0,
-      })
+  function amen() {
+    const { index, prayed: done, cards: list } = live.current
+    if (!done.has(index)) {
+      done.add(index)
+      setPrayed(new Set(done))
+      log(list[index])
     }
-  }
-
-  async function markPrayed() {
-    const idx = cardIndexRef.current
-    const card = cardsRef.current[idx]
-    if (!prayedSetRef.current.has(idx)) {
-      prayedSetRef.current.add(idx)
-      prayedCountRef.current += 1
-      setPrayedSet(new Set(prayedSetRef.current))
-      logPrayer(card) // fire and forget
-    }
-    const nextIdx = idx + 1
-    if (nextIdx >= cardsRef.current.length) {
-      await finishSession(prayedCountRef.current)
-    } else {
-      cardIndexRef.current = nextIdx
-      setCardIndex(nextIdx)
-    }
-  }
-
-  async function skipCard() {
-    const nextIdx = cardIndexRef.current + 1
-    if (nextIdx >= cardsRef.current.length) {
-      await finishSession(prayedCountRef.current)
-    } else {
-      cardIndexRef.current = nextIdx
-      setCardIndex(nextIdx)
-    }
-  }
-
-  function goBack() {
-    const prevIdx = cardIndexRef.current - 1
-    if (prevIdx < 0) return
-    if (prayedSetRef.current.has(prevIdx)) {
-      prayedSetRef.current.delete(prevIdx)
-      prayedCountRef.current = Math.max(0, prayedCountRef.current - 1)
-      setPrayedSet(new Set(prayedSetRef.current))
-    }
-    cardIndexRef.current = prevIdx
-    setCardIndex(prevIdx)
-  }
-
-  function endSession() {
-    finishSession(prayedCountRef.current)
-  }
-
-  function resetSession() {
-    setIsActive(false)
-    setIsFinished(false)
-    setCards([])
-    setCardIndex(0)
-    setPrayedSet(new Set())
-    setSessionSummary(null)
-    prayedSetRef.current = new Set()
-    prayedCountRef.current = 0
-    cardsRef.current = []
-    cardIndexRef.current = 0
-    goalIdRef.current = null
-    dailyIdRef.current = null
-    releaseWakeLock()
+    next()
   }
 
   return {
-    isActive, isFinished, cards, currentCard, cardIndex, totalCards,
-    prayedCount, prayedSet, timerDuration, timeLeft, timerExpired,
-    sessionSummary, startSession, markPrayed, skipCard, goBack, endSession, resetSession,
+    phase, summary, cards, card: cards[cardIndex] || null, cardIndex, prayed,
+    timerDuration, timeLeft, expired: timerDuration > 0 && timeLeft <= 0, elapsed, paused, setPaused,
+    start, amen, next, back: () => { if (live.current.index > 0) show(live.current.index - 1) }, finish,
   }
 }

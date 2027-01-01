@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–162).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–164).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -694,4 +694,45 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 8): %', bad; end if;
+end $t$;
+
+-- ─── Teil 9: Eigene Gebetsnotizen (phase164) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); -- Angreifer, Opfer (schreibt Gebet und Notiz)
+  pub uuid; priv uuid; n int; x text; nid uuid; bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v]) u on conflict (id) do nothing;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'offen','public') returning id into pub;
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'geheim','private') returning id into priv;
+    insert into prayer_private_notes(personal_prayer_request_id,text) values (pub,'geheime-notiz') returning id into nid;
+    update prayer_private_notes set text='geheime-notiz-2', updated_at=now() where id=nid;
+    select text into x from prayer_private_notes where id=nid; if x is distinct from 'geheime-notiz-2' then bad:=bad||'FUNKTION eigene Notiz; '; end if;
+    begin insert into prayer_private_notes(personal_prayer_request_id,text) values (pub,'zweite'); bad:=bad||'FUNKTION zwei Notizen je Gebet; '; exception when unique_violation then null; end;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    -- 61 fremde Notizen lesen oder ändern
+    select count(*) into n from prayer_private_notes; if n>0 then bad:=bad||'61a fremde Notiz lesbar; '; end if;
+    update prayer_private_notes set text='gehackt' where id=nid; get diagnostics n = row_count; if n>0 then bad:=bad||'61b fremde Notiz aenderbar; '; end if;
+    -- 62 Notiz im Namen anderer
+    insert into prayer_private_notes(user_id,personal_prayer_request_id,text) values (v,pub,'untergeschoben') returning id into nid;
+    select count(*) into n from prayer_private_notes where id=nid and user_id=a; if n<>1 then bad:=bad||'62 Notiz im Namen anderer; '; end if;
+    -- 63 unsichtbares Gebet, Bezug umbiegen
+    begin insert into prayer_private_notes(personal_prayer_request_id,text) values (priv,'x'); bad:=bad||'63a Notiz zu unsichtbarem Gebet; '; exception when insufficient_privilege then null; end;
+    begin update prayer_private_notes set personal_prayer_request_id=priv where id=nid; bad:=bad||'63b Bezug aenderbar; '; exception when insufficient_privilege then null; end;
+    -- 64 ohne Anmeldung
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims','{"role":"anon"}',true);
+    begin perform 1 from prayer_private_notes; bad:=bad||'64 ohne Anmeldung lesbar; '; exception when insufficient_privilege then null; end;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 9): %', bad; end if;
 end $t$;

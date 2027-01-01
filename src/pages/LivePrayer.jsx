@@ -12,7 +12,11 @@ import { publicOrigin } from '../lib/platform'
 import { haptic } from '../lib/haptics'
 import { burst } from '../lib/burst'
 import { chime } from '../lib/chime'
+import { duckWorship } from '../lib/worship'
+import { rememberPrayer } from '../lib/laterList'
+import { KIND_PERSONAL } from '../lib/prayerModel'
 import { AvatarStack, personName } from '../components/common/Avatar'
+import WorshipButton from '../components/common/WorshipButton'
 import ShareSheet from '../components/common/ShareSheet'
 import ModerationSheet from '../components/common/ModerationSheet'
 import PrayerGlobe from '../components/live/PrayerGlobe'
@@ -61,6 +65,14 @@ export default function LivePrayer() {
   })
   const voice = useLiveVoice(live.room)
   const on = live.state === 'on'
+  // Im Sprachraum tritt die Musik hinter die Stimmen zurück
+  useEffect(() => { duckWorship(!!voice.joined); return () => duckWorship(false) }, [voice.joined])
+  const [saved, setSaved] = useState(() => new Set()) // hier gemerkte Anliegen
+  async function remember(id) {
+    haptic('success'); setSaved(s => new Set(s).add(id))
+    try { await rememberPrayer(user.id, KIND_PERSONAL, id); showToast(t('In „Später beten“ gespeichert')) }
+    catch { setSaved(s => { const n = new Set(s); n.delete(id); return n }); showToast(t('Speichern fehlgeschlagen'), 'error') }
+  }
 
   // Beim Rausgehen kurz sagen, wofür man gebetet hat
   const prayed = useRef(0); prayed.current = live.prayed
@@ -107,16 +119,18 @@ export default function LivePrayer() {
       <main className="lv-main">
         <header className="lv-top">
           <button className="lv-round" onClick={goBack} aria-label={t('Live-Gebet verlassen')}><X size={21} /></button>
-          <button className="lv-pill" onClick={() => setSheet({ kind: 'people' })} disabled={!on}>
-            <i className="lv-dot" />
-            {others.length > 0 && <span className="lv-faces"><AvatarStack people={others.slice(0, 3)} max={3} size={24} ringColor="#0D1333" /></span>}
-            <span>{!on ? t('Live-Gebet') : live.count === 1 ? t('Du betest') : t('{n} beten', { n: live.count })}</span>
-          </button>
+          <span style={{ flex: 1 }} />
+          <WorshipButton className="lv-round" liveNow={on ? live.now : null} />
           <button className={`lv-round${bell ? ' on' : ''}`} onClick={toggleBell} aria-pressed={bell} aria-label={t('Glocke beim nächsten Anliegen')}>{bell ? <Bell size={19} /> : <BellOff size={19} />}</button>
           <button className="lv-round" onClick={() => setSheet({ kind: 'invite' })} aria-label={t('Geschwister einladen')}><UserPlus size={19} /></button>
         </header>
+        <button className="lv-pill" onClick={() => setSheet({ kind: 'people' })} disabled={!on}>
+          <i className="lv-dot" />
+          {on ? <><strong key={live.count} className="lv-pop">{live.count}</strong><span>{live.count === 1 ? t('Person betet gerade live') : t('beten gerade live')}</span></> : <span>{t('Live-Gebet')}</span>}
+          {others.length > 0 && <span className="lv-faces"><AvatarStack people={others.slice(0, 3)} max={3} size={26} ringColor="#0D1333" /></span>}
+        </button>
         <div ref={stage} className="lv-stage"><LiveFloats apiRef={floats} /></div>
-        <LiveCard live={live} onAmen={amen} onThanks={thanks} onAsk={() => navigate('/prayers?create=1')} />
+        <LiveCard live={live} onAmen={amen} onThanks={thanks} onAsk={() => navigate('/prayers?create=1')} saved={saved} onSave={remember} />
       </main>
       <LiveChat
         lines={live.lines} disabled={!on} onSay={say} onLine={line => setSheet({ kind: 'line', line })}
