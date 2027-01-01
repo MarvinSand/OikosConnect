@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, ChevronDown, BookMarked, Bookmark, X, Search, Plus, Star, Maximize2, Radio } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, BookMarked, Bookmark, X, Search, Plus, Star, Maximize2, Radio, Headphones } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunities } from '../../hooks/useCommunities'
 import {
@@ -25,6 +25,10 @@ import VersionPicker from './VersionPicker'
 import StudyBanner from './StudyBanner'
 import { useCallSession, isStudyLeader, setVerseSync, publishStudyView, setFollow } from '../../lib/callSession'
 import VerseSheet from './VerseSheet'
+import { SILENCE } from '../../lib/bibleAudio'
+import { haptic } from '../../lib/haptics'
+
+const BibleAudioPlayer = lazy(() => import('./BibleAudioPlayer'))
 
 const BIBLE_ID_STORAGE_KEY = 'oikos_bible_version_id'
 const NO_PARAMS = new URLSearchParams()
@@ -32,7 +36,8 @@ const NOOP = () => {}
 
 // `embedded`: Reader als Fenster im Raum (CallRoom) – ohne URL-Sync, Position kommt über `initial`
 // ({ book, chapter, verseStart?, verseEnd?, seq }); `onExpand`/`onClose` für die Fenster-Knöpfe.
-export default function BibleReader({ embedded = false, initial = null, onExpand, onClose, onPosition }) {
+// `active`: false, solange der Reader nur verdeckt im Hintergrund liegt (Reiter „Bibelstudium“).
+export default function BibleReader({ embedded = false, initial = null, onExpand, onClose, onPosition, active = true }) {
   const navigate = useNavigate()
   const { t } = useT()
   const { user } = useAuth()
@@ -44,6 +49,12 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
   const isLeader = call.status === 'connected' && isStudyLeader(call.meta, user?.id)
   const inStudy = call.status === 'connected' && !!call.meta?.isStudy
   const contentRef = useRef(null)
+  const headerRef = useRef(null)
+  // Vorlesen: nicht im Raum-Fenster und nicht während eines Anrufs (alle würden es über das Mikrofon hören)
+  const audioRef = useRef(null)
+  const canListen = !embedded && call.status === 'idle'
+  const [listen, setListen] = useState(null) // { seq, verse } | null
+  if (listen && !canListen) setListen(null)
   const [book, setBook] = useState(() => initial?.book ?? parseBibleLinkParams(searchParams)?.book ?? getLocalReadingPosition()?.book ?? 'JHN')
   const [chapter, setChapter] = useState(() => initial?.chapter ?? parseBibleLinkParams(searchParams)?.chapter ?? getLocalReadingPosition()?.chapter ?? 3)
   const [bibleId, setBibleId] = useState(() => {
@@ -371,6 +382,16 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
     setSharePayload({ attachment, body })
   }
 
+  // Kapitel vorlesen, optional ab einem Vers. Der Ton muss direkt im Antippen beginnen, sonst
+  // blockiert ihn das iPhone. Bis die Aufnahme geladen ist, läuft deshalb kurz Stille.
+  function startListening(verse = null) {
+    haptic('light')
+    const el = audioRef.current
+    if (el && !el.dataset.track) { el.src = SILENCE; el.play().catch(() => {}) }
+    setListen(prev => ({ seq: (prev?.seq || 0) + 1, verse }))
+    setSelectedVerses(new Set())
+  }
+
   function goPrevChapter() {
     if (chapter > 1) return goToChapter(book, chapter - 1)
     const idx = BIBLE_BOOKS.findIndex(b => b.code === book)
@@ -380,7 +401,8 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
   function goNextChapter() {
     if (bookInfo && chapter < bookInfo.chapters) return goToChapter(book, chapter + 1)
     const idx = BIBLE_BOOKS.findIndex(b => b.code === book)
-    if (idx < BIBLE_BOOKS.length - 1) goToChapter(BIBLE_BOOKS[idx + 1].code, 1)
+    if (idx < 0 || idx >= BIBLE_BOOKS.length - 1) return false // Ende der Bibel
+    goToChapter(BIBLE_BOOKS[idx + 1].code, 1)
   }
 
   const selectedNums = Array.from(selectedVerses).sort((a, b) => a - b)
@@ -438,7 +460,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           {onClose && <button onClick={onClose} style={iconBtn} aria-label={t('Schließen')}><X size={16} /></button>}
         </div>
       ) : (
-      <div className="sticky z-20 px-4 pt-4 pb-3" style={{ top: 56, backgroundColor: 'var(--color-bg)', borderBottom: '1px solid var(--color-border)' }}>
+      <div ref={headerRef} className="sticky z-20 px-4 pt-4 pb-3" style={{ top: 56, backgroundColor: 'var(--color-bg)', borderBottom: '1px solid var(--color-border)' }}>
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-lg font-bold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <BookMarked size={20} style={{ color: 'var(--color-accent-dark)' }} /> {t('Bibel')}
@@ -465,22 +487,33 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           </button>
         </div>
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-2 flex items-center justify-between gap-2">
           <button
             onClick={() => setShowVersionPicker(true)}
-            className="flex items-center gap-1 text-xs font-medium"
+            className="flex-1 flex items-center gap-1 text-xs font-medium"
             style={{ color: 'var(--color-accent-dark)' }}
           >
             {currentVersion?.localized_abbreviation || currentVersion?.abbreviation || '…'} <ChevronDown size={12} />
           </button>
-          <button
-            onClick={() => setShowSaved(true)}
-            className="p-1.5 rounded-lg"
-            aria-label={t('Meine Verse')}
-            style={{ color: 'var(--color-accent-dark)' }}
-          >
-            <Bookmark size={18} />
-          </button>
+          {canListen && !listen && (
+            <button
+              onClick={() => startListening()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
+              style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
+            >
+              <Headphones size={14} /> {t('Anhören')}
+            </button>
+          )}
+          <span className="flex-1 flex justify-end">
+            <button
+              onClick={() => setShowSaved(true)}
+              className="p-1.5 rounded-lg"
+              aria-label={t('Meine Verse')}
+              style={{ color: 'var(--color-accent-dark)' }}
+            >
+              <Bookmark size={18} />
+            </button>
+          </span>
         </div>
       </div>
       )}
@@ -525,6 +558,19 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           <p style={{ color: 'var(--color-text-tertiary)' }}>{t('Kein Text gefunden.')}</p>
         )}
       </div>
+
+      {!embedded && <audio ref={audioRef} preload="none" data-oikos-media="1" />}
+      {listen && canListen && (
+        <Suspense fallback={null}>
+          <BibleAudioPlayer
+            audioRef={audioRef} contentRef={contentRef} headerRef={headerRef}
+            bibleId={bibleId} book={book} chapter={chapter} html={!loading && !error ? html : null}
+            language={currentVersion?.language_tag} request={listen} active={active}
+            onNext={goNextChapter} onPrev={goPrevChapter} onPickVersion={selectVersion}
+            onClose={() => setListen(null)}
+          />
+        </Suspense>
+      )}
 
       {/* Marker-Aktionsleiste */}
       {selectedVerses.size > 0 && (
@@ -595,6 +641,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
           onRemoveNote={(id) => removeNote(id)}
           onShareToFeed={handleShareToFeed}
           onCreateCard={createCard}
+          onListen={canListen ? () => startListening(verseStart) : undefined}
         />
       )}
 

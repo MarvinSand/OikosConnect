@@ -4,14 +4,8 @@ import { fmtDuration } from '../../lib/media'
 import { cueAt } from '../../lib/creedCues'
 import { RATE_KEY, RATES, readRate } from '../common/VoicePlayer'
 import { haptic } from '../../lib/haptics'
+import { scrollParent } from '../../lib/scrollParent'
 import { useT, getLocale } from '../../i18n'
-
-function scrollParent(el) {
-  for (let p = el?.parentElement; p; p = p.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p
-  }
-  return document.scrollingElement
-}
 
 // Höhe, die oben schon von klebenden Leisten der Seite belegt ist (data-sticky-top).
 function stickyOffset(el) {
