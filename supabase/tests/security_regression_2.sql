@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–161).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–162).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -621,4 +621,77 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 7): %', bad; end if;
+end $t$;
+
+-- ─── Teil 8 (56–60): Gemeinde im Profil mit Community verknüpfen (phase162) ───
+do $t$
+declare
+  v uuid := gen_random_uuid(); m uuid := gen_random_uuid(); f uuid := gen_random_uuid(); -- Profil, Mitglied, Fremde
+  cpub uuid; cpriv uuid; cfremd uuid; creg uuid; n int; x text;
+  bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[v,m,f]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[v,m,f]) u on conflict (id) do nothing;
+    insert into communities(name,created_by,is_public) values ('Offene Gemeinde',m,true) returning id into cpub;
+    insert into communities(name,created_by,is_public) values ('Geheime Gemeinde',m,false) returning id into cpriv;
+    insert into communities(name,created_by,is_public) values ('Fremde Gemeinde',f,true) returning id into cfremd;
+    insert into communities(name,created_by,is_public,region_key) values ('SecTest-Land',m,true,'country:'||left(v::text,8)) returning id into creg;
+    insert into community_members(community_id,user_id,role) values (cpub,v,'member'),(cpriv,v,'member'),(cpriv,m,'member'),(creg,v,'member');
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    -- 56 nur eigene Communities, Tabelle ist zu
+    begin perform set_my_church_community(cfremd); bad:=bad||'56a fremde Community verknuepft; '; exception when insufficient_privilege then null; end;
+    begin perform set_my_church_community(creg); bad:=bad||'56b Regions-Gruppe verknuepft; '; exception when insufficient_privilege then null; end;
+    begin perform 1 from profile_church_links; bad:=bad||'56c Tabelle lesbar; '; exception when insufficient_privilege then null; end;
+    begin insert into profile_church_links(user_id,community_id,church_name) values (m,cpub,'x'); bad:=bad||'56d Tabelle beschreibbar; '; exception when insufficient_privilege then null; end;
+
+    -- 57 öffentliche Community: alle sehen sie, bis der Text im Profil geändert wird (ältere App)
+    update profiles set church_name='Offene Gemeinde', show_church=true where id=v; perform set_my_church_community(cpub);
+    select name into x from get_church_community(v); if x is distinct from 'Offene Gemeinde' then bad:=bad||'FUNKTION eigene Verknuepfung; '; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v) g where g.id=cpub; if n<>1 then bad:=bad||'FUNKTION Verknuepfung fuer andere; '; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    update profiles set church_name='Andere Gemeinde' where id=v;
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'57 Verknuepfung passt nicht zum Text; '; end if;
+
+    -- 58 private Community: nur Mitglieder
+    update profiles set church_name='Geheime Gemeinde' where id=v; perform set_my_church_community(cpriv);
+    perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v); if n<>1 then bad:=bad||'FUNKTION private Community fuer Mitglied; '; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'58 private Community fuer Fremde sichtbar; '; end if;
+
+    -- 59 „Öffentlich anzeigen“ aus: nur noch selbst sichtbar, beim Einblenden wieder da
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    update profiles set church_name='Offene Gemeinde' where id=v; perform set_my_church_community(cpub);
+    update profiles set show_church=false where id=v;
+    select count(*) into n from get_church_community(v); if n<>1 then bad:=bad||'FUNKTION ausgeblendet, eigene Ansicht; '; end if;
+    perform set_my_church_community(cpub);
+    perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'59 ausgeblendet und trotzdem sichtbar; '; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    update profiles set show_church=true where id=v;
+    perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v); if n<>1 then bad:=bad||'FUNKTION wieder eingeblendet; '; end if;
+
+    -- 60 blockiert, ausgetreten, gelöst
+    insert into user_blocks(blocker_id,blocked_id) values (f,v);
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'60a blockiert und trotzdem sichtbar; '; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
+    select count(*) into n from get_church_community(v); if n<>1 then bad:=bad||'FUNKTION nach Blockieren fuer andere; '; end if;
+    perform set_config('role','postgres',true); update community_members set user_id=f where community_id=cpub and user_id=v; perform set_config('role','authenticated',true);
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'60b ausgetreten und trotzdem verknuepft; '; end if;
+    perform set_config('role','postgres',true); update community_members set user_id=v where community_id=cpub and user_id=f; perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    perform set_my_church_community(null);
+    select count(*) into n from get_church_community(v); if n>0 then bad:=bad||'60c geloest und trotzdem verknuepft; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 8): %', bad; end if;
 end $t$;

@@ -20,6 +20,12 @@
 - **Store-Build:** Die App-ID `app.oikos.mobile.widgets` legt Fastlane beim ersten Lauf an, `match` erzeugt das Profil dazu. `MARKETING_VERSION` steht jetzt für App **und** Widgets im `project.pbxproj` (viermal), immer alle ändern, sonst lehnt Apple ab.
 - **Prüfen ohne Mac/Android-SDK:** Workflow „Native check“ läuft bei PRs mit Änderungen an `android/` oder `ios/`, baut beide Apps und schreibt gezeichnete Widget-Bilder als base64 ins Protokoll (`@@IMG name … @@END`, WebP). Die Logik im Web testet `widgets.cjs` (Testordner im Projekt, mit nachgebautem Plugin).
 
+## Gemeinde im Profil mit Community verknüpfen (31.12.2026, phase162)
+
+- `profiles.church_name` bleibt der angezeigte Text (ältere Apps lesen nur ihn). Die Verknüpfung liegt in `profile_church_links`, für Clients nur über `set_my_church_community(p_community)` (nur eigene Communities, keine Regions-Gruppen, `null` = lösen, **nach** dem Speichern des Profils aufrufen) und `get_church_community(p_user)`. Sie gilt nur, solange der Text unverändert und die Person noch Mitglied ist; private Communities sehen nur Mitglieder. phase162 ist live.
+- **Gemeinde einer Person immer mit `components/common/ChurchLabel.jsx` anzeigen** (blau und antippbar, sonst nur Text), in Profilen nie `church_name` direkt ausgeben (Listenzeilen und Suche dürfen). Auswahl: `ChurchPicker` („Deine Communities“ zuerst, dann „Weitere Gemeinden“). Hook `useChurchCommunity`.
+- Sicherheitstest: `security_regression_2.sql`, Teil 8. Oberfläche: `node church.cjs dark|light mobile|small|desktop` (Testordner im Projekt).
+
 ## Startseite: Reihenfolge von „Aktuelles“ und „Community“ (30.12.2026)
 
 - **Bereiche statt Kartenstapel:** `components/home/HomeSection.jsx` (Überschrift + Karten, Stile `home.css`). Zeigt keine Karte etwas an, verschwindet der Bereich samt Überschrift (`:has(:empty)`), Karten liefern dafür einfach `null`. Neue Karte = in den passenden Bereich in `Home.jsx`, nicht irgendwo dazwischen.
@@ -56,7 +62,7 @@
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
-- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–45, fünf Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
+- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–60, acht Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
 - **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
 - **Sichtbarkeit nicht nachbauen,** sondern `can_see_feed_post`, `_can_see_prayer_as`, `can_see_activity`, `is_map_visible_to` und `is_blocked_pair` nutzen.
 - **Neue Tabelle mit Nutzerinhalten** braucht: RESTRICTIVE „Hide blocked users“, `banned_cannot_insert`/`banned_cannot_update` (Listen in phase147, Teil 10), Trigger `guard_author_client('<spalte>')` (Autor = angemeldete Person) und `guard_foreign_community_client('<spalte>')` (nur eigene Communities), dazu einen Angriff in `security_regression_2.sql`.
