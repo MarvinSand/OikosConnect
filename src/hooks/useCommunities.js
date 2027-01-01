@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
 import { newInviteCode } from '../lib/inviteCode'
+import { useRefresh } from '../lib/pullRefresh'
 
 // `useCommunities` wird von über zehn Komponenten benutzt, von denen mehrere
 // gleichzeitig auf einer Seite hängen (Sheets, Composer, Modals). Ohne
@@ -88,6 +89,8 @@ export function useCommunities() {
     }
     load()
   }, [userId, load])
+
+  useRefresh(() => load()) // ohne force: mehrere Instanzen teilen sich eine Abfrage
 
   async function createCommunity({ name, description, is_public = false, join_mode = 'open', community_type = 'group', address = null, latitude = null, longitude = null, meeting_info = null }) {
     const invite_code = newInviteCode()

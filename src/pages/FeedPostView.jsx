@@ -28,6 +28,7 @@ import KindLabel from '../components/feed/KindLabel'
 import { postKind } from '../lib/feedKinds'
 import { useT, tr, getLocale } from '../i18n'
 import ZoomImage from '../components/common/ZoomImage'
+import { isRefreshing, loadFailed, useRefresh } from '../lib/pullRefresh'
 
 // ─── Helpers ─────────────────────────────────────────────────
 function timeAgo(iso) {
@@ -89,10 +90,12 @@ export default function FeedPostView() {
   const draftRef = useRef(null)
 
   useEffect(() => { load() }, [postId, user?.id])
+  useRefresh(load)
 
   async function load() {
-    setLoading(true)
-    const [{ data: postData }, { data: reactData }, { data: commentData }, { data: repostData }, { data: bookmarkData }] = await Promise.all([
+    const again = isRefreshing() // zum Aktualisieren gezogen: kein Platzhalter, kein weiterer Aufruf gezählt
+    if (!again) setLoading(true)
+    const [{ data: postData, error }, { data: reactData }, { data: commentData }, { data: repostData }, { data: bookmarkData }] = await Promise.all([
       supabase.from('feed_posts').select(POST_SELECT).eq('id', postId).single(),
       supabase.from('feed_reactions').select('id, user_id, type').eq('post_id', postId),
       supabase.from('feed_comments').select(COMMENT_SELECT).eq('post_id', postId).order('created_at'),
@@ -101,13 +104,14 @@ export default function FeedPostView() {
         ? supabase.from('feed_bookmarks').select('id').eq('post_id', postId).eq('user_id', user.id)
         : Promise.resolve({ data: [] }),
     ])
+    if (loadFailed(error)) { setLoading(false); return }
     setPost(postData || null)
     setReactions(reactData || [])
     setComments(await attachCommentEngagement(commentData || [], user?.id))
     setReposts(repostData || [])
     setBookmarked((bookmarkData || []).length > 0)
     setLoading(false)
-    if (postData) supabase.rpc('increment_feed_post_view', { p_post_id: postId })
+    if (postData && !again) supabase.rpc('increment_feed_post_view', { p_post_id: postId })
   }
 
   async function toggleLike() {

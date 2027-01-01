@@ -27,6 +27,7 @@ import { useCallSession, isStudyLeader, setVerseSync, publishStudyView, setFollo
 import VerseSheet from './VerseSheet'
 import { SILENCE } from '../../lib/bibleAudio'
 import { haptic } from '../../lib/haptics'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const BibleAudioPlayer = lazy(() => import('./BibleAudioPlayer'))
 
@@ -109,6 +110,7 @@ export default function BibleReader({ embedded = false, initial = null, onExpand
   const { favorites: favoriteVersionIds, toggleFavorite: toggleFavoriteVersion } = useFavoriteBibleVersions()
   const versionMetaOf = useVersionMeta([bibleId])
   const yv = useYouVersionAccount()
+  useRefresh(() => error && !rateLimited && retryChapter())
   const { highlights, notes, bookmarks, addHighlight, removeHighlight, addNote, removeNote, toggleBookmark } = useBibleMarkers(bibleId, book, chapter, { youversionConnected: !!yv.connected, spread: embedded })
   const { colors: savedColors, isSaved: isColorSaved, toggleColor: toggleSaveColor } = useSavedBibleColors()
   const { colors: recentColors, reload: reloadRecentColors } = useRecentBibleColors()

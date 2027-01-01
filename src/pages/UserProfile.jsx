@@ -25,6 +25,7 @@ import BodyPortal from '../components/common/BodyPortal'
 import MutualAvatars from '../components/common/MutualAvatars'
 import ProfileListOverlay from '../components/feed/ProfileListOverlay'
 import SheetHandle from '../components/common/SheetHandle'
+import { useRefreshTick } from '../lib/pullRefresh'
 
 // Für alle eingeloggten Nutzer lesbare Profilspalten (private Felder wie
 // Adresse, Koordinaten, Geburtstag, YouVersion-E-Mail sind ausgenommen).
@@ -221,15 +222,16 @@ export default function UserProfile() {
   const [friendActed, setFriendActed] = useState(false)
   // Gemeinsame Geschwister (RPC, da friendships-RLS nur eigene Zeilen zeigt)
   const [mutual, setMutual] = useState([])
+  const tick = useRefreshTick()
+  useEffect(() => { setMutual([]) }, [targetId, user?.id])
   useEffect(() => {
-    setMutual([])
     if (!targetId || targetId === user?.id) return
     let cancelled = false
     supabase.rpc('get_mutual_connections', { p_user: targetId }).then(({ data, error }) => {
       if (!cancelled && !error && data) setMutual(data)
     })
     return () => { cancelled = true }
-  }, [targetId, user?.id])
+  }, [targetId, user?.id, tick])
   useEffect(() => { setFriendActed(false) }, [targetId])
 
   async function handleFriendAction() {

@@ -1,5 +1,14 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Dauerregel: Ziehen zum Aktualisieren (01.01.2027)
+
+- **Marvins Wunsch:** Ganz oben weiter nach unten ziehen lädt die Inhalte neu, überall in der App. Geste und Symbol stehen einmal in `components/layout/PullToRefresh.jsx` (eingehängt in `AppShellInner`), nie je Seite nachbauen.
+- **Neuer Lade-Hook = anmelden** (`lib/pullRefresh.js`): `useRefresh(load)` direkt unter dem Effekt, der lädt. Steht das Laden im Effekt selbst, `useRefreshTick()` als Abhängigkeit mitgeben. Ohne Anmeldung bleibt der Bereich beim Ziehen alt.
+- **Nichts darf aufblitzen:** Platzhalter nur mit `if (!isRefreshing()) setLoading(true)` (gilt bis zum ersten `await`), Listen vorher nicht leeren. Scheitert die Abfrage, bleibt der alte Stand stehen (`loadFailed(error)`, sonst steht dort plötzlich „nicht gefunden“). Die Seite wird nicht neu eingehängt: Filter, Reiter und Entwürfe bleiben.
+- **Formulare nicht anmelden** (Einstellungen, `useProfile`): Frische Daten würden Eingaben überschreiben. Nur `ProfileView` meldet `reloadProfile` an.
+- **Ausgenommen:** Karten, Chat, Anruf, Live-Gebet (`allowsPullRefresh` in `App.jsx`), Fenster (`position: fixed`), `touch-action: none` und alles mit `data-no-pull-refresh`. Der Inhalt wird beim Ziehen nicht verschoben (`transform` würde Fenster darin versetzen).
+- Prüfen: `node ptr.cjs check dark|light` (alle Seiten und Ausnahmen, schneller mit `PART=1` bis `PART=4` gleichzeitig), `ptr2.cjs` (Serverfehler, Entwurf), Bilder `node ptr.cjs shots mobile|small dark|light NAME` (Testordner im Projekt).
+
 ## Ein Feed für Gebete und Beiträge („Für dich“, 01.01.2027)
 
 - **Eine Seite** `pages/ForYou.jsx` für `/prayers` und `/friends` (ohne `tab=chats|friends|communities`). Die Ansicht kommt aus der Adresse (`lib/prayerFeedRoute.js`: `feedPath('all'|'gebet'|'beitraege'|<Art>)`), alte Links (`?focus`, `?open=mode|lists`, `?view=goals`, `?create=1`, `?compose=1`) gelten weiter.

@@ -5,6 +5,7 @@ import { subscribeShared } from '../lib/realtime'
 import { readCache, writeCache } from '../lib/swrCache'
 import { useAuth } from './useAuth'
 import { useEngage } from '../lib/engage'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Zahlen für „Neues“ in Navigation, Reitern und Kopfleiste – EIN geteilter Store und
 // EIN Request (RPC get_nav_counts, phase146) statt einer Abfrage pro Stelle.
@@ -105,6 +106,7 @@ export function useNavCountsSync() {
   }
 
   useEffect(() => { if (userId) refreshNavCounts() }, [userId, pathname])
+  useRefresh(load)
 
   useEffect(() => {
     if (!userId) return undefined

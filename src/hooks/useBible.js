@@ -5,6 +5,7 @@ import { fetchBiblePath, bibleCooldownLeftMs } from '../lib/youversion'
 import { wrapVersesInHtml } from '../lib/biblePassageHtml'
 import { HIGHLIGHT_COLORS, normalizeColorKey, colorsEqual, isPresetColor } from '../lib/bibleColors'
 import { DEFAULT_STARRED_IDS, DEFAULT_STARRED_VERSIONS } from '../lib/bibleVersionDefaults'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 // Numerische YouVersion-Bibel-ID. 73 = "Hoffnung für alle" (Default). Alle
 // ~1479 verfügbaren Übersetzungen liefert useBibleVersions() – darüber lässt
@@ -552,7 +553,7 @@ export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = 
 
   const load = useCallback(async () => {
     if (!user || !book || !chapter) return
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
 
     const loadLocal = async () => {
       const [h, ownNotes, othersNotes, b] = await Promise.all([
@@ -624,6 +625,7 @@ export function useBibleMarkers(bibleId, book, chapter, { youversionConnected = 
   }, [user?.id, bibleId, book, chapter, youversionConnected])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   // Ranges überlappen, wenn sie Verse teilen (inkl. verse_end = null → Single).
   function rangesOverlap(aStart, aEnd, bStart, bEnd) {

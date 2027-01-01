@@ -146,4 +146,5 @@ export default {
   'Deine Region': 'Your region',
   'Weitere Regionen': 'More regions',
   '{n} Länder und Bundesländer': '{n} countries and states',
+  'Wird aktualisiert…': 'Refreshing…',
 }

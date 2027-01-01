@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { getAmpelStatus } from './useAmpelStatus'
+import { isRefreshing, loadFailed, useRefresh } from '../lib/pullRefresh'
 
 export function usePrayerListDetail(listId) {
   const [list, setList] = useState(null)
@@ -12,10 +13,12 @@ export function usePrayerListDetail(listId) {
     load()
   }, [listId])
 
-  async function load() {
-    setLoading(true)
+  useRefresh(() => listId && load())
 
-    const [{ data: listData }, { data: itemsData }] = await Promise.all([
+  async function load() {
+    if (!isRefreshing()) setLoading(true)
+
+    const [{ data: listData, error: listError }, { data: itemsData, error: itemsError }] = await Promise.all([
       supabase.from('prayer_lists').select('*').eq('id', listId).single(),
       supabase
         .from('prayer_list_items')
@@ -28,6 +31,7 @@ export function usePrayerListDetail(listId) {
         .order('sort_order', { ascending: true }),
     ])
 
+    if (loadFailed(listError) || itemsError) { setLoading(false); return }
     setList(listData)
 
     if (!itemsData?.length) {

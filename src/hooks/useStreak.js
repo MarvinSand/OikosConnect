@@ -4,6 +4,7 @@ import { readCache, writeCache } from '../lib/swrCache'
 import { userTimeZone } from '../lib/prayerDays'
 import { refreshWidgets } from '../lib/widgets'
 import { useAuth } from './useAuth'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Eigene Gebetsserie – EIN geteilter Stand für Kopfleiste, Seitenleiste, Übersicht
 // (RPC get_my_streak, phase150). `prayedNow()` nach jedem gespeicherten Gebet rufen:
@@ -75,6 +76,7 @@ export function useStreakSync() {
     const sameDay = cached?.today && new Date(`${cached.today}T12:00:00`).toDateString() === new Date().toDateString()
     state = cached ? { ...EMPTY, ...cached, prayed_today: sameDay ? cached.prayed_today : false } : EMPTY
   }
+  useRefresh(load)
   useEffect(() => {
     if (!userId) return undefined
     refreshStreak()

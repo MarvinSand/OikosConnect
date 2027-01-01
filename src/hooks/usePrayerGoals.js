@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Lädt Gebetsziele für Discover/Home/Meine/Community und erstellt neue.
 //
@@ -59,6 +60,7 @@ export function usePrayerGoals() {
   }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function createGoal({ title, description = null, icon = '🙏', color = '#5AC8FA', goalType = 'people', targetValue, visibility = 'public', communityId = null, visibilityUserIds = [], prayerRequestId = null, personalPrayerRequestId = null }) {
     const { data, error } = await supabase

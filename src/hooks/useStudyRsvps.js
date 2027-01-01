@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { nextStudyDate } from '../lib/studySchedule'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Zusagen („Ich bin dabei“) für den nächsten Termin jedes Bibelstudiums.
 // rooms: Zeilen aus call_rooms. Liefert counts[roomId], mine(roomId), toggle(room).
@@ -19,6 +20,7 @@ export function useStudyRsvps(rooms) {
     if (data) setRows(data)
   }, [idsKey])
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   const startOf = room => nextStudyDate(room)?.toISOString() || null
   const same = (a, b) => new Date(a).getTime() === new Date(b).getTime()

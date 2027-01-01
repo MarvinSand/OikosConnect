@@ -17,6 +17,7 @@ import MyCommunityList from '../community/MyCommunityList'
 import HomeSection from './HomeSection'
 import SiblingsSection from './SiblingsSection'
 import { useT } from '../../i18n'
+import { useRefreshTick } from '../../lib/pullRefresh'
 
 // Lazy: CreateCommunitySheet zieht AddressAutocomplete (Google-Maps-Loader)
 // mit – soll erst laden, wenn der Nutzer tatsächlich "Erstellen" tippt.
@@ -120,6 +121,7 @@ export default function HomeCommunityTab() {
   const previews = useCommunityMembersPreview(publicCommunities.map(c => c.id))
 
   // Ohne Suchbegriff sofort/aus dem Cache, mit Suchbegriff serverseitig (entprellt).
+  const tick = useRefreshTick()
   useEffect(() => {
     let cancelled = false
     const timer = setTimeout(async () => {
@@ -133,7 +135,7 @@ export default function HomeCommunityTab() {
       setLoadingPublic(false)
     }, q ? 300 : 0)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [user?.id, q])
+  }, [user?.id, q, tick])
 
   // Eigene offene Anfragen → Button zeigt „Angefragt“ (auch nach Neustart).
   const requestIdsKey = publicCommunities.filter(c => c.join_mode === 'request').map(c => c.id).join(',')
@@ -146,7 +148,7 @@ export default function HomeCommunityTab() {
       .eq('status', 'pending')
       .in('community_id', requestIdsKey.split(','))
       .then(({ data }) => { if (data) setRequestedIds(new Set(data.map(r => r.community_id))) })
-  }, [user?.id, requestIdsKey])
+  }, [user?.id, requestIdsKey, tick])
 
   async function handleJoin(community) {
     // „Mit Anfrage“-Communities: nie direkt eintragen (RLS lehnt das ab),

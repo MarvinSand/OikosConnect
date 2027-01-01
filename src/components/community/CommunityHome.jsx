@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 import { nextStudyDate, isStudyLive } from '../../lib/studySchedule'
 import CommunityChains from '../prayer/me/CommunityChains'
+import { useRefreshTick } from '../../lib/pullRefresh'
 
 const ICONS = { chat: MessageCircle, events: CalendarDays, prayers: HandHeart, rooms: Video, studies: BookOpen, documents: Library, groups: Network, questions: HelpCircle, reports: Shield, challenges: Flag }
 
@@ -31,18 +32,21 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
   const navigate = useNavigate()
   const [info, setInfo] = useState({ lastMsg: null, unread: 0, rooms: [], docs: null, challenges: null })
 
+  const tick = useRefreshTick()
   useEffect(() => {
     let alive = true
     async function load() {
-      const out = { lastMsg: null, unread: 0, rooms: [], docs: null, challenges: null }
+      const out = {} // nur, was angekommen ist: Scheitert eine Abfrage, bleibt der alte Stand
       const jobs = []
       if (conversationId && user) {
         jobs.push((async () => {
-          const [{ data: last }, { data: cm }] = await Promise.all([
+          const [{ data: last, error }, { data: cm }] = await Promise.all([
             supabase.from('messages').select('text, type, created_at, sender_id').eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(1),
             supabase.from('conversation_members').select('last_read_at').eq('conversation_id', conversationId).eq('user_id', user.id).maybeSingle(),
           ])
+          if (error) return
           out.lastMsg = last?.[0] || null
+          out.unread = 0
           if (out.lastMsg?.sender_id) {
             if (out.lastMsg.sender_id === user.id) out.lastMsg.senderName = t('Du')
             else {
@@ -58,25 +62,25 @@ export default function CommunityHome({ community, conversationId, tabs, upcomin
         })())
       }
       jobs.push((async () => {
-        const { data } = await supabase.from('call_rooms').select('id, name, kind, is_study, schedule_weekday, schedule_time, schedule_tz, starts_at, ends_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates').eq('community_id', community.id).order('created_at', { ascending: false }).limit(50)
-        out.rooms = data || []
+        const { data, error } = await supabase.from('call_rooms').select('id, name, kind, is_study, schedule_weekday, schedule_time, schedule_tz, starts_at, ends_at, recurrence_freq, recurrence_interval, recurrence_weekdays, recurrence_end_date, recurrence_dates').eq('community_id', community.id).order('created_at', { ascending: false }).limit(50)
+        if (!error) out.rooms = data || []
       })())
       {
         jobs.push((async () => {
-          const { count } = await supabase.from('community_documents').select('id', { count: 'exact', head: true }).eq('community_id', community.id)
-          out.docs = count ?? 0
+          const { count, error } = await supabase.from('community_documents').select('id', { count: 'exact', head: true }).eq('community_id', community.id)
+          if (!error) out.docs = count ?? 0
         })())
       }
       jobs.push((async () => {
-        const { data } = await supabase.from('community_challenges').select('id, title, owner_id').eq('community_id', community.id).eq('status', 'open').order('created_at', { ascending: false }).limit(100)
-        out.challenges = data || []
+        const { data, error } = await supabase.from('community_challenges').select('id, title, owner_id').eq('community_id', community.id).eq('status', 'open').order('created_at', { ascending: false }).limit(100)
+        if (!error) out.challenges = data || []
       })())
       await Promise.all(jobs)
-      if (alive) setInfo(out)
+      if (alive) setInfo(prev => ({ ...prev, ...out }))
     }
     load().catch(() => {})
     return () => { alive = false }
-  }, [community.id, community.documents_enabled, conversationId, user?.id])
+  }, [community.id, community.documents_enabled, conversationId, user?.id, tick])
 
   const now = new Date()
   // Bibelstudien inkl. Wiederholungen (gleiche Terminlogik wie im Bibel-Tab)

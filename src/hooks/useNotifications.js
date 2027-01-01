@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { subscribeShared } from '../lib/realtime'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Kleiner Modul-Cache: `useNotifications` wird gleichzeitig von Home,
 // FriendsView und der NotificationsPage genutzt. Ohne Cache lädt jede
@@ -142,6 +143,8 @@ export function useNotifications() {
       }
     )
   }, [userId, load])
+
+  useRefresh(load)
 
   const rowsRef = useRef(notifications)
   rowsRef.current = notifications

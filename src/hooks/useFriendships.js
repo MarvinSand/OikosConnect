@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 export function useFriendships() {
   const { user } = useAuth()
@@ -16,8 +17,10 @@ export function useFriendships() {
     load()
   }, [user?.id])
 
+  useRefresh(() => user && load())
+
   async function load() {
-    if (!cached) setLoading(true)
+    if (!cached && !isRefreshing()) setLoading(true)
     const { data: raw, error } = await supabase
       .from('friendships')
       .select('*')

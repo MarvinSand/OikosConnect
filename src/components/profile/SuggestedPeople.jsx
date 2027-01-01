@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { readCache, writeCache } from '../../lib/swrCache'
 import { profilePreviewState } from '../../lib/profilePreview'
 import { useT } from '../../i18n'
+import { useRefreshTick } from '../../lib/pullRefresh'
 
 const LIMIT = 12
 
@@ -47,6 +48,7 @@ export default function SuggestedPeople() {
     return () => clearTimeout(id)
   }, [hasList])
 
+  const tick = useRefreshTick()
   useEffect(() => {
     if (!user) return
     let alive = true
@@ -57,7 +59,7 @@ export default function SuggestedPeople() {
         writeCache(user.id, 'profileSuggestions', data || [])
       })
     return () => { alive = false }
-  }, [user?.id])
+  }, [user?.id, tick])
 
   async function add(id) {
     setSendingId(id)

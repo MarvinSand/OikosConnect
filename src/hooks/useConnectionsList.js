@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 /**
  * Loads the list of accepted-friendship counterparts for a user, sorted
@@ -15,8 +16,10 @@ export function useConnectionsList(profileUserId, { mutual = false } = {}) {
     load()
   }, [profileUserId, mutual])
 
+  useRefresh(() => profileUserId && load())
+
   async function load() {
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
 
     // Primary path: SECURITY-DEFINER RPC returns ALL accepted connections of
     // the target user (bypasses the friendships RLS that only exposes rows the
@@ -29,12 +32,13 @@ export function useConnectionsList(profileUserId, { mutual = false } = {}) {
     if (rpcError) {
       // Fallback (e.g. migration not yet applied): direct query, which under
       // RLS only returns the connection shared with the current user.
-      const { data: fr } = await supabase
+      const { data: fr, error } = await supabase
         .from('friendships')
         .select('requester_id, addressee_id')
         .or(`requester_id.eq.${profileUserId},addressee_id.eq.${profileUserId}`)
         .eq('status', 'accepted')
 
+      if (error) { setLoading(false); return }
       if (!fr || fr.length === 0) {
         setConnections([])
         setLoading(false)

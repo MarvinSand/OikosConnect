@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { useRefreshTick } from '../lib/pullRefresh'
 
 // Lädt für die sichtbaren Communities ein paar Mitglieder-Profile (für die
 // überlappenden Avatare auf den Community-Karten). Zwei Schritte ohne Embed –
@@ -20,6 +21,7 @@ export function useCommunityMembersPreview(communityIds, perCommunity = 4) {
   const [previews, setPreviews] = useState({})
   const key = (communityIds || []).filter(Boolean).slice().sort().join(',')
 
+  const tick = useRefreshTick()
   useEffect(() => {
     let active = true
     const ids = (communityIds || []).filter(Boolean)
@@ -37,7 +39,7 @@ export function useCommunityMembersPreview(communityIds, perCommunity = 4) {
     })()
 
     return () => { active = false }
-  }, [key, perCommunity]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, perCommunity, tick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return previews
 }

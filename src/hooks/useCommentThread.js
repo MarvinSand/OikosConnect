@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
+import { isRefreshing, loadFailed } from '../lib/pullRefresh'
 
 const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
@@ -60,11 +61,12 @@ export function useCommentThread(commentId) {
 
   const load = useCallback(async () => {
     if (!user || !commentId) return
-    setLoading(true)
-    const [{ data: commentData }, { data: replyData }] = await Promise.all([
+    if (!isRefreshing()) setLoading(true)
+    const [{ data: commentData, error }, { data: replyData }] = await Promise.all([
       supabase.from('feed_comments').select(COMMENT_SELECT).eq('id', commentId).single(),
       supabase.from('feed_comments').select(COMMENT_SELECT).eq('parent_id', commentId).order('created_at'),
     ])
+    if (loadFailed(error)) { setLoading(false); return }
     const [enrichedComment] = commentData ? await attachCommentEngagement([commentData], user.id) : [null]
     const enrichedReplies = await attachCommentEngagement(replyData || [], user.id)
     setComment(enrichedComment || null)

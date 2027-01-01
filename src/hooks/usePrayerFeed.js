@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 import {
   normalizePrayer, dedupePrayers, sortByCreatedDesc,
   KIND_OIKOS, KIND_PERSONAL,
@@ -202,6 +203,7 @@ export function usePrayerFeed() {
   }, [user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   return { prayers, loading, reload: load }
 }

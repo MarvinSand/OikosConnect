@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { withoutHidden } from '../lib/hiddenFields'
+import { isRefreshing, loadFailed, useRefresh } from '../lib/pullRefresh'
 
 export function useCommunityDetail(communityId) {
   const { user } = useAuth()
@@ -16,11 +17,11 @@ export function useCommunityDetail(communityId) {
 
   const load = useCallback(async () => {
     if (!communityId || !user) return
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
 
     const [
-      { data: communityData },
-      { data: membersData },
+      { data: communityData, error: communityError },
+      { data: membersData, error: membersError },
       { data: convData },
       eventsResult,
       joinRequestsResult,
@@ -61,6 +62,7 @@ export function useCommunityDetail(communityId) {
         .order('created_at', { ascending: false }),
     ])
 
+    if (loadFailed(communityError) || membersError) { setLoading(false); return }
     setCommunity(communityData)
 
     // Mitglied? Die eigene Zeile ist per RLS immer lesbar; Nicht-Mitglieder
@@ -176,6 +178,7 @@ export function useCommunityDetail(communityId) {
     if (!communityId || !user) return
     load()
   }, [communityId, user?.id])
+  useRefresh(() => communityId && user && load())
 
   const myMembership = members.find(m => m.user_id === user?.id)
   const isAdmin = myMembership?.role === 'admin'

@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import { useT, getLang, getLocale } from '../../i18n'
 import FeedbackThread from './FeedbackThread'
 import { FEEDBACK_BUCKET, FEEDBACK_CATEGORIES } from './FeedbackSheet'
+import { isRefreshing, useRefresh } from '../../lib/pullRefresh'
 
 // Moderatorenbereich: alle Feedback-Einträge mit Absender und Bildern.
 export default function FeedbackAdminList() {
@@ -19,7 +20,7 @@ export default function FeedbackAdminList() {
   const [catFilter, setCatFilter] = useState('all') // all | contact | feedback
 
   const load = useCallback(async () => {
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
     const { data, error } = await supabase.from('app_feedback')
       .select('id, user_id, category, message, image_paths, app_info, status, created_at, subject, contact_email, email_reply')
       .order('created_at', { ascending: false }).limit(200)
@@ -41,6 +42,7 @@ export default function FeedbackAdminList() {
   }, [showToast, t])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function setStatus(item, status) {
     const { error } = await supabase.from('app_feedback')

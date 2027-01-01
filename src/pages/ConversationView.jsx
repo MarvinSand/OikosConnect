@@ -1883,6 +1883,7 @@ export default function ConversationView({ embedded = false, conversationId: pro
 
   return (
     <div
+      data-no-pull-refresh
       className={embedded ? 'flex flex-col' : 'flex flex-col bg-bg page-col'}
       style={embedded ? { flex: 1, minHeight: 0, width: '100%' } : { height: '100%' }}
     >

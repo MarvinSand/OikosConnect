@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { groupEngagements, hasEngaged, withEngagement, saveEngagement, noteTarget } from '../lib/prayerEngagement'
+import { useRefreshTick } from '../lib/pullRefresh'
 
 // Kommentare eines Gebets (prayer_notes) in der Form der Feed-Kommentare, älteste zuerst,
 // samt Herz, Repost und Gemerkt. `note` trägt das Original mit Foto, Ton, Versen usw.
@@ -10,13 +11,14 @@ export function usePrayerThread(notes) {
   const [marks, setMarks] = useState({})
   const ids = (notes || []).map(n => n.id).sort().join(',')
 
+  const tick = useRefreshTick()
   useEffect(() => {
     if (!ids) return
     let gone = false
     supabase.from('prayer_engagements').select('note_id, user_id, action').in('note_id', ids.split(','))
       .then(({ data }) => { if (!gone && data) setMarks(groupEngagements(data, r => r.note_id)) })
     return () => { gone = true }
-  }, [ids])
+  }, [ids, tick])
 
   const comments = useMemo(() => [...(notes || [])]
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
