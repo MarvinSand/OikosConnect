@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Mic, PenLine } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import ShareSheet from '../components/feed/ShareSheet'
-import { PostCard } from './FriendsView'
+import PostCard from '../components/feed/PostCard'
 import { useFeed } from '../hooks/useFeed'
 import { refreshHomeEngagement, useHomeEngagement } from '../hooks/useHomeEngagement'
 import { useAuth } from '../hooks/useAuth'
@@ -19,7 +19,7 @@ export default function QuestionView() {
   const navigate = useNavigate()
   const home = useHomeEngagement()
   const q = home?.question
-  const { posts, loading, deletePost, reactToPost, toggleRepost, removeBookmark, markBookmarked } = useFeed(`question:${q?.day || questionDay()}`)
+  const { posts, loading, deletePost, likePost, toggleRepost, removeBookmark, markBookmarked } = useFeed(`question:${q?.day || questionDay()}`)
   const [sharePost, setSharePost] = useState(null)
 
   async function remove(id) {
@@ -62,7 +62,7 @@ export default function QuestionView() {
       )}
       <div style={{ borderTop: posts.length ? '1px solid var(--color-border)' : 'none' }}>
         {posts.map(post => (
-          <PostCard key={post.id} post={post} currentUserId={user?.id} onReact={reactToPost} onDelete={remove} onClick={p => navigate(`/feed/post/${p.id}`)}
+          <PostCard key={post.id} post={post} currentUserId={user?.id} onLike={likePost} onDelete={remove} onClick={p => navigate(`/feed/post/${p.id}`)}
             onRepost={toggleRepost} onBookmark={removeBookmark} onBookmarkSaved={markBookmarked} onShare={setSharePost} />
         ))}
       </div>

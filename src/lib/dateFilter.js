@@ -3,6 +3,13 @@ import { tr } from '../i18n'
 // Shared date-range filtering for Feed & Gebet (Paul)
 // Presets plus a custom range. All comparisons are inclusive.
 
+// Wie viele Kalendertage liegt ein Zeitpunkt zurück? 0 = heute, 1 = gestern
+export function daysAgo(date) {
+  const midnight = new Date()
+  midnight.setHours(0, 0, 0, 0)
+  return Math.max(0, Math.ceil((midnight - new Date(date)) / 86400000))
+}
+
 export const DATE_PRESETS = [
   { key: 'all',   get label() { return tr('Alle') } },
   { key: 'today', get label() { return tr('Heute') } },

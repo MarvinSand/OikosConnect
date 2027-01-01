@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
 
@@ -142,17 +143,12 @@ export function useCommentThread(commentId) {
   }
 
   // ── Ursprungs-Post (ganz oben in der Kette) ──
-  async function togglePostReaction(_postId, type) {
+  async function togglePostLike() {
     if (!ancestorPost) return
-    const mine = ancestorPost.reactions?.find(r => r.user_id === user.id && r.type === type)
-    setAncestorPost(prev => prev && {
-      ...prev,
-      reactions: mine
-        ? prev.reactions.filter(r => !(r.user_id === user.id && r.type === type))
-        : [...(prev.reactions || []), { post_id: prev.id, user_id: user.id, type }],
-    })
-    if (mine) await supabase.from('feed_reactions').delete().eq('post_id', ancestorPost.id).eq('user_id', user.id).eq('type', type)
-    else await supabase.from('feed_reactions').insert({ post_id: ancestorPost.id, user_id: user.id, type })
+    const before = ancestorPost.reactions || []
+    const show = reactions => setAncestorPost(prev => prev && { ...prev, reactions })
+    show(toggledLike(before, ancestorPost.id, user.id))
+    if (await saveLike(ancestorPost.id, user.id, !likeState(before, user.id).liked)) show(before)
   }
 
   async function togglePostRepost() {
@@ -185,6 +181,6 @@ export function useCommentThread(commentId) {
     comment, replies, ancestorPost, ancestorComments, loading, reload: load,
     toggleLike, toggleRepost, removeBookmark, markBookmarked,
     addReply, deleteReply,
-    togglePostReaction, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
+    togglePostLike, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
   }
 }

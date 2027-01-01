@@ -4,7 +4,7 @@ import { Flame, ChevronRight } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useViralPosts } from '../../hooks/useViralPosts'
-import { PostCard } from '../../pages/FriendsView'
+import PostCard from '../feed/PostCard'
 import ShareSheet from '../feed/ShareSheet'
 import { useT } from '../../i18n'
 
@@ -60,7 +60,7 @@ export default function ViralPostsCarousel() {
             <PostCard
               post={{ ...post, bookmarked: bookmarkedIds.has(post.id) }}
               currentUserId={user?.id}
-              onReact={noop}
+              onLike={noop}
               onDelete={noop}
               onClick={p => navigate(`/feed/post/${p.id}`)}
               onBookmark={handleUnbookmark}

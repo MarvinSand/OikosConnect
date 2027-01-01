@@ -137,9 +137,9 @@ export const getFeatures = () => [
   {
     key: 'feed', group: 'together', to: '/friends?tab=feed',
     title: tr('Feed'),
-    text: tr('Teile Zeugnisse, Fragen und Bibelverse und ermutige andere.'),
+    text: tr('Gebete, Zeugnisse, Fragen und Bibelverse an einem Ort.'),
     cta: tr('Zum Feed'),
-    points: [tr('Zeugnisse, Fotos, Videos und Sprachnachrichten'), tr('Jeden Tag eine neue Frage für alle'), tr('Reagieren mit Herz, Gebet oder Amen')],
+    points: [tr('Selbst einstellen, was dich interessiert'), tr('Zeugnisse, Fotos, Videos und Sprachnachrichten'), tr('Mit Herz, Repost und Kommentaren reagieren')],
     vision: tr('Hier geht es nicht um Reichweite, sondern um Gott. Was er in deinem Leben tut, kann genau die Ermutigung sein, die jemand heute braucht.'),
     why: tr('Erzählen, was Gott getan hat, zieht sich durch die ganze Bibel. Zeugnisse stärken den Glauben, deinen eigenen und den der anderen.'),
     verse: { ...ref('PSA', 66, 16), text: tr('Kommet her, höret zu alle, die ihr Gott fürchtet; ich will erzählen, was er an meiner Seele getan hat.') },

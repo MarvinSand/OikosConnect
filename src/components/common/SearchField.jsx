@@ -5,9 +5,10 @@ import { useT } from '../../i18n'
 /**
  * Suchfeld für Kopfzeilen von Listen: volle Pille, füllt den restlichen Platz
  * der Zeile (flex: 1). Rechts daneben sitzen die runden Icon-Knöpfe (`toolbarBtn`).
+ * autoFocus: wenn das Feld erst auf einen Tipp erscheint.
  * onCard: im Bottom-Fenster/auf einer Karte (sonst Ton in Ton unsichtbar).
  */
-export default function SearchField({ value, onChange, placeholder, onCard = false }) {
+export default function SearchField({ value, onChange, placeholder, onCard = false, autoFocus = false }) {
   const { t } = useT()
   const inputRef = useRef(null)
   return (
@@ -15,6 +16,7 @@ export default function SearchField({ value, onChange, placeholder, onCard = fal
       <Search size={17} aria-hidden style={{ flexShrink: 0 }} />
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         type="text"
         enterKeyHint="search"
         value={value}

@@ -2,13 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
+import { withoutThread } from '../lib/commentTree'
 import { readCache, writeCache } from '../lib/swrCache'
+import { groupEngagements, hasEngaged, withEngagement, saveEngagement, prayerTarget } from '../lib/prayerEngagement'
 
 // ════════════════════════════════════════════════════════════════════════
 // Gebets-Logs + Kommentare für eine Liste normalisierter Gebete
 // ════════════════════════════════════════════════════════════════════════
 // Lädt beide Log-Tabellen (prayer_logs / personal_prayer_logs) und die
-// Kommentare (prayer_notes) in wenigen Sammel-Queries statt einer Query pro
+// Kommentare (prayer_notes) sowie Herz/Repost/Gemerkt in wenigen Sammel-Queries statt einer Query pro
 // Karte. Rückgabe ist nach `prayer.key` ('oikos:<id>' / 'personal:<id>')
 // indiziert, damit die Karte nichts über Tabellen wissen muss.
 
@@ -21,6 +23,7 @@ export function usePrayerEngagement(prayers) {
   const [cached] = useState(() => readCache(user?.id, 'prayerEngagement'))
   const [logsMap, setLogsMap] = useState(cached?.logs ?? EMPTY)
   const [notesMap, setNotesMap] = useState(cached?.notes ?? EMPTY)
+  const [engagementsMap, setEngagementsMap] = useState(cached?.engagements ?? EMPTY)
   const [loading, setLoading] = useState(false)
   // Für welche ID-Liste liegt schon eine Server-Antwort vor? Solange das nicht
   // die aktuelle ist, sind Karten ohne (gecachte) Zahlen „noch unbekannt" –
@@ -43,6 +46,7 @@ export function usePrayerEngagement(prayers) {
     if (oIds.length === 0 && pIds.length === 0) {
       setLogsMap(EMPTY)
       setNotesMap(EMPTY)
+      setEngagementsMap(EMPTY)
       setLoading(false)
       setLoadedSignature(`${oIds.join(',')}|${pIds.join(',')}`)
       return
@@ -75,13 +79,18 @@ export function usePrayerEngagement(prayers) {
       ;(nextNotes[key] ||= []).push(n)
     }
 
+    const nextEngagements = groupEngagements(data.engagements,
+      r => (r.prayer_request_id ? `${KIND_OIKOS}:${r.prayer_request_id}` : `${KIND_PERSONAL}:${r.request_id}`))
+
     // Zwischenzeitlich hat sich die Liste geändert → Ergebnis verwerfen,
     // der nächste Lauf setzt den Zustand.
     if (signatureRef.current !== `${oIds.join(',')}|${pIds.join(',')}`) return
     setLogsMap(nextLogs)
     setNotesMap(nextNotes)
+    setEngagementsMap(nextEngagements)
     setLoadedSignature(signatureRef.current)
-    writeCache(user?.id, 'prayerEngagement', { logs: nextLogs, notes: nextNotes })
+    // Ein einzelnes Gebet (eigene Seite) soll den Stand des Feeds nicht verdrängen
+    if (oIds.length + pIds.length > 1) writeCache(user?.id, 'prayerEngagement', { logs: nextLogs, notes: nextNotes, engagements: nextEngagements })
     setLoading(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature])
@@ -102,10 +111,20 @@ export function usePrayerEngagement(prayers) {
     setNotesMap(prev => ({ ...prev, [prayerKey]: (prev[prayerKey] || []).map(n => n.id === noteId ? { ...n, ...patch } : n) }))
   }
   function removeNote(prayerKey, noteId) {
-    setNotesMap(prev => ({ ...prev, [prayerKey]: (prev[prayerKey] || []).filter(n => n.id !== noteId) }))
+    setNotesMap(prev => ({ ...prev, [prayerKey]: withoutThread(prev[prayerKey] || [], noteId, 'reply_to_id') }))
   }
 
-  return { logsMap, notesMap, loading, pending: loadedSignature !== signature, reload: load, pushLog, pushNote, updateNote, removeNote }
+  function setEngagement(prayer, action, on) {
+    setEngagementsMap(prev => ({ ...prev, [prayer.key]: withEngagement(prev[prayer.key], action, user.id, on) }))
+  }
+  // Herz, Repost oder Merken umschalten; nicht gespeichert = Anzeige zurücknehmen
+  async function toggleEngagement(prayer, action) {
+    const on = !hasEngaged(engagementsMap[prayer.key], action, user.id)
+    setEngagement(prayer, action, on)
+    if (await saveEngagement(prayerTarget(prayer), action, user.id, on)) setEngagement(prayer, action, !on)
+  }
+
+  return { engagementsMap, setEngagement, toggleEngagement, logsMap, notesMap, loading, pending: loadedSignature !== signature, reload: load, pushLog, pushNote, updateNote, removeNote }
 }
 
 // Aus den Logs eines Gebets die Anzeigewerte der Karte ableiten:
