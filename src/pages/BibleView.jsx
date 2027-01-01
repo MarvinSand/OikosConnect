@@ -34,7 +34,7 @@ export default function BibleView() {
         </div>
         <span className="streak-roomy"><StreakChip /></span>
       </div>
-      <div style={{ display: tab === 'bible' ? 'block' : 'none' }}><BibleReader /></div>
+      <div style={{ display: tab === 'bible' ? 'block' : 'none' }}><BibleReader active={tab === 'bible'} /></div>
       {tab === 'studies' && <Suspense fallback={null}><BibleStudiesPanel /></Suspense>}
     </div>
   )
