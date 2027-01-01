@@ -1,7 +1,6 @@
-• Neu: Live-Gebet – gemeinsam je eine Minute für ein Anliegen beten, mit Chat und Sprachraum
-• Neu: Gebetsserie, „Mein Gebet“ mit Monatsrückblick, Gebetsketten und die Frage des Tages
-• Verskarten gestalten und teilen, neue Reaktionen auf Beiträge und Gebete
-• Chat: Neue Nachrichten erscheinen sofort, Sprachnachrichten mit Wellenform
-• Bibelstudium mit Dokumenten, Community-Anbindung und besseren Live-Treffen
-• Bibel: Übersetzungen Vers für Vers vergleichen
-• Überarbeitetes Design, mehr Sicherheit und viele Verbesserungen
+• Neu: Widgets für Home- und Sperrbildschirm, z. B. Gebetsanliegen, Bekenntnisse, Gebetsserie und Vers des Tages (ab iOS 17)
+• Teilen neu: übersichtliches Menü, Gebete und Beiträge im Feed teilen, Bilder für Story und Beitrag selbst gestalten
+• Bekenntnisse anhören und mitlesen, anpinnen und auf Wunsch zeigen, dass du mitbekennst
+• Geführte App-Tour und neuer Willkommen-Bereich
+• Startseite und Communities übersichtlicher geordnet
+• Deine Gemeinde im Profil mit ihrer Community verknüpfen
