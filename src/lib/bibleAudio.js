@@ -8,6 +8,7 @@ const CHAPTER_TTL = 50 * 60 * 1000
 const VOICE_KEY = 'oikos-bible-audio-voice' // { <bibleId>: <stable_id> }
 const RATE_KEY = 'oikos-bible-audio-rate'
 const AUTO_KEY = 'oikos-bible-audio-autonext'
+const COMPACT_KEY = 'oikos-bible-audio-compact'
 
 export const AUDIO_RATES = [0.75, 1, 1.25, 1.5, 2]
 
@@ -18,6 +19,9 @@ export const readAudioRate = () => { const r = Number(read(RATE_KEY, 1)); return
 export const saveAudioRate = r => write(RATE_KEY, r)
 export const readAutoNext = () => read(AUTO_KEY, true) !== false
 export const saveAutoNext = on => write(AUTO_KEY, !!on)
+// Auf kleinen Handys startet der Player klein, sonst bliebe kaum Text zum Mitlesen
+export const readCompact = () => read(COMPACT_KEY, window.innerHeight < 700) === true
+export const saveCompact = on => write(COMPACT_KEY, !!on)
 export const readVoice = bibleId => read(VOICE_KEY, {})?.[bibleId] ?? null
 export const saveVoice = (bibleId, stableId) => write(VOICE_KEY, { ...read(VOICE_KEY, {}), [bibleId]: stableId })
 

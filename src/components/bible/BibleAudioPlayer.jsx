@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Play, Pause, SkipBack, SkipForward, RotateCcw, RotateCw, SlidersHorizontal, LocateFixed, Loader2, Moon, X } from 'lucide-react'
-import { loadBibleAudio, audioCueAt, readAudioRate, saveAudioRate, readAutoNext, saveAutoNext, saveVoice } from '../../lib/bibleAudio'
+import { Play, Pause, FastForward, LocateFixed, Loader2, X } from 'lucide-react'
+import { loadBibleAudio, audioCueAt, readAudioRate, saveAudioRate, readAutoNext, saveAutoNext, readCompact, saveCompact, saveVoice } from '../../lib/bibleAudio'
 import { formatReferenceLabel } from '../../lib/bibleLink'
 import { fmtDuration } from '../../lib/media'
 import { haptic } from '../../lib/haptics'
 import { scrollParent } from '../../lib/scrollParent'
 import { useT, getLang } from '../../i18n'
-import BibleAudioSettings from './BibleAudioSettings'
+import BibleAudioPanel from './BibleAudioPanel'
 import './bibleAudio.css'
 
 const JUMP = 15 // Sekunden, wenn die Aufnahme keine Verszeiten hat
@@ -26,7 +26,8 @@ const PROBLEMS = {
 
 // Vorlese-Player des Bibel-Lesers: liest das offene Kapitel, markiert den gesprochenen Vers und
 // scrollt mit. Er folgt immer dem Kapitel im Leser (auch beim Blättern) und blättert am Ende auf
-// Wunsch selbst weiter. Das <audio> gehört dem Leser, damit es schon im Antippen starten kann.
+// Wunsch selbst weiter. Groß (BibleAudioPanel) oder klein als Zeile, umschalten per Tippen oder
+// Ziehen. Das <audio> gehört dem Leser, damit es schon im Antippen starten kann.
 //   request  { seq, verse } – neuer Startwunsch („Anhören“ oder „Ab hier anhören“)
 //   onNext   nächstes Kapitel öffnen, liefert false am Ende der Bibel
 export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibleId, book, chapter, html, language, request, active = true, onNext, onPrev, onPickVersion, onClose }) {
@@ -41,7 +42,7 @@ export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibl
   const [rate, setRate] = useState(readAudioRate)
   const [autoNext, setAutoNext] = useState(readAutoNext)
   const [sleep, setSleep] = useState(null) // null | 'chapter' | { min, until }
-  const [showSettings, setShowSettings] = useState(false)
+  const [compact, setCompact] = useState(readCompact)
   const rootRef = useRef(null)
   const barRef = useRef(null)
   const wantRef = useRef(true)
@@ -49,6 +50,8 @@ export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibl
   const pendingRef = useRef(null) // Sekunde, an die nach dem Laden gesprungen wird
   const retriedRef = useRef(0) // Zeitpunkt des letzten automatischen Neuladens
   const draggingRef = useRef(false)
+  const pullRef = useRef(null) // Ziehen am Griff: { y, by, moved }
+  const voicesRef = useRef({}) // Aufnahmen der Übersetzung, damit die Karte beim Blättern nicht springt
 
   const key = `${bibleId}|${book}.${chapter}`
   const ready = track?.key === key ? track : null
@@ -228,7 +231,7 @@ export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibl
     const bottom = els[els.length - 1].getBoundingClientRect().bottom
     if (top >= from + 8 && bottom <= from + (to - from) * 0.75) return
     sc.scrollBy({ top: top - from - (to - from) * 0.18, behavior })
-  }, [spokenEls, follow, want, !!ready, scrub, active]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [spokenEls, follow, want, !!ready, scrub, active, compact]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Selbst scrollen hält das Mitlesen an, bis man „Mitlesen“ tippt oder springt.
   useEffect(() => {
@@ -266,6 +269,37 @@ export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibl
     begin({ verse: at, fresh: false })
   }
 
+  function resize(small) {
+    haptic('light'); setCompact(small); saveCompact(small)
+  }
+  // Am Griff (bzw. an der kleinen Zeile) ziehen: runter verkleinert, hoch vergrößert. SheetHandle passt
+  // hier nicht, der Player klebt im Text und hat keine Abdunklung.
+  const grip = {
+    onPointerDown: e => { pullRef.current = { y: e.clientY, by: 0, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) },
+    onPointerMove: e => {
+      const p = pullRef.current
+      if (!p || !e.buttons) return
+      p.by = e.clientY - p.y
+      if (!p.moved && Math.abs(p.by) < 6) return
+      p.moved = true
+      const el = rootRef.current
+      el.style.transition = 'none'
+      el.style.translate = `0 ${p.by * ((p.by > 0) !== compact ? 0.6 : 0.12)}px`
+    },
+    onPointerUp: () => {
+      const p = pullRef.current
+      if (!p?.moved) return
+      settle()
+      if (compact ? p.by < -30 : p.by > 50) resize(!compact)
+    },
+    onPointerCancel: () => { settle(); pullRef.current = null },
+    onClickCapture: e => { if (pullRef.current?.moved) { e.preventDefault(); e.stopPropagation() } pullRef.current = null },
+  }
+  function settle() {
+    const el = rootRef.current
+    if (el) { el.style.transition = 'translate 0.2s ease-out'; el.style.translate = '' }
+  }
+
   const secAt = x => {
     const r = barRef.current.getBoundingClientRect()
     return Math.min(1, Math.max(0, (x - r.left) / r.width)) * total
@@ -289,73 +323,74 @@ export default function BibleAudioPlayer({ audioRef, contentRef, headerRef, bibl
   const label = cue ? formatReferenceLabel({ book, chapter, verseStart: cue.verse, verseEnd: cue.to }) : chapterLabel
   const cut = label.lastIndexOf(' ') // Auf kleinen Handys wird der Buchname gekürzt, nie die Versnummer
   const offers = WITH_AUDIO[language] || WITH_AUDIO[getLang()] || WITH_AUDIO.en
-  const Back = cues.length || !ready ? SkipBack : RotateCcw
-  const Forward = cues.length || !ready ? SkipForward : RotateCw
   const percent = total ? Math.min(100, (shown / total) * 100) : 0
 
+  const title = <p className="bible-audio-title"><span>{label.slice(0, cut)}</span><b>{label.slice(cut)}</b></p>
+  const playButton = size => (
+    <button className="bible-audio-play" onClick={toggle} aria-label={want ? t('Pause') : t('Abspielen')}>
+      {want && busy
+        ? <Loader2 size={size * 0.8} className="bible-audio-spin" />
+        : want
+          ? <Pause size={size} fill="currentColor" strokeWidth={0} />
+          : <Play size={size} fill="currentColor" strokeWidth={1.5} />}
+    </button>
+  )
+  const forwardName = cues.length || !ready ? t('Nächster Vers') : t('15 Sekunden vor')
+  if (ready) voicesRef.current = { bibleId, recording: ready.recording, recordings: ready.recordings }
+  const voices = voicesRef.current.bibleId === bibleId ? voicesRef.current : null
+  const large = !compact && !problem
+
   return (
-    <div ref={rootRef} className="bible-audio" data-no-pager-swipe="" data-no-swipe-back="" role="region" aria-label={t('Vorlesen')}>
+    <div ref={rootRef} className={`bible-audio${large ? ' is-large' : ''}`} data-no-pager-swipe="" data-no-swipe-back="" role="region" aria-label={t('Vorlesen')}>
       {ready && !follow && want && cues.length > 0 && (
         <button className="bible-audio-follow" onClick={() => { haptic('light'); setFollow(true) }}>
           <LocateFixed size={14} /> {t('Mitlesen')}
         </button>
       )}
 
-      <div className="bible-audio-row">
-        {problem !== 'no_audio' && problem !== 'no_chapter' && (
-          <button className="bible-audio-play" onClick={toggle} aria-label={want ? t('Pause') : t('Abspielen')}>
-            {want && busy
-              ? <Loader2 size={20} className="bible-audio-spin" />
-              : want
-                ? <Pause size={20} fill="currentColor" strokeWidth={0} />
-                : <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 2 }} />}
-          </button>
-        )}
-        <div className="bible-audio-text">
+      {large ? (
+        <BibleAudioPanel
+          title={title} playButton={playButton(56)} grip={grip} voices={voices} ready={!!ready}
+          back={{ name: cues.length || !ready ? t('Vorheriger Vers') : t('15 Sekunden zurück'), run: () => step(-1) }}
+          forward={{ name: forwardName, run: () => step(1) }}
+          rate={rate} onRate={changeRate} sleep={sleep} onSleep={s => { haptic('light'); setSleep(s) }}
+          autoNext={autoNext} onAutoNext={v => { haptic('light'); setAutoNext(v); saveAutoNext(v) }}
+          onVoice={chooseVoice} onShrink={() => resize(true)} onClose={onClose}
+        >
+          <span>{fmtDuration(shown)}</span>
+          <div role="slider" tabIndex={0} className="bible-audio-slider" aria-disabled={!ready} aria-label={t('Position')} aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(shown)} aria-valuetext={`${label}, ${fmtDuration(shown)}`}
+            onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1) } }}
+            onPointerDown={e => { if (!total) return; e.currentTarget.setPointerCapture?.(e.pointerId); draggingRef.current = true; setScrub(secAt(e.clientX)) }}
+            onPointerMove={e => { if (draggingRef.current) setScrub(secAt(e.clientX)) }}
+            onPointerUp={e => { if (!draggingRef.current) return; draggingRef.current = false; setScrub(null); setFollow(true); seek(secAt(e.clientX)) }}
+            onPointerCancel={() => { draggingRef.current = false; setScrub(null) }}>
+            <div ref={barRef} className="bible-audio-bar"><span style={{ width: `${percent}%` }} /><i style={{ left: `${percent}%` }} /></div>
+          </div>
+          <span>{ready ? fmtDuration(total) : '–:––'}</span>
+        </BibleAudioPanel>
+      ) : <>
+        <div className="bible-audio-row">
+          {problem !== 'no_audio' && problem !== 'no_chapter' && playButton(26)}
           {problem
             ? <p className="bible-audio-problem" role="status">{t(PROBLEMS[problem])}</p>
-            : <>
-                <p className="bible-audio-title"><span>{label.slice(0, cut)}</span><b>{label.slice(cut)}</b></p>
+            : (
+              <button className="bible-audio-text" aria-label={`${label}, ${t('Player vergrößern')}`} onClick={() => resize(false)} {...grip}>
+                {title}
                 <p className="bible-audio-sub">{ready ? <>{fmtDuration(shown)} / {fmtDuration(total)} · {recordingTitle}</> : busy ? t('Lädt…') : t('Kapitel anhören')}</p>
-              </>}
+              </button>
+            )}
+          {!problem && <button className="bible-audio-icon" onClick={() => step(1)} disabled={!ready} aria-label={forwardName}><FastForward size={22} fill="currentColor" strokeWidth={1} /></button>}
+          <button className="bible-audio-icon" onClick={onClose} aria-label={t('Vorlesen beenden')}><X size={20} /></button>
         </div>
-        {!problem && <>
-          <button className="bible-audio-icon" onClick={() => step(-1)} disabled={!ready} aria-label={cues.length ? t('Vorheriger Vers') : t('15 Sekunden zurück')}><Back size={18} fill={Back === SkipBack ? 'currentColor' : 'none'} /></button>
-          <button className="bible-audio-icon" onClick={() => step(1)} disabled={!ready} aria-label={cues.length ? t('Nächster Vers') : t('15 Sekunden vor')}><Forward size={18} fill={Forward === SkipForward ? 'currentColor' : 'none'} /></button>
-          <button className="bible-audio-icon" onClick={() => setShowSettings(true)} disabled={!ready} aria-label={t('Hör-Einstellungen')} style={sleep ? { color: 'var(--color-accent-dark)' } : undefined}>
-            {sleep ? <Moon size={18} /> : <SlidersHorizontal size={18} />}
-          </button>
-        </>}
-        <button className="bible-audio-icon" onClick={onClose} aria-label={t('Vorlesen beenden')}><X size={18} /></button>
-      </div>
-
-      {problem === 'no_audio' && (
-        <div className="bible-audio-offers">
-          {offers.filter(o => o.id !== String(bibleId)).map(o => (
-            <button key={o.id} onClick={() => { haptic('light'); intend(true); onPickVersion(o.id) }}>{t('{name} hören', { name: o.name })}</button>
-          ))}
-        </div>
-      )}
-
-      {ready && !problem && (
-        <div role="slider" tabIndex={0} className="bible-audio-slider" aria-label={t('Position')} aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(shown)} aria-valuetext={`${label}, ${fmtDuration(shown)}`}
-          onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1) } }}
-          onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); draggingRef.current = true; setScrub(secAt(e.clientX)) }}
-          onPointerMove={e => { if (draggingRef.current) setScrub(secAt(e.clientX)) }}
-          onPointerUp={e => { if (!draggingRef.current) return; draggingRef.current = false; setScrub(null); setFollow(true); seek(secAt(e.clientX)) }}
-          onPointerCancel={() => { draggingRef.current = false; setScrub(null) }}>
-          <div ref={barRef} className="bible-audio-bar"><span style={{ width: `${percent}%` }} /><i style={{ left: `${percent}%` }} /></div>
-        </div>
-      )}
-
-      {showSettings && ready && (
-        <BibleAudioSettings
-          track={ready} rate={rate} onRate={changeRate}
-          autoNext={autoNext} onAutoNext={v => { haptic('light'); setAutoNext(v); saveAutoNext(v) }}
-          sleep={sleep} onSleep={s => { haptic('light'); setSleep(s) }}
-          onVoice={chooseVoice} onClose={() => setShowSettings(false)}
-        />
-      )}
+        {problem === 'no_audio' && (
+          <div className="bible-audio-offers">
+            {offers.filter(o => o.id !== String(bibleId)).map(o => (
+              <button key={o.id} onClick={() => { haptic('light'); intend(true); onPickVersion(o.id) }}>{t('{name} hören', { name: o.name })}</button>
+            ))}
+          </div>
+        )}
+        {!problem && <div className="bible-audio-line" aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>}
+      </>}
     </div>
   )
 }
