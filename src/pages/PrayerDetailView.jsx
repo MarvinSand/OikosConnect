@@ -5,6 +5,7 @@ import PageHeader from '../components/layout/PageHeader'
 import NotFoundState from '../components/common/NotFoundState'
 import { supabase } from '../lib/supabase'
 import PrayerCardList from '../components/prayer/PrayerCardList'
+import PrayerNoteRow from '../components/prayer/PrayerNoteRow'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { useT } from '../i18n'
 
@@ -44,7 +45,8 @@ export default function PrayerDetailView() {
     // 2) Oikos-Anliegen (an eine Person gebunden)
     const { data: perPerson } = await supabase
       .from('prayer_requests')
-      .select(`*, ${PROFILE_SELECT}, oikos_people!person_id(name, is_christian, map_id)`)
+      // owner_id verweist auf auth.users, ein profiles-Embed ließe die Abfrage scheitern
+      .select('*, oikos_people!person_id(name, is_christian, map_id)')
       .eq('id', id)
       .maybeSingle()
 
@@ -67,7 +69,10 @@ export default function PrayerDetailView() {
       <div style={{ padding: '14px 16px 90px', maxWidth: 640, margin: '0 auto' }}>
         {loading && <p style={{ color: 'var(--color-text-tertiary)', textAlign: 'center', padding: 40 }}>{t('Lädt…')}</p>}
         {!loading && prayer && (
-          <PrayerCardList prayers={[prayer]} onChanged={goBack} />
+          <>
+            <PrayerCardList prayers={[prayer]} onChanged={goBack} />
+            <PrayerNoteRow prayer={prayer} />
+          </>
         )}
       </div>
     </div>

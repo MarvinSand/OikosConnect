@@ -23,10 +23,11 @@
 }
 .lv-round.on { background: var(--lv-gold); color: #1A1026; border-color: transparent; }
 .lv-pill {
-  flex: 0 1 auto; min-width: 0; height: 44px; margin: 0 auto; padding: 0 14px 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 22px; cursor: pointer;
-  border: 1px solid var(--lv-line); background: var(--lv-glass); color: var(--lv-text); font-size: 14px; font-weight: 600; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  flex-shrink: 0; align-self: center; max-width: calc(100% - 24px); min-height: 48px; margin-top: 10px; padding: 4px 16px 4px 15px; display: flex; align-items: center; gap: 9px; border-radius: 24px; cursor: pointer;
+  border: 1px solid rgba(255, 206, 115, .3); background: var(--lv-glass); color: var(--lv-text); font-size: 15px; font-weight: 600; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
-.lv-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lv-pill strong { font-size: 25px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--lv-gold); font-variant-numeric: tabular-nums; }
+.lv-pill > span { min-width: 0; }
 
 .lv-faces { display: inline-flex; flex-shrink: 0; }
 .lv-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 0 0 rgba(255, 77, 94, .7); animation: lvDot 1.8s infinite; flex-shrink: 0; }
@@ -52,6 +53,8 @@
 .lv-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .lv-ring circle:last-child { transition: stroke-dashoffset 1s linear; }
 .lv-ring > span { font-size: 34px; line-height: 1; }
+.lv-save { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: none; color: var(--lv-soft); cursor: pointer; }
+.lv-save.on { color: var(--lv-gold); }
 .lv-swap { animation: lvIn .6s cubic-bezier(.2, .85, .25, 1) both; }
 @keyframes lvIn { from { opacity: 0; transform: translateY(14px) scale(.985) } }
 .lv-kicker { margin: 0; font-size: 13px; font-weight: 600; color: var(--lv-gold); }
@@ -112,12 +115,15 @@ button.lv-next { cursor: pointer; color: var(--lv-gold); font-weight: 650; min-h
 html.keyboard-open .lv-stage { flex: 0 0 0px; }
 html.keyboard-open .lv-main { flex: 0 0 auto; }
 html.keyboard-open .lv-side { padding-bottom: calc(10px + var(--keyboard-inset, 0px)); }
-html.keyboard-open .lv-desc, html.keyboard-open .lv-next, html.keyboard-open .lv-hint, html.keyboard-open .lv-amen { display: none; }
+html.keyboard-open .lv-pill, html.keyboard-open .lv-desc, html.keyboard-open .lv-next, html.keyboard-open .lv-hint, html.keyboard-open .lv-amen { display: none; }
 html.keyboard-open .lv-card { padding-bottom: 16px; }
 html.keyboard-open .lv-side { flex: 1; min-height: 0; }
 html.keyboard-open .lv-chat { flex: 1; height: auto; min-height: 0; }
 
 @media (max-height: 640px) {
+  .lv-pill { min-height: 40px; margin-top: 4px; font-size: 14px; }
+  .lv-pill strong { font-size: 21px; }
+  .lv-floats { height: 150px; }
   .lv-ring { width: 68px; height: 68px; top: -34px; }
   .lv-ring > span { font-size: 27px; }
   .lv-cardwrap { margin-top: 34px; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { Bookmark, BookmarkCheck, RefreshCw } from 'lucide-react'
 import { useT } from '../../i18n'
 import { LIVE_TOPICS } from '../../lib/liveTopics'
 import Avatar, { firstName } from '../common/Avatar'
@@ -32,7 +32,7 @@ function Ring({ sec, children }) {
 const topicOf = s => LIVE_TOPICS[(s?.topic ?? 0) % LIVE_TOPICS.length]
 
 // Das Anliegen dieser Minute: Ring mit Restzeit, Text, Amen-Knopf, Vorschau auf das nächste
-export default function LiveCard({ live, onAmen, onThanks, onAsk }) {
+export default function LiveCard({ live, onAmen, onThanks, onAsk, saved, onSave }) {
   const { t } = useT()
   const sec = useElapsed(live.elapsed)
   const { cur, next, amens, state } = live
@@ -59,6 +59,11 @@ export default function LiveCard({ live, onAmen, onThanks, onAsk }) {
     <div className="lv-cardwrap">
       <div className="lv-card">
         <Ring sec={sec}>{r ? <Avatar person={r.owner} size={68} style={{ maxWidth: '81%', maxHeight: '81%' }} /> : <span aria-hidden="true">{emoji}</span>}</Ring>
+        {r && !r.mine && (
+          <button type="button" className={`lv-save${saved?.has(r.id) ? ' on' : ''}`} disabled={saved?.has(r.id)} onClick={() => onSave(r.id)} aria-label={saved?.has(r.id) ? t('Gemerkt') : t('Anliegen merken')}>
+            {saved?.has(r.id) ? <BookmarkCheck size={21} /> : <Bookmark size={21} />}
+          </button>
+        )}
         <div key={cur.slot} className="lv-swap" aria-live="polite">
           <p className="lv-kicker">{r ? (r.mine ? t('Dein Anliegen: Gerade beten alle für dich') : t('{name} bittet um Gebet', { name: firstName(r.owner) })) : t('Wir beten gemeinsam')}</p>
           <h1 className="lv-title">{r ? r.title : t(title)}</h1>

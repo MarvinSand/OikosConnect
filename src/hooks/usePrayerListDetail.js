@@ -52,8 +52,9 @@ export function usePrayerListDetail(listId) {
             .in('id', personalIds)
         : Promise.resolve({ data: [] }),
       oikosIds.length > 0
+        // owner_id verweist auf auth.users, ein profiles-Embed ließe die ganze Abfrage scheitern
         ? supabase.from('prayer_requests')
-            .select('*, profiles!owner_id(id, username, full_name, is_christian)')
+            .select('*, oikos_people!person_id(name)')
             .in('id', oikosIds)
         : Promise.resolve({ data: [] }),
       personalIds.length > 0
@@ -80,7 +81,7 @@ export function usePrayerListDetail(listId) {
     }
 
     const personalMap = Object.fromEntries((personalReqs || []).map(r => [r.id, r]))
-    const oikosMap = Object.fromEntries((oikosReqs || []).map(r => [r.id, r]))
+    const oikosMap = Object.fromEntries((oikosReqs || []).map(r => [r.id, { ...r, profiles: r.oikos_people ? { full_name: r.oikos_people.name } : null }]))
 
     const enriched = itemsData.map(item => {
       const reqId = item.personal_prayer_request_id || item.prayer_request_id
