@@ -1,5 +1,15 @@
 # CLAUDE.md – Lessons Learned & Dev Notes
 
+## Gebetsmodus, private Notizen, Gebet einsprechen, Musik (01.01.2027, phase164)
+
+- **Aufbau:** `components/prayer/GuidedPrayerMode.jsx` verbindet nur Auswahl (`PrayerModeSetupSheet`, bei festen Anliegen `mode/ModeSetup`), Karte (`mode/ModeSession`) und Abschluss (`mode/ModeFinish`). Ablauf in `hooks/usePrayerSession.js`, Einstellungen in `mode/modeOptions.js` (je Gerät gemerkt), Stile nur in `mode/mode.css` (`.pm…`, immer nachtblau wie das Live-Gebet). Fenster darin = `engage/Sheet` mit `night` (`locked` = nicht wegwischbar, z. B. bei einer Aufnahme). Amen nur per Knopf, Wischen und Pfeiltasten blättern.
+- **Merken** (Gebetsmodus und Live) = `rememberPrayer()` (`lib/laterList.js`) in die eigene Liste „Später beten“.
+- **Eigene Notizen:** Tabelle `prayer_private_notes` (eine je Person und Gebet, nur selbst lesbar), Zugriff nur über `lib/privateNotes.js`, kein Upsert (partielle Unique-Indizes). Zu sehen auf der Karte, auf der Gebetsseite (`PrayerNoteRow`) und in „Mein Gebet“ (`me/NotesCard`). phase164 ist live, Sicherheitstest `security_regression_2.sql`, Teil 9.
+- **Gebet einsprechen** ist ein normaler Kommentar (`prayer_notes` mit `media_type='audio'`, Datei in `media/<user>/comments/…`), Standard `is_public=false` (nur die Person, die das Anliegen gepostet hat). Benachrichtigung kommt vom bestehenden Trigger.
+- **Musik:** ein Player `lib/worship.js`, Knopf `components/common/WorshipButton.jsx`, Stücke in `lib/worshipTracks.js` (Länge in Sekunden genau angeben: im Live-Gebet hören alle dieselbe Stelle nach Serverzeit). Leere Liste = kein Knopf. Pausiert bei Aufnahme, anderen Medien und im Hintergrund, leiser im Sprachraum (iPhone: Pause). Neue Aufnahme-Stellen müssen `pauseWorshipForRecording()` aufrufen, wenn dort Musik laufen kann.
+- **Lektion:** `prayer_requests.owner_id` verweist auf `auth.users`, ein `profiles!owner_id`-Embed lässt die ganze Abfrage scheitern (Listen und Gebetsseite blieben leer). Namen über `oikos_people!person_id`.
+- Prüfen: `node mode.cjs mobile|small|desktop NAME`, `mode2.cjs`, `worship.cjs` (Testordner im Projekt).
+
 ## Bibel anhören (30.12.2026)
 
 - **Quelle:** Audio-Bibel-API von YouVersion über den bestehenden Proxy `bible-api` (`/v1/audio-bibles?bible_id=`, `/v1/audio-bibles/<id>/books/<BUCH>/chapters/<n>`), keine Migration, keine eigenen Dateien. Deutsch haben nur **Hoffnung für alle (73, Standard)** und **Luther 1912 (51)** eine Aufnahme (ganze Bibel, mit Verszeiten), Elberfelder 1871 nicht. Dann bietet der Player die beiden an (`WITH_AUDIO`).
@@ -64,7 +74,7 @@
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
-- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–60, acht Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
+- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–64, neun Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
 - **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
 - **Sichtbarkeit nicht nachbauen,** sondern `can_see_feed_post`, `_can_see_prayer_as`, `can_see_activity`, `is_map_visible_to` und `is_blocked_pair` nutzen.
 - **Neue Tabelle mit Nutzerinhalten** braucht: RESTRICTIVE „Hide blocked users“, `banned_cannot_insert`/`banned_cannot_update` (Listen in phase147, Teil 10), Trigger `guard_author_client('<spalte>')` (Autor = angemeldete Person) und `guard_foreign_community_client('<spalte>')` (nur eigene Communities), dazu einen Angriff in `security_regression_2.sql`.

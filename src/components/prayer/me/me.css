@@ -137,6 +137,8 @@
 .me-rows { display: flex; flex-direction: column; margin: 0 -16px -6px; }
 .me-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 16px; min-width: 0; }
 .me-row + .me-row::before { content: ''; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: var(--color-border); }
+.me-rows.plain .me-row { width: 100%; border: none; background: none; text-align: left; cursor: pointer; color: inherit; font-family: var(--font-ui); }
+.me-rows.plain .me-row::before { left: 16px; }
 .me-row-main { flex: 1; min-width: 0; padding: 0; border: none; background: none; text-align: left; cursor: pointer; color: inherit; font-family: var(--font-ui); }
 .me-row-title { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me-row-meta { display: block; margin-top: 1px; font-size: 12.5px; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

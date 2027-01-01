@@ -154,7 +154,8 @@ export function useLivePrayer({ onAmen, onSlot } = {}) {
   }
 
   const people = data.people
+  const now = () => Date.now() + offset.current // Serverzeit in ms
   const elapsed = () => ((Date.now() + offset.current) % 60000) / 1000
-  return useMemo(() => ({ state, slot, cur, next, amens, people, count: Math.max(data.count, people.length), room: data.room, lines, prayed, elapsed, amen, say, remove, invite, retry: tick }),
+  return useMemo(() => ({ state, slot, cur, next, amens, people, count: Math.max(data.count, people.length), room: data.room, lines, prayed, now, elapsed, amen, say, remove, invite, retry: tick }),
     [state, slot, cur, next, amens, people, data.count, data.room, lines, prayed, tick]) // eslint-disable-line react-hooks/exhaustive-deps
 }

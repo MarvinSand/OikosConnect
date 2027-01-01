@@ -26,7 +26,8 @@ export function verseBlocks(post, body = post?.body) {
   return verses.filter(v => (legacy && v.verseText) || !textHasVerseLabel(body, v))
 }
 
-export default function VerseInlineText({ text, attachments }) {
+// layer: z-index des Vers-Fensters, falls der Text selbst in einem Vollbild steht
+export default function VerseInlineText({ text, attachments, layer = 80 }) {
   const [openIdx, setOpenIdx] = useState(null)
   const list = useMemo(() => (attachments || []).filter(isLinkable), [attachments])
   const parts = useMemo(() => {
@@ -50,7 +51,7 @@ export default function VerseInlineText({ text, attachments }) {
 
   const current = openIdx != null ? list.find(a => a.referenceLabel === openIdx) : null
   const sheet = current && createPortal(
-    <div style={{ position: 'fixed', inset: 0, zIndex: 80 }} onClick={e => e.stopPropagation()}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: layer }} onClick={e => e.stopPropagation()}>
       <Suspense fallback={null}>
         <BiblePassageSheet
           label={current.referenceLabel}

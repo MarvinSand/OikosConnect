@@ -97,7 +97,7 @@ async function fetchFeedItems({ source, userId, communityId }) {
 
   let query = supabase
     .from('personal_prayer_requests')
-    .select('*, profiles!owner_id(id, username, full_name, gender, is_christian)')
+    .select('*, profiles!owner_id(id, username, full_name, avatar_url)')
     .eq('is_answered', false)
     .order('created_at', { ascending: false })
     .limit(100)
@@ -133,10 +133,10 @@ async function fetchListItems(listId) {
   // auth.users, nicht auf profiles – der Join scheitert und liefert nichts.
   const [{ data: personalReqs }, { data: oikosReqs }] = await Promise.all([
     personalIds.length > 0
-      ? supabase.from('personal_prayer_requests').select('*, profiles!owner_id(id, username, full_name, is_christian)').in('id', personalIds)
+      ? supabase.from('personal_prayer_requests').select('*, profiles!owner_id(id, username, full_name, avatar_url)').in('id', personalIds)
       : Promise.resolve({ data: [] }),
     oikosIds.length > 0
-      ? supabase.from('prayer_requests').select('*').in('id', oikosIds)
+      ? supabase.from('prayer_requests').select('*, oikos_people!person_id(name)').in('id', oikosIds)
       : Promise.resolve({ data: [] }),
   ])
 

@@ -3,6 +3,7 @@ import { PeopleCard, TogetherCard } from './PeopleCard'
 import OpenRequestsCard from './OpenRequestsCard'
 import SharedStreaksCard from './SharedStreaksCard'
 import MonthCard from './MonthCard'
+import NotesCard from './NotesCard'
 
 function Skeleton() {
   return (
@@ -22,6 +23,7 @@ export default function PrayerOverview({ data, live, actions }) {
         <HeroStreak data={data} live={live} onPray={actions.pray} onLive={actions.live} />
         <PeopleCard people={data.for_people} today={data.today} onOpen={actions.openPerson} onAdd={actions.openMap} />
         <OpenRequestsCard open={data.open} today={data.today} onOpen={actions.openRequest} onAnswered={actions.answered} onAdd={actions.addRequest} />
+        <NotesCard />
       </div>
       <div className="me-col">
         <SharedStreaksCard communities={data.communities} chains={data.chains} onOpenCommunity={actions.openCommunity} onChainChange={actions.chainChanged} onStartChain={actions.startChain} />
