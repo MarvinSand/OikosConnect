@@ -1,7 +1,10 @@
-• Neu: Live-Gebet – gemeinsam je eine Minute für ein Anliegen beten, mit Chat und Sprachraum
-• Neu: Gebetsserie, „Mein Gebet“ mit Monatsrückblick, Gebetsketten und die Frage des Tages
-• Verskarten gestalten und teilen, neue Reaktionen auf Beiträge und Gebete
-• Chat: Neue Nachrichten erscheinen sofort, Sprachnachrichten mit Wellenform
-• Bibelstudium mit Dokumenten, Community-Anbindung und besseren Live-Treffen
-• Bibel: Übersetzungen Vers für Vers vergleichen
-• Überarbeitetes Design, mehr Sicherheit und viele Verbesserungen
+• Neu: Widgets für Home- und Sperrbildschirm, z. B. Gebetsanliegen, Bekenntnisse, Gebetsserie und Vers des Tages (ab iOS 17)
+• Bibel anhören: Kapitel vorlesen lassen und mitlesen, mit Tempo und Einschlaf-Timer (Hoffnung für alle und Luther 1912)
+• Ein Feed für Gebete und Beiträge: übersichtlicher, nach deinen Wünschen einstellbar, mit Antworten als Gespräch und Merken auch bei Gebeten
+• Gebetsmodus neu gestaltet: Gebete für später merken, eigene Notizen schreiben, Gebet als Sprachnachricht einsprechen, auch für Menschen auf deiner Oikos Map
+• Teilen neu: übersichtliches Menü, Gebete und Beiträge im Feed teilen, Bilder für Story und Beitrag selbst gestalten
+• Bekenntnisse laut bekennen: Die App hört zu und hakt deutsche Texte Zeile für Zeile ab, die Erkennung läuft nur auf deinem Gerät. Auf Wunsch mit eigener Aufnahme
+• Bekenntnisse anhören und mitlesen, anpinnen und auf Wunsch zeigen, dass du mitbekennst
+• Geführte App-Tour und neuer Willkommen-Bereich
+• Startseite und Communities übersichtlicher geordnet, nach unten ziehen lädt neu
+• Deine Gemeinde im Profil mit ihrer Community verknüpfen
