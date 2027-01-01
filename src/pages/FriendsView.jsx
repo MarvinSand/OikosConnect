@@ -20,6 +20,7 @@ import { CreateCommunitySheet, JoinCommunityModal, RequestJoinSheet } from '../c
 import AnchoredMenu from '../components/common/AnchoredMenu'
 import { profilePreviewState } from '../lib/profilePreview'
 import { useT, tr } from '../i18n'
+import { useRefresh, useRefreshTick } from '../lib/pullRefresh'
 
 // ─── Avatar ────────────────────────────────────────────────
 function Avatar({ name, size = 40, isChristian, avatarUrl }) {
@@ -106,6 +107,7 @@ function FriendsTab() {
     loadMyCity()
     loadAllProfiles()
   }, [user?.id])
+  useRefresh(() => user && Promise.all([loadMyCity(), loadAllProfiles()]))
 
   // Gemeinsame Freunde (unabhängig von der Profil-Liste, nur von den Freunden abhängig)
   useEffect(() => {
@@ -502,6 +504,7 @@ function CommunitiesTab({ onCreateOpen, onJoinOpen }) {
   const publicCommunities = allPublic.filter(c => !myIdSet.has(c.id))
   const previews = useCommunityMembersPreview([...myCommunities.map(c => c.id), ...publicCommunities.map(c => c.id)])
 
+  const tick = useRefreshTick()
   useEffect(() => {
     let cancelled = false
     supabase.rpc('get_public_communities_full', { p_limit: 20 }).then(({ data, error }) => {
@@ -514,7 +517,7 @@ function CommunitiesTab({ onCreateOpen, onJoinOpen }) {
       setLoadingPublic(false)
     })
     return () => { cancelled = true }
-  }, [user?.id])
+  }, [user?.id, tick])
 
   // Eigene offene Anfragen laden, damit "Angefragt" statt "Anfrage senden"
   // angezeigt wird – auch nach einem Reload der Seite.
@@ -528,7 +531,7 @@ function CommunitiesTab({ onCreateOpen, onJoinOpen }) {
       .eq('status', 'pending')
       .in('community_id', requestIdsKey.split(','))
       .then(({ data }) => { if (data) setRequestedIds(new Set(data.map(r => r.community_id))) })
-  }, [user?.id, requestIdsKey])
+  }, [user?.id, requestIdsKey, tick])
 
   async function handleJoinPublic(community) {
     setJoiningId(community.id)

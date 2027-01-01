@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–164).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–165).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64, Teil 10 = 65–70. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64, Teil 10 = 65–70, Teil 11 = 71–74, Teil 12 = 75–79. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -811,4 +811,97 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 10): %', bad; end if;
+end $t$;
+
+-- ─── Teil 11 (71–74): Eingesprochene Gebete in der Oikos Map (phase165) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); -- Angreifer, Opfer (spricht ein Gebet für eine Person ein)
+  mv uuid; ma uuid; pv uuid; pv2 uuid; pa uuid; rq uuid; n int; vid uuid; x text; bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v]) u on conflict (id) do nothing;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into oikos_maps(user_id,name,visibility) values (v,'Offen','public') returning id into mv;
+    insert into oikos_people(map_id,user_id,name) values (mv,v,'P') returning id into pv;
+    insert into oikos_people(map_id,user_id,name) values (mv,v,'P2') returning id into pv2;
+    insert into prayer_requests(person_id,owner_id,title,is_public) values (pv,v,'offen',true) returning id into rq;
+    insert into oikos_voice_prayers(person_id,prayer_request_id,title,audio_path,duration) values (pv,rq,'offen',v||'/oikos-prayers/1.webm',12) returning id into vid;
+    select count(*) into n from oikos_voice_prayers where id=vid and user_id=v and created_at > now() - interval '1 minute'; if n<>1 then bad:=bad||'FUNKTION eigene Aufnahme; '; end if;
+    begin insert into oikos_voice_prayers(person_id,prayer_request_id,audio_path,duration) values (pv2,rq,v||'/oikos-prayers/2.webm',12); bad:=bad||'FUNKTION Anliegen einer anderen Person; '; exception when insufficient_privilege then null; end;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    -- 71 fremde Aufnahme lesen oder ändern, auch bei öffentlicher Map
+    select count(*) into n from oikos_people where id=pv; if n<>1 then bad:=bad||'FUNKTION Person der offenen Map; '; end if;
+    select count(*) into n from oikos_voice_prayers; if n>0 then bad:=bad||'71a fremde Aufnahme lesbar; '; end if;
+    begin update oikos_voice_prayers set title='x' where id=vid; bad:=bad||'71b aenderbar; '; exception when insufficient_privilege then null; end;
+    -- 72 Aufnahme an eine fremde Person hängen
+    begin insert into oikos_voice_prayers(person_id,audio_path,duration) values (pv,a||'/oikos-prayers/1.webm',5); bad:=bad||'72 Aufnahme an fremder Person; '; exception when insufficient_privilege then null; end;
+    -- 73 im Namen anderer oder mit fremder Datei
+    insert into oikos_maps(user_id,name,visibility) values (a,'Meine','private') returning id into ma;
+    insert into oikos_people(map_id,user_id,name) values (ma,a,'Q') returning id into pa;
+    begin insert into oikos_voice_prayers(person_id,audio_path,duration) values (pa,v||'/oikos-prayers/1.webm',5); bad:=bad||'73a fremde Datei; '; exception when check_violation then null; end;
+    insert into oikos_voice_prayers(user_id,person_id,audio_path,duration) values (v,pa,a||'/oikos-prayers/1.webm',5) returning id into vid;
+    select count(*) into n from oikos_voice_prayers where id=vid and user_id=a; if n<>1 then bad:=bad||'73b im Namen anderer; '; end if;
+    -- 74 ohne Anmeldung, gesperrt
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims','{"role":"anon"}',true);
+    begin perform 1 from oikos_voice_prayers; bad:=bad||'74a ohne Anmeldung lesbar; '; exception when insufficient_privilege then null; end;
+    perform set_config('role','postgres',true); insert into user_bans(user_id,banned_by) values (a,v);
+    perform set_config('role','authenticated',true); perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    begin insert into oikos_voice_prayers(person_id,audio_path,duration) values (pa,a||'/oikos-prayers/2.webm',5); bad:=bad||'74b gesperrt und aktiv; '; exception when insufficient_privilege then null; end;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 11): %', bad; end if;
+end $t$;
+-- ─── Teil 12 (75–79): Eigene Aufnahmen von Bekenntnissen (phase166) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); -- Angreifer, Opfer (nimmt auf)
+  pub uuid; priv uuid; r uuid; n int; bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v]) u on conflict (id) do nothing;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into creeds(user_id,title,visibility) values (v,'offen','public') returning id into pub;
+    insert into creeds(user_id,title,visibility) values (v,'geheim','private') returning id into priv;
+    insert into storage.objects(bucket_id,name,owner_id) values ('creed-voices', v||'/'||pub||'/1.webm', v::text);
+    insert into creed_voice_recordings(creed_id,audio_path,duration,cues) values (pub, v||'/'||pub||'/1.webm', 12.5, '[[0.4,"Ich bin geliebt"]]') returning id into r;
+    update creed_voice_recordings set audio_path=v||'/'||pub||'/2.webm', duration=13, cues='[]' where id=r; get diagnostics n = row_count; if n<>1 then bad:=bad||'FUNKTION neu aufnehmen; '; end if;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n<>1 then bad:=bad||'FUNKTION eigene Datei; '; end if;
+    begin insert into creed_voice_recordings(creed_id,audio_path,duration) values (pub, v||'/'||pub||'/3.webm', 5); bad:=bad||'FUNKTION zwei Aufnahmen je Bekenntnis; '; exception when unique_violation then null; end;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    -- 75 fremde Aufnahme lesen, ändern, Datei abrufen
+    select count(*) into n from creed_voice_recordings; if n>0 then bad:=bad||'75a fremde Aufnahme lesbar; '; end if;
+    update creed_voice_recordings set cues='[1]' where id=r; get diagnostics n = row_count; if n>0 then bad:=bad||'75b fremde Aufnahme aenderbar; '; end if;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n>0 then bad:=bad||'75c fremde Datei abrufbar; '; end if;
+    begin insert into storage.objects(bucket_id,name,owner_id) values ('creed-voices', v||'/'||pub||'/9.webm', a::text); bad:=bad||'75d Datei in fremdem Ordner; '; exception when insufficient_privilege then null; end;
+    -- 76 im Namen anderer, auf fremde Datei zeigen
+    begin insert into creed_voice_recordings(user_id,creed_id,audio_path,duration) values (v,pub, v||'/'||pub||'/2.webm', 5); bad:=bad||'76 fremde Datei verknuepft; '; exception when check_violation or unique_violation then null; end;
+    -- 77 zu einem Bekenntnis, das man nicht sehen darf
+    begin insert into creed_voice_recordings(creed_id,audio_path,duration) values (priv, a||'/'||priv||'/1.webm', 5); bad:=bad||'77 Aufnahme zu geheimem Bekenntnis; '; exception when insufficient_privilege then null; end;
+    -- 78 Bezug umbiegen
+    insert into creed_voice_recordings(creed_id,audio_path,duration) values (pub, a||'/'||pub||'/1.webm', 5) returning id into r;
+    begin update creed_voice_recordings set creed_id=priv where id=r; bad:=bad||'78 Bezug aenderbar; '; exception when insufficient_privilege then null; end;
+    -- 79 ohne Anmeldung
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims','{"role":"anon"}',true);
+    begin perform 1 from creed_voice_recordings; bad:=bad||'79a ohne Anmeldung lesbar; '; exception when insufficient_privilege then null; end;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n>0 then bad:=bad||'79b Datei ohne Anmeldung; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 12): %', bad; end if;
 end $t$;

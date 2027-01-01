@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefreshTick } from '../lib/pullRefresh'
 
 // Untergruppen-Hierarchie für Listen: childrenByParent (parentId → Kinder),
 // parentOf (childId → { id, name }), childIds (alle Untergruppen).
@@ -9,6 +10,7 @@ export function useCommunityHierarchy() {
   const { user } = useAuth()
   const [rows, setRows] = useState(() => readCache(user?.id, 'communityHierarchy') ?? [])
 
+  const tick = useRefreshTick()
   useEffect(() => {
     if (!user) return
     let cancelled = false
@@ -18,7 +20,7 @@ export function useCommunityHierarchy() {
       writeCache(user.id, 'communityHierarchy', data)
     })
     return () => { cancelled = true }
-  }, [user?.id])
+  }, [user?.id, tick])
 
   return useMemo(() => {
     const childrenByParent = new Map()

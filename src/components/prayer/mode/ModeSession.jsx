@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Lock, MessageCircle, Mic, NotebookPen, Pause, Play, Plus, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Lock, MapPin, MessageCircle, Mic, NotebookPen, Pause, Play, Plus, X } from 'lucide-react'
 import { useT } from '../../../i18n'
 import { useToast } from '../../../context/ToastContext'
 import { haptic } from '../../../lib/haptics'
@@ -7,7 +7,7 @@ import { burst } from '../../../lib/burst'
 import { worshipAvailable } from '../../../lib/worship'
 import { versesFromRow } from '../../../lib/bibleLink'
 import { KIND_OIKOS, KIND_PERSONAL } from '../../../lib/prayerModel'
-import Avatar, { firstName } from '../../common/Avatar'
+import Avatar from '../../common/Avatar'
 import WorshipButton from '../../common/WorshipButton'
 import VerseInlineText from '../../bible/VerseInlineText'
 import AddToListSheet from '../AddToListSheet'
@@ -29,7 +29,8 @@ function Progress({ total, index, prayed, part }) {
 }
 
 // Das Beten selbst. sheetOpen (Ref) sagt GuidedPrayerMode, ob gerade ein Fenster offen ist.
-export default function ModeSession({ session, extras, userId, sheetOpen, onClose }) {
+// onGo(Pfad) verlässt den Gebetsmodus, der Rest lässt sich danach weiterbeten.
+export default function ModeSession({ session, prayerOf, extras, userId, sheetOpen, onGo, onClose }) {
   const { t } = useT()
   const { showToast } = useToast()
   const [sheet, setSheet] = useState(null) // note | comment | voice | request | list
@@ -45,9 +46,11 @@ export default function ModeSession({ session, extras, userId, sheetOpen, onClos
   const kind = card.type === 'topic' ? null : card.type === 'oikos' ? KIND_OIKOS : KIND_PERSONAL
   const id = r?.id
   const mine = r?.owner_id === userId
-  const who = whoOf(card, userId)
+  const who = whoOf(card, userId, prayerOf(card))
   // Wer das Anliegen gepostet hat (bei der Oikos Map ist der Name im Ring die Person, für die gebetet wird)
-  const poster = kind === KIND_PERSONAL && r.profiles ? firstName(r.profiles) : ''
+  const poster = who.poster
+  // Eigene Oikos Map: Aufnahmen bleiben privat bei der Person
+  const ownPerson = kind === KIND_OIKOS && mine ? r.person_id : null
   const savedIn = (kind && extras.saved[id]) || []
   const note = kind ? extras.notes[id] : null
   const prayer = { kind, id, title: r?.title }
@@ -116,7 +119,10 @@ export default function ModeSession({ session, extras, userId, sheetOpen, onClos
             {paused && !sheet && <span className="pm-pause"><Play size={34} fill="currentColor" /></span>}
           </button>
           {timerDuration > 0 && <p className="pm-time">{expired ? t('Bete ruhig weiter, so lange du möchtest') : paused && !sheet ? <><Pause size={13} style={{ verticalAlign: '-2px' }} /> {t('Angehalten')}</> : clock(timeLeft)}</p>}
-          <p className="pm-kicker">{who.kicker}</p>
+          {who.to
+            ? <button type="button" className="pm-kicker link" onClick={() => { haptic('light'); onGo(who.to) }} aria-label={who.map ? t('{who}, in der Oikos Map öffnen', { who: who.kicker }) : t('{who}, Profil ansehen', { who: who.kicker })}>{who.map && <MapPin size={15} />}<span>{who.kicker}</span><ChevronRight size={15} /></button>
+            : <p className="pm-kicker">{who.kicker}</p>}
+          {who.sub && <p className="pm-by">{who.sub}</p>}
           <h1 className="pm-title">{r?.title || t('Anliegen')}</h1>
           {r?.description && <p className="pm-desc"><VerseInlineText text={r.description} attachments={verses} layer={200} /></p>}
           {note && <button type="button" className="pm-note" onClick={() => open('note')} aria-label={t('Deine Notiz')}><Lock size={13} /><span>{note.text}</span></button>}
@@ -126,12 +132,12 @@ export default function ModeSession({ session, extras, userId, sheetOpen, onClos
       {kind && (
         <>
           <div className="pm-snack-at">{snack && <div className="pm-snack" role="status"><span>{snack.text}</span>{snack.action && <button type="button" onClick={snack.onAction}>{snack.action}</button>}</div>}</div>
-          {!mine && <button type="button" className="pm-speak" onClick={() => open('voice')}><Mic size={21} />{t('Gebet einsprechen')}</button>}
+          {(!mine || ownPerson) && <button type="button" className="pm-speak" onClick={() => open('voice')}><Mic size={21} />{t('Gebet einsprechen')}</button>}
           <div className="pm-tools">
             <button type="button" className={`pm-tool${savedIn.length ? ' on' : ''}`} onClick={save}><i>{savedIn.length ? <BookmarkCheck size={21} /> : <Bookmark size={21} />}</i><span>{savedIn.length ? t('Gemerkt') : t('Merken')}</span></button>
             <button type="button" className={`pm-tool${note ? ' on' : ''}`} onClick={() => open('note')}><i><NotebookPen size={21} /></i><span>{t('Notiz')}</span></button>
             <button type="button" className="pm-tool" onClick={() => open('comment')}><i><MessageCircle size={21} /></i><span>{t('Kommentar')}</span></button>
-            {kind === KIND_OIKOS && mine && r.person_id && <button type="button" className="pm-tool" onClick={() => open('request')}><i><Plus size={22} /></i><span>{t('Anliegen')}</span></button>}
+            {ownPerson && <button type="button" className="pm-tool" onClick={() => open('request')}><i><Plus size={22} /></i><span>{t('Anliegen')}</span></button>}
           </div>
         </>
       )}
@@ -143,7 +149,7 @@ export default function ModeSession({ session, extras, userId, sheetOpen, onClos
 
       {sheet === 'note' && <NoteSheet title={r.title} initial={note?.text} onSave={text => extras.writeNote(kind, id, text)} onClose={close} />}
       {sheet === 'comment' && <CommentSheet prayer={prayer} mine={mine} name={poster} userId={userId} onClose={close} onSent={() => { close(); say({ text: t('Kommentar gesendet') }) }} />}
-      {sheet === 'voice' && <VoicePrayerSheet prayer={prayer} title={r.title} name={poster} userId={userId} onClose={close} onSent={open => { close(); say({ text: open ? t('Dein Gebet steht jetzt in den Kommentaren') : poster ? t('Dein Gebet ist bei {name}', { name: poster }) : t('Dein Gebet ist angekommen') }) }} />}
+      {sheet === 'voice' && <VoicePrayerSheet prayer={prayer} personId={ownPerson} title={r.title} name={ownPerson ? who.name : poster} userId={userId} onClose={close} onSent={open => { close(); say(ownPerson ? { text: t('Bei {name} gespeichert', { name: who.name }), action: who.to && t('Ansehen'), onAction: () => onGo(who.to) } : { text: open ? t('Dein Gebet steht jetzt in den Kommentaren') : poster ? t('Dein Gebet ist bei {name}', { name: poster }) : t('Dein Gebet ist angekommen') }) }} />}
       {sheet === 'request' && <RequestSheet personId={r.person_id} name={who.name} userId={userId} onClose={close} onSent={() => { close(); say({ text: t('Neues Anliegen gespeichert') }) }} />}
       {sheet === 'list' && <AddToListSheet prayer={prayer} savedIn={savedIn} onSaved={listId => extras.markSaved(id, listId)} night layer={200} onClose={close} />}
     </>

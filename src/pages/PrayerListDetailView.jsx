@@ -12,7 +12,7 @@ import { useToast } from '../context/ToastContext'
 import { supabase } from '../lib/supabase'
 import GuidedPrayerMode from '../components/prayer/GuidedPrayerMode'
 import PrayerCardList from '../components/prayer/PrayerCardList'
-import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
+import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import Confetti from '../components/ui/Confetti'
 import { useT, tr, getLang, getLocale } from '../i18n'
 import SheetHandle from '../components/common/SheetHandle'
@@ -54,8 +54,9 @@ function AddItemSheet({ listId, existingIds, onClose, onAdded }) {
         .ilike('title', `%${q}%`)
         .eq('is_answered', false)
         .limit(20),
+      // owner_id verweist hier auf auth.users, ein Profil-Embed ließe die ganze Abfrage scheitern
       supabase.from('prayer_requests')
-        .select('id, title, owner_id, profiles!owner_id(full_name, username)')
+        .select('id, title, owner_id, oikos_people!person_id(name)')
         .ilike('title', `%${q}%`)
         .eq('is_answered', false)
         .limit(20),
@@ -101,7 +102,9 @@ function AddItemSheet({ listId, existingIds, onClose, onAdded }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.title}</p>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: 'var(--color-text-muted)', margin: 0 }}>
-                {req.profiles?.full_name || req.profiles?.username || t('Unbekannt')} · {req._type === 'personal' ? t('Persönlich') : t('Oikos')}
+                {req._type === 'personal'
+                  ? `${req.profiles?.full_name || req.profiles?.username || t('Unbekannt')} · ${t('Persönlich')}`
+                  : [req.oikos_people?.name && t('Für {name}', { name: req.oikos_people.name }), t('Oikos')].filter(Boolean).join(' · ')}
               </p>
             </div>
             <button
@@ -439,9 +442,7 @@ export default function PrayerListDetailView() {
 
   // Listen-Einträge auf die gemeinsame Gebets-Form bringen; Ampel und der
   // Listen-Eintrag bleiben je Gebet nachschlagbar.
-  const listPrayers = items
-    .map(i => normalizePrayer(i.request, { kind: i.type === 'oikos' ? KIND_OIKOS : KIND_PERSONAL }))
-    .filter(Boolean)
+  const listPrayers = items.map(i => i.prayer).filter(Boolean)
   const itemByKey = new Map(items
     .filter(i => i.request)
     .map(i => [`${i.type === 'oikos' ? KIND_OIKOS : KIND_PERSONAL}:${i.request.id}`, i]))

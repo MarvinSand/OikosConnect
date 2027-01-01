@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
@@ -44,12 +45,14 @@ export function useSavedPosts() {
 
   const load = useCallback(async () => {
     if (!user) return
-    setLoading(true)
-    const { data: bookmarkRows } = await supabase
+    if (!isRefreshing()) setLoading(true)
+    const { data: bookmarkRows, error } = await supabase
       .from('feed_bookmarks')
       .select('post_id, collection_id, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
+
+    if (error) { setLoading(false); return }
 
     const postIds = (bookmarkRows || []).map(b => b.post_id)
     if (postIds.length === 0) {
@@ -58,7 +61,8 @@ export function useSavedPosts() {
       return
     }
 
-    const { data: rawPosts } = await supabase.from('feed_posts').select(POST_SELECT).in('id', postIds)
+    const { data: rawPosts, error: postsError } = await supabase.from('feed_posts').select(POST_SELECT).in('id', postIds)
+    if (postsError) { setLoading(false); return }
     const collectionByPost = {}
     ;(bookmarkRows || []).forEach(b => { collectionByPost[b.post_id] = b })
 
@@ -72,6 +76,7 @@ export function useSavedPosts() {
   }, [user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function removeBookmark(postId) {
     setPosts(prev => prev.filter(p => p.id !== postId))

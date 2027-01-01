@@ -16,6 +16,7 @@ import StudyCommunityFields, { sortCommunitiesForStudy } from './StudyCommunityF
 import { useToast } from '../../context/ToastContext'
 import StudyScheduleEditor, { emptySchedule, scheduleInvalid, scheduleToRow, rowToSchedule } from './StudyScheduleEditor'
 import { useT } from '../../i18n'
+import { useRefresh } from '../../lib/pullRefresh'
 
 // Tab „Bibelstudium“ im Bibel-Tab: Räume mit Terminen (wie Events), Leitung und Raumchat.
 // Sichtbarkeit: nur für eine Community oder öffentlich für alle. Auch öffentliche Studien
@@ -56,6 +57,7 @@ export default function BibleStudiesPanel({ community = null, isAdmin = false })
     setLoaded(true)
   }, [communityId])
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   // Anwesenheit (wer ist gerade im Raum) – alle 20 s, nur bei sichtbarem Tab
   const [presence, setPresence] = useState({})

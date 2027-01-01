@@ -16,6 +16,7 @@ import { buildBibleLink } from '../lib/bibleLink'
 import { useStudyRsvps } from '../hooks/useStudyRsvps'
 import StudyRsvpButton from '../components/bible/StudyRsvpButton'
 import { useT } from '../i18n'
+import { loadFailed, useRefresh } from '../lib/pullRefresh'
 
 const DocumentsPanel = lazy(() => import('../components/community/documents/DocumentsPanel'))
 const ChatPanel = lazy(() => import('./ConversationView'))
@@ -52,11 +53,12 @@ export default function StudyDetail() {
   const setTab = k => setParams(k === 'home' ? {} : { tab: k }, { replace: true })
   const log = useStudyLog(roomId)
 
-  const loadRoom = useCallback(() => {
+  const loadRoom = useCallback(() => (
     supabase.from('call_rooms').select('*, communities(name)').eq('id', roomId).eq('is_study', true).maybeSingle()
-      .then(({ data }) => setRoom(data || null))
-  }, [roomId])
+      .then(({ data, error }) => { if (!loadFailed(error)) setRoom(data || null) })
+  ), [roomId])
   useEffect(() => { loadRoom() }, [loadRoom])
+  useRefresh(loadRoom) // Chat, Challenges und Dokumente folgen dem neuen `room`
   const rsvp = useStudyRsvps(room ? [room] : [])
 
   // Gruppenchat anlegen/holen (Beitritt für Ungelesen-Zähler) + Mitglieder

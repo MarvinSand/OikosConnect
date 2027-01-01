@@ -19,6 +19,7 @@ import { rememberReturnTo, takeReturnTo } from './lib/returnTo'
 import { safePath } from './lib/safePath'
 import { useT } from './i18n'
 import { connectWidgets, onWidgetOpen, refreshWidgetsOnLeave, widgetsAvailable } from './lib/widgets'
+import PullToRefresh from './components/layout/PullToRefresh'
 import BottomNav from './components/layout/BottomNav'
 import { useNavCountsSync } from './hooks/useNavCounts'
 import { useStreakSync } from './hooks/useStreak'
@@ -199,6 +200,10 @@ function allowsSwipeBack(pathname) {
   return true
 }
 
+// Ziehen zum Aktualisieren: nicht auf Karten, im Anruf, im Live-Gebet und im Chat
+// (dort kommt alles von selbst an, und oben lädt der Chat ältere Nachrichten)
+const allowsPullRefresh = pathname => !/^\/(worldmap|live|map\/|chat\/|call\/|user\/[^/]+\/map\/)/.test(pathname)
+
 function AppShellInner() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -291,6 +296,7 @@ function AppShellInner() {
         </ErrorBoundary>
       </div>
 
+      <PullToRefresh areaRef={contentRef} enabled={allowsPullRefresh(location.pathname)} />
       <BottomNav />
       <GlobalHosts />
     </div>

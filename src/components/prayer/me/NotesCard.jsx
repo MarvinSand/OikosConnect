@@ -3,6 +3,7 @@ import { useT, getLocale } from '../../../i18n'
 import { useAuth } from '../../../hooks/useAuth'
 import { deleteNote, loadMyNotes, saveNote } from '../../../lib/privateNotes'
 import NoteSheet from '../mode/NoteSheet'
+import { useRefreshTick } from '../../../lib/pullRefresh'
 
 const FEW = 3
 const prayerOf = n => n.personal_prayer_requests || n.prayer_requests
@@ -14,11 +15,12 @@ export default function NotesCard() {
   const [notes, setNotes] = useState([])
   const [all, setAll] = useState(false)
   const [open, setOpen] = useState(null)
+  const tick = useRefreshTick()
   useEffect(() => {
     let stop = false
     if (user?.id) loadMyNotes(user.id).then(rows => { if (!stop) setNotes(rows) }, () => {})
     return () => { stop = true }
-  }, [user?.id])
+  }, [user?.id, tick])
   if (!notes.length) return null
   async function save(text) {
     if (!text.trim()) { await deleteNote(open.id); setNotes(list => list.filter(n => n.id !== open.id)); return }
@@ -33,6 +35,7 @@ export default function NotesCard() {
           <button key={n.id} type="button" className="me-row" onClick={() => setOpen(n)}>
             <span className="me-row-main">
               <span className="me-row-title">{prayerOf(n)?.title || t('Gebet nicht mehr sichtbar')}</span>
+              {n.prayer_requests?.oikos_people?.name && <span className="me-row-meta">{t('Für {name}', { name: n.prayer_requests.oikos_people.name })}</span>}
               <span className="me-row-meta" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', whiteSpace: 'normal' }}>{n.text}</span>
             </span>
             <span className="me-row-meta" style={{ flexShrink: 0 }}>{new Date(n.updated_at).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })}</span>

@@ -4,6 +4,7 @@ import { readCache, writeCache } from '../lib/swrCache'
 import { toDay, userTimeZone } from '../lib/prayerDays'
 import { useAuth } from './useAuth'
 import { useStreak } from './useStreak'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Gemerkter Stand von gestern: „heute gebetet“ gilt nicht mehr
 function cachedOverview(userId) {
@@ -35,6 +36,7 @@ export function usePrayerOverview() {
 
   // Beim Öffnen laden und noch einmal, sobald das erste Gebet des Tages zählt
   useEffect(() => { reload() }, [reload, prayed])
+  useRefresh(reload)
   useEffect(() => {
     const onVisible = () => { if (!document.hidden) reload() }
     document.addEventListener('visibilitychange', onVisible)

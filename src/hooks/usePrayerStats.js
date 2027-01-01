@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { userTimeZone } from '../lib/prayerDays'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 const ENCOURAGEMENTS = [
   (stats) => `Du hast diesen Monat ${stats.thisMonthPrayers} Mal gebetet – jedes Gebet zählt.`,
@@ -48,7 +49,7 @@ export function usePrayerStats() {
 
   const load = useCallback(async () => {
     if (!user) return
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
 
     const today = getToday()
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString()
@@ -143,6 +144,7 @@ export function usePrayerStats() {
   }, [user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   // Derived values for encouragement card
   const statsCtx = {

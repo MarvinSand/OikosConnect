@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { compressImage } from '../lib/image'
 import { readCache, writeCache } from '../lib/swrCache'
+import { isRefreshing } from '../lib/pullRefresh'
 
 // `useCache: true` zeigt sofort den zuletzt geladenen Stand (Profil-Tab).
 // Formulare mit Cache (SettingsView) dürfen frische Daten nur übernehmen,
@@ -24,7 +25,7 @@ export function useProfile({ useCache = false, withStats = true } = {}) {
   }, [user?.id])
 
   async function load() {
-    if (!cached) setLoading(true)
+    if (!cached && !isRefreshing()) setLoading(true)
     setError(null)
     try {
       // Eigenes Profil inkl. privater Felder (Adresse, Koordinaten, Geburtstag,

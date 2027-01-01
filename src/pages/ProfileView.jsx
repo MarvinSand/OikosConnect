@@ -23,6 +23,7 @@ import NewMapModal from '../components/map/NewMapModal'
 import ProfileListOverlay from '../components/feed/ProfileListOverlay'
 const ConnectionsOverlay = lazy(() => import('../components/feed/ConnectionsOverlay'))
 import { Avatar, MapsTab, PostsTab, RepostsTab, PrayersTab } from '../components/profile/ProfileTabs'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Bekenntnisse ziehen den Bibelstellen-/Editor-Code nach – erst laden, wenn
 // der Tab wirklich geöffnet wird.
@@ -120,6 +121,7 @@ export default function ProfileView() {
     maps, posts, reposts, prayerRequests, connectionsCount, publicCommunities,
     loading: tabsLoading, reload, likePost, deletePost, toggleRepost, removeBookmark, markBookmarked,
   } = useProfileTabs(user?.id, { seed: tabSeed })
+  useRefresh(reloadProfile)
   const { updateMap, deleteMap, createMap } = useOikosMaps({ skipLoad: true })
   const { showToast } = useToast()
   const { requests } = useNavCounts()

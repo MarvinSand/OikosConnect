@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { subscribeShared } from '../lib/realtime'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Modul-Cache + In-Flight-Dedupe wie in useNotifications.js: Home, FriendsView
 // und ConversationView nutzen diesen Hook gleichzeitig bzw. kurz nacheinander.
@@ -63,6 +64,7 @@ export function useConversations() {
     if (!user) return
     load()
   }, [user?.id])
+  useRefresh(load)
 
   // Realtime: subscribe to new messages to trigger reload
   useEffect(() => {

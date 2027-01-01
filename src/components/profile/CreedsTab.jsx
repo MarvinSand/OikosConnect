@@ -8,6 +8,7 @@ import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
 import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const CreedEditorSheet = lazy(() => import('../discipleship/CreedEditorSheet'))
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -125,6 +126,7 @@ export default function CreedsTab() {
   }
 
   useEffect(() => { if (user) loadAll() }, [user?.id])
+  useRefresh(() => user && loadAll())
 
   async function toggleExpand(creed) {
     if (expandedId === creed.id) { setExpandedId(null); return }
@@ -204,7 +206,7 @@ export default function CreedsTab() {
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, shown: !!confessionByCreed[creed.id]?.shown, ...adoptedAudio(creed) })
+    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 

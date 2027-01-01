@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useT, getLocale } from '../../i18n'
 import { bookName } from '../../lib/bibleBooks'
 import { buildBibleLink } from '../../lib/bibleLink'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }
 
@@ -18,11 +19,13 @@ export function passageLabel(p, lang) {
 export function useStudyLog(roomId) {
   const [entries, setEntries] = useState(null)
   const load = useCallback(async () => {
-    const { data } = await supabase.from('study_log_entries').select('id, kind, session_date, passage, body, created_by, created_at')
+    const { data, error } = await supabase.from('study_log_entries').select('id, kind, session_date, passage, body, created_by, created_at')
       .eq('call_room_id', roomId).order('session_date', { ascending: false }).order('created_at', { ascending: true }).limit(500)
+    if (error) return setEntries(prev => prev || [])
     setEntries(data || [])
   }, [roomId])
   useEffect(() => { load() }, [load])
+  useRefresh(load)
   return { entries, reload: load }
 }
 

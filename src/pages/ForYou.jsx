@@ -226,7 +226,8 @@ export default function ForYou() {
   // Gebetsmodus aus der Auswahl heraus: genau die offenen Gebete, die gerade im Feed stehen
   const modeSource = shownPrayers.filter(p => !p.isAnswered).map(p => ({
     type: p.kind === KIND_OIKOS ? 'oikos' : 'personal',
-    request: { ...p.raw, profiles: p.author || p.raw?.profiles || (p.personName ? { full_name: p.personName } : null) },
+    request: { ...p.raw, profiles: p.author || p.raw?.profiles || null },
+    prayer: p,
     ampel: null,
   }))
   const modeLabel = view === PRAYER_KIND ? PRAYER_CIRCLES.find(c => c.key === filters.circle)?.label : t('Dein Feed')

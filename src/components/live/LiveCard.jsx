@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, BookmarkCheck, RefreshCw } from 'lucide-react'
+import { Bookmark, BookmarkCheck, ChevronRight, RefreshCw } from 'lucide-react'
 import { useT } from '../../i18n'
 import { LIVE_TOPICS } from '../../lib/liveTopics'
 import Avatar, { firstName } from '../common/Avatar'
@@ -32,7 +32,7 @@ function Ring({ sec, children }) {
 const topicOf = s => LIVE_TOPICS[(s?.topic ?? 0) % LIVE_TOPICS.length]
 
 // Das Anliegen dieser Minute: Ring mit Restzeit, Text, Amen-Knopf, Vorschau auf das nächste
-export default function LiveCard({ live, onAmen, onThanks, onAsk, saved, onSave }) {
+export default function LiveCard({ live, onAmen, onThanks, onAsk, onProfile, saved, onSave }) {
   const { t } = useT()
   const sec = useElapsed(live.elapsed)
   const { cur, next, amens, state } = live
@@ -65,7 +65,9 @@ export default function LiveCard({ live, onAmen, onThanks, onAsk, saved, onSave 
           </button>
         )}
         <div key={cur.slot} className="lv-swap" aria-live="polite">
-          <p className="lv-kicker">{r ? (r.mine ? t('Dein Anliegen: Gerade beten alle für dich') : t('{name} bittet um Gebet', { name: firstName(r.owner) })) : t('Wir beten gemeinsam')}</p>
+          {r && !r.mine
+            ? <button type="button" className="lv-kicker link" onClick={() => onProfile(r.owner.id)}>{t('{name} bittet um Gebet', { name: firstName(r.owner) })}<ChevronRight size={14} /></button>
+            : <p className="lv-kicker">{r ? t('Dein Anliegen: Gerade beten alle für dich') : t('Wir beten gemeinsam')}</p>}
           <h1 className="lv-title">{r ? r.title : t(title)}</h1>
           {(r ? r.description : text) && <p className="lv-desc hide-scrollbar">{r ? r.description : t(text)}</p>}
         </div>

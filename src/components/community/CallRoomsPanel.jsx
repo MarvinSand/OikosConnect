@@ -4,6 +4,7 @@ import { Video, Mic, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
+import { useRefresh } from '../../lib/pullRefresh'
 
 // Tab „Räume“ in der Community: Sprach-/Videoräume (LiveKit) anlegen und beitreten.
 // Bibelstudien haben einen eigenen Tab (BibleStudiesPanel mit `community`).
@@ -22,6 +23,7 @@ export default function CallRoomsPanel({ communityId, isAdmin }) {
     if (data) setRooms(data)
   }, [communityId])
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function create() {
     const n = name.trim()

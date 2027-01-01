@@ -12,6 +12,7 @@ import tour from './en.tour'
 import widgets from './en.widgets'
 import feed from './en.feed'
 import mode from './en.mode'
+import creed from './en.creed'
 import overrides from './en.overrides'
 
-export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...engage, ...tour, ...more, ...widgets, ...feed, ...mode, ...overrides }
+export default { ...settings, ...home, ...map, ...bible, ...pickers, ...share, ...engage, ...tour, ...more, ...widgets, ...feed, ...mode, ...creed, ...overrides }

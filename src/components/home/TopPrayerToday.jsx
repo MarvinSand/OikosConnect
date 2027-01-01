@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { readCache, writeCache } from '../../lib/swrCache'
 import GuidedPrayerMode from '../prayer/GuidedPrayerMode'
 import { useT, tr } from '../../i18n'
+import { useRefresh } from '../../lib/pullRefresh'
 
 // Öffentliches Gebetsanliegen mit den meisten Interaktionen HEUTE
 // (🙏-Gebete + Kommentare von heute) – prominent auf der Home-Seite.
@@ -42,6 +43,7 @@ export default function TopPrayerToday() {
   }
 
   useEffect(() => { load() }, [])
+  useRefresh(load)
 
   if (loading) {
     return <div style={{ height: 160, borderRadius: 18, backgroundColor: 'var(--color-warm-4)', animation: 'pulse 1.5s ease-in-out infinite' }} />

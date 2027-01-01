@@ -9,6 +9,7 @@ import ProfileListOverlay from '../feed/ProfileListOverlay'
 import { profilePreviewState } from '../../lib/profilePreview'
 import SearchField from '../common/SearchField'
 import { useT, tr } from '../../i18n'
+import { useRefresh, useRefreshTick } from '../../lib/pullRefresh'
 
 const PREVIEW_COUNT = 3
 const PAGE = 20
@@ -109,6 +110,7 @@ export default function SiblingsSection() {
   const reqRef = useRef(0)
   const [totalUsers, setTotalUsers] = useState(() => readCache(user?.id, 'totalUserCount') ?? null)
 
+  const tick = useRefreshTick()
   useEffect(() => {
     if (!user) return
     supabase.rpc('get_total_user_count').then(({ data, error }) => {
@@ -116,29 +118,33 @@ export default function SiblingsSection() {
       setTotalUsers(data)
       writeCache(user.id, 'totalUserCount', data)
     })
-  }, [user?.id])
+  }, [user?.id, tick])
+
+  async function loadFirst() {
+    const reqId = ++reqRef.current
+    const { data, error } = await supabase.rpc('get_sibling_directory', {
+      p_sort: sort, p_query: q || null, p_limit: PAGE, p_offset: 0,
+    })
+    if (reqId !== reqRef.current) return
+    if (!error) {
+      const next = normalize(data)
+      setRows(next)
+      setHasMore((data || []).length >= PAGE)
+      if (!q) writeCache(user.id, `siblingDirectory:${sort}`, next)
+    }
+    setLoading(false)
+  }
+  useRefresh(() => user && loadFirst())
 
   useEffect(() => {
     if (!user) return
-    const reqId = ++reqRef.current
+    ++reqRef.current // Antworten zur vorigen Auswahl verwerfen
     const useCache = !q && sort !== 'mutual'
     if (useCache) {
       const c = readCache(user.id, `siblingDirectory:${sort}`)
       if (c) { setRows(c); setLoading(false) } else setLoading(true)
     } else if (q || rows.length === 0) setLoading(true)
-    const timer = setTimeout(async () => {
-      const { data, error } = await supabase.rpc('get_sibling_directory', {
-        p_sort: sort, p_query: q || null, p_limit: PAGE, p_offset: 0,
-      })
-      if (reqId !== reqRef.current) return
-      if (!error) {
-        const next = normalize(data)
-        setRows(next)
-        setHasMore((data || []).length >= PAGE)
-        if (!q) writeCache(user.id, `siblingDirectory:${sort}`, next)
-      }
-      setLoading(false)
-    }, q ? 300 : 0)
+    const timer = setTimeout(loadFirst, q ? 300 : 0)
     return () => clearTimeout(timer)
   }, [user?.id, sort, q])
 
