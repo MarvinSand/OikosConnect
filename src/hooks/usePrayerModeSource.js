@@ -1,7 +1,9 @@
 import { supabase } from '../lib/supabase'
+import { loadPrayers } from '../lib/loadPrayers'
+import { KIND_OIKOS } from '../lib/prayerModel'
 
 // Holt die Anliegen für den Gebetsmodus je nach gewählter Quelle/Filter.
-// Rückgabe: Array von Items im Format { type, request, ampel } – kompatibel
+// Rückgabe: Array von Items im Format { type, request, ampel, prayer? } – kompatibel
 // mit GuidedPrayerMode (siehe PrayerListDetailView / Home).
 //
 // params:
@@ -16,7 +18,7 @@ export async function fetchPrayerModeItems({ source, userId, listId = null, comm
   let items = []
 
   if (source === 'list' && listId) {
-    items = await fetchListItems(listId)
+    items = await fetchListItems(listId, userId)
   } else if (source === 'oikos') {
     items = await fetchOikosItems(userId, mapId)
   } else {
@@ -56,7 +58,7 @@ async function fetchOikosItems(userId, mapId = null) {
   if (mapId) {
     mapIds = [mapId]
   } else {
-    const { data: maps } = await supabase.from('oikos_maps').select('id').eq('user_id', userId)
+    const { data: maps } = await supabase.from('oikos_maps').select('id').eq('user_id', userId).or('kind.is.null,kind.neq.siblings')
     mapIds = (maps || []).map(m => m.id)
   }
   if (mapIds.length === 0) return []
@@ -117,7 +119,7 @@ async function fetchFeedItems({ source, userId, communityId }) {
   return (data || []).map(r => ({ type: 'personal', request: r, ampel: null }))
 }
 
-async function fetchListItems(listId) {
+async function fetchListItems(listId, userId) {
   const { data: listItems } = await supabase
     .from('prayer_list_items')
     .select('id, sort_order, prayer_request_id, personal_prayer_request_id')
@@ -126,28 +128,6 @@ async function fetchListItems(listId) {
 
   if (!listItems?.length) return []
 
-  const personalIds = listItems.filter(i => i.personal_prayer_request_id).map(i => i.personal_prayer_request_id)
-  const oikosIds = listItems.filter(i => i.prayer_request_id).map(i => i.prayer_request_id)
-
-  // Kein profiles!owner_id-Embed auf prayer_requests: owner_id verweist auf
-  // auth.users, nicht auf profiles – der Join scheitert und liefert nichts.
-  const [{ data: personalReqs }, { data: oikosReqs }] = await Promise.all([
-    personalIds.length > 0
-      ? supabase.from('personal_prayer_requests').select('*, profiles!owner_id(id, username, full_name, avatar_url)').in('id', personalIds)
-      : Promise.resolve({ data: [] }),
-    oikosIds.length > 0
-      ? supabase.from('prayer_requests').select('*, oikos_people!person_id(name)').in('id', oikosIds)
-      : Promise.resolve({ data: [] }),
-  ])
-
-  const personalMap = Object.fromEntries((personalReqs || []).map(r => [r.id, r]))
-  const oikosMap = Object.fromEntries((oikosReqs || []).map(r => [r.id, r]))
-
-  return listItems
-    .map(item => {
-      const req = item.personal_prayer_request_id ? personalMap[item.personal_prayer_request_id] : oikosMap[item.prayer_request_id]
-      if (!req) return null
-      return { type: item.personal_prayer_request_id ? 'personal' : 'oikos', request: req, ampel: null }
-    })
-    .filter(Boolean)
+  const prayers = await loadPrayers(listItems.map(i => ({ request_id: i.personal_prayer_request_id, prayer_request_id: i.prayer_request_id })), userId)
+  return prayers.filter(p => !p.isAnswered).map(p => ({ type: p.kind === KIND_OIKOS ? 'oikos' : 'personal', request: p.raw, prayer: p, ampel: null }))
 }

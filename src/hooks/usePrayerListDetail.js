@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { loadPrayers } from '../lib/loadPrayers'
+import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { getAmpelStatus } from './useAmpelStatus'
+import { useAuth } from './useAuth'
 
 export function usePrayerListDetail(listId) {
+  const { user } = useAuth()
   const [list, setList] = useState(null)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -41,22 +45,11 @@ export function usePrayerListDetail(listId) {
     const oikosIds = itemsData.filter(i => i.prayer_request_id).map(i => i.prayer_request_id)
 
     const [
-      { data: personalReqs },
-      { data: oikosReqs },
+      prayers,
       { data: personalLogs },
       { data: oikosLogs },
     ] = await Promise.all([
-      personalIds.length > 0
-        ? supabase.from('personal_prayer_requests')
-            .select('*, profiles!owner_id(id, username, full_name, is_christian)')
-            .in('id', personalIds)
-        : Promise.resolve({ data: [] }),
-      oikosIds.length > 0
-        // owner_id verweist auf auth.users, ein profiles-Embed ließe die ganze Abfrage scheitern
-        ? supabase.from('prayer_requests')
-            .select('*, oikos_people!person_id(name)')
-            .in('id', oikosIds)
-        : Promise.resolve({ data: [] }),
+      loadPrayers(itemsData.map(i => ({ request_id: i.personal_prayer_request_id, prayer_request_id: i.prayer_request_id })), user?.id),
       personalIds.length > 0
         ? supabase.from('personal_prayer_logs')
             .select('request_id, created_at')
@@ -80,14 +73,12 @@ export function usePrayerListDetail(listId) {
       if (!lastPrayedMap[l.prayer_request_id]) lastPrayedMap[l.prayer_request_id] = l.created_at
     }
 
-    const personalMap = Object.fromEntries((personalReqs || []).map(r => [r.id, r]))
-    const oikosMap = Object.fromEntries((oikosReqs || []).map(r => [r.id, { ...r, profiles: r.oikos_people ? { full_name: r.oikos_people.name } : null }]))
+    const prayerByKey = new Map(prayers.map(p => [p.key, p]))
 
     const enriched = itemsData.map(item => {
       const reqId = item.personal_prayer_request_id || item.prayer_request_id
-      const req = item.personal_prayer_request_id
-        ? personalMap[item.personal_prayer_request_id]
-        : oikosMap[item.prayer_request_id]
+      const prayer = prayerByKey.get(item.personal_prayer_request_id ? `${KIND_PERSONAL}:${reqId}` : `${KIND_OIKOS}:${reqId}`)
+      const req = prayer?.raw
       const lastPrayed = lastPrayedMap[reqId] || null
       const ampel = getAmpelStatus(lastPrayed, req?.next_due_date)
 
@@ -97,6 +88,7 @@ export function usePrayerListDetail(listId) {
         addedAt: item.added_at,
         type: item.personal_prayer_request_id ? 'personal' : 'oikos',
         request: req || null,
+        prayer,
         lastPrayedAt: lastPrayed,
         ampel,
         _deleted: !req,

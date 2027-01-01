@@ -9,6 +9,7 @@ const AddressAutocomplete = lazy(() => import('../common/AddressAutocomplete'))
 import PrayerRequestsSection from '../person/PrayerRequestsSection'
 import ImpactMapSection from '../person/ImpactMapSection'
 import StoryLineSection from '../person/StoryLineSection'
+import VoicePrayersSection from '../person/VoicePrayersSection'
 import LinkedProfilePreview from './LinkedProfilePreview'
 import { useT, tr } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
@@ -1266,6 +1267,14 @@ export default function PersonDetailSheet({
         </div>
 
         <div style={{ height: 1, backgroundColor: 'var(--color-warm-3)', marginBottom: 20 }} />
+
+        {/* Eingesprochene Gebete (nur für einen selbst) */}
+        {isOwner && (
+          <>
+            <VoicePrayersSection personId={person.id} personName={person.name} />
+            <div style={{ height: 1, backgroundColor: 'var(--color-warm-3)', marginBottom: 20 }} />
+          </>
+        )}
 
         {/* Story-Line */}
         <div>
