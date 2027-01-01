@@ -10,9 +10,9 @@ function fmtCount(n) {
   return `${(n / 1_000_000).toFixed(1)}M`
 }
 
-// Twitter-artige Engagement-Leiste: Kommentar · Repost · Like · Bookmark · Teilen.
-// Beiträge haben Herz, 🙏 und Amen in der ReactionRow darüber – dort `onLike`
-// weglassen; Kommentare zeigen das Herz weiter hier.
+// Leiste unter Beiträgen, Gebeten und Kommentaren: Kommentar · Repost · Herz ·
+// Merken · Teilen. Was nicht geht (z. B. Repost bei privaten Gebeten), lässt
+// den Handler weg, dann fehlt der Knopf.
 export default function PostEngagementBar({
   commentCount = 0,
   onComment,
@@ -44,24 +44,24 @@ export default function PostEngagementBar({
         {commentCount > 0 && <span>{fmtCount(commentCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); haptic('light'); onRepost?.() }} style={{ ...item(reposted, '#0F9D58'), flex: 1 }} aria-label={t('Repost')}>
+      {onRepost && <button onClick={e => { e.stopPropagation(); haptic('light'); onRepost() }} aria-pressed={reposted} style={{ ...item(reposted, '#0F9D58'), flex: 1 }} aria-label={t('Repost')}>
         <Repeat2 size={19} strokeWidth={1.8} />
         {repostCount > 0 && <span>{fmtCount(repostCount)}</span>}
-      </button>
+      </button>}
 
-      {onLike && <button onClick={e => { e.stopPropagation(); if (!liked) haptic('light'); onLike() }} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
+      {onLike && <button onClick={e => { e.stopPropagation(); if (!liked) haptic('light'); onLike() }} aria-pressed={liked} style={{ ...item(liked, '#E0245E'), flex: 1 }} aria-label={t('Gefällt mir')}>
         <Heart key={liked ? 'on' : 'off'} className={liked ? 'like-pop' : undefined} size={18} strokeWidth={1.8} fill={liked ? '#E0245E' : 'none'} />
         {likeCount > 0 && <span>{fmtCount(likeCount)}</span>}
       </button>}
 
-      <button onClick={e => { e.stopPropagation(); haptic('light'); onBookmark?.() }} style={{ ...item(bookmarked, 'var(--color-accent-dark)'), flex: 1 }} aria-label={t('Merken')}>
+      <button onClick={e => { e.stopPropagation(); haptic('light'); onBookmark?.() }} aria-pressed={bookmarked} style={{ ...item(bookmarked, 'var(--color-accent-dark)'), flex: 1 }} aria-label={t('Merken')}>
         <Bookmark size={18} strokeWidth={1.8} fill={bookmarked ? 'var(--color-accent-dark)' : 'none'} />
         {bookmarkCount > 0 && <span>{fmtCount(bookmarkCount)}</span>}
       </button>
 
-      <button onClick={e => { e.stopPropagation(); onShare?.() }} style={item(false)} aria-label={t('Teilen')}>
+      {onShare && <button onClick={e => { e.stopPropagation(); onShare() }} style={item(false)} aria-label={t('Teilen')}>
         <Share size={18} strokeWidth={1.8} />
-      </button>
+      </button>}
     </div>
   )
 }

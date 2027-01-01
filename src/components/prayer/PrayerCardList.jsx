@@ -18,20 +18,21 @@ import { useT, tr } from '../../i18n'
 // ════════════════════════════════════════════════════════════════════════
 // Gebets-Karten mit allen Aktionen
 // ════════════════════════════════════════════════════════════════════════
-// usePrayerCards lädt Logs + Kommentare gesammelt, verdrahtet Beten/Kommentieren/
-// Bearbeiten und liefert:
-//   render(prayer, props) – die fertige Karte (z. B. { variant: 'feed' } im gemeinsamen Feed)
+// usePrayerCards lädt Logs, Kommentare, Herzen usw. gesammelt, verdrahtet alle Aktionen
+// und liefert:
+//   render(prayer, props) – die fertige Karte (Props siehe PrayerCard, z. B. { focused: true })
+//   notesMap, comment …   – Kommentare für die Seite des Gebets (hooks/usePrayerThread)
 //   sheets                – „Zu Liste hinzufügen" und „Weiterleiten", einmal je Seite einsetzen
 //
 // prayers   – normalisierte Gebete (lib/prayerModel). Im Feed alle geladenen übergeben,
 //             nicht nur die gefilterten: sonst lädt jeder Filterwechsel die Zahlen neu.
 // goalByKey – optional: Gebetsziel je prayer.key
-export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChanged, onPrayed } = {}) {
+export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChanged, onDeleted = onChanged, onPrayed } = {}) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
-  const { logsMap, notesMap, pending, pushLog, pushNote, updateNote, removeNote } = usePrayerEngagement(prayers)
+  const { engagementsMap, setEngagement, toggleEngagement, logsMap, notesMap, pending, reload, pushLog, pushNote, updateNote, removeNote } = usePrayerEngagement(prayers)
   const actions = usePrayerActions()
   const [listPrayer, setListPrayer] = useState(null)
   const [forwardPrayer, setForwardPrayer] = useState(null)
@@ -56,6 +57,8 @@ export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChange
   async function handleComment(prayer, text, isPublic, replyToId = null, extras = {}) {
     const note = await actions.comment(prayer, text, isPublic, replyToId, extras)
     pushNote(prayer.key, note)
+    reload() // holt das eigene Profil (Bild, Name) und neue Antworten dazu
+    return note
   }
 
   async function handleUpdateComment(prayer, note, text, isPublic, extras = {}) {
@@ -64,12 +67,14 @@ export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChange
   }
 
   async function handleDeleteComment(prayer, note) {
-    if (!window.confirm(t('Diesen Kommentar wirklich löschen?'))) return
+    if (!window.confirm(t('Diesen Kommentar wirklich löschen?'))) return false
     try {
       await actions.deleteComment(note.id)
       removeNote(prayer.key, note.id)
+      return true
     } catch {
       showToast(t('Fehler beim Löschen'), 'error')
+      return false
     }
   }
 
@@ -111,7 +116,7 @@ export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChange
     try {
       await actions.remove(prayer)
       showToast(t('Gebet gelöscht'))
-      onChanged?.()
+      onDeleted?.()
     } catch {
       showToast(t('Fehler beim Löschen'), 'error')
     }
@@ -130,14 +135,13 @@ export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChange
       prayer={prayer}
       logs={logsMap[prayer.key]}
       engagementPending={pending && !logsMap[prayer.key]}
-      notes={notesMap[prayer.key]}
+      commentCount={notesMap[prayer.key]?.length}
+      engagement={engagementsMap[prayer.key]}
       currentUserId={user?.id}
       goal={goalByKey?.get(prayer.key) || null}
       onPray={handlePray}
-      onComment={handleComment}
-      onDeleteComment={handleDeleteComment}
-      onUpdateComment={handleUpdateComment}
-      onPrivateReply={handlePrivateReply}
+      onToggle={toggleEngagement}
+      onBookmarkSaved={p => setEngagement(p, 'bookmark', true)}
       onUpdate={handleUpdate}
       onToggleAnswered={handleToggleAnswered}
       onDelete={handleDelete}
@@ -158,14 +162,16 @@ export function usePrayerCards(prayers, { goalByKey = null, onOpenGoal, onChange
     </>
   )
 
-  return { render, sheets }
+  return {
+    render, sheets, notesMap,
+    comment: handleComment, updateComment: handleUpdateComment, deleteComment: handleDeleteComment, privateReply: handlePrivateReply,
+  }
 }
 
 // Einfache Liste, z. B. für Oikos-Person, Community und Gebetslisten
 export default function PrayerCardList({
   prayers,
   goalByKey = null,
-  showSourceBadge = false,
   showContext = true,
   // Zusatz-Einträge im ⋯-Menü bzw. Badge je Gebet – z.B. „Aus Liste
   // entfernen" in einer Gebetsliste oder die Ampel-Markierung.
@@ -184,7 +190,7 @@ export default function PrayerCardList({
         {prayers.map((prayer, index) => (
           <div key={prayer.key}>
             {render(prayer, {
-              showSourceBadge, showContext,
+              showContext, showLast: true,
               extraMenuItems: extraMenuItems?.(prayer) || [],
               extraBadge: extraBadge?.(prayer) || null,
             })}

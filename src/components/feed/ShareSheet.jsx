@@ -7,11 +7,12 @@ import { useAuth } from '../../hooks/useAuth'
 import { useT } from '../../i18n'
 
 // Teilen-Fenster für einen Feed-Post oder Kommentar (nutzt das gemeinsame ShareSheet).
+// Kommentare an Gebeten (comment.note) kommen nur hierher, wenn Gebet und Kommentar offen sind.
 export default function ShareSheet({ post, comment, onClose }) {
   const { t } = useT()
   const { user } = useAuth()
   const item = comment || post
-  const postUrl = `${publicOrigin()}${comment ? `/feed/comment/${item.id}` : `/feed/post/${item.id}`}`
+  const postUrl = `${publicOrigin()}${comment ? `/${comment.note ? 'prayer' : 'feed'}/comment/${item.id}` : `/feed/post/${item.id}`}`
   const excerpt = (item.title || (isAutoBody(item.body) ? '' : item.body) || '').trim()
   // Beitrag ohne eigenen Text, der nur etwas weitergibt: gleich das Original teilen
   const original = !excerpt && post?.shared_kind ? post.shared : null

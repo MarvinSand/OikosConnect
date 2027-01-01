@@ -294,10 +294,10 @@ export default function ForYou() {
                 {visible.map(({ key, at, post, prayer }, i) => (
                   <Fragment key={key}>
                     {(i === 0 || dayLabel(at) !== dayLabel(visible[i - 1].at)) && <h2 className="fy-day">{dayLabel(at)}</h2>}
-                    {prayer ? <div className={prayer.id === glowId ? 'fy-glow' : undefined}>{cards.render(prayer, { variant: 'feed' })}</div> : (
+                    {prayer ? <div className={prayer.id === glowId ? 'fy-glow' : undefined}>{cards.render(prayer)}</div> : (
                       <PostCard
                         post={post} currentUserId={user?.id}
-                        onReact={feed.reactToPost} onDelete={deletePost} onRepost={feed.toggleRepost}
+                        onLike={feed.likePost} onDelete={deletePost} onRepost={feed.toggleRepost}
                         onBookmark={feed.removeBookmark} onBookmarkSaved={feed.markBookmarked}
                         onClick={p => navigate(`/feed/post/${p.id}`)} onShare={setSharePost}
                       />

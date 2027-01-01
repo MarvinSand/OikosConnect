@@ -259,6 +259,7 @@ function AppShellInner() {
           <Route path="/prayer/stats" element={<PrayerStatsView />} />
           <Route path="/prayer/me" element={<MyPrayerView />} />
           <Route path="/prayer/:id" element={<PrayerDetailView />} />
+          <Route path="/prayer/comment/:commentId" element={<PrayerDetailView />} />
           <Route path="/bible" element={<BibleView />} />
           <Route path="/feed/post/:id" element={<FeedPostView />} />
           <Route path="/feed/saved" element={<SavedPostsView />} />

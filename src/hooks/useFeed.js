@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { uploadMedia } from '../lib/media'
 import { compressImage } from '../lib/image'
@@ -196,23 +197,12 @@ export function useFeed(filter = 'all') {
     await supabase.from('feed_posts').delete().eq('id', postId)
   }
 
-  async function reactToPost(postId, type) {
-    const post = posts.find(p => p.id === postId)
-    const myReaction = post?.reactions?.find(r => r.user_id === user.id && r.type === type)
-
-    setPosts(prev => prev.map(p => {
-      if (p.id !== postId) return p
-      const reactions = myReaction
-        ? p.reactions.filter(r => !(r.user_id === user.id && r.type === type))
-        : [...(p.reactions || []), { post_id: postId, user_id: user.id, type }]
-      return { ...p, reactions }
-    }))
-
-    const { error } = myReaction
-      ? await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
-      : await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
+  async function likePost(postId) {
+    const before = posts.find(p => p.id === postId)?.reactions || []
+    const show = reactions => setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions } : p)))
+    show(toggledLike(before, postId, user.id))
     // Nicht gespeichert: Anzeige zurücknehmen
-    if (error) setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions: post?.reactions || [] } : p)))
+    if (await saveLike(postId, user.id, !likeState(before, user.id).liked)) show(before)
   }
 
   async function toggleRepost(postId) {
@@ -270,7 +260,7 @@ export function useFeed(filter = 'all') {
     hasMore,
     createPost,
     deletePost,
-    reactToPost,
+    likePost,
     toggleRepost,
     removeBookmark,
     markBookmarked,

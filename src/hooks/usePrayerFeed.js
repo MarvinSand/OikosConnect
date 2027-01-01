@@ -127,7 +127,7 @@ async function fetchShared() {
 // Embeds: ein nicht auflösbarer Join würde die ganze Liste still leeren
 // (siehe CLAUDE.md). Schlägt hier etwas fehl, fehlt nur die Kontext-Zeile
 // bzw. der Autor.
-async function attachPrayerContext(prayers, userId) {
+export async function attachPrayerContext(prayers, userId) {
   const personIds = [...new Set(prayers.map(p => p.personId).filter(Boolean))]
   const communityIds = [...new Set(prayers.map(p => p.communityId).filter(Boolean))]
   const oikosOwnerIds = [...new Set(prayers.filter(p => p.kind === KIND_OIKOS && !p.author).map(p => p.ownerId).filter(Boolean))]

@@ -52,4 +52,9 @@ export default {
   'Beiträge': 'Posts',
   'Listen': 'Lists',
   'Thema': 'Topic',
+  'Antwort an': 'Reply to',
+  '{n} weitere Antworten anzeigen': 'Show {n} more replies',
+  'Gebet merken': 'Save prayer',
+  'Noch nichts gemerkt. Tippe bei einem Beitrag oder Gebet auf das Lesezeichen.': 'Nothing saved yet. Tap the bookmark on a post or prayer.',
+  'Nichts in dieser Kategorie.': 'Nothing in this category.',
 }

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Trash2 } from 'lucide-react'
 import SavePostSheet from './SavePostSheet'
 import PostEngagementBar from './PostEngagementBar'
-import ReactionRow from './ReactionRow'
 import QuestionChip from './QuestionChip'
 import SharedContentCard from './SharedContentCard'
 import KindLabel from './KindLabel'
@@ -23,6 +22,7 @@ import { useIsAppAdmin } from '../../hooks/useIsAppAdmin'
 import { useBlocks } from '../../hooks/useBlocks'
 import { versesFromRow } from '../../lib/bibleLink'
 import { isAutoBody } from '../../lib/sharedContent'
+import { likeState } from '../../lib/postLikes'
 import { daysAgo } from '../../lib/dateFilter'
 import { postKind } from '../../lib/feedKinds'
 import { useT, tr, getLocale } from '../../i18n'
@@ -61,7 +61,7 @@ function FeedAvatar({ profile, size = 36 }) {
 }
 
 // ─── Post Card ───────────────────────────────────────────────
-export default function PostCard({ post, currentUserId, onReact, onDelete, onClick, onRepost, onBookmark, onBookmarkSaved, onShare, threadLineAfter }) {
+export default function PostCard({ post, currentUserId, onLike, onDelete, onClick, onRepost, onBookmark, onBookmarkSaved, onShare, threadLineAfter }) {
   const { t } = useT()
   const navigate = useNavigate()
   const [showMenu, setShowMenu] = useState(false)
@@ -76,6 +76,7 @@ export default function PostCard({ post, currentUserId, onReact, onDelete, onCli
 
   const reposted = (post.reposts || []).some(r => r.user_id === currentUserId)
   const repostCount = (post.reposts || []).length
+  const { liked, likeCount } = likeState(post.reactions, currentUserId)
 
   const [expanded, setExpanded] = useState(false)
   const bodyLong = post.body && post.body.length > 240
@@ -206,13 +207,15 @@ export default function PostCard({ post, currentUserId, onReact, onDelete, onCli
       </div>
 
       {/* Engagement */}
-      <ReactionRow reactions={post.reactions} userId={currentUserId} onReact={type => onReact(post.id, type)} style={{ padding: `0 16px 4px ${CARD_INSET}` }} />
       <PostEngagementBar
         commentCount={post.commentCount}
         onComment={() => onClick(post)}
         reposted={reposted}
         repostCount={repostCount}
         onRepost={() => onRepost?.(post.id)}
+        liked={liked}
+        likeCount={likeCount}
+        onLike={() => onLike?.(post.id)}
         bookmarked={post.bookmarked}
         bookmarkCount={post.bookmark_count}
         onBookmark={() => {

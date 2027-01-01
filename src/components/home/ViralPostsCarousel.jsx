@@ -60,7 +60,7 @@ export default function ViralPostsCarousel() {
             <PostCard
               post={{ ...post, bookmarked: bookmarkedIds.has(post.id) }}
               currentUserId={user?.id}
-              onReact={noop}
+              onLike={noop}
               onDelete={noop}
               onClick={p => navigate(`/feed/post/${p.id}`)}
               onBookmark={handleUnbookmark}

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Send, Trash2, MoreHorizontal } from 'lucide-react'
+import { Send } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import NotFoundState from '../components/common/NotFoundState'
 import { supabase } from '../lib/supabase'
@@ -9,42 +9,8 @@ import { useToast } from '../context/ToastContext'
 import { useCommentThread } from '../hooks/useCommentThread'
 import PostCard from '../components/feed/PostCard'
 import CommentCard from '../components/feed/CommentCard'
-import AnchoredMenu, { anchoredMenuItemStyle } from '../components/common/AnchoredMenu'
-import FeedCardFrame from '../components/feed/FeedCardFrame'
-import PostEngagementBar from '../components/feed/PostEngagementBar'
 import ShareSheet from '../components/feed/ShareSheet'
-import SavePostSheet from '../components/feed/SavePostSheet'
-import { useT, tr, getLang, getLocale } from '../i18n'
-
-function timeAgo(iso) {
-  const d = new Date(iso)
-  const diff = Math.floor((new Date() - d) / 60000)
-  if (diff < 1) return tr('Gerade eben')
-  if (diff < 60) return tr('vor {n} Min.', { n: diff })
-  const h = Math.floor(diff / 60)
-  if (h < 24) return tr('vor {n} Std.', { n: h })
-  const days = Math.floor(h / 24)
-  if (days === 1) return tr('gestern')
-  return d.toLocaleDateString(getLocale(), { day: '2-digit', month: 'long', year: 'numeric' })
-}
-
-function UserAvatar({ profile, size = 40 }) {
-  const name = profile?.full_name || profile?.username || '?'
-  const initials = name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
-  return (
-    <div style={{
-      width: size, height: size, borderRadius: '50%', flexShrink: 0,
-      backgroundColor: profile?.is_christian ? 'var(--color-accent)' : 'var(--color-warm-1)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--color-bg)', fontFamily: 'var(--font-ui)', fontSize: size * 0.32, fontWeight: 700,
-      overflow: 'hidden',
-    }}>
-      {profile?.avatar_url
-        ? <img src={profile.avatar_url} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        : initials}
-    </div>
-  )
-}
+import { useT } from '../i18n'
 
 // Zeigt einen Kommentar als Fokus, wie ein Tweet-Detail bei Twitter:
 // scrollt man hoch, sieht man den Ursprungs-Post und die ganze Eltern-Kette
@@ -60,15 +26,11 @@ export default function CommentDetailView() {
     comment, replies, ancestorPost, ancestorComments, loading, reload,
     toggleLike, toggleRepost, removeBookmark, markBookmarked,
     addReply, deleteReply,
-    togglePostReaction, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
+    togglePostLike, togglePostRepost, removePostBookmark, markPostBookmarked, deletePost,
   } = useCommentThread(commentId)
 
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
-  const [showMenu, setShowMenu] = useState(false)
-  const menuBtnRef = useRef(null)
-  const [showSaveSheet, setShowSaveSheet] = useState(false)
-  const [showShareSheet, setShowShareSheet] = useState(false)
   const [ancestorSharePost, setAncestorSharePost] = useState(null)
   const bottomRef = useRef(null)
   const draftRef = useRef(null)
@@ -128,12 +90,6 @@ export default function CommentDetailView() {
     return <NotFoundState title={t('Kommentar')} text={t('Kommentar nicht gefunden')} />
   }
 
-  const isOwn = comment.author_id === user?.id
-  const liked = (comment.likes || []).some(l => l.user_id === user?.id)
-  const likeCount = (comment.likes || []).length
-  const reposted = (comment.reposts || []).some(r => r.user_id === user?.id)
-  const repostCount = (comment.reposts || []).length
-
   return (
     <div className="min-h-full bg-bg pb-32 page-col">
       <PageHeader title={t('Kommentar')} />
@@ -144,7 +100,7 @@ export default function CommentDetailView() {
           <PostCard
             post={ancestorPost}
             currentUserId={user?.id}
-            onReact={togglePostReaction}
+            onLike={togglePostLike}
             onDelete={handleDeleteAncestorPost}
             onClick={p => navigate(`/feed/post/${p.id}`)}
             onRepost={togglePostRepost}
@@ -172,60 +128,18 @@ export default function CommentDetailView() {
         ))}
 
         {/* ── Fokussierter Kommentar – volle Breite, Linie läuft von oben hinein ── */}
-        <FeedCardFrame threadLineBefore={!!ancestorPost}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px 10px' }}>
-            <button onClick={() => navigate(`/user/${comment.author_id}`)} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer' }}>
-              <UserAvatar profile={comment.profiles} />
-            </button>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
-                {comment.profiles?.full_name || comment.profiles?.username || t('Geschwister')}
-              </p>
-              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(comment.created_at)}</p>
-            </div>
-            {isOwn && (
-              <>
-                <button ref={menuBtnRef} onClick={() => setShowMenu(v => !v)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', display: 'flex' }}>
-                  <MoreHorizontal size={16} />
-                </button>
-                {showMenu && (
-                  <AnchoredMenu anchorRef={menuBtnRef} onClose={() => setShowMenu(false)} minWidth={130}>
-                    <button
-                      onClick={() => { setShowMenu(false); handleDeleteRoot() }}
-                      style={{ ...anchoredMenuItemStyle, color: 'var(--color-error)' }}
-                    >
-                      <Trash2 size={14} />{' '}{t('Löschen')}</button>
-                  </AnchoredMenu>
-                )}
-              </>
-            )}
-          </div>
-
-          <div style={{ padding: '0 16px 14px' }}>
-            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'var(--color-text)', margin: 0, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              {comment.body}
-            </p>
-          </div>
-
-          <PostEngagementBar
-            commentCount={comment.replyCount}
-            onComment={() => draftRef.current?.focus()}
-            reposted={reposted}
-            repostCount={repostCount}
-            onRepost={() => toggleRepost(comment.id)}
-            liked={liked}
-            likeCount={likeCount}
-            onLike={() => toggleLike(comment.id)}
-            bookmarked={comment.bookmarked}
-            bookmarkCount={comment.bookmark_count}
-            onBookmark={() => {
-              if (comment.bookmarked) removeBookmark(comment.id)
-              else setShowSaveSheet(true)
-            }}
-            onShare={() => setShowShareSheet(true)}
-            inset={16}
-          />
-        </FeedCardFrame>
+        <CommentCard
+          comment={comment}
+          currentUserId={user?.id}
+          onLike={toggleLike}
+          onRepost={toggleRepost}
+          onBookmark={removeBookmark}
+          onBookmarkSaved={markBookmarked}
+          onDelete={handleDeleteRoot}
+          onClick={() => draftRef.current?.focus()}
+          focused
+          threadLineBefore={!!ancestorPost}
+        />
 
         {/* ── Abschnittsüberschrift für die Antworten ── */}
         <div className="feed-card-frame" style={{
@@ -286,18 +200,6 @@ export default function CommentDetailView() {
           </button>
         </div>
       </div>
-
-      {showSaveSheet && (
-        <SavePostSheet
-          commentId={comment.id}
-          onClose={() => setShowSaveSheet(false)}
-          onSaved={() => markBookmarked(comment.id)}
-        />
-      )}
-
-      {showShareSheet && (
-        <ShareSheet comment={comment} onClose={() => setShowShareSheet(false)} />
-      )}
 
       {ancestorSharePost && (
         <ShareSheet post={ancestorSharePost} onClose={() => setAncestorSharePost(null)} />

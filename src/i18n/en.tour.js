@@ -124,7 +124,7 @@ export default {
   'Zum Feed': 'Go to the feed',
   'Zeugnisse, Fotos, Videos und Sprachnachrichten': 'Testimonies, photos, videos and voice messages',
   'Jeden Tag eine neue Frage für alle': 'A new question for everyone each day',
-  'Reagieren mit Herz, Gebet oder Amen': 'React with a heart, a prayer or Amen',
+  'Mit Herz, Repost und Kommentaren reagieren': 'React with hearts, reposts and comments',
   'Hier geht es nicht um Reichweite, sondern um Gott. Was er in deinem Leben tut, kann genau die Ermutigung sein, die jemand heute braucht.': 'This is not about reach but about God. What he does in your life can be exactly the encouragement someone needs today.',
   'Erzählen, was Gott getan hat, zieht sich durch die ganze Bibel. Zeugnisse stärken den Glauben, deinen eigenen und den der anderen.': 'Telling what God has done runs through the whole Bible. Testimonies strengthen faith, your own and that of others.',
   'Kommet her, höret zu alle, die ihr Gott fürchtet; ich will erzählen, was er an meiner Seele getan hat.': 'Come and hear, all ye that fear God, and I will declare what he hath done for my soul.',

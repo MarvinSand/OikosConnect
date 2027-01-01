@@ -23,6 +23,8 @@ const MAX_LEN = 2000
 export default function CommentInput({
   onSubmit, placeholder = tr('Kommentar schreiben…'),
   initial = null, onCancel = null, hideVisibility = false,
+  // Als feste Leiste unten: geschlossen nur eine Zeile, Werkzeuge erst beim Schreiben
+  compact = false, inputRef = null,
 }) {
   const { t } = useT()
   const { showToast } = useToast()
@@ -135,7 +137,7 @@ export default function CommentInput({
   return (
     <div style={{
       border: `1px solid ${open ? 'var(--color-accent)' : 'var(--color-border)'}`,
-      borderRadius: 18, backgroundColor: 'var(--color-bg)', padding: '10px 10px 6px',
+      borderRadius: 18, backgroundColor: 'var(--color-bg)', padding: compact && !open ? '8px 14px' : '10px 10px 6px',
       transition: 'border-color .15s',
     }}>
       {open && !hideVisibility && (
@@ -152,14 +154,14 @@ export default function CommentInput({
       )}
 
       <textarea
-        ref={taRef}
+        ref={el => { taRef.current = el; if (inputRef) inputRef.current = el }}
         value={text}
         onChange={e => { cursorRef.current = e.target.selectionStart; setText(e.target.value.slice(0, MAX_LEN)) }}
         onSelect={e => { cursorRef.current = e.target.selectionStart }}
         onFocus={() => setFocused(true)}
         onBlur={e => { cursorRef.current = e.target.selectionStart }}
         placeholder={placeholder}
-        rows={open ? 3 : 1}
+        rows={open ? (compact ? 2 : 3) : 1}
         style={{
           width: '100%', boxSizing: 'border-box', resize: 'none', border: 'none', outline: 'none',
           background: 'transparent', color: 'var(--color-text)', fontSize: 14, lineHeight: 1.5,
@@ -210,7 +212,7 @@ export default function CommentInput({
         <div style={{ marginTop: 8, marginBottom: 4 }}>
           <VoiceRecorderBar voice={voice} onCancel={cancelVoice} onStop={stopVoice} onSend={sendVoice} sending={submitting} />
         </div>
-      ) : (
+      ) : (!compact || open) && (
       <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginTop: 6 }}>
         <button onClick={() => fileRef.current?.click()} style={toolBtn} aria-label={t('Bild hinzufügen')}><ImageIcon size={19} /></button>
         <button onClick={startVoice} style={toolBtn} aria-label={t('Sprachnachricht aufnehmen')}><Mic size={19} /></button>

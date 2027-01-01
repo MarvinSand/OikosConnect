@@ -11,9 +11,10 @@ import { useAuth } from '../hooks/useAuth'
 import ShareSheet from '../components/feed/ShareSheet'
 import SavePostSheet from '../components/feed/SavePostSheet'
 import PostEngagementBar from '../components/feed/PostEngagementBar'
-import ReactionRow from '../components/feed/ReactionRow'
 import QuestionChip from '../components/feed/QuestionChip'
 import CommentCard from '../components/feed/CommentCard'
+import CommentThreads from '../components/feed/CommentThreads'
+import { withoutThread } from '../lib/commentTree'
 import FeedCardFrame from '../components/feed/FeedCardFrame'
 import { COMMENT_SELECT, attachCommentEngagement } from '../lib/commentEngagement'
 import BibleReferenceChip from '../components/bible/BibleReferenceChip'
@@ -21,6 +22,7 @@ import VerseInlineText, { verseBlocks } from '../components/bible/VerseInlineTex
 import Translatable from '../components/common/Translatable'
 import { versesFromRow } from '../lib/bibleLink'
 import SharedContentCard from '../components/feed/SharedContentCard'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { isAutoBody } from '../lib/sharedContent'
 import KindLabel from '../components/feed/KindLabel'
 import { postKind } from '../lib/feedKinds'
@@ -108,18 +110,10 @@ export default function FeedPostView() {
     if (postData) supabase.rpc('increment_feed_post_view', { p_post_id: postId })
   }
 
-  async function toggleReaction(type) {
-    const isMine = r => r.user_id === user.id && r.type === type
+  async function toggleLike() {
     const before = reactions
-    if (reactions.some(isMine)) {
-      setReactions(prev => prev.filter(r => !isMine(r)))
-      const { error } = await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
-      if (error) setReactions(before)
-    } else {
-      setReactions(prev => [...prev, { user_id: user.id, type }])
-      const { error } = await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
-      if (error) setReactions(before)
-    }
+    setReactions(toggledLike(before, postId, user.id))
+    if (await saveLike(postId, user.id, !likeState(before, user.id).liked)) setReactions(before)
   }
 
   async function toggleRepost() {
@@ -161,7 +155,7 @@ export default function FeedPostView() {
   }
 
   async function deleteComment(commentId) {
-    setComments(prev => prev.filter(c => c.id !== commentId))
+    setComments(prev => withoutThread(prev, commentId))
     await supabase.from('feed_comments').delete().eq('id', commentId)
   }
 
@@ -217,9 +211,8 @@ export default function FeedPostView() {
     return <NotFoundState title={t('Beitrag')} text={t('Beitrag nicht gefunden')} />
   }
 
+  const { liked, likeCount } = likeState(reactions, user?.id)
   const reposted = reposts.some(r => r.user_id === user?.id)
-
-  const topComments = comments.filter(c => !c.parent_id)
 
   return (
     <div className="min-h-full bg-bg pb-32 page-col">
@@ -237,7 +230,7 @@ export default function FeedPostView() {
               </p>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--color-text-light)', margin: 0 }}>{timeAgo(post.created_at)}</p>
             </div>
-            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13 }}><KindLabel kind={postKind(post)} label={post.question ? t('Frage des Tages') : undefined} /></span>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13 }}><KindLabel kind={postKind(post)} label={post.question ? t('Frage des Tages') : undefined} badge /></span>
             {post.author_id !== user?.id && (
               <button onClick={() => setShowModeration(true)} aria-label={t('Melden oder blockieren')} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 4, color: 'var(--color-text-light)', display: 'flex' }}>
                 <MoreHorizontal size={18} />
@@ -280,13 +273,15 @@ export default function FeedPostView() {
           </div>
 
           {/* Engagement */}
-          <ReactionRow reactions={reactions} userId={user?.id} onReact={toggleReaction} style={{ padding: '0 16px 6px' }} />
           <PostEngagementBar
             commentCount={comments.length}
             onComment={() => draftRef.current?.focus()}
             reposted={reposted}
             repostCount={reposts.length}
             onRepost={toggleRepost}
+            liked={liked}
+            likeCount={likeCount}
+            onLike={toggleLike}
             bookmarked={bookmarked}
             bookmarkCount={post.bookmark_count}
             onBookmark={() => {
@@ -318,9 +313,9 @@ export default function FeedPostView() {
           </div>
         )}
 
-        {topComments.map(comment => (
+        <CommentThreads comments={comments} render={(comment, props) => (
           <CommentCard
-            key={comment.id}
+            {...props}
             comment={comment}
             currentUserId={user?.id}
             onLike={toggleCommentLike}
@@ -330,7 +325,7 @@ export default function FeedPostView() {
             onDelete={deleteComment}
             onClick={c => navigate(`/feed/comment/${c.id}`)}
           />
-        ))}
+        )} />
 
         <div ref={bottomRef} style={{ height: 8 }} />
       </div>

@@ -193,6 +193,9 @@ export default function ModerationView() {
     } else if (t === 'feed_comment') {
       const { data } = await supabase.from('feed_comments').select('id, body, author_id, moderation_hidden_at, moderation_deleted_at, profiles:author_id(username, full_name)').eq('id', id).maybeSingle()
       body = data
+    } else if (t === 'prayer_note') {
+      const { data } = await supabase.from('prayer_notes').select('id, body:text, author_id').eq('id', id).maybeSingle()
+      body = data
     } else if (t === 'personal_prayer_request' || t === 'prayer_request') {
       const { data } = await supabase.from('personal_prayer_requests').select('id, title, description, owner_id, moderation_hidden_at, moderation_deleted_at').eq('id', id).maybeSingle()
       body = data
@@ -657,7 +660,7 @@ export default function ModerationView() {
               }}
             />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {ACTION_BTNS.filter(btn => !(preview.group.content_type === 'user' && btn.rpc)).map(btn => (
+              {ACTION_BTNS.filter(btn => !(['user', 'prayer_note'].includes(preview.group.content_type) && btn.rpc)).map(btn => (
                 <button
                   key={btn.key}
                   disabled={busy}
