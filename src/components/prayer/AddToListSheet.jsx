@@ -18,12 +18,13 @@ function isLightColor(hex) {
 
 // Sheet zum Hinzufügen eines Anliegens zu einer Gebetsliste.
 // prayer: normalisiertes Gebet (siehe lib/prayerModel).
-export default function AddToListSheet({ prayer, onClose }) {
+// savedIn: Listen, in denen es schon steht. night/layer: für den Gebetsmodus.
+export default function AddToListSheet({ prayer, onClose, savedIn = [], onSaved, layer = 60, night = false }) {
   const { t } = useT()
   const { lists, loading, createList } = usePrayerLists()
   const { showToast } = useToast()
   const [busyId, setBusyId] = useState(null)
-  const [done, setDone] = useState([])
+  const [done, setDone] = useState(savedIn)
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
 
@@ -53,6 +54,7 @@ export default function AddToListSheet({ prayer, onClose }) {
       })
       if (error) throw error
       setDone(d => [...d, listId])
+      onSaved?.(listId)
       showToast(t('Zur Liste hinzugefügt ✓'))
     } catch {
       showToast(t('Fehler beim Hinzufügen'), 'error')
@@ -77,12 +79,13 @@ export default function AddToListSheet({ prayer, onClose }) {
 
   return (
     <BodyPortal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 60 }} />
+      <div className={night ? 'pm-night' : undefined} data-theme={night ? 'dark' : undefined} style={{ display: 'contents' }}>
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: layer }} />
       <div style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 480, backgroundColor: 'var(--color-white)',
-        borderRadius: '20px 20px 0 0', zIndex: 70,
-        padding: '16px 20px calc(88px + env(safe-area-inset-bottom, 0px))',
+        borderRadius: '20px 20px 0 0', zIndex: layer + 10,
+        padding: `16px 20px calc(${night ? 24 : 88}px + env(safe-area-inset-bottom, 0px))`,
         animation: 'sheetSlideUp 0.3s ease-out', maxHeight: '85vh', overflowY: 'auto',
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
@@ -169,6 +172,7 @@ export default function AddToListSheet({ prayer, onClose }) {
             )
           })}
         </div>
+      </div>
       </div>
     </BodyPortal>
   )

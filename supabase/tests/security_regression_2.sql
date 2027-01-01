@@ -1,7 +1,7 @@
--- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–163).
+-- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–164).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–66. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64, Teil 10 = 65–70. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -696,7 +696,48 @@ begin
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 8): %', bad; end if;
 end $t$;
 
--- ─── Teil 9 (61–66): Herz, Repost, Merken und Antworten bei Gebeten (phase163) ───
+-- ─── Teil 9: Eigene Gebetsnotizen (phase164) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); -- Angreifer, Opfer (schreibt Gebet und Notiz)
+  pub uuid; priv uuid; n int; x text; nid uuid; bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v]) u on conflict (id) do nothing;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'offen','public') returning id into pub;
+    insert into personal_prayer_requests(owner_id,title,visibility) values (v,'geheim','private') returning id into priv;
+    insert into prayer_private_notes(personal_prayer_request_id,text) values (pub,'geheime-notiz') returning id into nid;
+    update prayer_private_notes set text='geheime-notiz-2', updated_at=now() where id=nid;
+    select text into x from prayer_private_notes where id=nid; if x is distinct from 'geheime-notiz-2' then bad:=bad||'FUNKTION eigene Notiz; '; end if;
+    begin insert into prayer_private_notes(personal_prayer_request_id,text) values (pub,'zweite'); bad:=bad||'FUNKTION zwei Notizen je Gebet; '; exception when unique_violation then null; end;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    -- 61 fremde Notizen lesen oder ändern
+    select count(*) into n from prayer_private_notes; if n>0 then bad:=bad||'61a fremde Notiz lesbar; '; end if;
+    update prayer_private_notes set text='gehackt' where id=nid; get diagnostics n = row_count; if n>0 then bad:=bad||'61b fremde Notiz aenderbar; '; end if;
+    -- 62 Notiz im Namen anderer
+    insert into prayer_private_notes(user_id,personal_prayer_request_id,text) values (v,pub,'untergeschoben') returning id into nid;
+    select count(*) into n from prayer_private_notes where id=nid and user_id=a; if n<>1 then bad:=bad||'62 Notiz im Namen anderer; '; end if;
+    -- 63 unsichtbares Gebet, Bezug umbiegen
+    begin insert into prayer_private_notes(personal_prayer_request_id,text) values (priv,'x'); bad:=bad||'63a Notiz zu unsichtbarem Gebet; '; exception when insufficient_privilege then null; end;
+    begin update prayer_private_notes set personal_prayer_request_id=priv where id=nid; bad:=bad||'63b Bezug aenderbar; '; exception when insufficient_privilege then null; end;
+    -- 64 ohne Anmeldung
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims','{"role":"anon"}',true);
+    begin perform 1 from prayer_private_notes; bad:=bad||'64 ohne Anmeldung lesbar; '; exception when insufficient_privilege then null; end;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 9): %', bad; end if;
+end $t$;
+
+-- ─── Teil 10 (65–70): Herz, Repost, Merken und Antworten bei Gebeten (phase163) ───
 do $t$
 declare
   v uuid := gen_random_uuid(); m uuid := gen_random_uuid(); f uuid := gen_random_uuid(); -- Ersteller, Kommentierende, Fremde
@@ -716,58 +757,58 @@ begin
 
     perform set_config('role','authenticated',true);
     perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
-    -- 61 nur sichtbare Gebete, nur im eigenen Namen, nur eigene Sammlungen
-    begin insert into prayer_engagements(user_id,action,request_id) values (m,'like',priv); bad:=bad||'61a privates Gebet; '; exception when insufficient_privilege then null; end;
-    begin insert into prayer_engagements(user_id,action,request_id) values (f,'like',pub); bad:=bad||'61b fremder Name; '; exception when insufficient_privilege then null; end;
-    begin insert into prayer_engagements(user_id,action,request_id,collection_id) values (m,'bookmark',pub,c); bad:=bad||'61c fremde Sammlung; '; exception when insufficient_privilege then null; end;
-    select count(*) into n from prayer_engagements where request_id=priv; if n>0 then bad:=bad||'61d Herz an privatem Gebet sichtbar; '; end if;
+    -- 65 nur sichtbare Gebete, nur im eigenen Namen, nur eigene Sammlungen
+    begin insert into prayer_engagements(user_id,action,request_id) values (m,'like',priv); bad:=bad||'65a privates Gebet; '; exception when insufficient_privilege then null; end;
+    begin insert into prayer_engagements(user_id,action,request_id) values (f,'like',pub); bad:=bad||'65b fremder Name; '; exception when insufficient_privilege then null; end;
+    begin insert into prayer_engagements(user_id,action,request_id,collection_id) values (m,'bookmark',pub,c); bad:=bad||'65c fremde Sammlung; '; exception when insufficient_privilege then null; end;
+    select count(*) into n from prayer_engagements where request_id=priv; if n>0 then bad:=bad||'65d Herz an privatem Gebet sichtbar; '; end if;
     insert into prayer_engagements(user_id,action,request_id) values (m,'like',pub),(m,'repost',pub),(m,'bookmark',pub);
-    begin update prayer_engagements set request_id=priv where user_id=m and action='like'; bad:=bad||'61e umgehaengt auf privates Gebet; '; exception when insufficient_privilege then null; end;
+    begin update prayer_engagements set request_id=priv where user_id=m and action='like'; bad:=bad||'65e umgehaengt auf privates Gebet; '; exception when insufficient_privilege then null; end;
 
-    -- 62 Gemerktes sieht nur die Person selbst, Herz und Repost alle mit Zugang
+    -- 66 Gemerktes sieht nur die Person selbst, Herz und Repost alle mit Zugang
     perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
-    select count(*) into n from prayer_engagements where request_id=pub and action='bookmark'; if n>0 then bad:=bad||'62 Gemerktes sichtbar; '; end if;
+    select count(*) into n from prayer_engagements where request_id=pub and action='bookmark'; if n>0 then bad:=bad||'66 Gemerktes sichtbar; '; end if;
     select jsonb_array_length(get_prayer_engagement('{}', array[pub,priv])->'engagements') into n; if n<>2 then bad:=bad||'FUNKTION Zahlen '||n||'; '; end if;
 
-    -- 63 Kommentar nur für den Ersteller: auch die Antworten bleiben im Kreis
+    -- 67 Kommentar nur für den Ersteller: auch die Antworten bleiben im Kreis
     perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
     insert into prayer_notes(request_id,author_id,text,is_public) values (pub,m,'nur fuer dich',false) returning id into npriv;
     insert into prayer_notes(request_id,author_id,text,is_public) values (pub,m,'fuer alle',true) returning id into npub;
     perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
     insert into prayer_notes(request_id,author_id,text,is_public,reply_to_id) values (pub,v,'Danke',true,npriv) returning id, is_public into nrep, b;
-    if b then bad:=bad||'63a Antwort oeffentlich; '; end if;
+    if b then bad:=bad||'67a Antwort oeffentlich; '; end if;
     update prayer_notes set is_public=true where id=nrep;
     perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
     select count(*) into n from prayer_notes where id=nrep; if n<>1 then bad:=bad||'FUNKTION Antwort fuer Angesprochene; '; end if;
     insert into prayer_notes(request_id,author_id,text,is_public,reply_to_id) values (pub,m,'Gerne',true,nrep);
     perform set_config('request.jwt.claims', json_build_object('sub',f,'role','authenticated')::text, true);
-    select count(*) into n from prayer_notes where request_id=pub and is_public is not true; if n>0 then bad:=bad||'63b privates Gespraech sichtbar; '; end if;
-    select count(*) into n from prayer_notes where request_id=pub; if n<>1 then bad:=bad||'63c Sichtbar sind '||n||'; '; end if;
-    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub,f,'x',npriv); bad:=bad||'63d Antwort auf unsichtbaren Kommentar; '; exception when insufficient_privilege then null; end;
-    begin insert into prayer_engagements(user_id,action,note_id) values (f,'like',npriv); bad:=bad||'63e Herz an unsichtbarem Kommentar; '; exception when insufficient_privilege then null; end;
+    select count(*) into n from prayer_notes where request_id=pub and is_public is not true; if n>0 then bad:=bad||'67b privates Gespraech sichtbar; '; end if;
+    select count(*) into n from prayer_notes where request_id=pub; if n<>1 then bad:=bad||'67c Sichtbar sind '||n||'; '; end if;
+    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub,f,'x',npriv); bad:=bad||'67d Antwort auf unsichtbaren Kommentar; '; exception when insufficient_privilege then null; end;
+    begin insert into prayer_engagements(user_id,action,note_id) values (f,'like',npriv); bad:=bad||'67e Herz an unsichtbarem Kommentar; '; exception when insufficient_privilege then null; end;
 
-    -- 64 Antworten gehören zum selben Gebet und lassen sich nicht umhängen
-    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub2,f,'x',npub); bad:=bad||'64a anderes Gebet; '; exception when insufficient_privilege then null; end;
+    -- 68 Antworten gehören zum selben Gebet und lassen sich nicht umhängen
+    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub2,f,'x',npub); bad:=bad||'68a anderes Gebet; '; exception when insufficient_privilege then null; end;
     insert into prayer_notes(request_id,author_id,text,is_public,reply_to_id) values (pub,f,'Antwort',true,npub) returning id into nx;
     insert into prayer_engagements(user_id,action,note_id) values (f,'like',npub);
     update prayer_notes set request_id=pub2, reply_to_id=null where id=nx;
-    select count(*) into n from prayer_notes where id=nx and request_id=pub and reply_to_id=npub; if n<>1 then bad:=bad||'64b umgehaengt; '; end if;
+    select count(*) into n from prayer_notes where id=nx and request_id=pub and reply_to_id=npub; if n<>1 then bad:=bad||'68b umgehaengt; '; end if;
 
-    -- 65 blockiert: nichts mehr voneinander, auch keine Antwort
+    -- 69 blockiert: nichts mehr voneinander, auch keine Antwort
     insert into user_blocks(blocker_id,blocked_id) values (f,m);
-    select count(*) into n from prayer_engagements where user_id=m; if n>0 then bad:=bad||'65a blockiert und sichtbar; '; end if;
-    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub,f,'x',npub); bad:=bad||'65b Antwort trotz Blockieren; '; exception when insufficient_privilege then null; end;
+    select count(*) into n from prayer_engagements where user_id=m; if n>0 then bad:=bad||'69a blockiert und sichtbar; '; end if;
+    begin insert into prayer_notes(request_id,author_id,text,reply_to_id) values (pub,f,'x',npub); bad:=bad||'69b Antwort trotz Blockieren; '; exception when insufficient_privilege then null; end;
 
-    -- 66 Benachrichtigung: Ersteller für Herz, Angesprochene für die Antwort; Gesperrte können nichts
+    -- 70 Benachrichtigung: Ersteller für Herz, Angesprochene für die Antwort; Gesperrte können nichts
     perform set_config('role','postgres',true);
     select count(*) into n from notifications where user_id=v and type='post_reaction' and data->>'url'='/prayer/'||pub; if n<>1 then bad:=bad||'FUNKTION Hinweis Herz '||n||'; '; end if;
     select count(*) into n from notifications where user_id=m and type='prayer_comment'; if n<2 then bad:=bad||'FUNKTION Hinweis Antwort '||n||'; '; end if;
     insert into user_bans(user_id,banned_by) values (m,v);
     perform set_config('role','authenticated',true); perform set_config('request.jwt.claims', json_build_object('sub',m,'role','authenticated')::text, true);
-    begin insert into prayer_engagements(user_id,action,request_id) values (m,'like',pub2); bad:=bad||'66 gesperrt und aktiv; '; exception when insufficient_privilege then null; end;
+    begin insert into prayer_engagements(user_id,action,request_id) values (m,'like',pub2); bad:=bad||'70 gesperrt und aktiv; '; exception when insufficient_privilege then null; end;
     raise exception 'SECTEST_ROLLBACK';
   exception when others then
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
-  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 9): %', bad; end if;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 10): %', bad; end if;
 end $t$;

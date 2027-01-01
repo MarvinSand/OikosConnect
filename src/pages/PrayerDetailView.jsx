@@ -10,6 +10,7 @@ import { ancestorsOf, repliesBelow } from '../lib/commentTree'
 import { useAuth } from '../hooks/useAuth'
 import { usePrayerThread } from '../hooks/usePrayerThread'
 import { usePrayerCards } from '../components/prayer/PrayerCardList'
+import PrayerNoteRow from '../components/prayer/PrayerNoteRow'
 import CommentInput from '../components/prayer/CommentInput'
 import CommentCard from '../components/feed/CommentCard'
 import CommentThreads from '../components/feed/CommentThreads'
@@ -110,6 +111,7 @@ export default function PrayerDetailView() {
       <PageHeader title={commentId ? t('Kommentar') : t('Gebet')} onBack={goBack} />
 
       {cards.render(prayer, commentId ? { threadLineAfter: !!focus } : { focused: true, showLast: true, onComment: focusInput })}
+      {!commentId && <div className="feed-card-frame" style={{ padding: '0 16px 14px' }}><PrayerNoteRow prayer={prayer} /></div>}
       {above.map(c => <div key={c.id}>{card(c, { threadLineBefore: true, threadLineAfter: true })}</div>)}
       {focus && <div ref={focusRef} style={{ scrollMarginTop: 64 }}>{card(focus, { focused: true, threadLineBefore: true, onClick: focusInput })}</div>}
 

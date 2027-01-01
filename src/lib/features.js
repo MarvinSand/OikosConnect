@@ -72,7 +72,7 @@ export const getFeatures = () => [
     title: tr('Gebetsmodus'),
     text: tr('Ein Anliegen nach dem anderen, ganz ohne Ablenkung.'),
     cta: tr('Gebetsmodus starten'),
-    points: [tr('Aus Listen, Zielen und deiner Oikos Map'), tr('Anliegen teilen und mitbeten lassen'), tr('Festhalten, was Gott erhört hat')],
+    points: [tr('Aus Listen, Zielen und deiner Oikos Map'), tr('Gebet einsprechen und als Sprachnachricht schicken'), tr('Anliegen merken und eigene Notizen schreiben, die nur du siehst')],
     vision: tr('„Ich bete für dich“ ist schnell gesagt und schnell vergessen. Hier wird daraus ein Gebet, das wirklich stattfindet, und der andere sieht, dass jemand für ihn einsteht.'),
     why: tr('Gott lädt uns ein, füreinander einzutreten, und er verspricht, dass dieses Gebet etwas bewirkt.'),
     verse: { ...ref('JAS', 5, 16), text: tr('… betet füreinander, daß ihr gesund werdet. Des Gerechten Gebet vermag viel, wenn es ernstlich ist.') },
