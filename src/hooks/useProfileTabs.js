@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
 
@@ -367,22 +368,15 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
     ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
   }
 
-  async function reactToPost(postId, type) {
-    const post = posts.find(p => p.id === postId) || reposts.find(p => p.id === postId)
-    const mine = post?.reactions?.find(r => r.user_id === user.id && r.type === type)
-    const patch = p => {
-      const reactions = mine
-        ? p.reactions.filter(r => !(r.user_id === user.id && r.type === type))
-        : [...(p.reactions || []), { post_id: postId, user_id: user.id, type }]
-      return { ...p, reactions }
+  async function likePost(postId) {
+    const before = (posts.find(p => p.id === postId) || reposts.find(p => p.id === postId))?.reactions || []
+    const show = reactions => {
+      const patch = list => list.map(p => (p.id === postId ? { ...p, reactions } : p))
+      setPosts(patch)
+      setReposts(patch)
     }
-    setPosts(prev => prev.map(p => p.id === postId ? patch(p) : p))
-    setReposts(prev => prev.map(p => p.id === postId ? patch(p) : p))
-    if (mine) {
-      await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
-    } else {
-      await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
-    }
+    show(toggledLike(before, postId, user.id))
+    if (await saveLike(postId, user.id, !likeState(before, user.id).liked)) show(before)
   }
 
   async function deletePost(postId) {
@@ -435,6 +429,6 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
 
   return {
     maps, posts, reposts, prayerRequests: prayerRequests.filter(p => p.source !== 'person' || p.person_id), connectionsCount, publicCommunities,
-    loading, bootMeta, isOwn, reload: load, reactToPost, deletePost, toggleRepost, removeBookmark, markBookmarked,
+    loading, bootMeta, isOwn, reload: load, likePost, deletePost, toggleRepost, removeBookmark, markBookmarked,
   }
 }

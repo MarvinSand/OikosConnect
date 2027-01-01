@@ -6,9 +6,7 @@ import { useAuth } from './useAuth'
 // "Oikos Verbindungen anzeigen" auf der Weltkarte: eigene Oikos Maps
 // auswählen → Modus wählen (nur bereits sichtbare Geschwister vs. jeder mit
 // zugewiesenem Standort) → Personen-Positionen + Beziehungslinien laden.
-// Trimmt useOikosFilterSource.js's Muster auf "nur eigene Maps" (kein
-// Geschwister-Maps-Zweig), da dieser Flow nur die eigenen Maps des Nutzers
-// zur Auswahl anbietet.
+// Nur eigene Maps, keine von Geschwistern.
 // ════════════════════════════════════════════════════════════════════════
 export function useOikosWorldMapSource({ enabled }) {
   const { user } = useAuth()

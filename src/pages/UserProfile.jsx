@@ -88,7 +88,7 @@ export default function UserProfile() {
   const { getFriendshipStatus, getFriendship, sendRequest, withdrawRequest, acceptRequest } = useFriendships()
   const {
     maps, posts, reposts, prayerRequests, connectionsCount, publicCommunities,
-    loading: tabsLoading, bootMeta, reactToPost, toggleRepost, removeBookmark, markBookmarked,
+    loading: tabsLoading, bootMeta, likePost, toggleRepost, removeBookmark, markBookmarked,
   } = useProfileTabs(targetId)
 
   // Sofort-Vorschau: Cache oder vom Aufrufer mitgegebene Basisdaten
@@ -627,7 +627,7 @@ export default function UserProfile() {
             <PostsTab
               posts={posts}
               currentUserId={user?.id}
-              onReact={reactToPost}
+              onLike={likePost}
               onRepost={toggleRepost}
               onBookmark={removeBookmark}
               onBookmarkSaved={markBookmarked}
@@ -636,8 +636,9 @@ export default function UserProfile() {
           {activeTab === 'reposts' && (
             <RepostsTab
               reposts={reposts}
+              userId={targetId}
               currentUserId={user?.id}
-              onReact={reactToPost}
+              onLike={likePost}
               onRepost={toggleRepost}
               onBookmark={removeBookmark}
               onBookmarkSaved={markBookmarked}

@@ -3,6 +3,7 @@ import { compressImage } from '../lib/image'
 import { uploadMedia } from '../lib/media'
 import { useAuth } from './useAuth'
 import { useToast } from '../context/ToastContext'
+import { tr } from '../i18n'
 import { usePrayerLists, LATER_LIST_NAME } from './usePrayerLists'
 import { prayedNow } from './useStreak'
 import {
@@ -15,6 +16,8 @@ import {
 // Beten, Kommentieren, Bearbeiten, „Später beten", Erhört, Löschen.
 // Weiterleiten und „Zu Liste hinzufügen" laufen über die jeweiligen Sheets
 // (ForwardSheet / AddToListSheet), die von PrayerCardList gemountet werden.
+
+export const NOTE_COLS = 'id, text, is_public, author_id, created_at, reply_to_id, edited_at, bible_verses, photo_url, media_url, media_type, media_duration, prayer_ref'
 
 export function usePrayerActions() {
   const { user } = useAuth()
@@ -64,8 +67,6 @@ export function usePrayerActions() {
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined))
   }
 
-  const NOTE_COLS = 'id, text, is_public, author_id, created_at, reply_to_id, edited_at, bible_verses, photo_url, media_url, media_type, media_duration, prayer_ref'
-
   // Kommentar zu einem Gebet. isPublic=false → nur der Ersteller sieht ihn.
   // replyToId gesetzt → öffentliche Antwort auf einen anderen Kommentar.
   // extras: { photoFile, mediaDraft, bibleVerses, prayerRef }
@@ -87,11 +88,7 @@ export function usePrayerActions() {
     if (error) throw error
     return {
       ...data,
-      profiles: {
-        id: user.id,
-        full_name: user.user_metadata?.full_name || null,
-        username: user.email?.split('@')[0] || null,
-      },
+      profiles: { id: user.id, full_name: user.user_metadata?.full_name || tr('Du') },
     }
   }
 

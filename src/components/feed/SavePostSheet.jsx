@@ -1,16 +1,19 @@
 import { useState } from 'react'
-import { X, Bookmark, Folder, Plus, Check } from 'lucide-react'
+import { X, Bookmark, Folder, Plus, Check, ListPlus } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useBookmarkCollections } from '../../hooks/useBookmarkCollections'
+import { prayerTarget, noteTarget } from '../../lib/prayerEngagement'
 import { useToast } from '../../context/ToastContext'
 import { useT } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
 
-// Sheet zum Speichern eines Posts oder Kommentars – wie bei Instagram: ohne
-// Kategorie speichern, in eine bestehende Sammlung ablegen oder eine neue
-// Sammlung anlegen. Beide teilen sich dieselben Bookmark-Sammlungen.
-export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
+// Sheet zum Merken eines Beitrags, Gebets oder Kommentars – wie bei Instagram:
+// ohne Kategorie speichern, in eine bestehende Sammlung ablegen oder eine neue
+// anlegen. Alle teilen sich dieselben Sammlungen. Genau ein Ziel angeben:
+// postId | commentId (Kommentar am Beitrag) | prayer (normalisiert) | noteId
+// (Kommentar am Gebet). onAddToList: zusätzlich „Zur Gebetsliste hinzufügen“.
+export default function SavePostSheet({ postId, commentId, prayer, noteId, onAddToList, onClose, onSaved }) {
   const { t } = useT()
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -19,16 +22,17 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
   const [showNewCollection, setShowNewCollection] = useState(false)
   const [newName, setNewName] = useState('')
 
-  const table = commentId ? 'feed_comment_bookmarks' : 'feed_bookmarks'
-  const matchField = commentId ? 'comment_id' : 'post_id'
-  const targetId = commentId || postId
+  const inPrayers = !!(prayer || noteId)
+  const table = inPrayers ? 'prayer_engagements' : commentId ? 'feed_comment_bookmarks' : 'feed_bookmarks'
+  const target = prayer ? prayerTarget(prayer) : noteId ? noteTarget(noteId) : commentId ? { comment_id: commentId } : { post_id: postId }
+  const row = inPrayers ? { ...target, action: 'bookmark' } : target
 
   async function saveTo(collectionId) {
     if (saving) return
     setSaving(true)
     const { error } = await supabase
       .from(table)
-      .upsert({ [matchField]: targetId, user_id: user.id, collection_id: collectionId }, { onConflict: `${matchField},user_id` })
+      .upsert({ ...row, user_id: user.id, collection_id: collectionId }, { onConflict: [...Object.keys(row), 'user_id'].join(',') })
     setSaving(false)
     if (error) {
       showToast(t('Fehler beim Speichern'), 'error')
@@ -64,7 +68,7 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
       }}>
         <SheetHandle onClose={onClose} margin="0 auto 16px" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{commentId ? t('Kommentar speichern') : t('Post speichern')}</h3>
+          <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{prayer ? t('Gebet merken') : commentId || noteId ? t('Kommentar speichern') : t('Post speichern')}</h3>
           <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 4 }}>
             <X size={18} />
           </button>
@@ -96,6 +100,17 @@ export default function SavePostSheet({ postId, commentId, onClose, onSaved }) {
             </button>
           ))}
 
+          {onAddToList && (
+            <button
+              onClick={() => { onClose(); onAddToList() }}
+              style={{ order: 1, display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '13px 14px', borderRadius: 14, border: '1.5px solid var(--color-warm-3)', background: 'var(--color-bg)', cursor: 'pointer', textAlign: 'left' }}
+            >
+              <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: 'var(--color-warm-4)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <ListPlus size={17} color="var(--color-warm-1)" />
+              </div>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>{t('Zur Gebetsliste hinzufügen')}</p>
+            </button>
+          )}
           {!showNewCollection ? (
             <button
               onClick={() => setShowNewCollection(true)}

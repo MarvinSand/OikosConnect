@@ -24,7 +24,7 @@ export function getSteps() {
     { ...f.live, path: '/', tab: '/', target: '[data-tour="live"]', text: tr('Jede Minute beten alle für dasselbe Anliegen. Du kannst jederzeit dazukommen.') },
     { ...f.chat, path: '/', target: '[data-tour="chats"]', text: tr('Hier findest du deine Nachrichten. Schreibe Geschwistern oder schicke eine Sprachnachricht.') },
     { ...f.community, path: '/?tab=community', tab: '/', pan: true, text: tr('Finde Geschwister und Gruppen oder gründe eine eigene, zum Beispiel für deinen Hauskreis.') },
-    { ...f.feed, path: '/friends?tab=feed', tab: '/friends', go: true, pan: true, text: tr('Zeugnisse, Fragen und Bibelverse von Geschwistern. Erzähle, was Gott in deinem Leben tut.') },
+    { ...f.feed, path: '/friends?tab=feed', tab: '/friends', go: true, pan: true, text: tr('Gebete, Zeugnisse, Fragen und Bibelverse von Geschwistern, alles in einem Feed. Du bestimmst selbst, was hier erscheint.') },
     { ...f.mode, path: '/prayers', tab: '/friends', title: tr('Gebete'), text: tr('Teile, was dich bewegt, und bete für andere. Im Gebetsmodus geht das ganz ohne Ablenkung.') },
     { ...f.world, path: '/worldmap', tab: '/worldmap', go: true, lift: true, text: tr('Entdecke Geschwister, Events und Gemeinden. Du entscheidest, ob und wie genau man dich sieht.'), hint: tr('Verschiebe die Karte und sieh dich um.') },
     {

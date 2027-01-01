@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 
 const POST_SELECT = `
@@ -59,10 +60,10 @@ export function useSavedPosts() {
 
     const { data: rawPosts } = await supabase.from('feed_posts').select(POST_SELECT).in('id', postIds)
     const collectionByPost = {}
-    ;(bookmarkRows || []).forEach(b => { collectionByPost[b.post_id] = b.collection_id })
+    ;(bookmarkRows || []).forEach(b => { collectionByPost[b.post_id] = b })
 
     const enriched = await attachEngagement(rawPosts || [], user.id)
-    const withCollection = enriched.map(p => ({ ...p, collectionId: collectionByPost[p.id] ?? null }))
+    const withCollection = enriched.map(p => ({ ...p, collectionId: collectionByPost[p.id].collection_id, markedAt: collectionByPost[p.id].created_at }))
     const orderMap = new Map(postIds.map((id, i) => [id, i]))
     withCollection.sort((a, b) => orderMap.get(a.id) - orderMap.get(b.id))
 
@@ -72,26 +73,16 @@ export function useSavedPosts() {
 
   useEffect(() => { load() }, [load])
 
-  function removeBookmark(postId) {
+  async function removeBookmark(postId) {
     setPosts(prev => prev.filter(p => p.id !== postId))
-    supabase.from('feed_bookmarks').delete().eq('post_id', postId).eq('user_id', user.id)
+    await supabase.from('feed_bookmarks').delete().eq('post_id', postId).eq('user_id', user.id)
   }
 
-  async function reactToPost(postId, type) {
-    const post = posts.find(p => p.id === postId)
-    const mine = post?.reactions?.find(r => r.user_id === user.id && r.type === type)
-    setPosts(prev => prev.map(p => {
-      if (p.id !== postId) return p
-      const reactions = mine
-        ? p.reactions.filter(r => !(r.user_id === user.id && r.type === type))
-        : [...(p.reactions || []), { post_id: postId, user_id: user.id, type }]
-      return { ...p, reactions }
-    }))
-    if (mine) {
-      await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
-    } else {
-      await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
-    }
+  async function likePost(postId) {
+    const before = posts.find(p => p.id === postId)?.reactions || []
+    const show = reactions => setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions } : p)))
+    show(toggledLike(before, postId, user.id))
+    if (await saveLike(postId, user.id, !likeState(before, user.id).liked)) show(before)
   }
 
   async function toggleRepost(postId) {
@@ -111,5 +102,5 @@ export function useSavedPosts() {
     }
   }
 
-  return { posts, loading, removeBookmark, reactToPost, toggleRepost, reload: load }
+  return { posts, loading, removeBookmark, likePost, toggleRepost, reload: load }
 }

@@ -118,7 +118,7 @@ export default function ProfileView() {
   const { profile, loading: profileLoading, error: profileError, reload: reloadProfile, uploadAvatar, tabSeed } = useProfile({ useCache: true })
   const {
     maps, posts, reposts, prayerRequests, connectionsCount, publicCommunities,
-    loading: tabsLoading, reload, reactToPost, deletePost, toggleRepost, removeBookmark, markBookmarked,
+    loading: tabsLoading, reload, likePost, deletePost, toggleRepost, removeBookmark, markBookmarked,
   } = useProfileTabs(user?.id, { seed: tabSeed })
   const { updateMap, deleteMap, createMap } = useOikosMaps({ skipLoad: true })
   const { showToast } = useToast()
@@ -477,7 +477,7 @@ export default function ProfileView() {
             <PostsTab
               posts={posts}
               currentUserId={user?.id}
-              onReact={reactToPost}
+              onLike={likePost}
               onDelete={handleDeletePost}
               onRepost={toggleRepost}
               onBookmark={removeBookmark}
@@ -488,8 +488,9 @@ export default function ProfileView() {
           {activeTab === 'reposts' && (
             <RepostsTab
               reposts={reposts}
+              userId={user?.id}
               currentUserId={user?.id}
-              onReact={reactToPost}
+              onLike={likePost}
               onDelete={handleDeletePost}
               onRepost={toggleRepost}
               onBookmark={removeBookmark}

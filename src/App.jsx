@@ -36,6 +36,7 @@ const ProfileView = lazy(() => import('./pages/ProfileView'))
 const SettingsView = lazy(() => import('./pages/SettingsView'))
 const ConnectionsView = lazy(() => import('./pages/ConnectionsView'))
 const FriendsView = lazy(() => import('./pages/FriendsView'))
+const ForYou = lazy(() => import('./pages/ForYou'))
 const JoinByCode = lazy(() => import('./pages/JoinByCode'))
 const CommunityDetail = lazy(() => import('./pages/CommunityDetail'))
 const UserProfile = lazy(() => import('./pages/UserProfile'))
@@ -92,7 +93,7 @@ if (typeof window !== 'undefined' && !landingVisit) {
       // Nacheinander statt gleichzeitig: parallel konkurrieren die Parses auf
       // dem Handy mit dem, was gerade auf dem Schirm passiert.
       const queue = [
-        () => import('./pages/Prayers'),
+        () => import('./pages/ForYou'),
         () => import('./pages/ProfileView'),
         () => import('./pages/BibleView'),
         () => import('./pages/WorldMap'),
@@ -185,6 +186,12 @@ function NativeWidgets() {
 // Seiten mit Zurück-Pfeil: dort darf man auch zurückwischen. Tab-Seiten und die
 // Karten-Zeichenflächen (eigene Pan-Gesten) sind ausgenommen.
 const NO_SWIPE_BACK_PATHS = new Set(['/', '/worldmap', '/prayers', '/bible', '/chat', '/friends', '/profile', '/live'])
+// /prayers und /friends: Feed oder (mit ?tab=friends|communities) Geschwister und Communities
+function ForYouRoute() {
+  const { pathname, search } = useLocation()
+  return isPrayerFeedRoute(pathname, search) ? <ForYou /> : <FriendsView />
+}
+
 function allowsSwipeBack(pathname) {
   if (NO_SWIPE_BACK_PATHS.has(pathname)) return false
   if (pathname.startsWith('/map/') || pathname.startsWith('/join/')) return false
@@ -245,13 +252,14 @@ function AppShellInner() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/worldmap" element={<WorldMap />} />
-          <Route path="/prayers" element={<FriendsView />} />
+          <Route path="/prayers" element={<ForYouRoute />} />
           <Route path="/prayer/list/:listId" element={<PrayerListDetailView />} />
           <Route path="/goals/:id" element={<PrayerGoalDetail />} />
           <Route path="/prayer/answered" element={<AnsweredPrayersView />} />
           <Route path="/prayer/stats" element={<PrayerStatsView />} />
           <Route path="/prayer/me" element={<MyPrayerView />} />
           <Route path="/prayer/:id" element={<PrayerDetailView />} />
+          <Route path="/prayer/comment/:commentId" element={<PrayerDetailView />} />
           <Route path="/bible" element={<BibleView />} />
           <Route path="/feed/post/:id" element={<FeedPostView />} />
           <Route path="/feed/saved" element={<SavedPostsView />} />
@@ -261,7 +269,7 @@ function AppShellInner() {
           <Route path="/chat" element={<Navigate to="/chats" replace />} />
           <Route path="/chats" element={<FriendsView />} />
           <Route path="/chat/:conversationId" element={<ConversationView />} />
-          <Route path="/friends" element={<FriendsView />} />
+          <Route path="/friends" element={<ForYouRoute />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/notifications/settings" element={<NotificationSettingsView />} />
           <Route path="/community/:id" element={<CommunityDetail />} />

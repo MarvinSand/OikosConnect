@@ -5,6 +5,8 @@
 // Avatar (40px) + linker Rand (16px) + Abstand (10px) → Textspalte startet bei 66px.
 export const AVATAR_SIZE = 40
 export const CONTENT_INSET = 66
+// Dasselbe als CSS-Wert: Der gemeinsame Feed rückt den Text nicht ein und setzt --card-inset
+export const CARD_INSET = `var(--card-inset, ${CONTENT_INSET}px)`
 // Mittelachse des Avatars: 16 (Rand) + 20 (halber Avatar) − 1 (halbe Linienbreite)
 const LINE_X = 35
 const LINE_W = 2
@@ -16,14 +18,14 @@ export default function FeedCardFrame({ threadLineBefore, threadLineAfter, child
   return (
     <div
       // Links/rechts-Rand nur auf dem Desktop (siehe .feed-card-frame in index.css) –
-      // in der Handyansicht sollen Posts randlos, volle Breite wirken.
+      // in der Handyansicht sollen Posts randlos, volle Breite wirken. Im gemeinsamen Feed
+      // sind es einzelne Karten (.fy .feed-card-frame in foryou.css).
       className="feed-card-frame"
       style={{
         position: 'relative',
-        backgroundColor: 'var(--color-bg)',
         // Innerhalb einer Thread-Kette entfällt der Trennstrich, damit die
         // Linie ohne Unterbrechung in die nächste Karte weiterläuft.
-        borderBottom: threadLineAfter ? 'none' : '1px solid var(--color-warm-3)',
+        ...(threadLineAfter ? { borderBottom: 'none' } : null),
         ...style,
       }}
     >

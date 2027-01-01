@@ -1,0 +1,44 @@
+/* Gebets-Karte: derselbe Aufbau wie ein Beitrag, die Karte zart blau getönt (erhört: grün).
+   Überall eine runde Karte; .is-flat (eigene Seite, Gesprächsverlauf) läuft über die volle Breite. */
+.pf { --k: #0A9BE8; --pf-bg: color-mix(in srgb, var(--k) 8%, var(--color-surface)); --card-inset: 16px; font-family: var(--font-ui); }
+.pf.is-answered { --k: #30B158; }
+.pf.is-thread { --card-inset: 66px; }
+.pf .feed-card-frame { background: linear-gradient(165deg, color-mix(in srgb, var(--k) 15%, var(--color-surface)), color-mix(in srgb, var(--k) 6%, var(--color-surface)) 75%); }
+.pf:not(.is-flat) .feed-card-frame { border: none; border-radius: 20px; }
+.pf-plain { border: none; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pf-plain:disabled { cursor: default; }
+.pf-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; }
+.pf-name { display: flex; align-items: center; gap: 5px; max-width: 100%; font-size: 14.5px; font-weight: 700; letter-spacing: -0.1px; color: var(--color-text); }
+.pf-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-name svg { flex-shrink: 0; color: var(--color-accent-dark); }
+.pf-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; margin-top: 1px; font-size: 12.5px; color: var(--color-text-secondary); }
+.pf-meta > span { white-space: nowrap; }
+.pf-head > .pf-plain { align-self: flex-start; }
+@media (max-width: 359px) { .pf-meta > [aria-hidden] { display: none; } }
+.pf-lock { display: inline-flex; align-items: center; gap: 3px; }
+.pf-more { display: flex; flex-shrink: 0; padding: 6px; margin: 0 -6px 0 -4px; border: none; background: none; color: var(--color-text-light); cursor: pointer; }
+
+.pf-body { padding: 0 16px 0 var(--card-inset); }
+.pf-title { margin: 2px 0 5px; font-size: 17px; font-weight: 700; line-height: 1.32; letter-spacing: -0.2px; color: var(--color-text); overflow-wrap: anywhere; }
+.pf-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pf-link { padding: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--color-text-secondary); }
+.pf-origin { display: flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 9px; font-size: 13px; color: var(--color-text-secondary); }
+.pf-origin span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-goal { display: block; width: 100%; margin-top: 12px; font-size: 13.5px; }
+
+.pf-pray-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 12px 16px 6px var(--card-inset); }
+.pf-people { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; font-weight: 550; line-height: 1.3; color: var(--color-text-secondary); }
+.pf-wait { width: 96px; height: 24px; border-radius: 12px; background: var(--k-line); opacity: 0.4; }
+.pf-pray { display: flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; height: 36px; padding: 0 18px; border: none; border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); font: 700 14.5px var(--font-ui); white-space: nowrap; cursor: pointer; transition: transform 0.14s ease; }
+.pf-pray:active { transform: scale(0.95); }
+.pf-pray.is-done { background: transparent; color: var(--k-ink); box-shadow: inset 0 0 0 1.5px var(--k-line); }
+.pf-last { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0 16px 6px var(--card-inset); font-size: 12.5px; color: var(--color-text-secondary); }
+
+/* Beiträge und Gebete gemischt (Gemerkt, Reposts): lauter einzelne runde Karten wie im Feed */
+.card-list { padding-inline: 12px; display: flex; flex-direction: column; gap: 10px; --card-inset: 16px; }
+.card-list .feed-card-frame { border: none; border-radius: 20px; }
+.card-list > .feed-card-frame { background-color: var(--color-surface); }
+
+/* Sprung aus einem Link (?focus=…): kurz aufleuchten lassen */
+.fy-glow .feed-card-frame { animation: pf-focus 2.2s ease; }
+@keyframes pf-focus { 15%, 60% { box-shadow: 0 0 0 2.5px #0A9BE8; } }

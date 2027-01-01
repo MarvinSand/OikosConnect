@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import {
   Settings, Lock, Globe, Users as UsersIcon, Home as HomeIcon, Loader2,
 } from 'lucide-react'
-import { PostCard } from '../../pages/FriendsView'
+import PostCard from '../feed/PostCard'
+import { usePrayerMarks } from '../../hooks/usePrayerMarks'
 import PrayerCardList from '../prayer/PrayerCardList'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../../lib/prayerModel'
 import ShareSheet from '../feed/ShareSheet'
@@ -217,7 +218,7 @@ export function MapsTab({ maps, onOpen, onSettings, onCreateMap }) {
 }
 
 // ─── Posts tab ────────────────────────────────────────────────
-export function PostsTab({ posts, currentUserId, onReact, onDelete, onRepost, onBookmark, onBookmarkSaved, onCreatePost }) {
+export function PostsTab({ posts, currentUserId, onLike, onDelete, onRepost, onBookmark, onBookmarkSaved, onCreatePost }) {
   const { t } = useT()
   const navigate = useNavigate()
   const [sharePost, setSharePost] = useState(null)
@@ -243,7 +244,7 @@ export function PostsTab({ posts, currentUserId, onReact, onDelete, onRepost, on
           key={p.id}
           post={p}
           currentUserId={currentUserId}
-          onReact={onReact}
+          onLike={onLike}
           onDelete={onDelete}
           onClick={post => navigate(`/feed/post/${post.id}`)}
           onRepost={onRepost}
@@ -260,11 +261,13 @@ export function PostsTab({ posts, currentUserId, onReact, onDelete, onRepost, on
 }
 
 // ─── Reposts tab ──────────────────────────────────────────────
-export function RepostsTab({ reposts, currentUserId, onReact, onDelete, onRepost, onBookmark, onBookmarkSaved }) {
+export function RepostsTab({ reposts, userId, currentUserId, onLike, onDelete, onRepost, onBookmark, onBookmarkSaved }) {
   const { t } = useT()
   const navigate = useNavigate()
   const [sharePost, setSharePost] = useState(null)
-  if (reposts.length === 0) {
+  const { prayers, loading, reload } = usePrayerMarks('repost', userId)
+  if (reposts.length === 0 && loading) return null
+  if (reposts.length === 0 && prayers.length === 0) {
     return (
       <p style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--color-text-tertiary)', fontSize: 14 }}>
         {t('Noch keine Reposts')}
@@ -272,13 +275,14 @@ export function RepostsTab({ reposts, currentUserId, onReact, onDelete, onRepost
     )
   }
   return (
-    <div className="px-3 py-3">
+    <div className="py-3 card-list">
+      {prayers.length > 0 && <PrayerCardList prayers={prayers} onChanged={reload} />}
       {reposts.map(p => (
         <PostCard
           key={p.id}
           post={p}
           currentUserId={currentUserId}
-          onReact={onReact}
+          onLike={onLike}
           onDelete={onDelete}
           onClick={post => navigate(`/feed/post/${post.id}`)}
           onRepost={onRepost}

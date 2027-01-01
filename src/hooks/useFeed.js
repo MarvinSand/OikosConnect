@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { uploadMedia } from '../lib/media'
 import { compressImage } from '../lib/image'
@@ -24,7 +25,7 @@ export const POST_CREATED_EVENT = 'oikos:post-created'
 
 
 // Kategorie-Filter → category-Wert (null = alle)
-const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage: 'frage', meilenstein: 'meilenstein', ermutigung: 'ermutigung', gebet: 'gebet' }
+const FILTER_CATEGORY = { bibelstelle: 'bibelstelle', zeugnis: 'zeugnis', frage: 'frage', meilenstein: 'meilenstein', ermutigung: 'ermutigung', gebet: 'gebet', sonstiges: 'sonstiges' }
 
 // Eine Feed-Seite in EINEM Request (get_feed_page, phase88) – bei Last kostet
 // jeder zusätzliche Round-Trip mehrere Sekunden. Fehlt die Funktion (Migration
@@ -59,6 +60,10 @@ export function useFeed(filter = 'all') {
   const [loading, setLoading] = useState(() => readCache(user?.id, cacheName) === undefined)
   const [hasMore, setHasMore] = useState(true)
   const [offset, setOffset] = useState(0)
+  // Eine späte Antwort für den alten Filter darf die neue Liste nicht überschreiben
+  const filterRef = useRef(filter)
+  filterRef.current = filter
+  const loadingMoreRef = useRef(false)
 
   const buildQuery = useCallback((from = 0) => {
     let q = supabase
@@ -67,12 +72,7 @@ export function useFeed(filter = 'all') {
       .order('created_at', { ascending: false })
       .range(from, from + PAGE_SIZE - 1)
 
-    if (filter === 'bibelstelle')  q = q.eq('category', 'bibelstelle')
-    else if (filter === 'zeugnis')      q = q.eq('category', 'zeugnis')
-    else if (filter === 'frage')        q = q.eq('category', 'frage')
-    else if (filter === 'meilenstein')  q = q.eq('category', 'meilenstein')
-    else if (filter === 'ermutigung')   q = q.eq('category', 'ermutigung')
-    else if (filter === 'gebet')        q = q.eq('category', 'gebet')
+    if (FILTER_CATEGORY[filter]) q = q.eq('category', FILTER_CATEGORY[filter])
     else if (filter.startsWith('question:')) q = q.eq('question_day', filter.slice(9))
 
     return q
@@ -85,11 +85,14 @@ export function useFeed(filter = 'all') {
       setPosts(cached)
       setLoading(false)
     } else {
+      setPosts([])
       setLoading(true)
     }
     setOffset(0)
+    setHasMore(true)
     try {
       const viaRpc = await fetchFeedPageViaRpc(filter, 0)
+      if (filterRef.current !== filter) return
       if (viaRpc) {
         setPosts(viaRpc)
         setHasMore(viaRpc.length === PAGE_SIZE)
@@ -99,6 +102,7 @@ export function useFeed(filter = 'all') {
         // Fehler: gecachten Stand behalten statt ihn zu leeren
         if (!error) {
           const withReactions = await attachReactions(data || [])
+          if (filterRef.current !== filter) return
           setPosts(withReactions)
           setHasMore((data || []).length === PAGE_SIZE)
           writeCache(user.id, cacheName, withReactions)
@@ -107,7 +111,7 @@ export function useFeed(filter = 'all') {
     } catch {
       /* Netzwerkfehler: bisherigen Stand behalten */
     } finally {
-      setLoading(false)
+      if (filterRef.current === filter) setLoading(false)
     }
   }, [user?.id, buildQuery, cacheName, filter])
 
@@ -156,21 +160,25 @@ export function useFeed(filter = 'all') {
   }
 
   async function loadMore() {
-    if (!hasMore || loading) return
+    if (!hasMore || loading || loadingMoreRef.current) return
+    loadingMoreRef.current = true
     const nextOffset = offset + PAGE_SIZE
-    const viaRpc = await fetchFeedPageViaRpc(filter, nextOffset)
-    if (viaRpc) {
-      setPosts(prev => [...prev, ...viaRpc])
-      setHasMore(viaRpc.length === PAGE_SIZE)
+    try {
+      let page = await fetchFeedPageViaRpc(filter, nextOffset)
+      if (!page) {
+        const { data } = await buildQuery(nextOffset)
+        page = data && await attachReactions(data)
+      }
+      if (filterRef.current !== filter) return
+      if (!page) { setHasMore(false); return } // Fehler: nicht endlos neu versuchen
+      // Kam inzwischen ein Beitrag dazu, rutscht die Seite um eins: schon Bekanntes auslassen
+      setPosts(prev => { const known = new Set(prev.map(p => p.id)); return [...prev, ...page.filter(p => !known.has(p.id))] })
+      setHasMore(page.length === PAGE_SIZE)
       setOffset(nextOffset)
-      return
-    }
-    const { data } = await buildQuery(nextOffset)
-    if (data) {
-      const withReactions = await attachReactions(data)
-      setPosts(prev => [...prev, ...withReactions])
-      setHasMore(data.length === PAGE_SIZE)
-      setOffset(nextOffset)
+    } catch {
+      if (filterRef.current === filter) setHasMore(false)
+    } finally {
+      loadingMoreRef.current = false
     }
   }
 
@@ -189,23 +197,12 @@ export function useFeed(filter = 'all') {
     await supabase.from('feed_posts').delete().eq('id', postId)
   }
 
-  async function reactToPost(postId, type) {
-    const post = posts.find(p => p.id === postId)
-    const myReaction = post?.reactions?.find(r => r.user_id === user.id && r.type === type)
-
-    setPosts(prev => prev.map(p => {
-      if (p.id !== postId) return p
-      const reactions = myReaction
-        ? p.reactions.filter(r => !(r.user_id === user.id && r.type === type))
-        : [...(p.reactions || []), { post_id: postId, user_id: user.id, type }]
-      return { ...p, reactions }
-    }))
-
-    const { error } = myReaction
-      ? await supabase.from('feed_reactions').delete().eq('post_id', postId).eq('user_id', user.id).eq('type', type)
-      : await supabase.from('feed_reactions').insert({ post_id: postId, user_id: user.id, type })
+  async function likePost(postId) {
+    const before = posts.find(p => p.id === postId)?.reactions || []
+    const show = reactions => setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions } : p)))
+    show(toggledLike(before, postId, user.id))
     // Nicht gespeichert: Anzeige zurücknehmen
-    if (error) setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions: post?.reactions || [] } : p)))
+    if (await saveLike(postId, user.id, !likeState(before, user.id).liked)) show(before)
   }
 
   async function toggleRepost(postId) {
@@ -263,7 +260,7 @@ export function useFeed(filter = 'all') {
     hasMore,
     createPost,
     deletePost,
-    reactToPost,
+    likePost,
     toggleRepost,
     removeBookmark,
     markBookmarked,

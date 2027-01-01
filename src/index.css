@@ -302,8 +302,9 @@
 /* Feed-Karten (Posts/Kommentare): in der Handyansicht randlos (volle Breite,
    nur oben/unten getrennt), auf dem Desktop mit Rand links/rechts. */
 .feed-card-frame {
-  border-left: none;
-  border-right: none;
+  border: none;
+  border-bottom: 1px solid var(--color-warm-3);
+  background-color: var(--color-bg);
 }
 @media (min-width: 768px) {
   .feed-card-frame {
