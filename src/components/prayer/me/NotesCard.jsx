@@ -33,6 +33,7 @@ export default function NotesCard() {
           <button key={n.id} type="button" className="me-row" onClick={() => setOpen(n)}>
             <span className="me-row-main">
               <span className="me-row-title">{prayerOf(n)?.title || t('Gebet nicht mehr sichtbar')}</span>
+              {n.prayer_requests?.oikos_people?.name && <span className="me-row-meta">{t('Für {name}', { name: n.prayer_requests.oikos_people.name })}</span>}
               <span className="me-row-meta" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', whiteSpace: 'normal' }}>{n.text}</span>
             </span>
             <span className="me-row-meta" style={{ flexShrink: 0 }}>{new Date(n.updated_at).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' })}</span>

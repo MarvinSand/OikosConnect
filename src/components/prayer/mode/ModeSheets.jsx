@@ -6,6 +6,7 @@ import { useToast } from '../../../context/ToastContext'
 import { useVoiceRecorder } from '../../../hooks/useVoiceRecorder'
 import { noteColumn } from '../../../lib/prayerModel'
 import { fmtDuration, mediaSupported, uploadMedia } from '../../../lib/media'
+import { saveVoicePrayer } from '../../../lib/voicePrayers'
 import { pauseWorshipForRecording } from '../../../lib/worship'
 import { haptic } from '../../../lib/haptics'
 import { personName } from '../../common/Avatar'
@@ -102,7 +103,9 @@ const addComment = (prayer, userId, row) => supabase.from('prayer_notes').insert
 
 // ── Gebet einsprechen: landet als Sprachnachricht in den Kommentaren ──
 // prayer: { id, kind }, name: wer das Anliegen gepostet hat (oder null)
-export function VoicePrayerSheet({ prayer, title, name, userId, onSent, onClose }) {
+// personId: Person der eigenen Oikos Map (name = ihr Name). Dann bleibt die Aufnahme privat bei ihr, prayer ist freiwillig.
+// dark = false außerhalb des Gebetsmodus. onSent(isPublic | Aufnahme)
+export function VoicePrayerSheet({ prayer, personId, title, name, userId, onSent, onClose, dark = true }) {
   const { t } = useT()
   const { showToast } = useToast()
   const voice = useVoiceRecorder()
@@ -128,23 +131,27 @@ export function VoicePrayerSheet({ prayer, title, name, userId, onSent, onClose 
   async function send() {
     setBusy(true)
     try {
+      if (personId) {
+        const rec = await saveVoicePrayer({ userId, personId, prayer, recording: result })
+        haptic('success'); onSent(rec); return
+      }
       const up = await uploadMedia(result.blob, userId, 'comments', 'audio')
       const { error } = await addComment(prayer, userId, { is_public: isPublic, media_url: up.url, media_type: 'audio', media_duration: Math.max(1, Math.round(result.duration)) })
       if (error) throw error
       haptic('success'); onSent(isPublic)
-    } catch { showToast(t('Das Gebet konnte nicht gesendet werden.'), 'error'); setBusy(false) }
+    } catch { showToast(personId ? t('Das Gebet konnte nicht gespeichert werden.') : t('Das Gebet konnte nicht gesendet werden.'), 'error'); setBusy(false) }
   }
 
   return (
     // Eine laufende oder fertige Aufnahme geht nur über „Verwerfen“ verloren
-    <Sheet {...night} label={t('Gebet einsprechen')} onClose={onClose} locked={state !== 'idle'}>
+    <Sheet {...(dark ? night : {})} label={t('Gebet einsprechen')} onClose={onClose} locked={state !== 'idle'}>
       <h2 className="pm-sh">{state === 'review' ? t('Dein Gebet') : name ? t('Bete laut für {name}', { name }) : t('Bete laut')}</h2>
-      <p className="pm-sub">{state === 'review' ? t('Hör es dir an und entscheide, wer es hören darf.') : title}</p>
+      <p className="pm-sub">{state !== 'review' ? title : personId ? t('Es wird bei {name} in deiner Oikos Map gespeichert. Nur du kannst es hören.', { name }) : t('Hör es dir an und entscheide, wer es hören darf.')}</p>
       {state === 'review' ? (
         <>
           <div className="pm-voice"><VoicePlayer src={result.url} duration={result.duration} peaks={result.peaks} maxWidth="100%" /></div>
-          <Audience hear name={name} value={isPublic} onChange={setIsPublic} />
-          <button type="button" className="pm-btn pm-btn-icon" disabled={busy} onClick={send}><SendHorizontal size={19} />{busy ? t('Wird gesendet…') : t('Senden')}</button>
+          {!personId && <Audience hear name={name} value={isPublic} onChange={setIsPublic} />}
+          <button type="button" className="pm-btn pm-btn-icon" disabled={busy} onClick={send}>{personId ? <Check size={19} /> : <SendHorizontal size={19} />}{personId ? (busy ? t('Speichern…') : t('Speichern')) : busy ? t('Wird gesendet…') : t('Senden')}</button>
           <div className="pm-two">
             <button type="button" className="pm-textbtn" disabled={busy} onClick={() => { voice.cancel(); record() }}>{t('Neu aufnehmen')}</button>
             <button type="button" className="pm-textbtn" disabled={busy} onClick={onClose}>{t('Verwerfen')}</button>

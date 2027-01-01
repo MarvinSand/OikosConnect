@@ -1,0 +1,19 @@
+/* Gesprochene Gebete bei einer Person der Oikos Map */
+.vp { margin-bottom: 24px; font-family: var(--font-ui); }
+.vp button { font-family: inherit; cursor: pointer; }
+.vp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vp-head h4 { margin: 0; font-size: 15px; font-weight: 600; color: var(--color-text); }
+.vp-head h4 span { margin-left: 7px; font-weight: 500; color: var(--color-text-tertiary); }
+.vp-head button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 13px; border: none; border-radius: 17px; background: var(--color-accent); color: var(--color-on-accent); font-size: 13px; font-weight: 650; }
+.vp-private { display: flex; align-items: center; gap: 5px; margin: 3px 0 12px; font-size: 12px; color: var(--color-text-tertiary); }
+.vp-empty { margin: 0; padding: 10px 0; font-size: 13px; line-height: 1.5; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.vp-skel { height: 76px; border-radius: 14px; background: var(--color-fill); animation: pulse 1.5s ease-in-out infinite; }
+.vp-day h5 { margin: 14px 0 7px; font-size: 12.5px; font-weight: 650; color: var(--color-text-secondary); }
+.vp-private + .vp-day h5 { margin-top: 0; }
+.vp-item { padding: 8px 8px 8px 14px; border-radius: 16px; background: var(--color-fill); }
+.vp-item + .vp-item { margin-top: 8px; }
+.vp-line { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+.vp-line time { flex-shrink: 0; font-weight: 650; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.vp-line span { flex: 1; min-width: 0; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vp-line button { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; border-radius: 50%; background: none; color: var(--color-text-tertiary); }
+.vp-all { display: block; width: 100%; min-height: 42px; margin-top: 8px; border: none; background: none; font-size: 13.5px; font-weight: 600; color: var(--color-accent-dark); }

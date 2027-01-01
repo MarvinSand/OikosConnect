@@ -11,6 +11,7 @@ import CallMiniBar from './CallMiniBar'
 import AppUpdatePrompt from './AppUpdatePrompt'
 import InAppNotices from './InAppNotices'
 import EngageHost from '../engage/EngageHost'
+import ResumePrayer from '../prayer/mode/ResumePrayer'
 
 // Overlays, die von überall ausgelöst werden können (Pop-up nach dem Standort-
 // Eintrag, Moderator-Fenster „In Aktuelles anzeigen“). Einmal in der App
@@ -24,6 +25,7 @@ export default function GlobalHosts() {
       <AppUpdatePrompt />
       <InAppNotices />
       <EngageHost />
+      <ResumePrayer />
       {composerPreset && (
         <HighlightComposerSheet
           preset={composerPreset}
