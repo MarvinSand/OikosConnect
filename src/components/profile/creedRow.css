@@ -1,0 +1,63 @@
+/* Bekenntnis aufgeklappt: „Laut bekennen“, Haken hinter jeder Zeile (CreedRow.jsx) */
+.cr-speak {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-bottom: 12px; padding: 9px 14px; box-sizing: border-box; border: none; border-radius: 16px; cursor: pointer; text-align: left; color: #FFF7E6;
+  background: radial-gradient(120% 180% at 88% -30%, rgba(255, 206, 115, .62), rgba(214, 130, 92, .26) 38%, rgba(255, 206, 115, 0) 68%), linear-gradient(160deg, #1B2358, #0D1235);
+}
+.cr-speak > i { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FFCE73; color: #231505; }
+.cr-speak > span { flex: 1; min-width: 0; }
+.cr-speak b { display: block; font-size: 15px; font-weight: 720; line-height: 1.3; }
+.cr-speak small { display: block; font-size: 12.5px; line-height: 1.35; color: rgba(255, 247, 230, .8); }
+.cr-speak:focus-visible, .cr-tick:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.cr-line { position: relative; display: flex; align-items: flex-start; gap: 4px; margin: 0 -8px; padding: 3px 2px 3px 8px; border-radius: 10px; transition: background-color .25s; }
+.cr-line.title { margin-top: 14px; margin-bottom: 2px; padding-right: 14px; }
+.cr-line.first { margin-top: 0; }
+.cr-line.active { background-color: var(--color-accent-light); }
+.cr-line.tap { cursor: pointer; }
+.cr-text { flex: 1; min-width: 0; margin: 0; padding: 2px 0; font-size: 14px; line-height: 1.6; color: var(--color-text); overflow-wrap: anywhere; }
+.cr-head { margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--color-accent-dark); overflow-wrap: anywhere; }
+.cr-head svg { display: inline; vertical-align: -2px; margin-left: 5px; animation: crPop .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+
+/* Antippfläche 44 px breit, sichtbar ist der Kreis */
+.cr-tick { position: relative; width: 44px; min-height: 34px; align-self: stretch; flex-shrink: 0; padding: 3px 0 0; display: flex; align-items: flex-start; justify-content: center; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cr-tick i { position: relative; width: 24px; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--color-text-tertiary); color: transparent; transition: background-color .2s, border-color .2s; }
+.cr-tick.on i { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.cr-tick.pop i { animation: crPop .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.cr-tick.pop i::before, .cr-tick.pop i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--color-accent); animation: crHalo .9s ease-out both; }
+.cr-tick.pop i::after { animation-delay: .12s; }
+/* Licht läuft einmal über die Zeile */
+.cr-line.pop::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 206, 115, .34) 45%, rgba(255, 236, 196, .5) 50%, transparent) no-repeat -150% 0 / 60% 100%; animation: crSweep .9s ease-out both; }
+@keyframes crPop { 0% { transform: scale(.4) } }
+@keyframes crHalo { from { opacity: .9 } to { transform: scale(2.3); opacity: 0 } }
+@keyframes crSweep { to { background-position: 250% 0; opacity: 0 } }
+
+.cr-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+.cr-sum button { min-height: 40px; padding: 0 4px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 650; color: var(--color-accent-dark); }
+.cr-sum .all { color: var(--color-accent-dark); }
+
+.cr-voices { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cr-voices > div { flex: 1; min-width: 0; display: flex; padding: 3px; border-radius: 12px; background: var(--color-fill); }
+.cr-voices > div button { flex: 1; min-width: 0; min-height: 34px; padding: 0 8px; border: none; border-radius: 9px; background: none; cursor: pointer; font-size: 13px; font-weight: 650; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-voices > div button.on { background: var(--color-seg-thumb); color: var(--color-text); }
+.cr-voices > p { flex: 1; min-width: 0; margin: 0; font-size: 13px; font-weight: 650; color: var(--color-text); }
+.cr-voices > button { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; color: var(--color-text-tertiary); }
+.cr-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; font-size: 13px; color: var(--color-text); }
+.cr-ask span { flex: 1 1 150px; }
+.cr-ask button { min-height: 40px; padding: 0 2px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
+.cr-ask button.red { color: var(--color-error-text); }
+@media (prefers-reduced-motion: reduce) { .cr-line.pop::before, .cr-tick.pop i, .cr-tick.pop i::before, .cr-tick.pop i::after, .cr-head svg { animation: none; } .cr-line.pop::before, .cr-tick.pop i::before, .cr-tick.pop i::after { display: none; } }
+
+/* Menü am Pfeil neben dem Zähler: privat/öffentlich und eigener Verlauf */
+.cr-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 264px; padding: 12px; border-radius: 16px; background: var(--color-bg); border: 1px solid var(--color-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.cr-menu p { font-size: 12.5px; line-height: 1.45; color: var(--color-text-secondary); }
+.cr-menu .cr-menu-h { font-weight: 700; color: var(--color-text); }
+.cr-menu .cr-menu-h.line { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.cr-menu-h span { font-weight: 400; color: var(--color-text-tertiary); margin-left: 4px; }
+.cr-menu .cr-menu-t { margin-top: 6px; }
+.cr-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 8px; padding: 3px; border-radius: 999px; background: var(--color-fill); }
+.cr-seg button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--color-text-tertiary); }
+.cr-seg button[aria-pressed='true'] { background: var(--color-seg-thumb); color: var(--color-text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+.cr-log { max-height: 150px; margin-top: 4px; overflow-y: auto; }
+.cr-log > p { padding: 4px 0; color: var(--color-text-tertiary); }
+.cr-log > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-log button { flex-shrink: 0; padding: 8px 6px; color: var(--color-text-tertiary); }

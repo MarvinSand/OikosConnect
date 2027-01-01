@@ -1,0 +1,16 @@
+Spracherkennung auf dem Gerät (Bekenntnisse laut sprechen)
+
+Vosk / Kaldi
+  Copyright Alpha Cephei Inc. und die Kaldi-Mitwirkenden, Apache License 2.0
+  https://alphacephei.com/vosk
+
+vosk-browser (WebAssembly-Fassung)
+  Copyright Ciaran O'Reilly, Anpassungen lichess.org, Apache License 2.0
+  https://github.com/lichess-org/vosk-browser
+
+vosk-de-1.bin
+  Deutsches Modell „vosk-model-small-de-0.15“, Copyright 2020 Alpha Cephei Inc., Apache License 2.0
+  Geändert: Das allgemeine Sprachmodell (graph/Gr.fst) ist durch die reine Wortliste ersetzt,
+  weil die App nur den Text des geöffneten Bekenntnisses erkennt. Inhalt: tar.gz.
+
+Lizenztext: https://www.apache.org/licenses/LICENSE-2.0

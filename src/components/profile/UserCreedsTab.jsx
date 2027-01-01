@@ -138,7 +138,7 @@ export default function UserCreedsTab({ userId, displayName }) {
 
   async function adoptCreed(creed) {
     const { data: lines } = await supabase.from('creed_lines').select(CREED_LINE_SELECT).eq('creed_id', creed.id).order('order_index')
-    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, shown: !!confessionByCreed[creed.id]?.shown, ...adoptedAudio(creed) })
+    setEditorInitial({ title: creed.title, visibility: 'private', lines: lines || [], sourceCreedId: creed.id, sourceHasRecording: !!creed.audio_path && !adoptedAudio(creed).audio_path, ...adoptedAudio(creed) })
     setShowEditor(true)
   }
 
