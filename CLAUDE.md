@@ -13,6 +13,18 @@
 - **Kommentare als Gespräch:** `feed/CommentThreads.jsx` + `CommentCard.jsx` für Beiträge und Gebete (Linie, „Antwort an …“, zwei Antworten sichtbar, Rest per Knopf), Baum in `lib/commentTree.js`. Gebets-Kommentare: `prayer_notes.reply_to_id`, Hook `usePrayerThread`, Seiten `/prayer/:id` und `/prayer/comment/:commentId` (`PrayerDetailView`). Gebete einzeln oder per ID laden nur über `lib/loadPrayers.js`.
 - Prüfen: `node foryou.cjs check`, `node foryou.cjs shots mobile|small|desktop dark|light NAME`, `node foryou2.cjs`, `node thread.cjs check|shots …` (Gebets-Seite, Gespräch, Gemerkt, Reposts), `node fcomment.cjs` (Testordner im Projekt).
 
+## Bibel anhören (30.12.2026)
+
+- **Quelle:** Audio-Bibel-API von YouVersion über den bestehenden Proxy `bible-api` (`/v1/audio-bibles?bible_id=`, `/v1/audio-bibles/<id>/books/<BUCH>/chapters/<n>`), keine Migration, keine eigenen Dateien. Deutsch haben nur **Hoffnung für alle (73, Standard)** und **Luther 1912 (51)** eine Aufnahme (ganze Bibel, mit Verszeiten), Elberfelder 1871 nicht. Dann bietet der Player die beiden an (`WITH_AUDIO`).
+- **Code:** `lib/bibleAudio.js` (Laden, Merken, Verszeiten), `components/bible/BibleAudioPlayer.jsx` (eigener Lazy-Chunk, gesamte Logik, kleine Zeile) und `BibleAudioPanel.jsx` (große Karte), Stile `bibleAudio.css`. Start: „Anhören“ im Kopf oder „Ab hier anhören“ im Vers-Sheet. Der Player folgt immer dem Kapitel im `BibleReader`. Nicht im Raum-Fenster (`embedded`) und nicht während eines Anrufs.
+- **Design (01.01.2027, Marvins Vorlage: Player der YouVersion-App, „simpler gehalten“):** eine schwebende Glas-Karte ohne Abdunklung, kein extra Einstellungs-Fenster. Tempo, Einschlaf-Timer, Stimme und Rechte klappen in der Karte auf, immer nur eins. Klein/groß per Knopf, Tippen oder Ziehen, wird gemerkt; unter 700 px Höhe startet sie klein. Eigener Zieh-Griff statt `SheetHandle`, weil sie im Text klebt.
+- **Regeln:** Antworten sind `private` → **nie in `bible_passage_cache`** oder einen anderen gemeinsamen Cache, nur im Gerätespeicher (Kapitel 50 Min.). Aufnahme-`id` nie speichern, dauerhaft ist nur `stable_id`. Titel und Copyright der Aufnahme müssen einsehbar bleiben. Abgerufen wird erst beim Antippen (2 Anfragen je Start, 1 je weiterem Kapitel, Kontingent!).
+- **iPhone:** Ton muss direkt im Antippen starten, die Aufnahme kommt erst nach zwei Abrufen. Deshalb spielt `startListening()` sofort `SILENCE` auf demselben `<audio>`; dieses Element beim Umbauen im Leser lassen.
+- **Zusammengefasste Verse** (Hfa „3-4“): Im HTML steht `<span class="yv-v" ev="4" v="3">`, `data-verse` ist also die erste Nummer; die Verszeiten nennen beide mit gleicher Startzeit.
+- **`position: sticky; bottom`** rechnet ab dem inneren Rand des Scrollbereichs: `.mobile-nav-padding` (Nav + 24 px) zählt schon mit, daher `bottom: -16px`.
+- **Offen:** In der iPhone-App stoppt der Ton bei gesperrtem Bildschirm (braucht `UIBackgroundModes: audio` und einen neuen Store-Build). Auf echten Geräten noch nicht getestet.
+- Prüfen ohne Backend (Testordner im Projekt): `node bibleaudio.cjs mobile|small|desktop dark|light`, nur Bilder: `bap.cjs`.
+
 ## Widgets für iPhone und Android (30.12.2026, phase161)
 
 - **Acht Widgets:** `prayers, creeds, streak, people, verse, question, next, quick`. Alle Daten aus **einer** RPC `get_widget_data(token, kind, source, lang)` (ohne Anmeldung aufrufbar, prüft den Schlüssel selbst; `null` = Schlüssel ungültig). phase161 ist live.
