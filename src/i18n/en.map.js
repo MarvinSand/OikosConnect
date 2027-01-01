@@ -306,7 +306,6 @@ export default {
   "Jemandem": "someone",
   "Übernehmen": "Adopt",
   "Bekannt - abhaken": "Known - check off",
-  "Verlauf anzeigen": "Show history",
   "{n}× bekannt": "Confessed {n}×",
   "Noch nicht abgehakt.": "Not checked off yet.",
   "Eintrag entfernen": "Remove entry",

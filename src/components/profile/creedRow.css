@@ -46,3 +46,18 @@
 .cr-ask button { min-height: 40px; padding: 0 2px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
 .cr-ask button.red { color: var(--color-error-text); }
 @media (prefers-reduced-motion: reduce) { .cr-line.pop::before, .cr-tick.pop i, .cr-tick.pop i::before, .cr-tick.pop i::after, .cr-head svg { animation: none; } .cr-line.pop::before, .cr-tick.pop i::before, .cr-tick.pop i::after { display: none; } }
+
+/* Menü am Pfeil neben dem Zähler: privat/öffentlich und eigener Verlauf */
+.cr-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 264px; padding: 12px; border-radius: 16px; background: var(--color-bg); border: 1px solid var(--color-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.cr-menu p { font-size: 12.5px; line-height: 1.45; color: var(--color-text-secondary); }
+.cr-menu .cr-menu-h { font-weight: 700; color: var(--color-text); }
+.cr-menu .cr-menu-h.line { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.cr-menu-h span { font-weight: 400; color: var(--color-text-tertiary); margin-left: 4px; }
+.cr-menu .cr-menu-t { margin-top: 6px; }
+.cr-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 8px; padding: 3px; border-radius: 999px; background: var(--color-fill); }
+.cr-seg button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--color-text-tertiary); }
+.cr-seg button[aria-pressed='true'] { background: var(--color-seg-thumb); color: var(--color-text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+.cr-log { max-height: 150px; margin-top: 4px; overflow-y: auto; }
+.cr-log > p { padding: 4px 0; color: var(--color-text-tertiary); }
+.cr-log > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-log button { flex-shrink: 0; padding: 8px 6px; color: var(--color-text-tertiary); }

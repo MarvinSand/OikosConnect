@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Plus, Trash2, Globe, Users, UserCheck, Lock, Pin, Eye, EyeOff, Home as HomeIcon } from 'lucide-react'
+import { X, Plus, Trash2, Globe, Users, UserCheck, Lock, Pin, Home as HomeIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useCommunities } from '../../hooks/useCommunities'
@@ -12,7 +12,7 @@ import { useT, tr } from '../../i18n'
 import SheetHandle from '../common/SheetHandle'
 import CreedAudioField from './CreedAudioField'
 import { uploadMedia } from '../../lib/media'
-import { pinCreed, unpinCreed, setShowConfession } from '../../lib/creedConfessions'
+import { pinCreed, unpinCreed } from '../../lib/creedConfessions'
 
 // Sichtbarkeit wie beim Feed-Post-Composer (FeedPostSheet.jsx): öffentlich /
 // privat / Community / meine Geschwister / ausgewählte Geschwister.
@@ -55,7 +55,6 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
   const [audioChanged, setAudioChanged] = useState(false)
   const [recording, setRecording] = useState(false)
   const adopting = !initial?.id && !!initial?.sourceCreedId
-  const [showMe, setShowMe] = useState(!!initial?.shown)
   const unchanged = adopting && !audioChanged && fingerprint(title, lines) === fingerprint(initial.title, toLines(initial.lines))
 
   const visOk =
@@ -77,10 +76,6 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
     if (!valid) return
     setSaving(true)
     try {
-      if (adopting && showMe !== !!initial.shown) {
-        const { error } = await setShowConfession(user.id, initial.sourceCreedId, showMe)
-        if (error) throw error
-      }
       if (unchanged) {
         const { error } = await pinCreed(user.id, initial.sourceCreedId)
         if (error) throw error
@@ -183,10 +178,6 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
                 {!unchanged && initial.sourceHasRecording && ' ' + t('Die Aufnahme bleibt beim Original.')}
               </span>
             </p>
-            <button onClick={() => setShowMe(v => !v)} aria-pressed={showMe} className="flex items-center gap-2 mt-2 text-left" style={{ fontSize: 12.5, fontWeight: 600, color: showMe ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)', minHeight: 30 }}>
-              {showMe ? <Eye size={15} className="flex-shrink-0" /> : <EyeOff size={15} className="flex-shrink-0" />}
-              {showMe ? t('Andere sehen, dass du mitbekennst, wie oft und wann zuletzt') : t('Niemand sieht, dass du das bekennst')}
-            </button>
           </div>
         )}
 
