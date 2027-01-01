@@ -58,6 +58,8 @@
 .lv-swap { animation: lvIn .6s cubic-bezier(.2, .85, .25, 1) both; }
 @keyframes lvIn { from { opacity: 0; transform: translateY(14px) scale(.985) } }
 .lv-kicker { margin: 0; font-size: 13px; font-weight: 600; color: var(--lv-gold); }
+.lv-kicker.link { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; margin: -7px 0; padding: 7px 8px; border: none; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.lv-kicker.link svg { flex-shrink: 0; }
 .lv-title { margin: 4px 0 0; font-size: clamp(20px, 5.6vw, 25px); font-weight: 750; line-height: 1.22; letter-spacing: -.022em; text-wrap: balance; overflow-wrap: anywhere; }
 .lv-desc { margin: 8px 0 0; max-height: min(17dvh, 150px); overflow-y: auto; overscroll-behavior: contain; font-size: 15.5px; line-height: 1.5; color: var(--lv-soft); white-space: pre-line; overflow-wrap: anywhere; }
 .lv-hint { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--lv-soft); font-variant-numeric: tabular-nums; }

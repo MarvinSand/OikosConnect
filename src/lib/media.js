@@ -125,11 +125,14 @@ export async function compressVideoFile(file, duration, onProgress) {
   }
 }
 
-// Upload in den Bucket „media“ (Pfad <user>/<ordner>/<zeit>.<ext>), liefert { path, url }.
+const randomPart = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('')
+
+// Upload in den Bucket „media“ (Pfad <user>/<ordner>/<zeit>-<zufall>.<ext>), liefert { path, url }.
+// Der Bucket ist öffentlich abrufbar, deshalb darf die Adresse nicht zu erraten sein.
 export async function uploadMedia(blob, userId, folder, kind) {
   if (blob.size > MAX_MEDIA_BYTES) throw new Error('too_large')
   const type = (blob.type || (kind === 'video' ? 'video/mp4' : 'audio/mp4')).split(';')[0]
-  const path = `${userId}/${folder}/${Date.now()}.${extFor(type)}`
+  const path = `${userId}/${folder}/${Date.now()}-${randomPart()}.${extFor(type)}`
   const { error } = await supabase.storage.from('media').upload(path, blob, { contentType: type, upsert: false, cacheControl: '31536000' })
   if (error) throw error
   return { path, url: mediaUrl(path) }

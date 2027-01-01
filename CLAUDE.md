@@ -22,15 +22,17 @@
 - **Kommentare als Gespräch:** `feed/CommentThreads.jsx` + `CommentCard.jsx` für Beiträge und Gebete (Linie, „Antwort an …“, zwei Antworten sichtbar, Rest per Knopf), Baum in `lib/commentTree.js`. Gebets-Kommentare: `prayer_notes.reply_to_id`, Hook `usePrayerThread`, Seiten `/prayer/:id` und `/prayer/comment/:commentId` (`PrayerDetailView`). Gebete einzeln oder per ID laden nur über `lib/loadPrayers.js`.
 - Prüfen: `node foryou.cjs check`, `node foryou.cjs shots mobile|small|desktop dark|light NAME`, `node foryou2.cjs`, `node thread.cjs check|shots …` (Gebets-Seite, Gespräch, Gemerkt, Reposts), `node fcomment.cjs` (Testordner im Projekt).
 
-## Gebetsmodus, private Notizen, Gebet einsprechen, Musik (01.01.2027, phase164)
+## Gebetsmodus, private Notizen, Gebet einsprechen, Musik (01.01.2027, phase164–165)
 
 - **Aufbau:** `components/prayer/GuidedPrayerMode.jsx` verbindet nur Auswahl (`PrayerModeSetupSheet`, bei festen Anliegen `mode/ModeSetup`), Karte (`mode/ModeSession`) und Abschluss (`mode/ModeFinish`). Ablauf in `hooks/usePrayerSession.js`, Einstellungen in `mode/modeOptions.js` (je Gerät gemerkt), Stile nur in `mode/mode.css` (`.pm…`, immer nachtblau wie das Live-Gebet). Fenster darin = `engage/Sheet` mit `night` (`locked` = nicht wegwischbar, z. B. bei einer Aufnahme). Amen nur per Knopf, Wischen und Pfeiltasten blättern.
 - **Merken** (Gebetsmodus und Live) = `rememberPrayer()` (`lib/laterList.js`) in die eigene Liste „Später beten“.
 - **Eigene Notizen:** Tabelle `prayer_private_notes` (eine je Person und Gebet, nur selbst lesbar), Zugriff nur über `lib/privateNotes.js`, kein Upsert (partielle Unique-Indizes). Zu sehen auf der Karte, auf der Gebetsseite (`PrayerNoteRow`) und in „Mein Gebet“ (`me/NotesCard`). phase164 ist live, Sicherheitstest `security_regression_2.sql`, Teil 9.
-- **Gebet einsprechen** ist ein normaler Kommentar (`prayer_notes` mit `media_type='audio'`, Datei in `media/<user>/comments/…`), Standard `is_public=false` (nur die Person, die das Anliegen gepostet hat). Benachrichtigung kommt vom bestehenden Trigger.
+- **Für wen:** Name, Ziel und Bild je Karte kommen nur aus `whoOf()` (`mode/modeOptions.js`). Jedes Item braucht dafür `prayer` mit Kontext (Person, Map, Community), fehlt er, lädt ihn `useModePrayers`. Der Name ist antippbar (Oikos Map mit `?openPerson=` bzw. Profil); der Gebetsmodus schließt dann, den Rest hält `lib/prayerResume.js` für den Knopf „Weiterbeten“ (`ResumePrayer`) bereit. Nie ein Profil als Person in ein Oikos-Item schreiben, das verdeckte den Namen.
+- **Eigene Oikos-Personen (phase165, live):** Dort wird „Gebet einsprechen“ nicht zum Kommentar, sondern privat bei der Person gespeichert: Tabelle `oikos_voice_prayers` (nur selbst lesbar, nicht änderbar, bleibt nach dem Löschen des Anliegens), Zugriff nur über `lib/voicePrayers.js`, Datei in `media/<user>/oikos-prayers/…`. Anzeige nach Tagen mit Uhrzeit in `person/VoicePrayersSection.jsx` (Personen-Fenster der Map, nur für den Besitzer), dort auch freie Aufnahmen. Sicherheitstest `security_regression_2.sql`, Teil 11.
+- **Gebet einsprechen** (Anliegen anderer) ist ein normaler Kommentar (`prayer_notes` mit `media_type='audio'`, Datei in `media/<user>/comments/…`), Standard `is_public=false` (nur die Person, die das Anliegen gepostet hat). Benachrichtigung kommt vom bestehenden Trigger.
 - **Musik:** ein Player `lib/worship.js`, Knopf `components/common/WorshipButton.jsx`, Stücke in `lib/worshipTracks.js` (Länge in Sekunden genau angeben: im Live-Gebet hören alle dieselbe Stelle nach Serverzeit). Leere Liste = kein Knopf. Pausiert bei Aufnahme, anderen Medien und im Hintergrund, leiser im Sprachraum (iPhone: Pause). Neue Aufnahme-Stellen müssen `pauseWorshipForRecording()` aufrufen, wenn dort Musik laufen kann.
 - **Lektion:** `prayer_requests.owner_id` verweist auf `auth.users`, ein `profiles!owner_id`-Embed lässt die ganze Abfrage scheitern (Listen und Gebetsseite blieben leer). Namen über `oikos_people!person_id`.
-- Prüfen: `node mode.cjs mobile|small|desktop NAME`, `mode2.cjs`, `worship.cjs` (Testordner im Projekt).
+- Prüfen: `node mode.cjs mobile|small|desktop NAME`, `mode2.cjs`, `worship.cjs`, `oikosvoice.cjs mobile|small|desktop dark|light NAME`, `oikosname.cjs` (Testordner im Projekt).
 
 ## Bibel anhören (30.12.2026)
 
@@ -96,7 +98,7 @@
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)
 
-- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–70, zehn Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
+- **phase147 und `youversion-auth` v23 sind live.** Nach jeder neuen Policy, Tabelle oder RPC beide Tests ausführen: `supabase/tests/security_regression.sql` (1–14, über den Supabase-MCP ohne die `delete`-Zeile) und `security_regression_2.sql` (15–74, elf Blöcke, jeder läuft einzeln). Sie nutzen Wegwerf-Nutzer und rollen alles zurück; kein Fehler = bestanden.
 - **Dieses Repo ist öffentlich lesbar:** noch offene Lücken nie in Code, Commits oder PRs beschreiben, erst schließen.
 - **Sichtbarkeit nicht nachbauen,** sondern `can_see_feed_post`, `_can_see_prayer_as`, `can_see_activity`, `is_map_visible_to` und `is_blocked_pair` nutzen.
 - **Neue Tabelle mit Nutzerinhalten** braucht: RESTRICTIVE „Hide blocked users“, `banned_cannot_insert`/`banned_cannot_update` (Listen in phase147, Teil 10), Trigger `guard_author_client('<spalte>')` (Autor = angemeldete Person) und `guard_foreign_community_client('<spalte>')` (nur eigene Communities), dazu einen Angriff in `security_regression_2.sql`.

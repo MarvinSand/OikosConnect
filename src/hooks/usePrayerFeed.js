@@ -131,13 +131,13 @@ async function fetchShared() {
 export async function attachPrayerContext(prayers, userId) {
   const personIds = [...new Set(prayers.map(p => p.personId).filter(Boolean))]
   const communityIds = [...new Set(prayers.map(p => p.communityId).filter(Boolean))]
-  const oikosOwnerIds = [...new Set(prayers.filter(p => p.kind === KIND_OIKOS && !p.author).map(p => p.ownerId).filter(Boolean))]
-  if (personIds.length === 0 && communityIds.length === 0 && oikosOwnerIds.length === 0) return prayers
+  const ownerIds = [...new Set(prayers.filter(p => !p.author).map(p => p.ownerId).filter(Boolean))]
+  if (personIds.length === 0 && communityIds.length === 0 && ownerIds.length === 0) return prayers
 
   // Früher 3 Requests in Reihe (Person -> Map -> Besitzer); jetzt eine RPC
   // (phase77, SECURITY INVOKER). Schlägt sie fehl, fehlt nur die Kontext-Zeile.
   const { data: ctx } = await supabase.rpc('get_prayer_context', {
-    p_person_ids: personIds, p_community_ids: communityIds, p_owner_ids: oikosOwnerIds,
+    p_person_ids: personIds, p_community_ids: communityIds, p_owner_ids: ownerIds,
   })
   const byId = list => Object.fromEntries((list || []).map(x => [x.id, x]))
   const personById = byId(ctx?.people)

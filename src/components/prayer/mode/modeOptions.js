@@ -1,4 +1,5 @@
 import { tr } from '../../../i18n'
+import { prayerContext } from '../../../lib/prayerModel'
 
 // Einstellungen des Gebetsmodus, je Gerät gemerkt
 const KEY = 'oikos_prayer_mode'
@@ -53,17 +54,23 @@ export function summaryLabel({ seconds, minutes, sort, topics }, { many = true }
   ].filter(Boolean).join(' · ')
 }
 
-// Wer steht hinter dem Anliegen? Zeile über dem Titel und Bild im Ring.
-export function whoOf(item, userId) {
+// Wer steht hinter dem Anliegen? Zeile über dem Titel (`kicker`, Tipp öffnet `to`), Bild im Ring,
+// `sub` = zweite Zeile, `poster` = Vorname der Person, die es gepostet hat (bei eigenen leer).
+// prayer: dasselbe Anliegen mit Herkunft (useModePrayers), fehlt, solange es lädt.
+export function whoOf(item, userId, prayer = item?.prayer) {
   const r = item?.request
-  if (!r || item.type === 'topic') return { kicker: tr('Wir beten gemeinsam'), person: null, emoji: r?.icon || '🙏' }
-  const p = r.profiles
-  if (item.type === 'oikos') {
-    // Ohne id ist es der Name der Person aus der Map, mit id das Profil des Besitzers
-    const name = r.oikos_people?.name || (p && !p.id ? p.full_name : null)
-    return { kicker: name ? tr('Für {name}', { name }) : tr('Aus der Oikos Map'), person: name ? { full_name: name } : p?.id ? p : null, name, emoji: '🧡' }
+  if (!r || item.type === 'topic') return { kicker: tr('Wir beten gemeinsam'), person: null, emoji: r?.icon || '🙏', poster: '' }
+  const own = r.owner_id === userId
+  const oikos = item.type === 'oikos'
+  // Bei Oikos-Anliegen ist ein Profil ohne id nur der Name der Person aus der Map
+  const named = oikos && r.profiles && !r.profiles.id ? r.profiles.full_name : null
+  const author = (named ? null : r.profiles) || prayer?.author || null
+  const poster = own ? '' : (author?.full_name || author?.username || '').trim().split(/\s+/)[0]
+  if (oikos) {
+    const name = prayer?.personName || r.oikos_people?.name || named
+    if (name) return { kicker: tr('Für {name}', { name }), to: prayer ? prayerContext(prayer)?.to : null, map: true, sub: poster ? tr('Anliegen von {name}', { name: poster }) : null, person: { full_name: name }, name, poster, emoji: '🧡' }
+    if (own || !poster) return { kicker: tr('Aus der Oikos Map'), person: null, name: null, poster, emoji: '🧡' }
   }
-  if (r.owner_id === userId) return { kicker: tr('Dein Anliegen'), person: p, emoji: '🙏' }
-  const name = (p?.full_name || p?.username || '').trim().split(/\s+/)[0]
-  return { kicker: name ? tr('{name} bittet um Gebet', { name }) : tr('Ein Gebetsanliegen'), person: p, emoji: '🙏' }
+  if (own) return { kicker: tr('Dein Anliegen'), sub: prayer?.communityName, person: author, poster, emoji: '🙏' }
+  return { kicker: poster ? tr('{name} bittet um Gebet', { name: poster }) : tr('Ein Gebetsanliegen'), to: poster ? `/user/${r.owner_id}` : null, sub: prayer?.communityName, person: author, poster, emoji: '🙏' }
 }

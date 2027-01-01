@@ -3,7 +3,6 @@ import PageHeader from '../components/layout/PageHeader'
 import { ArrowLeft } from 'lucide-react'
 import { useAnsweredPrayers } from '../hooks/useAnsweredPrayers'
 import PrayerCardList from '../components/prayer/PrayerCardList'
-import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { useT, getLang, getLocale } from '../i18n'
 
 function formatAnsweredDate(dateStr) {
@@ -45,7 +44,7 @@ function MonthGroup({ monthLabel, requests, onChanged }) {
       </div>
       <div style={{ padding: '0 16px' }}>
         <PrayerCardList
-          prayers={requests.map(r => normalizePrayer(r, { kind: r._type === 'oikos' ? KIND_OIKOS : KIND_PERSONAL }))}
+          prayers={requests.map(r => r.prayer)}
           extraBadge={p => p.raw?.answered_at ? { label: t('Erhört am {v1}', { v1: formatAnsweredDate(p.raw.answered_at) }) } : null}
           onChanged={onChanged}
         />

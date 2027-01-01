@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { getLocale } from '../i18n'
+import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
+import { attachPrayerContext } from './usePrayerFeed'
 import { useAuth } from './useAuth'
 import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
@@ -41,14 +44,16 @@ export function useAnsweredPrayers() {
       ...(oikos || []).map(r => ({ ...r, _type: 'oikos' })),
     ].sort((a, b) => new Date(b.answered_at || b.created_at) - new Date(a.answered_at || a.created_at))
 
-    setAnsweredRequests(all)
+    // Autor, Person aus der Map und Community dazu, sonst steht nicht da, für wen es war
+    const prayers = await attachPrayerContext(all.map(r => normalizePrayer(r, { kind: r._type === 'oikos' ? KIND_OIKOS : KIND_PERSONAL })), user.id)
+    setAnsweredRequests(all.map((r, i) => ({ ...r, prayer: prayers[i] })))
     setLoading(false)
   }
 
   const byMonth = answeredRequests.reduce((acc, req) => {
     const date = new Date(req.answered_at || req.created_at)
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    const label = date.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }).toUpperCase()
+    const label = date.toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' }).toUpperCase()
     if (!acc[key]) acc[key] = { label, requests: [] }
     acc[key].requests.push(req)
     return acc
