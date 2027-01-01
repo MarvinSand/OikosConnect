@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
 import { userTimeZone } from '../lib/prayerDays'
+import { refreshWidgets } from '../lib/widgets'
 import { useAuth } from './useAuth'
 
 // Eigene Gebetsserie – EIN geteilter Stand für Kopfleiste, Seitenleiste, Übersicht
@@ -41,6 +42,7 @@ export function prayedNow() {
     emit()
   }
   refreshStreak(1500)
+  refreshWidgets()
 }
 
 export function clearCelebration() {

@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, MailWarning, User, ShieldCheck, Shield, ChevronRight,
-  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle, Compass } from 'lucide-react'
+  Moon, Globe, MessageCircle, KeyRound, Camera, BookMarked, Ban, FileText, Lock, Mail, HelpCircle, Compass, LayoutGrid } from 'lucide-react'
+import { widgetsAvailable } from '../lib/widgets'
 import { LEGAL, TERMS_PATH, PRIVACY_PATH, IMPRINT_PATH } from '../lib/legal'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
@@ -18,6 +19,7 @@ import { Avatar } from '../components/profile/ProfileTabs'
 import { useIsAppAdmin } from '../hooks/useIsAppAdmin'
 import { syncRegionGroupsFromCoords } from '../lib/regionGroups'
 import ChurchPicker from '../components/common/ChurchPicker'
+import { saveChurchCommunity, useChurchCommunity } from '../hooks/useChurchCommunity'
 import LanguageSwitcher from '../components/common/LanguageSwitcher'
 import { openEngage } from '../lib/engage'
 import { useT, tr } from '../i18n'
@@ -415,6 +417,10 @@ export default function SettingsView() {
     church_name: '', show_church: true,
     bio_text: '', show_bio: true,
   })
+  // Mit der Gemeinde verknüpfte Community: undefined = nicht angefasst, dann gilt die gespeicherte.
+  const savedChurchCommunity = useChurchCommunity(user?.id, profile?.church_name)
+  const [pickedChurchCommunity, setPickedChurchCommunity] = useState(undefined)
+  const churchCommunity = pickedChurchCommunity === undefined ? savedChurchCommunity : pickedChurchCommunity
   const [usernameError, setUsernameError] = useState('')
   const [saving, setSaving] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
@@ -467,6 +473,8 @@ export default function SettingsView() {
     const err = validateUsername(form.username)
     if (err) { setUsernameError(err); return }
     setSaving(true)
+    const churchName = form.church_name.trim()
+    const churchChanged = churchName !== (profile?.church_name || '').trim()
     try {
       await updateProfile({
         full_name: form.full_name.trim() || null,
@@ -476,11 +484,14 @@ export default function SettingsView() {
         gender: form.gender,
         city: form.city.trim() || null,
         show_city: form.show_city,
-        church_name: form.church_name.trim() || null,
+        church_name: churchName || null,
         show_church: form.show_church,
         bio_text: form.bio_text.trim() || null,
         show_bio: form.show_bio,
       })
+      if (pickedChurchCommunity !== undefined && (churchChanged || churchCommunity?.id !== savedChurchCommunity?.id)) {
+        await saveChurchCommunity(user.id, churchName ? churchCommunity : null)
+      }
       showToast(t('Profil gespeichert ✓'))
     } catch (e) {
       if (e.code === '23505') setUsernameError(t('Dieser Username ist bereits vergeben'))
@@ -645,6 +656,9 @@ export default function SettingsView() {
               onClick={() => setSection('privacy')}
             />
             <LanguageSwitcher />
+            {widgetsAvailable && (
+              <MenuRow icon={LayoutGrid} title={t('Widgets')} desc={t('Für Home- und Sperrbildschirm')} onClick={() => navigate('/settings/widgets')} />
+            )}
             {isAppAdmin && (
               <MenuRow
                 icon={Shield}
@@ -841,7 +855,12 @@ export default function SettingsView() {
           </AnchorSection>
 
           <FieldRow label={t('Gemeinde')}>
-            <ChurchPicker value={form.church_name} onChange={v => setField('church_name', v)} inputStyle={inputStyle} />
+            <ChurchPicker
+              value={form.church_name}
+              community={churchCommunity}
+              onChange={(name, community) => { setField('church_name', name); setPickedChurchCommunity(community) }}
+              inputStyle={inputStyle}
+            />
             <ToggleRow label={t('Öffentlich anzeigen')} checked={form.show_church} onChange={() => setField('show_church', !form.show_church)} />
           </FieldRow>
 

@@ -4,10 +4,11 @@ import NotFoundState from '../components/common/NotFoundState'
 import { useGoBack } from '../hooks/useGoBack'
 import {
   ArrowLeft, UserCheck, UserPlus, Clock, X, MessageCircle, Bell,
-  MapPin, Church, Map as MapIcon, Newspaper, HandHeart, Repeat2, ScrollText, MoreHorizontal, Ban, Share2,
+  MapPin, Map as MapIcon, Newspaper, HandHeart, Repeat2, ScrollText, MoreHorizontal, Ban, Share2,
 } from 'lucide-react'
 import ModerationSheet from '../components/common/ModerationSheet'
 import ShareSheet from '../components/common/ShareSheet'
+import ChurchLabel from '../components/common/ChurchLabel'
 import { profileLink } from '../lib/qrLinks'
 import { useBlocks } from '../hooks/useBlocks'
 import { supabase } from '../lib/supabase'
@@ -527,11 +528,7 @@ export default function UserProfile() {
                 <MapPin size={13} /> {flag && `${flag} `}{cityLabel}
               </span>
             ))}
-            {churchVisible && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Church size={13} /> {profile.church_name}
-              </span>
-            )}
+            {churchVisible && <ChurchLabel userId={profile.id} name={profile.church_name} />}
           </p>
         )}
 

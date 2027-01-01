@@ -1,5 +1,6 @@
 import { tr } from '../i18n'
 import { formatReferenceLabel } from './bibleLink'
+import { widgetsAvailable } from './widgets'
 
 // Alle Bereiche der App mit Kurztext, Vision und biblischem Hintergrund.
 // EINE Quelle für den Bereich „Willkommen“ (components/home/WelcomeBanner), das
@@ -110,6 +111,18 @@ export const getFeatures = () => [
     verse: { ...ref('COL', 4, 2), text: tr('Haltet an am Gebet und wachet in demselben mit Danksagung.') },
     more: [ref('LUK', 18, 1), ref('LAM', 3, 22, 23)],
   },
+  // Nur in der App (ab dem Store-Build mit Widgets), im Browser gibt es keine
+  ...(widgetsAvailable ? [{
+    key: 'widgets', group: 'pray', fresh: true, to: '/settings/widgets',
+    title: tr('Widgets'),
+    text: tr('Gebete, Bekenntnisse und deine Serie auf Home- und Sperrbildschirm.'),
+    cta: tr('Widgets ansehen'),
+    points: [tr('Anliegen von allen, deiner Oikos Map oder Geschwistern'), tr('Jede Stunde ein neues Bekenntnis, wenn du magst'), tr('Serie, Vers und Frage des Tages auf einen Blick')],
+    vision: tr('Wir schauen oft am Tag aufs Handy. Mit den Widgets erinnert dich genau dieser Blick an Gott und an Menschen, die gerade Gebet brauchen.'),
+    why: tr('Gott sagte zu Israel, sie sollen seine Worte dort anbringen, wo sie jeden Tag vorbeikommen: an den Türen ihrer Häuser. Heute ist das oft der Bildschirm in der Hand.'),
+    verse: { ...ref('DEU', 6, 9), text: tr('… und sollst sie über deines Hauses Pfosten schreiben und an die Tore.') },
+    more: [ref('PSA', 119, 11), ref('JOS', 1, 8)],
+  }] : []),
   {
     key: 'community', group: 'together', to: '/?tab=community',
     title: tr('Communities'),

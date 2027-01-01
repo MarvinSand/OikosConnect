@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin, Church, MessageCircle, Map as MapIcon, HandHeart } from 'lucide-react'
+import { MapPin, MessageCircle, Map as MapIcon, HandHeart } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { useFriendships } from '../../hooks/useFriendships'
@@ -8,6 +8,7 @@ import { useToast } from '../../context/ToastContext'
 import { countryToFlag, COUNTRIES } from '../../lib/countries'
 import { timeAgo, getInitials } from '../../lib/prayerModel'
 import { useT } from '../../i18n'
+import ChurchLabel from '../common/ChurchLabel'
 
 // ════════════════════════════════════════════════════════════════════════
 // Mini-Profilvorschau für eine mit einem OIKOS-Account verknüpfte Person
@@ -140,11 +141,7 @@ export default function LinkedProfilePreview({ person, linkedProfile, isOwner, o
                 <MapPin size={12} /> {flag && `${flag} `}{cityLabel}
               </span>
             )}
-            {churchVisible && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Church size={12} /> {linkedProfile.church_name}
-              </span>
-            )}
+            {churchVisible && <ChurchLabel userId={linkedUserId} name={linkedProfile.church_name} size={12} />}
           </div>
           {hasCoords && (
             <button
