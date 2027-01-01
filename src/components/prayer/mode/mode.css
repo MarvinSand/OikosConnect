@@ -107,6 +107,11 @@
 .pm-pause { position: absolute; inset: 11px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(8, 12, 36, .62); }
 .pm-time { margin: 12px 0 0; min-height: 20px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--pm-soft); font-variant-numeric: tabular-nums; }
 .pm-kicker { margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--pm-gold); overflow-wrap: anywhere; }
+.pm-kicker.link { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding: 6px 10px 6px 13px; border: 1px solid rgba(255, 206, 115, .34); border-radius: 999px; background: rgba(255, 206, 115, .10); font-family: inherit; text-align: left; cursor: pointer; }
+.pm-kicker.link svg { flex-shrink: 0; }
+.pm-kicker.link span { min-width: 0; }
+.pm-by { margin: 6px 0 0; font-size: 13.5px; font-weight: 500; color: var(--pm-soft); overflow-wrap: anywhere; }
+.pm-by + .pm-title, .pm-kicker.link + .pm-title { margin-top: 10px; }
 .pm-title { margin: 5px 0 0; font-size: clamp(23px, 6.6vw, 30px); font-weight: 760; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
 .pm-desc { margin: 12px 0 0; font-size: 16.5px; line-height: 1.55; color: rgba(255, 247, 230, .82); white-space: pre-line; overflow-wrap: anywhere; }
 .pm-desc i { color: inherit !important; }

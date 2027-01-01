@@ -130,7 +130,7 @@ export default function LivePrayer() {
           {others.length > 0 && <span className="lv-faces"><AvatarStack people={others.slice(0, 3)} max={3} size={26} ringColor="#0D1333" /></span>}
         </button>
         <div ref={stage} className="lv-stage"><LiveFloats apiRef={floats} /></div>
-        <LiveCard live={live} onAmen={amen} onThanks={thanks} onAsk={() => navigate('/prayers?create=1')} saved={saved} onSave={remember} />
+        <LiveCard live={live} onAmen={amen} onThanks={thanks} onAsk={() => navigate('/prayers?create=1')} onProfile={profile} saved={saved} onSave={remember} />
       </main>
       <LiveChat
         lines={live.lines} disabled={!on} onSay={say} onLine={line => setSheet({ kind: 'line', line })}
