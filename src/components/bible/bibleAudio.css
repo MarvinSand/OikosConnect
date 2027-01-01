@@ -7,7 +7,7 @@
   width: min(100% - 20px, 460px);
   margin: 0 auto -16px;
   border-radius: 22px;
-  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(28px);
   backdrop-filter: saturate(180%) blur(28px);
   border: 1px solid var(--color-border);
