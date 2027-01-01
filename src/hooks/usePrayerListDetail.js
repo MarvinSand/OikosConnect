@@ -4,6 +4,7 @@ import { loadPrayers } from '../lib/loadPrayers'
 import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { getAmpelStatus } from './useAmpelStatus'
 import { useAuth } from './useAuth'
+import { isRefreshing, loadFailed, useRefresh } from '../lib/pullRefresh'
 
 export function usePrayerListDetail(listId) {
   const { user } = useAuth()
@@ -16,10 +17,12 @@ export function usePrayerListDetail(listId) {
     load()
   }, [listId])
 
-  async function load() {
-    setLoading(true)
+  useRefresh(() => listId && load())
 
-    const [{ data: listData }, { data: itemsData }] = await Promise.all([
+  async function load() {
+    if (!isRefreshing()) setLoading(true)
+
+    const [{ data: listData, error: listError }, { data: itemsData, error: itemsError }] = await Promise.all([
       supabase.from('prayer_lists').select('*').eq('id', listId).single(),
       supabase
         .from('prayer_list_items')
@@ -32,6 +35,7 @@ export function usePrayerListDetail(listId) {
         .order('sort_order', { ascending: true }),
     ])
 
+    if (loadFailed(listError) || itemsError) { setLoading(false); return }
     setList(listData)
 
     if (!itemsData?.length) {
@@ -49,7 +53,7 @@ export function usePrayerListDetail(listId) {
       { data: personalLogs },
       { data: oikosLogs },
     ] = await Promise.all([
-      loadPrayers(itemsData.map(i => ({ request_id: i.personal_prayer_request_id, prayer_request_id: i.prayer_request_id })), user?.id),
+      loadPrayers(itemsData.map(i => ({ request_id: i.personal_prayer_request_id, prayer_request_id: i.prayer_request_id })), user?.id).catch(() => null),
       personalIds.length > 0
         ? supabase.from('personal_prayer_logs')
             .select('request_id, created_at')
@@ -63,6 +67,8 @@ export function usePrayerListDetail(listId) {
             .order('created_at', { ascending: false })
         : Promise.resolve({ data: [] }),
     ])
+
+    if (!prayers) { setLoading(false); return } // Abfrage gescheitert: alter Stand bleibt
 
     // Baue last_prayed_at Map
     const lastPrayedMap = {}

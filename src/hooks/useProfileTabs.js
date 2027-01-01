@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { likeState, toggledLike, saveLike } from '../lib/postLikes'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 const POST_SELECT = `
   id, author_id, type, category, title, body, photo_url, media_url, media_type, media_duration,
@@ -125,12 +126,15 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataFor, prayerRequests, profileUserId, user?.id])
 
+  // Mit `seed` (eigenes Profil) lädt ProfileView neu und reicht den neuen Stand herein
+  useRefresh(() => user && profileUserId && !seed && load())
+
   async function load() {
     const forId = profileUserId
     latestLoadRef.current = forId
     const cached = readCache(user.id, cacheName)
     if (cached) applySnapshot(cached, forId)
-    else setLoading(true)
+    else if (!isRefreshing()) setLoading(true)
 
     // 1) Ein Round-Trip über Bootstrap-RPC (weniger Pool-Druck auf Nano).
     //    Bei Fehler → bisheriger Parallel-Pfad als Fallback.
@@ -219,7 +223,11 @@ export function useProfileTabs(profileUserId, { seed } = {}) {
     setMaps(snap.maps)
     setPosts(snap.posts)
     setReposts(snap.reposts)
-    setPrayerRequests(snap.prayerRequests)
+    // Schon bekannte Herkunft behalten, sonst verschwinden Oikos-Gebete beim Aktualisieren kurz
+    setPrayerRequests(prev => snap.prayerRequests.map(p => {
+      const known = p.source === 'person' && !p.person_id && prev.find(x => x.id === p.id && x.person_id)
+      return known ? { ...p, person_id: known.person_id, person_name: known.person_name, map_id: known.map_id, map_name: known.map_name } : p
+    }))
     setLoading(false)
   }
 

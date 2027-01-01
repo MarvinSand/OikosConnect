@@ -8,6 +8,7 @@ import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
 import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const CreedEditorSheet = lazy(() => import('../discipleship/CreedEditorSheet'))
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
@@ -125,6 +126,7 @@ export default function CreedsTab() {
   }
 
   useEffect(() => { if (user) loadAll() }, [user?.id])
+  useRefresh(() => user && loadAll())
 
   async function toggleExpand(creed) {
     if (expandedId === creed.id) { setExpandedId(null); return }

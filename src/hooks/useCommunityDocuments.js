@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { useRefresh } from '../lib/pullRefresh'
 
 const DOC_COLS = 'id, community_id, call_room_id, folder_id, title, kind, mime_type, size_bytes, extract_status, visibility, members_can_edit, created_by, created_at, updated_at, updated_by'
 
@@ -24,6 +25,7 @@ export function useCommunityDocuments(communityId, enabled, roomId = null) {
   }, [scopeCol, scopeId, enabled])
 
   useEffect(() => { reload() }, [reload])
+  useRefresh(reload)
 
   const createFolder = async (name, userId) => {
     const { error } = await supabase.from('community_document_folders').insert({ ...scopeRow, name, created_by: userId })

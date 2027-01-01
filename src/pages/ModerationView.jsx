@@ -14,6 +14,7 @@ import CommunityTabs from '../components/community/CommunityTabs'
 import FeedbackAdminList from '../components/feedback/FeedbackAdminList'
 import PushBroadcastPanel from '../components/moderation/PushBroadcastPanel'
 import SheetHandle from '../components/common/SheetHandle'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 const ACTION_BTNS = [
   { key: 'dismiss', get label() { return tr('Verwerfen') }, icon: XCircle, status: 'dismissed', action: 'dismissed' },
@@ -66,7 +67,7 @@ export default function ModerationView() {
   const grouped = useMemo(() => groupByContent(reports.filter(r => r.status === 'open')), [reports])
 
   const loadReports = useCallback(async () => {
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
     const { data, error } = await supabase
       .from('content_reports')
       .select('id, reporter_id, content_type, content_id, reason, status, target_author_id, community_id, created_at, action_taken, resolution_note, resolved_at')
@@ -87,7 +88,7 @@ export default function ModerationView() {
 
   // Versteckte (noch nicht gelöschte) Inhalte aus allen Bereichen
   const loadHidden = useCallback(async () => {
-    setHiddenLoading(true)
+    if (!isRefreshing()) setHiddenLoading(true)
     const base = (q) => q.not('moderation_hidden_at', 'is', null).is('moderation_deleted_at', null)
       .order('moderation_hidden_at', { ascending: false }).limit(50)
     const [posts, comments, prayers, cposts, cevents] = await Promise.all([
@@ -157,6 +158,7 @@ export default function ModerationView() {
     if (tab === 'chat' && isAppAdmin) loadChat()
     if (tab === 'hidden' && isAppAdmin) loadHidden()
   }, [tab, isAppAdmin, loadChat, loadHidden])
+  useRefresh(() => isAppAdmin && Promise.all([loadReports(), loadAdmins(), tab === 'chat' && loadChat(), tab === 'hidden' && loadHidden()]))
 
   function accountIdOf(g) {
     return g.target_author_id || (g.content_type === 'user' ? g.content_id : null)

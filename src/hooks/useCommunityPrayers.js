@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { normalizePrayer, KIND_PERSONAL } from '../lib/prayerModel'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 // ════════════════════════════════════════════════════════════════════════
 // Gebete einer Community
@@ -21,7 +22,7 @@ export function useCommunityPrayers(communityId, conversationId) {
 
   const load = useCallback(async () => {
     if (!communityId || !user) return
-    setLoading(true)
+    if (!isRefreshing()) setLoading(true)
     const { data, error } = await supabase
       .from('personal_prayer_requests')
       .select('*, profiles!owner_id(id, username, full_name, gender, is_christian, avatar_url)')
@@ -30,11 +31,12 @@ export function useCommunityPrayers(communityId, conversationId) {
       .order('is_pinned', { ascending: false })
       .order('created_at', { ascending: false })
     if (error) console.error('[useCommunityPrayers] load fehlgeschlagen:', error)
-    setPrayers((data || []).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'community' })))
+    else setPrayers((data || []).map(r => normalizePrayer(r, { kind: KIND_PERSONAL, source: 'community' })))
     setLoading(false)
   }, [communityId, user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function createPrayer(title, description) {
     const { data, error } = await supabase

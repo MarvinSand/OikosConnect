@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Verhindert, dass mehrere Hook-Instanzen gleichzeitig die Standard-Liste anlegen.
 let ensuringDefaultList = false
@@ -17,6 +18,8 @@ export function usePrayerLists() {
     if (!user) return
     load()
   }, [user?.id])
+
+  useRefresh(() => user && load())
 
   async function load() {
     let { data, error } = await supabase

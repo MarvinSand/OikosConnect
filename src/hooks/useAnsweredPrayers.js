@@ -4,6 +4,7 @@ import { getLocale } from '../i18n'
 import { normalizePrayer, KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { attachPrayerContext } from './usePrayerFeed'
 import { useAuth } from './useAuth'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 export function useAnsweredPrayers() {
   const { user } = useAuth()
@@ -15,9 +16,11 @@ export function useAnsweredPrayers() {
     load()
   }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useRefresh(() => user && load())
+
   async function load() {
-    setLoading(true)
-    const [{ data: personal }, { data: oikos }] = await Promise.all([
+    if (!isRefreshing()) setLoading(true)
+    const [{ data: personal, error: personalError }, { data: oikos, error: oikosError }] = await Promise.all([
       supabase.from('personal_prayer_requests')
         .select('*')
         .eq('owner_id', user.id)
@@ -33,6 +36,8 @@ export function useAnsweredPrayers() {
         .order('created_at', { ascending: false })
         .limit(50),
     ])
+
+    if (personalError || oikosError) { setLoading(false); return }
 
     const all = [
       ...(personal || []).map(r => ({ ...r, _type: 'personal' })),

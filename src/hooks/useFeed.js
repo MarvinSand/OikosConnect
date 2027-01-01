@@ -7,6 +7,7 @@ import { compressImage } from '../lib/image'
 import { verseFieldsFromAttachment, verseFieldsFromAttachments } from '../lib/bibleLink'
 import { readCache, writeCache } from '../lib/swrCache'
 import { sharedColumns } from '../lib/sharedContent'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 const PAGE_SIZE = 20
 
@@ -64,6 +65,7 @@ export function useFeed(filter = 'all') {
   const filterRef = useRef(filter)
   filterRef.current = filter
   const loadingMoreRef = useRef(false)
+  const runRef = useRef(0) // neue erste Seite = alles, was vorher angefragt wurde, verfällt
 
   const buildQuery = useCallback((from = 0) => {
     let q = supabase
@@ -80,21 +82,29 @@ export function useFeed(filter = 'all') {
 
   const loadPosts = useCallback(async () => {
     if (!user) return
-    const cached = readCache(user.id, cacheName)
-    if (cached !== undefined) {
-      setPosts(cached)
-      setLoading(false)
-    } else {
-      setPosts([])
-      setLoading(true)
+    const run = ++runRef.current
+    // Zum Aktualisieren gezogen: Die Liste bleibt stehen, bis die neue da ist
+    if (!isRefreshing()) {
+      const cached = readCache(user.id, cacheName)
+      if (cached !== undefined) {
+        setPosts(cached)
+        setLoading(false)
+      } else {
+        setPosts([])
+        setLoading(true)
+      }
+      setOffset(0)
+      setHasMore(true)
     }
-    setOffset(0)
-    setHasMore(true)
+    let done = false
+    const stale = () => filterRef.current !== filter || runRef.current !== run
     try {
       const viaRpc = await fetchFeedPageViaRpc(filter, 0)
-      if (filterRef.current !== filter) return
+      if (stale()) return
       if (viaRpc) {
+        done = true; runRef.current++
         setPosts(viaRpc)
+        setOffset(0)
         setHasMore(viaRpc.length === PAGE_SIZE)
         writeCache(user.id, cacheName, viaRpc)
       } else {
@@ -102,8 +112,10 @@ export function useFeed(filter = 'all') {
         // Fehler: gecachten Stand behalten statt ihn zu leeren
         if (!error) {
           const withReactions = await attachReactions(data || [])
-          if (filterRef.current !== filter) return
+          if (stale()) return
+          done = true; runRef.current++
           setPosts(withReactions)
+          setOffset(0)
           setHasMore((data || []).length === PAGE_SIZE)
           writeCache(user.id, cacheName, withReactions)
         }
@@ -111,11 +123,12 @@ export function useFeed(filter = 'all') {
     } catch {
       /* Netzwerkfehler: bisherigen Stand behalten */
     } finally {
-      if (filterRef.current === filter) setLoading(false)
+      if (done || !stale()) setLoading(false)
     }
   }, [user?.id, buildQuery, cacheName, filter])
 
   useEffect(() => { loadPosts() }, [loadPosts])
+  useRefresh(loadPosts)
 
   useEffect(() => {
     const fits = p => filter === 'all' || (filter.startsWith('question:') ? p.question_day === filter.slice(9) : p.category === filter)
@@ -162,6 +175,7 @@ export function useFeed(filter = 'all') {
   async function loadMore() {
     if (!hasMore || loading || loadingMoreRef.current) return
     loadingMoreRef.current = true
+    const run = runRef.current
     const nextOffset = offset + PAGE_SIZE
     try {
       let page = await fetchFeedPageViaRpc(filter, nextOffset)
@@ -169,7 +183,7 @@ export function useFeed(filter = 'all') {
         const { data } = await buildQuery(nextOffset)
         page = data && await attachReactions(data)
       }
-      if (filterRef.current !== filter) return
+      if (filterRef.current !== filter || runRef.current !== run) return
       if (!page) { setHasMore(false); return } // Fehler: nicht endlos neu versuchen
       // Kam inzwischen ein Beitrag dazu, rutscht die Seite um eins: schon Bekanntes auslassen
       setPosts(prev => { const known = new Set(prev.map(p => p.id)); return [...prev, ...page.filter(p => !known.has(p.id))] })

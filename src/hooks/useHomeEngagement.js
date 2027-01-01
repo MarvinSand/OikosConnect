@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
 import { userTimeZone } from '../lib/prayerDays'
 import { useAuth } from './useAuth'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Karten der Startseite in einem Aufruf (RPC get_home_engagement, phase155):
 // { streak, live, question, start, newcomers, event, review }. EIN geteilter Stand,
@@ -44,5 +45,6 @@ export function useHomeEngagement() {
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [userId])
+  useRefresh(refreshHomeEngagement)
   return useHomeEngagementState()
 }

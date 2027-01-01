@@ -1,0 +1,23 @@
+/* Ziehen zum Aktualisieren (PullToRefresh.jsx). Der Rahmen beginnt unter der Kopfzeile und
+   schneidet ab, das Symbol fährt darunter hervor. Liegt unter Navigation und Fenstern. */
+.ptr {
+  position: absolute; z-index: 34; height: 120px; overflow: hidden;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.ptr[data-state="idle"] { visibility: hidden; }
+.ptr > span {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface); color: var(--color-accent-dark);
+  border: 1px solid var(--color-border); box-shadow: var(--shadow-md);
+  transform: translateY(calc(var(--ptr-y, 0px) - 50px));
+}
+.ptr svg { opacity: 0.5; }
+.ptr[data-state="ready"] svg, .ptr[data-state="load"] svg, .ptr[data-state="done"] svg { opacity: 1; }
+.ptr[data-state="load"] > span, .ptr[data-state="back"] > span, .ptr[data-state="done"] > span { transition: transform .2s ease-out, opacity .2s ease-out; }
+.ptr[data-state="load"] > span { transform: translateY(14px); }
+.ptr[data-state="load"] svg { animation: oikos-spin .75s linear infinite; }
+.ptr[data-state="back"] > span { transform: translateY(-50px); }
+.ptr[data-state="done"] > span { transform: translateY(14px) scale(.3); opacity: 0; }
+/* Ohne Bewegung dreht nichts: Der Bogen wird zum vollen Ring */
+@media (prefers-reduced-motion: reduce) { .ptr[data-state="load"] circle { stroke-dasharray: 100 0; } }

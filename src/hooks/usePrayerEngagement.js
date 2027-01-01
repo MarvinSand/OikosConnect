@@ -5,6 +5,7 @@ import { KIND_OIKOS, KIND_PERSONAL } from '../lib/prayerModel'
 import { withoutThread } from '../lib/commentTree'
 import { readCache, writeCache } from '../lib/swrCache'
 import { groupEngagements, hasEngaged, withEngagement, saveEngagement, prayerTarget } from '../lib/prayerEngagement'
+import { useRefresh } from '../lib/pullRefresh'
 
 // ════════════════════════════════════════════════════════════════════════
 // Gebets-Logs + Kommentare für eine Liste normalisierter Gebete
@@ -99,6 +100,7 @@ export function usePrayerEngagement(prayers) {
     if (!user) return
     load()
   }, [load, user?.id])
+  useRefresh(load)
 
   // Optimistisch einen Log-Eintrag ergänzen (nach erfolgreichem Insert).
   function pushLog(prayerKey, log) {

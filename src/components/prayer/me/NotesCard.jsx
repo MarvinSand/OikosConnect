@@ -3,6 +3,7 @@ import { useT, getLocale } from '../../../i18n'
 import { useAuth } from '../../../hooks/useAuth'
 import { deleteNote, loadMyNotes, saveNote } from '../../../lib/privateNotes'
 import NoteSheet from '../mode/NoteSheet'
+import { useRefreshTick } from '../../../lib/pullRefresh'
 
 const FEW = 3
 const prayerOf = n => n.personal_prayer_requests || n.prayer_requests
@@ -14,11 +15,12 @@ export default function NotesCard() {
   const [notes, setNotes] = useState([])
   const [all, setAll] = useState(false)
   const [open, setOpen] = useState(null)
+  const tick = useRefreshTick()
   useEffect(() => {
     let stop = false
     if (user?.id) loadMyNotes(user.id).then(rows => { if (!stop) setNotes(rows) }, () => {})
     return () => { stop = true }
-  }, [user?.id])
+  }, [user?.id, tick])
   if (!notes.length) return null
   async function save(text) {
     if (!text.trim()) { await deleteNote(open.id); setNotes(list => list.filter(n => n.id !== open.id)); return }

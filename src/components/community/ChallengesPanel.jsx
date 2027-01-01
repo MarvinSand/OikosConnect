@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext'
 import { getInitials } from '../../lib/communityTheme'
 import BodyPortal from '../common/BodyPortal'
 import SheetHandle from '../common/SheetHandle'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const card = { background: 'var(--color-white)', border: '1px solid var(--color-warm-3)', borderRadius: 16 }
 const inputStyle = {
@@ -220,6 +221,7 @@ export default function ChallengesPanel({ community, room, members, isAdmin, foc
     setLoading(false)
   }, [scope.id, scopeCol])
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   const profileOf = id => members.find(m => m.user_id === id)?.profile
   const shown = useMemo(() => items.filter(c =>

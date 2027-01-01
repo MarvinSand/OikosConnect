@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { verseFieldsFromAttachment, verseFieldsFromAttachments } from '../lib/bibleLink'
 import { readCache, writeCache } from '../lib/swrCache'
+import { useRefresh } from '../lib/pullRefresh'
 
 export function usePersonalPrayer() {
   const { user } = useAuth()
@@ -14,6 +15,8 @@ export function usePersonalPrayer() {
     if (!user) return
     load()
   }, [user?.id])
+
+  useRefresh(() => user && load())
 
   async function load() {
     const { data: reqs, error } = await supabase

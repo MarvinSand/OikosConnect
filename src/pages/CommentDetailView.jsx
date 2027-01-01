@@ -11,6 +11,7 @@ import PostCard from '../components/feed/PostCard'
 import CommentCard from '../components/feed/CommentCard'
 import ShareSheet from '../components/feed/ShareSheet'
 import { useT } from '../i18n'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Zeigt einen Kommentar als Fokus, wie ein Tweet-Detail bei Twitter:
 // scrollt man hoch, sieht man den Ursprungs-Post und die ganze Eltern-Kette
@@ -36,6 +37,7 @@ export default function CommentDetailView() {
   const draftRef = useRef(null)
 
   useEffect(() => { reload() }, [reload])
+  useRefresh(reload)
 
   async function handleSend() {
     const text = draft.trim()

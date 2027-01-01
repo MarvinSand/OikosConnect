@@ -6,6 +6,7 @@ import { parseGermanReference } from '../../lib/bibleBooks'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
 import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
+import { useRefresh } from '../../lib/pullRefresh'
 
 const BiblePassageSheet = lazy(() => import('../discipleship/BiblePassageSheet'))
 const ReportSheet = lazy(() => import('../discipleship/ReportSheet'))
@@ -40,13 +41,14 @@ export default function UserCreedsTab({ userId, displayName }) {
   const [showEditor, setShowEditor] = useState(false)
 
   async function load() {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('creeds')
       .select('id, title, audio_path, audio_duration, user_id, adoption_count, created_at, updated_at, profiles:user_id (username, full_name), creed_comments(count)')
       .eq('user_id', userId)
       .eq('visibility', 'public')
       .is('source_creed_id', null)
       .order('updated_at', { ascending: false })
+    if (error) { setLoading(false); return }
     // Falls das Profil-Embed fehlt: Anzeigename der besuchten Person nutzen.
     setCreeds((data || []).map(c => c.profiles?.full_name || c.profiles?.username || !displayName ? c : { ...c, profiles: { full_name: displayName } }))
     const counts = {}
@@ -74,6 +76,7 @@ export default function UserCreedsTab({ userId, displayName }) {
   }
 
   useEffect(() => { if (userId) load() }, [userId])
+  useRefresh(() => userId && load())
 
   async function toggleExpand(creed) {
     if (expandedId === creed.id) { setExpandedId(null); return }

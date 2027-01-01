@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { readCache, writeCache } from '../lib/swrCache'
 import { useAuth } from './useAuth'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Laufende (und in den letzten 7 Tagen geschaffte) Gebetsketten einer Community.
 export function useChains(communityId) {
@@ -17,6 +18,7 @@ export function useChains(communityId) {
   }, [communityId, user?.id, key])
 
   useEffect(() => { if (communityId) reload() }, [communityId, reload])
+  useRefresh(() => communityId && reload())
 
   const put = c => setChains(prev => (prev?.some(x => x.id === c.id) ? prev.map(x => (x.id === c.id ? { ...x, ...c } : x)) : [c, ...(prev || [])]))
   const drop = id => setChains(prev => (prev || []).filter(x => x.id !== id))

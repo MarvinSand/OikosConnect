@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Untergruppen: obere Community, Untergruppen, offene Anfragen (nur Admins sehen pending)
 export function useCommunityLinks(communityId) {
@@ -14,6 +15,7 @@ export function useCommunityLinks(communityId) {
   }, [communityId])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   const request = async (childId, parentId) => {
     const { error } = await supabase.rpc('request_community_link', { p_child: childId, p_parent: parentId })

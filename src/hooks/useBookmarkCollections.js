@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { isRefreshing, useRefresh } from '../lib/pullRefresh'
 
 // Verwaltet die eigenen Bookmark-Sammlungen (Kategorien für gespeicherte Posts).
 export function useBookmarkCollections() {
@@ -10,17 +11,18 @@ export function useBookmarkCollections() {
 
   const load = useCallback(async () => {
     if (!user) return
-    setLoading(true)
-    const { data } = await supabase
+    if (!isRefreshing()) setLoading(true)
+    const { data, error } = await supabase
       .from('feed_bookmark_collections')
       .select('id, name, created_at')
       .eq('user_id', user.id)
       .order('created_at')
-    setCollections(data || [])
+    if (!error) setCollections(data || [])
     setLoading(false)
   }, [user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   async function createCollection(name) {
     const trimmed = name.trim()

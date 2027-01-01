@@ -15,6 +15,7 @@ import CommentInput from '../components/prayer/CommentInput'
 import CommentCard from '../components/feed/CommentCard'
 import CommentThreads from '../components/feed/CommentThreads'
 import { useT } from '../i18n'
+import { useRefresh } from '../lib/pullRefresh'
 
 const NONE = []
 
@@ -37,15 +38,19 @@ export default function PrayerDetailView() {
   const load = useCallback(async () => {
     let rows = [{ request_id: id }, { prayer_request_id: id }] // der Link nennt die Tabelle nicht
     if (commentId) {
-      const { data } = await supabase.from('prayer_notes').select('request_id, prayer_request_id').eq('id', commentId).maybeSingle()
+      const { data, error } = await supabase.from('prayer_notes').select('request_id, prayer_request_id').eq('id', commentId).maybeSingle()
+      if (error) { setLoading(false); return }
       rows = data ? [data] : NONE
     }
-    const [found] = await loadPrayers(rows, user?.id)
-    setPrayer(found || null)
+    try {
+      const [found] = await loadPrayers(rows, user?.id)
+      setPrayer(found || null)
+    } catch { /* nicht erreichbar: bisherigen Stand behalten */ }
     setLoading(false)
   }, [id, commentId, user?.id])
 
   useEffect(() => { setLoading(true); load() }, [load])
+  useRefresh(load)
 
   const prayers = useMemo(() => (prayer ? [prayer] : NONE), [prayer])
   const cards = usePrayerCards(prayers, { onChanged: load, onDeleted: goBack })

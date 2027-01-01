@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
 import { readCache, writeCache } from '../lib/swrCache'
 import { useT, tr } from '../i18n'
+import { useRefresh } from '../lib/pullRefresh'
 
 // Schritte zur Profil-Vervollständigung mit Gewichtung (Summe = 100).
 // Jeder Schritt hat ein Ziel (Route), zu dem die Home-Karte navigiert.
@@ -80,6 +81,7 @@ export function useProfileCompletion() {
   }, [user?.id])
 
   useEffect(() => { load() }, [load])
+  useRefresh(load)
 
   const { percent, steps, nextStep } = useMemo(() => {
     const evaluated = STEPS.map(step => ({
