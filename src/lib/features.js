@@ -50,7 +50,7 @@ export const getFeatures = () => [
     title: tr('Bekenntnisse'),
     text: tr('Sprich jeden Tag aus, wer du in Christus bist. Auch zum Anhören.'),
     cta: tr('Bekenntnisse öffnen'),
-    points: [tr('Vorlesen lassen und Zeile für Zeile mitlesen'), tr('Eigene Bekenntnisse schreiben und aufnehmen'), tr('Bekenntnisse von Geschwistern übernehmen')],
+    points: [tr('Laut bekennen: Deine Stimme hakt jede Zeile ab'), tr('Vorlesen lassen und Zeile für Zeile mitlesen'), tr('Eigene Bekenntnisse schreiben und aufnehmen'), tr('Bekenntnisse von Geschwistern übernehmen')],
     vision: tr('Viele Christen glauben eher ihren Gefühlen als dem, was Gott über sie sagt. Wer seine Wahrheit regelmäßig ausspricht, prägt sie sich ein und kann sie anderen weitergeben.'),
     why: tr('In der Bibel gehören Herz und Mund zusammen: Was wir glauben, sprechen wir auch aus. Du bist ein Kind Gottes und eine neue Schöpfung, und das darfst du sagen.'),
     verse: { ...ref('ROM', 10, 10), text: tr('Denn so man von Herzen glaubt, so wird man gerecht; und so man mit dem Munde bekennt, so wird man selig.') },

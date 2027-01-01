@@ -56,11 +56,9 @@ export const lineKey = body => String(body || '').toLowerCase().replace(/[^\p{L}
 
 const cache = new Map()
 
-// Liefert { items: [{ i, start, end, section, label, key, isTitle }], sections } oder null.
-export function creedCues(path, duration) {
-  const raw = CUES[path]
-  if (!raw) return null
-  if (cache.has(path)) return cache.get(path)
+// Aus [[Sekunde, Text], …] die Zeilen für den Mitlese-Player:
+// { items: [{ i, start, end, section, label, key, isTitle }], sections, total }.
+export function buildCues(raw, duration) {
   const sections = []
   const items = raw.map(([start, text], i) => {
     const isTitle = text.startsWith('§ ')
@@ -68,9 +66,15 @@ export function creedCues(path, duration) {
     if (isTitle) sections.push({ label, start, first: i })
     return { i, start, end: raw[i + 1]?.[0] ?? duration ?? start + 8, section: sections.length - 1, label, key: lineKey(text), isTitle }
   })
-  const result = { items, sections, total: items[items.length - 1].end }
-  cache.set(path, result)
-  return result
+  return { items, sections, total: items[items.length - 1].end }
+}
+
+// Zeiten eines mitgelieferten Audios oder null.
+export function creedCues(path, duration) {
+  const raw = CUES[path]
+  if (!raw) return null
+  if (!cache.has(path)) cache.set(path, buildCues(raw, duration))
+  return cache.get(path)
 }
 
 // Index der Zeile, die bei Sekunde `sec` gesprochen wird (-1 = Titel davor).

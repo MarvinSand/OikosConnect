@@ -1,7 +1,7 @@
 -- Sicherheits-Regressionstest, Teil 2 (phase147–149, 159–165).
 -- Beliebig oft ausführbar, auch live: legt Wegwerf-Nutzer an, spielt Angriffe + normale Abläufe durch und rollt ALLES zurück.
 -- Kein Fehler = bestanden. Bei Problemen: „SECURITY-TEST 2 (Teil n): …“; Punkte mit „FUNKTION“ = erlaubter Ablauf ist kaputt.
--- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64, Teil 10 = 65–70, Teil 11 = 71–74. Jeder Block läuft auch einzeln.
+-- Teil 1 = 15–22, Teil 2 = 23–29, Teil 3 = 30–32, Teil 4 = 33–42, Teil 5 = 43–45, Teil 6 = 46–50, Teil 7 = 51–55, Teil 8 = 56–60, Teil 9 = 61–64, Teil 10 = 65–70, Teil 11 = 71–74, Teil 12 = 75–79. Jeder Block läuft auch einzeln.
 
 -- ─── Teil 1: Chats nach dem Austritt, Karten, Beiträge, Räume, versteckte Angaben, Blockieren ───
 do $t$
@@ -859,4 +859,49 @@ begin
     if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
   end;
   if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 11): %', bad; end if;
+end $t$;
+-- ─── Teil 12 (75–79): Eigene Aufnahmen von Bekenntnissen (phase166) ───
+do $t$
+declare
+  a uuid := gen_random_uuid(); v uuid := gen_random_uuid(); -- Angreifer, Opfer (nimmt auf)
+  pub uuid; priv uuid; r uuid; n int; bad text := '';
+begin
+  perform set_config('lock_timeout','3s',true);
+  begin
+    insert into auth.users(id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
+    select u, '00000000-0000-0000-0000-000000000000','authenticated','authenticated','sectest-'||u||'@example.invalid', '{"full_name":"SecTest"}'::jsonb, now(), now(), now() from unnest(array[a,v]) u;
+    insert into profiles(id, username, full_name) select u, 'sectest_'||left(replace(u::text,'-',''),12), 'SecTest' from unnest(array[a,v]) u on conflict (id) do nothing;
+
+    perform set_config('role','authenticated',true);
+    perform set_config('request.jwt.claims', json_build_object('sub',v,'role','authenticated')::text, true);
+    insert into creeds(user_id,title,visibility) values (v,'offen','public') returning id into pub;
+    insert into creeds(user_id,title,visibility) values (v,'geheim','private') returning id into priv;
+    insert into storage.objects(bucket_id,name,owner_id) values ('creed-voices', v||'/'||pub||'/1.webm', v::text);
+    insert into creed_voice_recordings(creed_id,audio_path,duration,cues) values (pub, v||'/'||pub||'/1.webm', 12.5, '[[0.4,"Ich bin geliebt"]]') returning id into r;
+    update creed_voice_recordings set audio_path=v||'/'||pub||'/2.webm', duration=13, cues='[]' where id=r; get diagnostics n = row_count; if n<>1 then bad:=bad||'FUNKTION neu aufnehmen; '; end if;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n<>1 then bad:=bad||'FUNKTION eigene Datei; '; end if;
+    begin insert into creed_voice_recordings(creed_id,audio_path,duration) values (pub, v||'/'||pub||'/3.webm', 5); bad:=bad||'FUNKTION zwei Aufnahmen je Bekenntnis; '; exception when unique_violation then null; end;
+
+    perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true);
+    -- 75 fremde Aufnahme lesen, ändern, Datei abrufen
+    select count(*) into n from creed_voice_recordings; if n>0 then bad:=bad||'75a fremde Aufnahme lesbar; '; end if;
+    update creed_voice_recordings set cues='[1]' where id=r; get diagnostics n = row_count; if n>0 then bad:=bad||'75b fremde Aufnahme aenderbar; '; end if;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n>0 then bad:=bad||'75c fremde Datei abrufbar; '; end if;
+    begin insert into storage.objects(bucket_id,name,owner_id) values ('creed-voices', v||'/'||pub||'/9.webm', a::text); bad:=bad||'75d Datei in fremdem Ordner; '; exception when insufficient_privilege then null; end;
+    -- 76 im Namen anderer, auf fremde Datei zeigen
+    begin insert into creed_voice_recordings(user_id,creed_id,audio_path,duration) values (v,pub, v||'/'||pub||'/2.webm', 5); bad:=bad||'76 fremde Datei verknuepft; '; exception when check_violation or unique_violation then null; end;
+    -- 77 zu einem Bekenntnis, das man nicht sehen darf
+    begin insert into creed_voice_recordings(creed_id,audio_path,duration) values (priv, a||'/'||priv||'/1.webm', 5); bad:=bad||'77 Aufnahme zu geheimem Bekenntnis; '; exception when insufficient_privilege then null; end;
+    -- 78 Bezug umbiegen
+    insert into creed_voice_recordings(creed_id,audio_path,duration) values (pub, a||'/'||pub||'/1.webm', 5) returning id into r;
+    begin update creed_voice_recordings set creed_id=priv where id=r; bad:=bad||'78 Bezug aenderbar; '; exception when insufficient_privilege then null; end;
+    -- 79 ohne Anmeldung
+    perform set_config('role','anon',true); perform set_config('request.jwt.claims','{"role":"anon"}',true);
+    begin perform 1 from creed_voice_recordings; bad:=bad||'79a ohne Anmeldung lesbar; '; exception when insufficient_privilege then null; end;
+    select count(*) into n from storage.objects where bucket_id='creed-voices'; if n>0 then bad:=bad||'79b Datei ohne Anmeldung; '; end if;
+    raise exception 'SECTEST_ROLLBACK';
+  exception when others then
+    if sqlerrm <> 'SECTEST_ROLLBACK' then bad := bad||'ABBRUCH '||sqlstate||' '||sqlerrm||'; '; end if;
+  end;
+  if bad <> '' then raise exception 'SECURITY-TEST 2 (Teil 12): %', bad; end if;
 end $t$;

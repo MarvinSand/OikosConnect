@@ -4,6 +4,7 @@ import { fmtDuration } from '../../lib/media'
 import { cueAt } from '../../lib/creedCues'
 import { RATE_KEY, RATES, readRate } from '../common/VoicePlayer'
 import { haptic } from '../../lib/haptics'
+import { seekAudio } from '../../lib/seekAudio'
 import { scrollParent } from '../../lib/scrollParent'
 import { useT, getLocale } from '../../i18n'
 
@@ -25,6 +26,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
   const chipsRef = useRef(null)
   const pendingRef = useRef(null)
   const dragRef = useRef(null) // { x, moved }
+  const fixingRef = useRef(false)
   const [playing, setPlaying] = useState(false)
   const [started, setStarted] = useState(false)
   const [pos, setPos] = useState(0)
@@ -36,7 +38,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
 
   const shown = scrub ?? pos
   const index = started || scrub != null ? cueAt(items, shown) : -1
-  const section = sections[items[Math.max(0, index)]?.section] || sections[0]
+  const section = sections[items[Math.max(0, index)]?.section] || sections[0] || null
   const sectionNo = sections.indexOf(section)
 
   useEffect(() => { onCue(index) }, [index]) // eslint-disable-line
@@ -71,7 +73,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
 
   // Aktiven Abschnitt in der Chip-Leiste sichtbar halten (nur waagrecht scrollen).
   useEffect(() => {
-    const row = chipsRef.current, chip = row?.children[sectionNo]
+    const row = chipsRef.current, chip = row?.children[Math.max(0, sectionNo)]
     if (chip) row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
   }, [sectionNo])
 
@@ -90,9 +92,9 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
     const el = audioRef.current
     const to = Math.min(Math.max(0, sec), total - 0.2)
     setPos(to); setFollow(true)
-    if (el.readyState >= 1) el.currentTime = to
-    else { pendingRef.current = to; el.preload = 'metadata' }
     play()
+    if (el.readyState >= 1) seekAudio(el, to, fixingRef)
+    else { pendingRef.current = to; el.preload = 'metadata' }
   }
   // 0,15 s Vorlauf, damit das erste Wort nicht angeschnitten wird.
   const seekLine = i => { const it = items[i]; if (it) { haptic('light'); seek(it.start - 0.15) } }
@@ -129,11 +131,11 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
     <div ref={rootRef} data-no-pager-swipe="" data-no-swipe-back="" className="mb-3 rounded-xl"
       style={{ position: 'sticky', top, zIndex: 5, backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-border)', padding: '8px 10px', boxShadow: started ? '0 6px 16px rgba(0,0,0,0.16)' : 'none' }}>
       <audio ref={audioRef} src={src} preload="none" data-oikos-media="1"
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onEnded={() => { setPlaying(false); setStarted(false); setPos(0); audioRef.current.currentTime = 0 }}
+        onPlay={() => setPlaying(true)} onPause={() => { if (!fixingRef.current) setPlaying(false) }}
+        onEnded={() => { if (fixingRef.current) return; setPlaying(false); setStarted(false); setPos(0); audioRef.current.currentTime = 0 }}
         onError={() => { if (started) setFailed(true) }}
-        onTimeUpdate={e => setPos(e.currentTarget.currentTime)}
-        onLoadedMetadata={e => { if (pendingRef.current != null) { e.currentTarget.currentTime = pendingRef.current; pendingRef.current = null } }} />
+        onTimeUpdate={e => { if (!fixingRef.current) setPos(e.currentTarget.currentTime) }}
+        onLoadedMetadata={e => { if (pendingRef.current != null) { seekAudio(e.currentTarget, pendingRef.current, fixingRef); pendingRef.current = null } }} />
 
       <div className="flex items-center gap-1">
         <button onClick={() => step(-1)} aria-label={t('Vorheriges Bekenntnis')} style={skipBtn}><SkipBack size={17} fill="currentColor" /></button>
@@ -143,7 +145,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
         </button>
         <button onClick={() => step(1)} aria-label={t('Nächstes Bekenntnis')} style={skipBtn}><SkipForward size={17} fill="currentColor" /></button>
         <div className="flex-1 min-w-0 pl-1">
-          <p className="line-clamp-2" style={{ fontSize: 12, lineHeight: 1.25, fontWeight: 700, color: 'var(--color-text)' }}>{started || scrub != null ? section.label : t('Vorlesen lassen')}</p>
+          <p className="line-clamp-2" style={{ fontSize: 12, lineHeight: 1.25, fontWeight: 700, color: 'var(--color-text)' }}>{started || scrub != null ? section?.label || items[Math.max(0, index)].label : t('Vorlesen lassen')}</p>
           <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', fontVariantNumeric: 'tabular-nums' }}>
             {failed ? t('Nicht abspielbar') : `${fmtDuration(started || scrub != null ? shown : 0)} / ${fmtDuration(total)}`}
           </p>
@@ -187,7 +189,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
         </div>
       </div>
 
-      <div ref={chipsRef} className="flex gap-1.5 overflow-x-auto" style={{ position: 'relative', scrollbarWidth: 'none' }}>
+      {sections.length > 1 && <div ref={chipsRef} className="flex gap-1.5 overflow-x-auto" style={{ position: 'relative', scrollbarWidth: 'none' }}>
         {sections.map((s, i) => {
           const active = started && i === sectionNo
           return (
@@ -197,7 +199,7 @@ const CreedAudioPlayer = forwardRef(function CreedAudioPlayer({ src, cues, lines
             </button>
           )
         })}
-      </div>
+      </div>}
 
       {started && !follow && (
         <button onClick={() => setFollow(true)} className="flex items-center gap-1.5"

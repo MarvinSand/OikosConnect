@@ -187,6 +187,7 @@ function Privacy() {
         <li><strong>Profil (freiwillig):</strong> Profilbild, Bio, Geschlecht, Geburtstag, Stadt/Land, Gemeinde, Angabe zum Glauben.</li>
         <li><strong>Standort (freiwillig):</strong> Adresse bzw. Koordinaten, wenn du sie für die Weltkarte oder ein Event angibst. Die Genauigkeit für Freunde und andere bestimmst du selbst.</li>
         <li><strong>Inhalte:</strong> Beiträge, Kommentare, Gebetsanliegen, Chat-Nachrichten und Fotos, Oikos Maps (inkl. der dort eingetragenen Personen), Community-Mitgliedschaften.</li>
+        <li><strong>Mikrofon (freiwillig):</strong> Sprachnachrichten und Aufnahmen speichern wir nur, wenn du sie sendest oder speicherst. Bei „Laut bekennen“ erkennt dein Gerät deine Worte selbst, der Ton wird dafür nicht übertragen. Eine behaltene Aufnahme eines Bekenntnisses kannst nur du anhören und jederzeit löschen.</li>
         <li><strong>Technische Daten:</strong> Zeitpunkt der letzten Aktivität, Push-Token deines Geräts (wenn du Mitteilungen erlaubst), Meldungen und Blockierungen.</li>
       </ul>
       <p>
