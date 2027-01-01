@@ -185,7 +185,7 @@ export default function CreedEditorSheet({ initial, onClose, onSaved }) {
             </p>
             <button onClick={() => setShowMe(v => !v)} aria-pressed={showMe} className="flex items-center gap-2 mt-2 text-left" style={{ fontSize: 12.5, fontWeight: 600, color: showMe ? 'var(--color-accent-dark)' : 'var(--color-text-tertiary)', minHeight: 30 }}>
               {showMe ? <Eye size={15} className="flex-shrink-0" /> : <EyeOff size={15} className="flex-shrink-0" />}
-              {showMe ? t('Andere sehen, dass du das Original bekennst') : t('Niemand sieht, dass du das bekennst')}
+              {showMe ? t('Andere sehen, dass du mitbekennst, wie oft und wann zuletzt') : t('Niemand sieht, dass du das bekennst')}
             </button>
           </div>
         )}
