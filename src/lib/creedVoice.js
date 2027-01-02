@@ -5,7 +5,8 @@ import { isTitle } from './speech/creedMatch'
 
 // Eigene Aufnahme eines Bekenntnisses (phase166): je Person und Bekenntnis eine, nur für einen
 // selbst. Datei im privaten Bucket, daneben die Startzeit jeder Zeile fürs Mitlesen.
-const BUCKET = 'creed-voices'
+export const CREED_VOICE_BUCKET = 'creed-voices'
+const BUCKET = CREED_VOICE_BUCKET
 
 // Beginn je Zeile → [[Sekunde, Text], …] in der Reihenfolge des Textes. Wer eine Zeile ausgelassen
 // oder später nachgeholt hat, hört sie nicht an dieser Stelle; die Zeiten steigen deshalb immer.
@@ -45,6 +46,11 @@ export async function loadCreedVoice(userId, creedId) {
   const { data, error } = await supabase.from('creed_voice_recordings').select('id, audio_path, duration, cues').eq('user_id', userId).eq('creed_id', creedId).maybeSingle()
   if (error) throw error
   return withUrl(data)
+}
+
+export async function loadCreedVoicePath(userId, creedId) {
+  const { data } = await supabase.from('creed_voice_recordings').select('audio_path').eq('user_id', userId).eq('creed_id', creedId).maybeSingle()
+  return data?.audio_path || null
 }
 
 export async function saveCreedVoice(userId, creedId, lines, { blob, duration, begun }, old) {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Volume2, Pin } from 'lucide-react'
+import { Copy, Share2, Flag, Lock, Globe, ChevronDown, Pencil, Check, MessageCircle, Volume2, Pin, Trash2 } from 'lucide-react'
 import CreedComments from './CreedComments'
 import CreedText from './CreedText'
 import CreedConfessors from './CreedConfessors'
@@ -24,7 +24,7 @@ export function CreedRow({
   creed, isOwn, isOfficial, expanded, lines, confessionCount, historyOpen, history,
   commentCount, onCommentCountChange,
   pinned, onUnpin, confessors, shown, onToggleShown,
-  onToggleExpand, onEdit, onShare, onAdopt, onReport, onConfess, onDeleteConfession, onToggleHistory, onOpenLine,
+  onToggleExpand, onEdit, onDelete, onShare, onAdopt, onReport, onConfess, onDeleteConfession, onToggleHistory, onOpenLine,
 }) {
   const { t } = useT()
   const [commentsOpen, setCommentsOpen] = useState(false)
@@ -75,6 +75,9 @@ export function CreedRow({
           )}
           {(isOwn || pinned) && onEdit && (
             <button onClick={onEdit} aria-label={pinned ? t('Anpassen') : t('Bearbeiten')} title={pinned ? t('Anpassen') : t('Bearbeiten')} className="p-2"><Pencil size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
+          )}
+          {isOwn && onDelete && (
+            <button onClick={onDelete} aria-label={t('Löschen')} title={t('Löschen')} className="p-2"><Trash2 size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>
           )}
           {!isOwn && !isOfficial && onReport && (
             <button onClick={onReport} aria-label={t('Melden')} className="p-2"><Flag size={17} style={{ color: 'var(--color-text-tertiary)' }} /></button>

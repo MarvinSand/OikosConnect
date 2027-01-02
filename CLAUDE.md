@@ -104,6 +104,7 @@
 - **Wer bekennt mit:** nur mit `creed_confessions.show_public` (Standard aus, je Bekenntnis) und `count > 0`; Laden über `loadConfessors()`. Andere sehen dann auch, wie oft und wann zuletzt (Marvins Wunsch, 01.01.2027). Schalter „Privat | Öffentlich“ nur an einer Stelle: im Menü am Pfeil neben dem Zähler (`profile/CreedHistoryMenu.jsx`, Marvins Wunsch), kein eigener Knopf an der Karte; ein Globus am Pfeil zeigt „Öffentlich“. Der ganze Verlauf (`creed_confession_logs`) bleibt privat.
 - **Audio:** Kopien offizieller Bekenntnisse bekommen `/audio/…` immer (auch per Trigger). Aufnahmen anderer Personen lassen sich nicht in Kopien übernehmen (`creeds_audio_path_check`), sie bleiben beim Original.
 - phase160 ist live (30.12.2026, beide Sicherheitstests bestanden).
+- **Löschen (02.01.2027):** nur eigene Bekenntnisse, Papierkorb an der Karte → `profile/CreedDeleteSheet.jsx` → `deleteCreed()` (`lib/creedConfessions.js`). Zeilen, Kommentare, Verlauf, Pins und Aufnahmen nimmt die Datenbank per `on delete cascade` mit, Kopien anderer bleiben (`source_creed_id` wird `null`). Keine Migration. Prüfen: `node creeddel.cjs mobile|small|desktop dark|light NAME`.
 - Sicherheitstest: `security_regression_2.sql`, Teil 6. Die Zeile mit `delete from creed_pins` löst über den Supabase-MCP eine Rückfrage aus, dort weglassen.
 
 ## Sicherheits-Check Teil 2 (27.12.2026, phase147–149)

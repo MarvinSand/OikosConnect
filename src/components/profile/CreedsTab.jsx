@@ -7,6 +7,7 @@ import { parseGermanReference } from '../../lib/bibleBooks'
 import { readCache, writeCache } from '../../lib/swrCache'
 import { CreedRow } from './CreedRow'
 import CreedShareSheet from './CreedShareSheet'
+import CreedDeleteSheet from './CreedDeleteSheet'
 import { addConfession, removeConfessionLog, adoptedAudio, unpinCreed, setShowConfession, loadConfessors } from '../../lib/creedConfessions'
 import { useRefresh } from '../../lib/pullRefresh'
 
@@ -71,6 +72,7 @@ export default function CreedsTab() {
 
   const [passageSheet, setPassageSheet] = useState(null)
   const [shareCreed, setShareCreed] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [editorInitial, setEditorInitial] = useState(undefined)
   const [showEditor, setShowEditor] = useState(false)
   const [reportTarget, setReportTarget] = useState(null)
@@ -190,6 +192,14 @@ export default function CreedsTab() {
     loadAll()
   }
 
+  function afterDelete(creedId) {
+    setDeleteTarget(null)
+    setOwnCreeds(prev => prev.filter(c => c.id !== creedId))
+    if (expandedId === creedId) setExpandedId(null)
+    if (historyOpenId === creedId) setHistoryOpenId(null)
+    loadAll()
+  }
+
   function setCommentCount(creedId, n) {
     setCommentCounts(prev => prev[creedId] === n ? prev : { ...prev, [creedId]: n })
   }
@@ -288,6 +298,7 @@ export default function CreedsTab() {
                   onToggleExpand={() => toggleExpand(c)}
                   onShare={() => setShareCreed(c)}
                   onEdit={() => openOwnCreed(c)}
+                  onDelete={() => setDeleteTarget(c)}
                   onConfess={() => confess(c.id)}
                 onDeleteConfession={logId => deleteConfession(c.id, logId)}
                   onToggleHistory={() => toggleHistory(c)}
@@ -335,6 +346,7 @@ export default function CreedsTab() {
       </div>
 
       {shareCreed && <CreedShareSheet creed={shareCreed} lines={linesByCreed[shareCreed.id]} onClose={() => setShareCreed(null)} />}
+      {deleteTarget && <CreedDeleteSheet creed={deleteTarget} onClose={() => setDeleteTarget(null)} onDeleted={afterDelete} />}
       <Suspense fallback={null}>
         {passageSheet && <BiblePassageSheet label={passageSheet.label} parsed={passageSheet.parsed} onClose={() => setPassageSheet(null)} />}
         {showEditor && (

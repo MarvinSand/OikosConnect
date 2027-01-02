@@ -1,4 +1,6 @@
 import { supabase } from './supabase'
+import { loadCreedVoicePath, CREED_VOICE_BUCKET } from './creedVoice'
+import { forgetCreedTicks } from './creedTicks'
 
 // Beim Übernehmen wandert nur das mit der App gelieferte Audio (offizielle Bekenntnisse) mit.
 // Die eigene Aufnahme einer anderen Person bleibt bei ihr.
@@ -44,6 +46,19 @@ export function pinCreed(userId, creedId) {
 
 export function unpinCreed(userId, creedId) {
   return supabase.from('creed_pins').delete().eq('user_id', userId).eq('creed_id', creedId)
+}
+
+// Eigenes Bekenntnis endgültig löschen. Zeilen, Kommentare, Verlauf und Pins nimmt die Datenbank
+// mit (on delete cascade), Kopien anderer bleiben. Die eigenen Dateien entfernt der Client gleich,
+// was liegen bleibt, räumt der tägliche storage-cleanup weg.
+export async function deleteCreed(userId, creed) {
+  const voicePath = await loadCreedVoicePath(userId, creed.id).catch(() => null)
+  const { error } = await supabase.from('creeds').delete().eq('id', creed.id).eq('user_id', userId)
+  if (error) throw error
+  forgetCreedTicks(userId, creed.id)
+  const drop = (bucket, path) => supabase.storage.from(bucket).remove([path]).catch(() => {})
+  if (voicePath) drop(CREED_VOICE_BUCKET, voicePath)
+  if (creed.audio_path && !creed.audio_path.startsWith('/')) drop('media', creed.audio_path)
 }
 
 // Freiwillig: andere sehen, dass ich das bekenne, wie oft und wann zuletzt (erst sichtbar, wenn mindestens einmal abgehakt).
