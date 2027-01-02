@@ -22,6 +22,7 @@ function write(key, value) {
   try { if (value === EMPTY) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)) } catch { /* gilt dann nur jetzt */ }
   subs.forEach(f => f())
 }
+export const forgetCreedTicks = (userId, creedId) => write(keyOf(userId, creedId), EMPTY)
 const subscribe = f => { subs.add(f); return () => subs.delete(f) }
 
 export function useCreedTicks(userId, creedId, lines, onComplete) {
